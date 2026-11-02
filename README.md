@@ -1,76 +1,98 @@
-<p align="center">
-  <img src="logos/nats-horizontal-color.png" width="300" alt="NATS Logo">
-</p>
+# Workload-Aware Maintenance of the NATS Subject-Match Cache
 
-[NATS](https://nats.io) is a simple, secure and performant communications system for digital systems, services and devices. NATS is part of the Cloud Native Computing Foundation ([CNCF](https://cncf.io)). NATS has over [40 client language implementations](https://nats.io/download/), and its server can run on-premise, in the cloud, at the edge, and even on a Raspberry Pi. NATS can secure and simplify design and operation of modern distributed systems.
+CS 7260 (Network Algorithmics), Georgia Tech, Fall 2026
+Team: Ashutosh Bharadwaj, Krteyu Pillai, Manit Kapoor
 
-[![License][License-Image]][License-Url] [![Build][Build-Status-Image]][Build-Status-Url] [![Release][Release-Image]][Release-Url] [![Slack][Slack-Image]][Slack-Url] [![Coverage][Coverage-Image]][Coverage-Url] [![Docker Downloads][Docker-Image]][Docker-Url] [![GitHub Downloads][GitHub-Image]][Somsubhra-URL] [![CII Best Practices][CIIBestPractices-Image]][CIIBestPractices-Url] [![Artifact Hub][ArtifactHub-Image]][ArtifactHub-Url]
+This repository is a private copy of [nats-server](https://github.com/nats-io/nats-server), pinned at upstream commit `64dda80` (October 9, 2026). The original NATS README is preserved as [README-NATS.md](README-NATS.md).
 
-## Documentation
+## What the project is about
 
-- [Official Website](https://nats.io)
-- [Official Documentation](https://docs.nats.io)
-- [FAQ](https://docs.nats.io/reference/faq)
-- Watch [a video overview](https://rethink.synadia.com/episodes/1/) of NATS.
-- Watch [this video from SCALE 13x](https://www.youtube.com/watch?v=sm63oAVPqAM) to learn more about its origin story and design philosophy.
+For every published message, NATS must find all subscriptions whose patterns match the message subject (`*` matches one token, `>` matches the rest). The server keeps a small cache of recent match results (up to 1,024 subjects per account) in front of its subscription trie, in `server/sublist.go`. Keeping that cache correct is expensive:
 
-## Contact
+- A cache miss takes the sublist write lock to store its result, even for subjects that never recur (request-reply inboxes, JetStream acks).
+- Adding or removing a wildcard subscription scans every cached subject under that lock.
+- A client disconnect clears the whole cache.
 
-- [Twitter](https://twitter.com/nats_io): Follow us on Twitter!
-- [Google Groups](https://groups.google.com/forum/#!forum/natsio): Where you can ask questions
-- [Slack](https://natsio.slack.com): Click [here](https://slack.nats.io) to join. You can ask questions to our maintainers and to the rich and active community.
+We are building and evaluating:
 
-## Contributing
+1. **Admission control** that keeps one-time subjects out of the cache.
+2. **An inverse index** over cached subjects, so a wildcard change touches only the entries it can affect.
+3. **Selective invalidation** on client disconnect.
+4. **An online policy** that chooses between scanning, indexing and bypassing the cache using costs calibrated on the host.
 
-If you are interested in contributing to NATS, read about our...
+Correctness rule: no message may ever be delivered using a stale match result.
 
-- [Contributing guide](./CONTRIBUTING.md)
-- [Report issues or propose Pull Requests](https://github.com/nats-io)
+## Branches
 
-[License-Url]: https://www.apache.org/licenses/LICENSE-2.0
-[License-Image]: https://img.shields.io/badge/License-Apache2-blue.svg
-[Docker-Image]: https://img.shields.io/docker/pulls/_/nats.svg
-[Docker-Url]: https://hub.docker.com/_/nats
-[Slack-Image]: https://img.shields.io/badge/chat-on%20slack-green
-[Slack-Url]: https://slack.nats.io
-[Fossa-Url]: https://app.fossa.io/projects/git%2Bgithub.com%2Fnats-io%2Fnats-server?ref=badge_shield
-[Fossa-Image]: https://app.fossa.io/api/projects/git%2Bgithub.com%2Fnats-io%2Fnats-server.svg?type=shield
-[Build-Status-Url]: https://github.com/nats-io/nats-server/actions/workflows/tests.yaml
-[Build-Status-Image]: https://github.com/nats-io/nats-server/actions/workflows/tests.yaml/badge.svg?branch=main
-[Release-Url]: https://github.com/nats-io/nats-server/releases/latest
-[Release-Image]: https://img.shields.io/github/v/release/nats-io/nats-server
-[Coverage-Url]: https://coveralls.io/r/nats-io/nats-server?branch=main
-[Coverage-image]: https://coveralls.io/repos/github/nats-io/nats-server/badge.svg?branch=main
-[ReportCard-Url]: https://goreportcard.com/report/nats-io/nats-server
-[ReportCard-Image]: https://goreportcard.com/badge/github.com/nats-io/nats-server
-[CIIBestPractices-Url]: https://bestpractices.coreinfrastructure.org/projects/1895
-[CIIBestPractices-Image]: https://bestpractices.coreinfrastructure.org/projects/1895/badge
-[ArtifactHub-Url]: https://artifacthub.io/packages/helm/nats/nats
-[ArtifactHub-Image]: https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/nats
-[GitHub-Release]: https://github.com/nats-io/nats-server/releases/
-[GitHub-Image]: https://img.shields.io/github/downloads/nats-io/nats-server/total.svg?logo=github
-[Somsubhra-url]: https://somsubhra.github.io/github-release-stats/?username=nats-io&repository=nats-server
+| Branch | Purpose | Owner |
+| --- | --- | --- |
+| `main` | Stock nats-server at `64dda80`, plus merged team work. Changes only through reviewed pull requests | Everyone |
+| `prototype` | Feasibility prototype and all results from October 2026. Reference only, do not merge | Ashutosh |
+| `part-a-mechanisms` | Admission control, inverse index, selective invalidation in `server/sublist.go` | Ashutosh |
+| `part-b-policy` | Online policy: epoch counters, cost calibration, hit-rate sampling, hysteresis | Krteyu |
+| `part-c-eval` | Workloads (request-reply, JetStream, MQTT, churn sweeps) and measurement scripts | Manit |
 
-## Roadmap
+The feasibility material (code patch, scripts, raw logs, proposal, full written record) lives in the `feasibility/` folder on the `prototype` branch.
 
-The NATS product roadmap can be found [here](https://nats.io/about/#roadmap).
+## Setup (macOS)
 
-## Adopters
+```bash
+# 1. Install Go (Homebrew). The repo pins Go 1.26.9 and Go downloads it automatically.
+brew install go
 
-Who uses NATS? See our [list of users](https://nats.io/#who-uses-nats) on [https://nats.io](https://nats.io).
+# 2. Clone and pick your branch
+git clone https://github.com/Ashuuu2606/Nats_optimization_CS7260.git
+cd Nats_optimization_CS7260
+git checkout part-a-mechanisms     # Ashutosh
+# git checkout part-b-policy       # Krteyu
+# git checkout part-c-eval         # Manit
 
-## Security
+# 3. Build and run the sublist tests (first run downloads the toolchain)
+go build ./...
+go test ./server/ -run TestSublist -count=1
+```
 
-### Security Audit
+You should see `ok  github.com/nats-io/nats-server/v2/server`. On Linux, install Go from https://go.dev/dl instead of Homebrew.
 
-A third party security audit was performed by Trail of Bits following engagement by the Open Source Technology Improvement Fund (OSTIF). You can see the [full report from April 2025 here](https://github.com/trailofbits/publications/blob/master/reviews/2025-04-ostif-nats-securityreview.pdf).
+To look at the prototype:
 
-### Reporting Security Vulnerabilities
+```bash
+git checkout prototype
+ls feasibility/
+```
 
-If you've found a vulnerability or a potential vulnerability in the NATS server, please let us know at
-[nats-security](mailto:security@nats.io).
+## Working agreement
 
-## License
+1. Work only on your own branch. Pull `main` into it regularly:
+   ```bash
+   git checkout <your-branch>
+   git pull origin main
+   ```
+2. Commit small, push often:
+   ```bash
+   git add -A
+   git commit -m "short description"
+   git push
+   ```
+3. Merge into `main` only through a pull request on GitHub, reviewed by one teammate.
+4. Every change to `server/sublist.go` must pass, before review:
+   ```bash
+   go test ./server/ -race -run TestSublist -count=1
+   ```
+5. New mechanisms go behind a switch (environment variable or option) so stock behavior stays available for comparison.
+6. Benchmark results go in `results/` with the date, machine (CPU, cores) and exact command in the file name or header.
 
-Unless otherwise noted, the NATS source files are distributed
-under the Apache Version 2.0 license found in the LICENSE file.
+## Interface between Part A and Part B
+
+Agree on this first and commit it to `main` so both parts can work in parallel:
+
+- A cache index interface with `insert(subject)`, `remove(subject)`, `match(pattern, fn)` and `size()`.
+- A shared counters struct: matches, cache hits, cache stores, evictions, wildcard updates, entries scanned.
+
+Part B can start with a two-state policy (cache on vs off, both already in stock NATS) and add the index as a third state once Part A merges it.
+
+## Useful upstream references
+
+- `server/sublist.go`: `match`, `addToCache`, `removeFromCache`, `reduceCacheCount`, `RemoveBatch`
+- `server/client.go`: `processInboundClientMsg` (per-client L1 result cache), `clearAccountSubs`
+- Server option `no_sublist_cache: true` disables the cache entirely (useful baseline)
