@@ -1,0 +1,8 @@
+--- FAIL: TestRouteSlowConsumerRecover (20.06s)
+--- FAIL: TestSublistAddCacheHitRate (0.00s)
+--- FAIL: TestSublistHasInterest (0.00s)
+--- FAIL: TestSublistNumInterest (0.00s)
+FAIL
+FAIL	github.com/nats-io/nats-server/v2/server	106.719s
+FAIL
+EXIT=0

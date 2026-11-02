@@ -1,0 +1,17 @@
+E1: wildcard insert+remove pair cost (ns), 10k literal + 1k wc subs
+cacheC   pattern        cache-on    cache-off matchesPerOp
+0        selective          1196         1030          0.0
+64       selective          1432         1735          0.0
+256      selective          1876         1088          0.1
+512      selective          2317         1194          0.2
+1024     selective          3498         1002          0.3
+0        app.>               586         1401          0.0
+64       app.>              3991          673          3.2
+256      app.>             12242          533         12.7
+512      app.>             22518          529         25.6
+1024     app.>             44420          854         50.7
+0        *.*.*.m            1959         1174          0.0
+64       *.*.*.m           22812         1096          8.0
+256      *.*.*.m           73396         1944         32.0
+512      *.*.*.m          120839         2617         64.1
+1024     *.*.*.m          210803         1086        129.2

@@ -1,0 +1,4 @@
+=== RUN   TestProjE5MapBloat
+E5 unique          entries= 256  scan live map= 14.254µs ( 55.7 ns/entry)  scan fresh map=  3.004µs ( 11.7 ns/entry)  ratio=4.7x
+E5 pool1000+churn  entries= 999  scan live map= 17.477µs ( 17.5 ns/entry)  scan fresh map= 17.042µs ( 17.1 ns/entry)  ratio=1.0x
+--- PASS: TestProjE5MapBloat (4.32s)

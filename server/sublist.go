@@ -75,6 +75,9 @@ type Sublist struct {
 	removes   uint64
 	root      *level
 	cache     map[string]*SublistResult
+	cidx      cacheIndex
+	ad        *adaptState
+	admit     *admitFilter
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
@@ -120,7 +123,17 @@ func newLevel() *level {
 // NewSublist will create a default sublist with caching enabled per the flag.
 func NewSublist(enableCache bool) *Sublist {
 	if enableCache {
-		return &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		sl := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		if slcMode == "index" || slcMode == "hybrid" || slcMode == "part" {
+			sl.cidx = newCidx()
+		}
+		if slcMode == "adaptive" || slcMode == "v2" {
+			sl.ad = newAdaptState()
+		}
+		if slcAdmit || slcMode == "v2" {
+			sl.admit = &admitFilter{}
+		}
+		return sl
 	}
 	return &Sublist{root: newLevel()}
 }
@@ -503,6 +516,22 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 		}
 		return
 	}
+	if s.ad != nil {
+		s.ad.wc++
+		s.ad.scanned += uint64(len(s.cache))
+	}
+	if s.cidx != nil && cidxUseIndex(subject) {
+		s.cidx.match(subject, func(key string) {
+			if r := s.cache[key]; r != nil {
+				s.cache[key] = r.addSubToResult(sub)
+			}
+		})
+		return
+	}
+	if slcMode == "flush" {
+		s.cache = make(map[string]*SublistResult)
+		return
+	}
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
 			s.cache[key] = r.addSubToResult(sub)
@@ -518,7 +547,37 @@ func (s *Sublist) removeFromCache(subject string) {
 	}
 	// If literal we can direct match.
 	if subjectIsLiteral(subject) {
+		if s.cidx != nil {
+			if _, ok := s.cache[subject]; ok {
+				s.cidx.remove(subject)
+			}
+		}
 		delete(s.cache, subject)
+		return
+	}
+	if s.ad != nil {
+		s.ad.wc++
+		s.ad.scanned += uint64(len(s.cache))
+	}
+	if s.cidx != nil {
+		var keys []string
+		if cidxUseIndex(subject) {
+			s.cidx.match(subject, func(key string) { keys = append(keys, key) })
+		} else {
+			for key := range s.cache {
+				if matchLiteral(key, subject) {
+					keys = append(keys, key)
+				}
+			}
+		}
+		for _, key := range keys {
+			delete(s.cache, key)
+			s.cidx.remove(key)
+		}
+		return
+	}
+	if slcMode == "flush" {
+		s.cache = make(map[string]*SublistResult)
 		return
 	}
 	// Wildcard here.
@@ -562,7 +621,10 @@ func (s *Sublist) matchNoLock(subject string) *SublistResult {
 }
 
 func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *SublistResult {
-	atomic.AddUint64(&s.matches, 1)
+	mcnt := atomic.AddUint64(&s.matches, 1)
+	if s.ad != nil && doLock && mcnt&(adEpoch-1) == 0 {
+		s.adapt()
+	}
 
 	// Check cache first.
 	if doLock {
@@ -602,8 +664,12 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// Hold the read lock to avoid race between match and store.
 	var n int
 
+	willCache := cacheEnabled
+	if willCache && s.admit != nil && !s.admit.seen(subject) {
+		willCache = false
+	}
 	if doLock {
-		if cacheEnabled {
+		if willCache {
 			s.Lock()
 		} else {
 			s.RLock()
@@ -611,19 +677,30 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	}
 
 	matchLevel(s.root, tokens, result)
+	if !cacheEnabled && s.ad != nil {
+		s.ad.ghostTouch(subject)
+	}
 	// Check for empty result.
 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
 		result = emptyResult
 	}
-	if cacheEnabled {
+	if willCache && s.cache != nil {
 		if doCopyOnCache {
 			subject = copyString(subject)
+		}
+		if s.cidx != nil {
+			if _, ok := s.cache[subject]; !ok {
+				s.cidx.insert(subject)
+			}
+		}
+		if s.ad != nil {
+			s.ad.stores++
 		}
 		s.cache[subject] = result
 		n = len(s.cache)
 	}
 	if doLock {
-		if cacheEnabled {
+		if willCache {
 			s.Unlock()
 		} else {
 			s.RUnlock()
@@ -696,9 +773,22 @@ func (s *Sublist) reduceCacheCount() {
 	s.Lock()
 	for key := range s.cache {
 		delete(s.cache, key)
+		if s.ad != nil {
+			s.ad.evicts++
+		}
+		if s.cidx != nil {
+			s.cidx.remove(key)
+		}
 		if len(s.cache) <= slCacheSweep {
 			break
 		}
+	}
+	if slcRebuild && s.cache != nil {
+		nm := make(map[string]*SublistResult, len(s.cache))
+		for k, v := range s.cache {
+			nm[k] = v
+		}
+		s.cache = nm
 	}
 	s.Unlock()
 }
@@ -943,6 +1033,16 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 	s.Lock()
 	defer s.Unlock()
 
+	if slcSelRB && s.cache != nil && len(subs) <= selRBMaxSubs {
+		var err error
+		for _, sub := range subs {
+			if lerr := s.remove(sub, false, true); lerr != nil && err == nil {
+				err = lerr
+			}
+		}
+		return err
+	}
+
 	// TODO(dlc) - We could try to be smarter here for a client going away but the account
 	// has a large number of subscriptions compared to this client. Quick and dirty testing
 	// though said just disabling all the time best for now.
@@ -963,6 +1063,9 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 	atomic.AddUint64(&s.genid, 1)
 	if wasEnabled {
 		s.cache = make(map[string]*SublistResult)
+		if s.cidx != nil {
+			s.cidx = newCidx()
+		}
 	}
 	return err
 }

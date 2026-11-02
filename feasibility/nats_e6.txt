@@ -1,0 +1,44 @@
+E6 mode="stock" admit=false: hot pool 1000 (zipf) + one-time fraction, 2 goroutines, median of 3
+  cache=true  onetime=0.0    9.35 Mops/s (min 5.10 max 10.09)  hit=100.0%
+  cache=true  onetime=0.1   10.21 Mops/s (min 9.59 max 10.73)  hit= 87.0%
+  cache=true  onetime=0.3    4.52 Mops/s (min 4.40 max 4.70)  hit= 64.4%
+  cache=true  onetime=0.5    3.45 Mops/s (min 2.97 max 3.67)  hit= 42.2%
+  cache=true  onetime=0.8    2.70 Mops/s (min 2.09 max 2.70)  hit= 14.5%
+  cache=false onetime=0.0    4.14 Mops/s (min 2.59 max 4.36)  hit=  0.0%
+  cache=false onetime=0.1    3.73 Mops/s (min 2.97 max 4.19)  hit=  0.0%
+  cache=false onetime=0.3    4.50 Mops/s (min 4.47 max 4.96)  hit=  0.0%
+  cache=false onetime=0.5    3.35 Mops/s (min 2.88 max 3.87)  hit=  0.0%
+  cache=false onetime=0.8    5.62 Mops/s (min 4.35 max 6.03)  hit=  0.0%
+E6 mode="stock" admit=true: hot pool 1000 (zipf) + one-time fraction, 2 goroutines, median of 3
+  cache=true  onetime=0.0   10.56 Mops/s (min 5.54 max 11.08)  hit= 99.9%
+  cache=true  onetime=0.1   13.37 Mops/s (min 12.79 max 14.75)  hit= 88.3%
+  cache=true  onetime=0.3    9.51 Mops/s (min 9.38 max 10.25)  hit= 67.5%
+  cache=true  onetime=0.5    6.91 Mops/s (min 6.10 max 7.64)  hit= 46.6%
+  cache=true  onetime=0.8    5.50 Mops/s (min 5.22 max 6.15)  hit= 17.1%
+  cache=false onetime=0.0    4.36 Mops/s (min 3.53 max 4.55)  hit=  0.0%
+  cache=false onetime=0.1    4.13 Mops/s (min 3.94 max 4.60)  hit=  0.0%
+  cache=false onetime=0.3    3.64 Mops/s (min 3.36 max 4.00)  hit=  0.0%
+  cache=false onetime=0.5    3.97 Mops/s (min 3.70 max 4.36)  hit=  0.0%
+  cache=false onetime=0.8    3.26 Mops/s (min 3.23 max 6.07)  hit=  0.0%
+E6 mode="adaptive" admit=false: hot pool 1000 (zipf) + one-time fraction, 2 goroutines, median of 3
+  cache=true  onetime=0.0    9.40 Mops/s (min 8.81 max 12.54)  hit=100.0%
+  cache=true  onetime=0.1    9.12 Mops/s (min 8.68 max 11.34)  hit= 87.5%
+  cache=true  onetime=0.3    5.79 Mops/s (min 5.19 max 6.11)  hit= 65.9%
+  cache=true  onetime=0.5    3.18 Mops/s (min 3.17 max 3.74)  hit= 42.9%
+  cache=true  onetime=0.8    4.13 Mops/s (min 4.04 max 5.32)  hit=  0.1%
+  cache=false onetime=0.0    3.41 Mops/s (min 3.00 max 4.64)  hit=  0.0%
+  cache=false onetime=0.1    3.36 Mops/s (min 3.26 max 3.48)  hit=  0.0%
+  cache=false onetime=0.3    3.85 Mops/s (min 3.64 max 4.60)  hit=  0.0%
+  cache=false onetime=0.5    3.56 Mops/s (min 3.52 max 4.81)  hit=  0.0%
+  cache=false onetime=0.8    3.41 Mops/s (min 2.80 max 4.36)  hit=  0.0%
+E6 mode="adaptive" admit=true: hot pool 1000 (zipf) + one-time fraction, 2 goroutines, median of 3
+  cache=true  onetime=0.0   11.54 Mops/s (min 10.55 max 11.64)  hit= 99.9%
+  cache=true  onetime=0.1   13.81 Mops/s (min 13.00 max 13.88)  hit= 88.4%
+  cache=true  onetime=0.3    9.86 Mops/s (min 9.69 max 10.45)  hit= 67.6%
+  cache=true  onetime=0.5    6.36 Mops/s (min 6.34 max 6.60)  hit= 47.0%
+  cache=true  onetime=0.8    4.53 Mops/s (min 3.68 max 5.15)  hit=  0.1%
+  cache=false onetime=0.0    3.85 Mops/s (min 3.40 max 4.00)  hit=  0.0%
+  cache=false onetime=0.1    4.04 Mops/s (min 4.00 max 4.77)  hit=  0.0%
+  cache=false onetime=0.3    3.58 Mops/s (min 3.43 max 4.82)  hit=  0.0%
+  cache=false onetime=0.5    4.82 Mops/s (min 3.23 max 4.86)  hit=  0.0%
+  cache=false onetime=0.8    4.42 Mops/s (min 3.67 max 5.67)  hit=  0.0%

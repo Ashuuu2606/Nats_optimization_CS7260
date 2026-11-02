@@ -1,0 +1,21 @@
+E3: unique subjects stream, cache on. per-chunk ns/match and heap
+chunk  0:    361 ns/match  cache= 308  range-cache=  65.9µs  heap= 146.2MB  numGoroutine=2
+chunk  1:    455 ns/match  cache= 747  range-cache=79.986µs  heap= 157.2MB  numGoroutine=2
+chunk  2:    446 ns/match  cache= 256  range-cache=203.817µs  heap= 156.4MB  numGoroutine=2
+chunk  3:    452 ns/match  cache=1073  range-cache=115.675µs  heap= 147.1MB  numGoroutine=3
+chunk  4:    427 ns/match  cache= 314  range-cache=70.332µs  heap= 135.4MB  numGoroutine=2
+chunk  5:    441 ns/match  cache= 661  range-cache=91.626µs  heap= 239.5MB  numGoroutine=2
+chunk  6:    433 ns/match  cache= 741  range-cache=84.865µs  heap= 194.1MB  numGoroutine=2
+chunk  7:    438 ns/match  cache=1002  range-cache=105.928µs  heap= 194.1MB  numGoroutine=2
+chunk  8:    397 ns/match  cache= 433  range-cache=80.948µs  heap= 194.1MB  numGoroutine=2
+chunk  9:    436 ns/match  cache= 379  range-cache=104.278µs  heap= 194.0MB  numGoroutine=2
+E4: 2 procs, 2 publisher goroutines + 1 churner (wildcard sub every D)
+pool     churnGap      on Mops/s   off Mops/s
+1000     0s                 8.08         4.23
+1000     100µs              7.12         2.18
+1000     10µs               7.75         1.72
+1000     1µs                7.11         1.53
+unique   0s                 1.52         4.28
+unique   100µs              0.48         1.67
+unique   10µs               0.20         1.32
+unique   1µs                0.18         1.27
