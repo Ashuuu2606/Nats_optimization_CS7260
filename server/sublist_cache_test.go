@@ -5,6 +5,7 @@ import (
 	"hash/maphash"
 	"math/rand/v2"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -151,12 +152,33 @@ func testCacheDifferential(t *testing.T) {
 			t.Fatalf("op %d: error %v, reference %v", op, err, rerr)
 		}
 	}
+	var buf []byte
+	match := func(op int, subj string) {
+		t.Helper()
+		// MatchBytes with a reused buffer catches cache keys that alias
+		// caller memory.
+		var got *SublistResult
+		if r.IntN(2) == 0 {
+			buf = append(buf[:0], subj...)
+			got = s.MatchBytes(buf)
+		} else {
+			got = s.Match(subj)
+		}
+		if g, w := newCacheMatchSet(got), newCacheMatchSet(ref.Match(subj)); !reflect.DeepEqual(g, w) {
+			t.Fatalf("op %d: Match(%q) = %v, want %v", op, subj, g, w)
+		}
+		// NumInterest is not compared: on a miss it stops at the first
+		// matching level, so stock counts already depend on cache state.
+		if g, w := s.HasInterest(subj), ref.HasInterest(subj); g != w {
+			t.Fatalf("op %d: HasInterest(%q) = %v, want %v", op, subj, g, w)
+		}
+	}
 
 	var live []*subscription
-	var buf []byte
 	for op := range ops {
+		// Inserts outpace removes until about 100 subscriptions are live.
 		switch k := r.IntN(10); {
-		case k < 2:
+		case k < 3 && len(live) < 100:
 			sub := newSub(subject(r.IntN(2) == 0))
 			if r.IntN(5) == 0 {
 				sub.queue = []byte("q" + strconv.Itoa(r.IntN(2)))
@@ -178,30 +200,26 @@ func testCacheDifferential(t *testing.T) {
 				apply(op, func(sl *Sublist) error { return sl.RemoveBatch(batch) })
 			}
 
+		case r.IntN(4000) == 0:
+			// Batch removes clear the cache too often for it to fill, so
+			// occasionally match a burst of fresh subjects twice each. This
+			// overflows the cache with or without admission, and the sweep
+			// then runs concurrently with the following operations.
+			for range 2 {
+				for i := range slCacheMax + 64 {
+					match(op, fmt.Sprintf("u.%d.%d", op, i))
+				}
+			}
+
 		default:
-			subj := subject(false)
-			if r.IntN(50) == 0 {
-				// One-time subject, eventually forcing a sweep.
-				subj = "u." + strconv.Itoa(op)
-			}
-			// MatchBytes with a reused buffer catches cache keys that alias
-			// caller memory.
-			var got *SublistResult
-			if r.IntN(2) == 0 {
-				buf = append(buf[:0], subj...)
-				got = s.MatchBytes(buf)
-			} else {
-				got = s.Match(subj)
-			}
-			if g, w := newCacheMatchSet(got), newCacheMatchSet(ref.Match(subj)); !reflect.DeepEqual(g, w) {
-				t.Fatalf("op %d: Match(%q) = %v, want %v", op, subj, g, w)
-			}
-			// NumInterest is not compared: on a miss it stops at the first
-			// matching level, so stock counts already depend on cache state.
-			if g, w := s.HasInterest(subj), ref.HasInterest(subj); g != w {
-				t.Fatalf("op %d: HasInterest(%q) = %v, want %v", op, subj, g, w)
-			}
+			match(op, subject(false))
 		}
+	}
+	s.RLock()
+	defer s.RUnlock()
+	if s.cstats.evictions == 0 || s.cstats.wildcardUpdates == 0 {
+		t.Fatalf("cache maintenance not exercised: %d evictions, %d wildcard updates",
+			s.cstats.evictions, s.cstats.wildcardUpdates)
 	}
 }
 
@@ -230,13 +248,17 @@ func testCacheConcurrentStability(t *testing.T) {
 	}
 
 	var done atomic.Bool
-	var wg sync.WaitGroup
+	var wg, started sync.WaitGroup
+	started.Add(readers)
 	for g := range readers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			r := rand.New(rand.NewPCG(uint64(g), 0))
 			for i := 0; !done.Load(); i++ {
+				if i == 1 {
+					started.Done()
+				}
 				// One-time subjects keep the cache sweeping.
 				if i%4 == 0 {
 					s.Match(fmt.Sprintf("uniq.%d.%d", g, i))
@@ -250,6 +272,7 @@ func testCacheConcurrentStability(t *testing.T) {
 		}()
 	}
 
+	started.Wait()
 	r := rand.New(rand.NewPCG(uint64(readers), 0))
 	for range churn {
 		sub := newSub(fmt.Sprintf("ch.x%d.*", r.IntN(100)))
@@ -258,6 +281,68 @@ func testCacheConcurrentStability(t *testing.T) {
 	}
 	done.Store(true)
 	wg.Wait()
+}
+
+// TestCacheConcurrentInvalidation checks that no result goes stale under
+// concurrency. Readers keep the cache populated for a small set of subjects
+// while a writer changes subscriptions that match them. After each change the
+// writer requires every subject to match as on an uncached reference, so a
+// result computed before the change and stored after it is detected.
+func TestCacheConcurrentInvalidation(t *testing.T) {
+	forEachCacheConfig(t, testCacheConcurrentInvalidation)
+}
+
+func testCacheConcurrentInvalidation(t *testing.T) {
+	const readers, changes = 4, 5_000
+	s, ref := NewSublistWithCache(), NewSublistNoCache()
+	subjects := make([]string, 8)
+	for i := range subjects {
+		subjects[i] = "inv.s" + strconv.Itoa(i)
+	}
+	patterns := append([]string{"inv.*", "inv.>", "*.s0", ">"}, subjects...)
+
+	var done atomic.Bool
+	var wg, started sync.WaitGroup
+	started.Add(readers)
+	for g := range readers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !done.Load(); i++ {
+				if i == 1 {
+					started.Done()
+				}
+				s.Match(subjects[(g+i)%len(subjects)])
+			}
+		}()
+	}
+	defer func() {
+		done.Store(true)
+		wg.Wait()
+	}()
+
+	started.Wait()
+	r := rand.New(rand.NewPCG(7260, 2))
+	var live []*subscription
+	for op := range changes {
+		if len(live) > 0 && r.IntN(2) == 0 {
+			i := r.IntN(len(live))
+			s.Remove(live[i])
+			ref.Remove(live[i])
+			live[i] = live[len(live)-1]
+			live = live[:len(live)-1]
+		} else {
+			sub := newSub(patterns[r.IntN(len(patterns))])
+			s.Insert(sub)
+			ref.Insert(sub)
+			live = append(live, sub)
+		}
+		for _, subj := range subjects {
+			if g, w := newCacheMatchSet(s.Match(subj)), newCacheMatchSet(ref.Match(subj)); !reflect.DeepEqual(g, w) {
+				t.Fatalf("change %d: Match(%q) = %v, want %v", op, subj, g, w)
+			}
+		}
+	}
 }
 
 func TestCacheAdmission(t *testing.T) {
@@ -311,7 +396,7 @@ func TestCacheAdmitFilterWindow(t *testing.T) {
 // subjects mixed with a given percentage of one-time subjects, as produced by
 // request-reply inboxes and JetStream acks.
 func BenchmarkCacheAdmission(b *testing.B) {
-	const hot, oneTime = 512, 1 << 18
+	const hot, oneTime = 512, uint64(1 << 18)
 	hotSubjects := make([]string, hot)
 	for i := range hotSubjects {
 		hotSubjects[i] = fmt.Sprintf("svc.a%d.b%d", i%16, i)
@@ -333,15 +418,17 @@ func BenchmarkCacheAdmission(b *testing.B) {
 					s.Insert(newSub(fmt.Sprintf("svc.a%d.*", i)))
 				}
 				s.Insert(newSub("_INBOX.>"))
+				// RunParallel starts GOMAXPROCS goroutines. Each walks its own
+				// slice of the one-time subjects, so none repeats within an
+				// admission window.
+				region := oneTime / uint64(runtime.GOMAXPROCS(0))
 				var goroutines atomic.Uint64
 				b.ResetTimer()
 				b.RunParallel(func(pb *testing.PB) {
-					// Each goroutine walks its own region of the one-time
-					// subjects, so none repeats within an admission window.
 					// Striding n by 37 visits every residue mod 100, giving
 					// exactly pct one-time subjects per 100 matches.
 					var n, h uint64
-					j := goroutines.Add(1) << 14
+					j := (goroutines.Add(1) - 1) * region
 					for pb.Next() {
 						if n++; int(n*37%100) < pct {
 							s.Match(oneTimeSubjects[j%oneTime])

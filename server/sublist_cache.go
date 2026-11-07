@@ -22,7 +22,7 @@ type cacheIndex interface {
 // cacheStats are cumulative cache maintenance counters, sampled by the cache
 // policy at each epoch. Plain fields are written under the sublist write lock.
 type cacheStats struct {
-	stores          uint64        // results stored in the cache
+	stores          uint64        // results stored in the cache, including overwrites
 	evictions       uint64        // entries dropped by reduceCacheCount
 	wildcardUpdates uint64        // wildcard inserts and removes applied to the cache
 	entriesScanned  uint64        // cache size summed over wildcard updates, i.e. the cost of a full scan
