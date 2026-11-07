@@ -75,6 +75,7 @@ type Sublist struct {
 	removes   uint64
 	root      *level
 	cache     map[string]*SublistResult
+	cstats    cacheStats
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
@@ -503,6 +504,8 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 		}
 		return
 	}
+	s.cstats.wildcardUpdates++
+	s.cstats.entriesScanned += uint64(len(s.cache))
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
 			s.cache[key] = r.addSubToResult(sub)
@@ -522,6 +525,8 @@ func (s *Sublist) removeFromCache(subject string) {
 		return
 	}
 	// Wildcard here.
+	s.cstats.wildcardUpdates++
+	s.cstats.entriesScanned += uint64(len(s.cache))
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
 			delete(s.cache, key)
@@ -620,6 +625,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 			subject = copyString(subject)
 		}
 		s.cache[subject] = result
+		s.cstats.stores++
 		n = len(s.cache)
 	}
 	if doLock {
@@ -694,12 +700,14 @@ func (s *Sublist) reduceCacheCount() {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
 	// If we are over the cache limit randomly drop until under the limit.
 	s.Lock()
+	n := len(s.cache)
 	for key := range s.cache {
 		delete(s.cache, key)
 		if len(s.cache) <= slCacheSweep {
 			break
 		}
 	}
+	s.cstats.evictions += uint64(n - len(s.cache))
 	s.Unlock()
 }
 
