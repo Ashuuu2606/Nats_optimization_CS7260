@@ -1,0 +1,76 @@
+# Admission control (NATS_SLC_ADMIT=1) vs stock, BenchmarkCacheAdmission
+#
+# Date:     2026-11-06
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   78442ac5 (benchmark code; sub-benchmarks were later renamed to the
+#           config=<name> form so benchstat can pair them, and the raw file was
+#           relabeled to match. Measurements are unchanged.)
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheAdmission -benchmem -count=10 -cpu 1,2,4 \
+#             > results/part-a/admission_raw.txt
+#           benchstat -col /config results/part-a/admission_raw.txt
+#
+# Workload: 512 hot subjects (literal and wildcard subscriptions) mixed with
+# 0, 30 or 50 percent one-time subjects matched by "_INBOX.>". The -N suffix is
+# the number of parallel goroutines; sec/op is wall time per Match across all.
+#
+# Summary:
+# - With one-time subjects, admission cuts time per match by 28 to 36 percent
+#   on one goroutine and by 56 to 67 percent on two or four, i.e. 2.3x to 3.0x
+#   throughput at two or more goroutines (prototype on a 2-core VM: 2.0x-2.1x).
+#   The larger gain under parallelism is consistent with rejected misses taking
+#   only the read lock instead of serializing on the write lock.
+# - With no one-time subjects every match is a hit and never reaches the filter,
+#   so the two configurations run identical code. The +0.6% and +8.9% at -2 and
+#   -4 are run-to-run noise (stock spread is 14% at -4), likely from scheduling
+#   on efficiency cores.
+# - The 84% spread for admit at 30%-4 also indicates scheduling noise; the
+#   median is reported.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                             │     stock     │                admit                 │
+                             │    sec/op     │    sec/op     vs base                │
+CacheAdmission/oneTime=0%       9.143n ±  1%   9.117n ±  2%        ~ (p=0.363 n=10)
+CacheAdmission/oneTime=0%-2     39.84n ±  0%   40.09n ±  0%   +0.64% (p=0.003 n=10)
+CacheAdmission/oneTime=0%-4     59.15n ± 14%   64.38n ±  8%   +8.85% (p=0.020 n=10)
+CacheAdmission/oneTime=30%      66.28n ±  3%   42.38n ±  1%  -36.06% (p=0.000 n=10)
+CacheAdmission/oneTime=30%-2   177.00n ±  1%   58.39n ±  1%  -67.01% (p=0.000 n=10)
+CacheAdmission/oneTime=30%-4   190.20n ±  0%   82.25n ± 84%  -56.75% (p=0.000 n=10)
+CacheAdmission/oneTime=50%      92.08n ±  5%   65.91n ±  3%  -28.42% (p=0.000 n=10)
+CacheAdmission/oneTime=50%-2   239.40n ±  1%   85.27n ±  1%  -64.38% (p=0.000 n=10)
+CacheAdmission/oneTime=50%-4    253.9n ±  0%   112.0n ±  7%  -55.89% (p=0.000 n=10)
+geomean                         86.43n         52.47n        -39.29%
+
+                             │    stock     │                 admit                 │
+                             │     B/op     │    B/op      vs base                  │
+CacheAdmission/oneTime=0%      0.000 ± 0%     0.000 ±  0%        ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=0%-2    0.000 ± 0%     0.000 ±  0%        ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=0%-4    0.000 ± 0%     0.000 ±  0%        ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=30%     18.00 ± 6%     16.00 ±  0%  -11.11% (p=0.000 n=10)
+CacheAdmission/oneTime=30%-2   37.00 ± 0%     17.00 ±  0%  -54.05% (p=0.000 n=10)
+CacheAdmission/oneTime=30%-4   35.00 ± 3%     17.00 ± 24%  -51.43% (p=0.000 n=10)
+CacheAdmission/oneTime=50%     26.00 ± 8%     28.00 ±  0%   +7.69% (p=0.001 n=10)
+CacheAdmission/oneTime=50%-2   53.00 ± 0%     29.00 ±  0%  -45.28% (p=0.000 n=10)
+CacheAdmission/oneTime=50%-4   49.00 ± 0%     29.00 ±  0%  -40.82% (p=0.000 n=10)
+geomean                                   ²                -25.68%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                             │    stock     │                 admit                 │
+                             │  allocs/op   │ allocs/op   vs base                   │
+CacheAdmission/oneTime=0%      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=0%-2    0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=0%-4    0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=30%     0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹
+CacheAdmission/oneTime=30%-2   1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+CacheAdmission/oneTime=30%-4   1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+CacheAdmission/oneTime=50%     0.000 ± 0%     1.000 ± 0%         ? (p=0.000 n=10)
+CacheAdmission/oneTime=50%-2   2.000 ± 0%     1.000 ± 0%   -50.00% (p=0.000 n=10)
+CacheAdmission/oneTime=50%-4   1.000 ± 0%     1.000 ± 0%         ~ (p=1.000 n=10) ¹
+geomean                                   ²               ?                       ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

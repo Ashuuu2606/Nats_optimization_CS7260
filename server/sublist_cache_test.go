@@ -408,7 +408,7 @@ func BenchmarkCacheAdmission(b *testing.B) {
 
 	for _, c := range cacheConfigs {
 		for _, pct := range []int{0, 30, 50} {
-			b.Run(fmt.Sprintf("%s/oneTime=%d%%", c.name, pct), func(b *testing.B) {
+			b.Run(fmt.Sprintf("config=%s/oneTime=%d%%", c.name, pct), func(b *testing.B) {
 				setCacheConfig(b, c.env)
 				s := NewSublistWithCache()
 				for _, subj := range hotSubjects {
