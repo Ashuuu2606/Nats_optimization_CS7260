@@ -35,6 +35,20 @@ func (s *Sublist) initCacheMechanisms() {
 	if os.Getenv("NATS_SLC_ADMIT") == "1" {
 		s.admit = &admitFilter{seed: maphash.MakeSeed()}
 	}
+	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
+}
+
+// rebuiltCache copies the entries of m into a map with room for slCacheMax
+// entries. Go maps never shrink, so a cache that overflowed well past the
+// limit before its sweep ran keeps that storage, and every full scan pays for
+// it. Sizing for the limit rather than the survivors avoids regrowing the map
+// as the cache refills.
+func rebuiltCache(m map[string]*SublistResult) map[string]*SublistResult {
+	r := make(map[string]*SublistResult, slCacheMax)
+	for k, v := range m {
+		r[k] = v
+	}
+	return r
 }
 
 const (

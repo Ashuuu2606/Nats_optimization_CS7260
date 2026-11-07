@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"hash/maphash"
+	"maps"
 	"math/rand/v2"
 	"reflect"
 	"runtime"
@@ -14,24 +15,58 @@ import (
 	"time"
 )
 
-// cacheSwitches are the environment variables that select cache mechanisms.
-var cacheSwitches = []string{"NATS_SLC_ADMIT"}
+// cacheSwitches are the environment variables that select cache mechanisms,
+// each with its settings. The empty setting is off.
+var cacheSwitches = []struct {
+	env    string
+	values []string
+}{
+	{"NATS_SLC_ADMIT", []string{"", "1"}},
+	{"NATS_SLC_REBUILD", []string{"", "1"}},
+}
 
-// cacheConfigs are the switch settings the cache tests run under.
-var cacheConfigs = []struct {
+type cacheConfig struct {
 	name string
 	env  map[string]string
-}{
-	{"stock", nil},
-	{"admit", map[string]string{"NATS_SLC_ADMIT": "1"}},
 }
+
+// cacheConfigs holds every combination of switch settings. A configuration is
+// named by its enabled switches, e.g. "admit+rebuild", or "stock" if none.
+var cacheConfigs = func() []cacheConfig {
+	configs := []cacheConfig{{env: map[string]string{}}}
+	for _, sw := range cacheSwitches {
+		label := strings.ToLower(strings.TrimPrefix(sw.env, "NATS_SLC_"))
+		var next []cacheConfig
+		for _, c := range configs {
+			for _, v := range sw.values {
+				nc := cacheConfig{name: c.name, env: maps.Clone(c.env)}
+				nc.env[sw.env] = v
+				if v != "" {
+					l := label
+					if v != "1" {
+						l += "=" + v
+					}
+					nc.name = strings.TrimPrefix(nc.name+"+"+l, "+")
+				}
+				next = append(next, nc)
+			}
+		}
+		configs = next
+	}
+	for i := range configs {
+		if configs[i].name == "" {
+			configs[i].name = "stock"
+		}
+	}
+	return configs
+}()
 
 // setCacheConfig sets the switches in env and clears all others, so a test
 // is unaffected by switches set in the calling environment.
 func setCacheConfig(t testing.TB, env map[string]string) {
 	t.Helper()
-	for _, k := range cacheSwitches {
-		t.Setenv(k, env[k])
+	for _, sw := range cacheSwitches {
+		t.Setenv(sw.env, env[sw.env])
 	}
 }
 
@@ -378,6 +413,33 @@ func TestCacheAdmission(t *testing.T) {
 	}
 }
 
+func TestCacheRebuild(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_REBUILD": "1"})
+	s := NewSublistWithCache()
+	s.Insert(newSub("r.*"))
+	for i := range slCacheMax {
+		s.Match("r." + strconv.Itoa(i))
+	}
+	s.RLock()
+	before, old := maps.Clone(s.cache), reflect.ValueOf(s.cache).UnsafePointer()
+	s.RUnlock()
+
+	s.reduceCacheCount()
+	s.RLock()
+	defer s.RUnlock()
+	if reflect.ValueOf(s.cache).UnsafePointer() == old {
+		t.Fatal("cache map not replaced after sweep")
+	}
+	if len(s.cache) != slCacheSweep {
+		t.Fatalf("cache count %d after sweep, want %d", len(s.cache), slCacheSweep)
+	}
+	for k, r := range s.cache {
+		if before[k] != r {
+			t.Fatalf("entry %q changed by rebuild", k)
+		}
+	}
+}
+
 func TestCacheAdmitFilterWindow(t *testing.T) {
 	f := &admitFilter{seed: maphash.MakeSeed()}
 	if f.admit("a") || !f.admit("a") {
@@ -406,7 +468,7 @@ func BenchmarkCacheAdmission(b *testing.B) {
 		oneTimeSubjects[i] = fmt.Sprintf("_INBOX.bench.%d", i)
 	}
 
-	for _, c := range cacheConfigs {
+	for _, c := range []cacheConfig{{"stock", nil}, {"admit", map[string]string{"NATS_SLC_ADMIT": "1"}}} {
 		for _, pct := range []int{0, 30, 50} {
 			b.Run(fmt.Sprintf("config=%s/oneTime=%d%%", c.name, pct), func(b *testing.B) {
 				setCacheConfig(b, c.env)
@@ -441,5 +503,62 @@ func BenchmarkCacheAdmission(b *testing.B) {
 				})
 			})
 		}
+	}
+}
+
+// BenchmarkCacheRebuild measures a wildcard subscribe and unsubscribe, each a
+// full scan of a cache holding slCacheMax entries, after a long run of
+// one-time subjects has repeatedly overflowed and swept the cache.
+func BenchmarkCacheRebuild(b *testing.B) {
+	for _, c := range []cacheConfig{{"stock", nil}, {"rebuild", map[string]string{"NATS_SLC_REBUILD": "1"}}} {
+		b.Run("config="+c.name, func(b *testing.B) {
+			setCacheConfig(b, c.env)
+			s := NewSublistWithCache()
+			s.Insert(newSub("svc.>"))
+			for i := range 4_000_000 {
+				s.Match("svc.once." + strconv.Itoa(i))
+			}
+			// Let the last sweep finish, then fill to the limit without
+			// triggering another.
+			checkFor(b, 5*time.Second, time.Millisecond, func() error {
+				if atomic.LoadInt32(&s.ccSweep) != 0 {
+					return fmt.Errorf("sweep in progress")
+				}
+				return nil
+			})
+			for i := 0; s.CacheCount() < slCacheMax; i++ {
+				s.Match("svc.hot." + strconv.Itoa(i))
+			}
+
+			sub := newSub("none.*")
+			for b.Loop() {
+				s.Insert(sub)
+				s.Remove(sub)
+			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(2*slCacheMax*b.N), "ns/entry")
+		})
+	}
+}
+
+// BenchmarkCacheSweep measures one cycle of refilling the cache from
+// slCacheSweep to slCacheMax+1 entries and sweeping it back. With rebuild the
+// sweep copies the survivors and the refill grows the right-sized map again;
+// in the server that growth happens in Match under the write lock.
+func BenchmarkCacheSweep(b *testing.B) {
+	keys := make([]string, slCacheMax+1)
+	for i := range keys {
+		keys[i] = "svc.once." + strconv.Itoa(i)
+	}
+	for _, c := range []cacheConfig{{"stock", nil}, {"rebuild", map[string]string{"NATS_SLC_REBUILD": "1"}}} {
+		b.Run("config="+c.name, func(b *testing.B) {
+			setCacheConfig(b, c.env)
+			s := NewSublistWithCache()
+			for b.Loop() {
+				for _, k := range keys {
+					s.cache[k] = emptyResult
+				}
+				s.reduceCacheCount()
+			}
+		})
 	}
 }

@@ -77,6 +77,7 @@ type Sublist struct {
 	cache     map[string]*SublistResult
 	cstats    cacheStats
 	admit     *admitFilter
+	rebuild   bool
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
@@ -720,6 +721,9 @@ func (s *Sublist) reduceCacheCount() {
 		}
 	}
 	s.cstats.evictions += uint64(n - len(s.cache))
+	if s.rebuild && s.cache != nil {
+		s.cache = rebuiltCache(s.cache)
+	}
 	s.Unlock()
 }
 
