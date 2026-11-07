@@ -76,6 +76,7 @@ type Sublist struct {
 	root      *level
 	cache     map[string]*SublistResult
 	cstats    cacheStats
+	admit     *admitFilter
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
@@ -121,7 +122,9 @@ func newLevel() *level {
 // NewSublist will create a default sublist with caching enabled per the flag.
 func NewSublist(enableCache bool) *Sublist {
 	if enableCache {
-		return &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		s := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		s.initCacheMechanisms()
+		return s
 	}
 	return &Sublist{root: newLevel()}
 }
@@ -603,12 +606,20 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// FIXME(dlc) - Make shared pool between sublist and client readLoop?
 	result := &SublistResult{}
 
+	// Decide admission before locking, so a miss that will not be stored
+	// only needs the read lock.
+	willCache := cacheEnabled
+	if willCache && s.admit != nil && !s.admit.admit(subject) {
+		willCache = false
+		s.cstats.admitRejects.Add(1)
+	}
+
 	// Get result from the main structure and place into the shared cache.
 	// Hold the read lock to avoid race between match and store.
 	var n int
 
 	if doLock {
-		if cacheEnabled {
+		if willCache {
 			s.Lock()
 		} else {
 			s.RLock()
@@ -620,7 +631,8 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
 		result = emptyResult
 	}
-	if cacheEnabled {
+	// The cache may have been disabled since it was checked above.
+	if willCache && s.cache != nil {
 		if doCopyOnCache {
 			subject = copyString(subject)
 		}
@@ -629,7 +641,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		n = len(s.cache)
 	}
 	if doLock {
-		if cacheEnabled {
+		if willCache {
 			s.Unlock()
 		} else {
 			s.RUnlock()
@@ -637,7 +649,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	}
 
 	// Reduce the cache count if we have exceeded our set maximum.
-	if cacheEnabled && n > slCacheMax && atomic.CompareAndSwapInt32(&s.ccSweep, 0, 1) {
+	if willCache && n > slCacheMax && atomic.CompareAndSwapInt32(&s.ccSweep, 0, 1) {
 		go s.reduceCacheCount()
 	}
 

@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"hash/maphash"
 	"math/rand/v2"
 	"reflect"
 	"strconv"
@@ -11,6 +12,36 @@ import (
 	"testing"
 	"time"
 )
+
+// cacheSwitches are the environment variables that select cache mechanisms.
+var cacheSwitches = []string{"NATS_SLC_ADMIT"}
+
+// cacheConfigs are the switch settings the cache tests run under.
+var cacheConfigs = []struct {
+	name string
+	env  map[string]string
+}{
+	{"stock", nil},
+	{"admit", map[string]string{"NATS_SLC_ADMIT": "1"}},
+}
+
+// setCacheConfig sets the switches in env and clears all others, so a test
+// is unaffected by switches set in the calling environment.
+func setCacheConfig(t testing.TB, env map[string]string) {
+	t.Helper()
+	for _, k := range cacheSwitches {
+		t.Setenv(k, env[k])
+	}
+}
+
+func forEachCacheConfig(t *testing.T, f func(*testing.T)) {
+	for _, c := range cacheConfigs {
+		t.Run(c.name, func(t *testing.T) {
+			setCacheConfig(t, c.env)
+			f(t)
+		})
+	}
+}
 
 // cacheMatchSet is an order-independent form of a SublistResult. Queue
 // subscriptions are keyed by the queue of their group, so a sub placed in the
@@ -38,6 +69,7 @@ func newCacheMatchSet(r *SublistResult) cacheMatchSet {
 }
 
 func TestCacheStats(t *testing.T) {
+	setCacheConfig(t, nil)
 	s := NewSublistWithCache()
 	check := func(stores, evictions, wildcardUpdates, entriesScanned uint64) {
 		t.Helper()
@@ -89,6 +121,10 @@ func TestCacheStats(t *testing.T) {
 // TestCacheDifferential applies the same random operations to a cached sublist
 // and to an uncached reference, and requires every match to agree.
 func TestCacheDifferential(t *testing.T) {
+	forEachCacheConfig(t, testCacheDifferential)
+}
+
+func testCacheDifferential(t *testing.T) {
 	const ops = 200_000
 	r := rand.New(rand.NewPCG(7260, 1))
 	s, ref := NewSublistWithCache(), NewSublistNoCache()
@@ -173,6 +209,10 @@ func TestCacheDifferential(t *testing.T) {
 // goroutines while another goroutine churns wildcard subscriptions in a
 // disjoint namespace. No result may differ from the one computed up front.
 func TestCacheConcurrentStability(t *testing.T) {
+	forEachCacheConfig(t, testCacheConcurrentStability)
+}
+
+func testCacheConcurrentStability(t *testing.T) {
 	const readers, churn = 4, 20_000
 	s := NewSublistWithCache()
 	subjects := make([]string, 64)
@@ -218,4 +258,101 @@ func TestCacheConcurrentStability(t *testing.T) {
 	}
 	done.Store(true)
 	wg.Wait()
+}
+
+func TestCacheAdmission(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_ADMIT": "1"})
+	s := NewSublistWithCache()
+	sub := newSub("foo.*")
+	s.Insert(sub)
+
+	// The first miss is answered but not stored; the second is stored.
+	for i, cached := range []int{0, 1, 1} {
+		if r := s.Match("foo.bar"); len(r.psubs) != 1 || r.psubs[0] != sub {
+			t.Fatalf("match %d: wrong result %+v", i, r)
+		}
+		if n := s.CacheCount(); n != cached {
+			t.Fatalf("match %d: cache count %d, want %d", i, n, cached)
+		}
+	}
+	if n := s.cstats.admitRejects.Load(); n != 1 {
+		t.Fatalf("admitRejects = %d, want 1", n)
+	}
+
+	// One-time subjects stay out of the cache, except for filter false
+	// positives, which average about 0.5% over this many subjects.
+	const unique = 4096
+	for i := range unique {
+		s.Match("inbox." + strconv.Itoa(i))
+	}
+	s.RLock()
+	stored := s.cstats.stores - 1
+	s.RUnlock()
+	if stored > unique/100 {
+		t.Fatalf("%d of %d one-time subjects stored", stored, unique)
+	}
+}
+
+func TestCacheAdmitFilterWindow(t *testing.T) {
+	f := &admitFilter{seed: maphash.MakeSeed()}
+	if f.admit("a") || !f.admit("a") {
+		t.Fatal("subject not admitted on exactly its second miss")
+	}
+	// Distinct subjects fill the window, and the last one clears the filter.
+	for i := 0; f.n.Load() < admitWindow; i++ {
+		f.admit("w." + strconv.Itoa(i))
+	}
+	if f.admit("a") {
+		t.Fatal("filter not cleared after a full window")
+	}
+}
+
+// BenchmarkCacheAdmission measures parallel Match throughput over a hot set of
+// subjects mixed with a given percentage of one-time subjects, as produced by
+// request-reply inboxes and JetStream acks.
+func BenchmarkCacheAdmission(b *testing.B) {
+	const hot, oneTime = 512, 1 << 18
+	hotSubjects := make([]string, hot)
+	for i := range hotSubjects {
+		hotSubjects[i] = fmt.Sprintf("svc.a%d.b%d", i%16, i)
+	}
+	oneTimeSubjects := make([]string, oneTime)
+	for i := range oneTimeSubjects {
+		oneTimeSubjects[i] = fmt.Sprintf("_INBOX.bench.%d", i)
+	}
+
+	for _, c := range cacheConfigs {
+		for _, pct := range []int{0, 30, 50} {
+			b.Run(fmt.Sprintf("%s/oneTime=%d%%", c.name, pct), func(b *testing.B) {
+				setCacheConfig(b, c.env)
+				s := NewSublistWithCache()
+				for _, subj := range hotSubjects {
+					s.Insert(newSub(subj))
+				}
+				for i := range 16 {
+					s.Insert(newSub(fmt.Sprintf("svc.a%d.*", i)))
+				}
+				s.Insert(newSub("_INBOX.>"))
+				var goroutines atomic.Uint64
+				b.ResetTimer()
+				b.RunParallel(func(pb *testing.PB) {
+					// Each goroutine walks its own region of the one-time
+					// subjects, so none repeats within an admission window.
+					// Striding n by 37 visits every residue mod 100, giving
+					// exactly pct one-time subjects per 100 matches.
+					var n, h uint64
+					j := goroutines.Add(1) << 14
+					for pb.Next() {
+						if n++; int(n*37%100) < pct {
+							s.Match(oneTimeSubjects[j%oneTime])
+							j++
+						} else {
+							s.Match(hotSubjects[h%hot])
+							h++
+						}
+					}
+				})
+			})
+		}
+	}
 }
