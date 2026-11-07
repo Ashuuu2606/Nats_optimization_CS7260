@@ -2,9 +2,40 @@ package server
 
 import (
 	"fmt"
+	"math/rand/v2"
+	"reflect"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
+
+// cacheMatchSet is an order-independent form of a SublistResult. Queue
+// subscriptions are keyed by the queue of their group, so a sub placed in the
+// wrong group shows up as a difference.
+type cacheMatchSet struct {
+	psubs map[*subscription]int
+	qsubs map[string]map[*subscription]int
+}
+
+func newCacheMatchSet(r *SublistResult) cacheMatchSet {
+	m := cacheMatchSet{psubs: map[*subscription]int{}, qsubs: map[string]map[*subscription]int{}}
+	for _, sub := range r.psubs {
+		m.psubs[sub]++
+	}
+	for _, group := range r.qsubs {
+		q := string(group[0].queue)
+		if m.qsubs[q] == nil {
+			m.qsubs[q] = map[*subscription]int{}
+		}
+		for _, sub := range group {
+			m.qsubs[q][sub]++
+		}
+	}
+	return m
+}
 
 func TestCacheStats(t *testing.T) {
 	s := NewSublistWithCache()
@@ -53,4 +84,138 @@ func TestCacheStats(t *testing.T) {
 		return nil
 	})
 	check(3+fill, fill-uint64(s.CacheCount()), 2, 6)
+}
+
+// TestCacheDifferential applies the same random operations to a cached sublist
+// and to an uncached reference, and requires every match to agree.
+func TestCacheDifferential(t *testing.T) {
+	const ops = 200_000
+	r := rand.New(rand.NewPCG(7260, 1))
+	s, ref := NewSublistWithCache(), NewSublistNoCache()
+
+	// Four tokens and at most four levels give 340 literal subjects, so
+	// matches hit the cache and wildcards overlap often.
+	subject := func(wildcards bool) string {
+		toks := make([]string, 1+r.IntN(4))
+		for i := range toks {
+			if wildcards && r.IntN(5) == 0 {
+				toks[i] = pwcs
+			} else {
+				toks[i] = "t" + strconv.Itoa(r.IntN(4))
+			}
+		}
+		if wildcards && r.IntN(4) == 0 {
+			toks[len(toks)-1] = fwcs
+		}
+		return strings.Join(toks, tsep)
+	}
+	apply := func(op int, f func(*Sublist) error) {
+		t.Helper()
+		if err, rerr := f(s), f(ref); err != rerr {
+			t.Fatalf("op %d: error %v, reference %v", op, err, rerr)
+		}
+	}
+
+	var live []*subscription
+	var buf []byte
+	for op := range ops {
+		switch k := r.IntN(10); {
+		case k < 2:
+			sub := newSub(subject(r.IntN(2) == 0))
+			if r.IntN(5) == 0 {
+				sub.queue = []byte("q" + strconv.Itoa(r.IntN(2)))
+			}
+			apply(op, func(sl *Sublist) error { return sl.Insert(sub) })
+			live = append(live, sub)
+
+		case k < 4 && len(live) > 0:
+			batch := make([]*subscription, min(1+r.IntN(3), len(live)))
+			for i := range batch {
+				j := r.IntN(len(live))
+				batch[i] = live[j]
+				live[j] = live[len(live)-1]
+				live = live[:len(live)-1]
+			}
+			if len(batch) == 1 && r.IntN(2) == 0 {
+				apply(op, func(sl *Sublist) error { return sl.Remove(batch[0]) })
+			} else {
+				apply(op, func(sl *Sublist) error { return sl.RemoveBatch(batch) })
+			}
+
+		default:
+			subj := subject(false)
+			if r.IntN(50) == 0 {
+				// One-time subject, eventually forcing a sweep.
+				subj = "u." + strconv.Itoa(op)
+			}
+			// MatchBytes with a reused buffer catches cache keys that alias
+			// caller memory.
+			var got *SublistResult
+			if r.IntN(2) == 0 {
+				buf = append(buf[:0], subj...)
+				got = s.MatchBytes(buf)
+			} else {
+				got = s.Match(subj)
+			}
+			if g, w := newCacheMatchSet(got), newCacheMatchSet(ref.Match(subj)); !reflect.DeepEqual(g, w) {
+				t.Fatalf("op %d: Match(%q) = %v, want %v", op, subj, g, w)
+			}
+			// NumInterest is not compared: on a miss it stops at the first
+			// matching level, so stock counts already depend on cache state.
+			if g, w := s.HasInterest(subj), ref.HasInterest(subj); g != w {
+				t.Fatalf("op %d: HasInterest(%q) = %v, want %v", op, subj, g, w)
+			}
+		}
+	}
+}
+
+// TestCacheConcurrentStability matches a fixed set of subjects from several
+// goroutines while another goroutine churns wildcard subscriptions in a
+// disjoint namespace. No result may differ from the one computed up front.
+func TestCacheConcurrentStability(t *testing.T) {
+	const readers, churn = 4, 20_000
+	s := NewSublistWithCache()
+	subjects := make([]string, 64)
+	for i := range subjects {
+		subjects[i] = fmt.Sprintf("st.a%d.b%d", i%8, i)
+		s.Insert(newSub(subjects[i]))
+	}
+	for i := range 8 {
+		s.Insert(newSub(fmt.Sprintf("st.a%d.*", i)))
+	}
+	s.Insert(newQSub("st.>", "q"))
+	want := make(map[string]cacheMatchSet, len(subjects))
+	for _, subj := range subjects {
+		want[subj] = newCacheMatchSet(s.Match(subj))
+	}
+
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for g := range readers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r := rand.New(rand.NewPCG(uint64(g), 0))
+			for i := 0; !done.Load(); i++ {
+				// One-time subjects keep the cache sweeping.
+				if i%4 == 0 {
+					s.Match(fmt.Sprintf("uniq.%d.%d", g, i))
+				}
+				subj := subjects[r.IntN(len(subjects))]
+				if got := newCacheMatchSet(s.Match(subj)); !reflect.DeepEqual(got, want[subj]) {
+					t.Errorf("Match(%q) = %v, want %v", subj, got, want[subj])
+					return
+				}
+			}
+		}()
+	}
+
+	r := rand.New(rand.NewPCG(uint64(readers), 0))
+	for range churn {
+		sub := newSub(fmt.Sprintf("ch.x%d.*", r.IntN(100)))
+		s.Insert(sub)
+		s.Remove(sub)
+	}
+	done.Store(true)
+	wg.Wait()
 }
