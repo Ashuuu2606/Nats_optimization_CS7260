@@ -79,6 +79,7 @@ type Sublist struct {
 	cstats    cacheCounters
 	admit     *admitFilter
 	rebuild   bool
+	cidx      cacheIndex
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
@@ -518,6 +519,12 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 		return
 	}
 	s.cstats.candidatesChecked += uint64(len(s.cache))
+	if s.cidx != nil {
+		s.cidx.match(subject, func(key string) {
+			s.cache[key] = s.cache[key].addSubToResult(sub)
+		})
+		return
+	}
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
 			s.cache[key] = r.addSubToResult(sub)
@@ -533,11 +540,15 @@ func (s *Sublist) removeFromCache(subject string) {
 	}
 	// If literal we can direct match.
 	if subjectIsLiteral(subject) {
-		delete(s.cache, subject)
+		s.dropFromCache(subject)
 		return
 	}
 	// Wildcard here.
 	s.cstats.candidatesChecked += uint64(len(s.cache))
+	if s.cidx != nil {
+		s.cidx.match(subject, s.dropFromCache)
+		return
+	}
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
 			delete(s.cache, key)
@@ -654,8 +665,13 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		before := len(s.cache)
 		s.cache[subject] = result
 		n = len(s.cache)
-		if doLock && n > before {
-			s.cstats.stores++
+		if n > before {
+			if s.cidx != nil {
+				s.cidx.insert(subject)
+			}
+			if doLock {
+				s.cstats.stores++
+			}
 		}
 	}
 	if doLock {
@@ -739,7 +755,7 @@ func (s *Sublist) reduceCacheCount(ver uint64) {
 	}
 	n := len(s.cache)
 	for key := range s.cache {
-		delete(s.cache, key)
+		s.dropFromCache(key)
 		if len(s.cache) <= slCacheSweep {
 			break
 		}
@@ -1014,6 +1030,7 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 	atomic.AddUint64(&s.genid, 1)
 	if wasEnabled {
 		s.cache = make(map[string]*SublistResult)
+		s.resetCacheIndex()
 	}
 	return err
 }

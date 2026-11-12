@@ -14,17 +14,31 @@ var (
 	errMatchCacheMode   = errors.New("sublist: unknown cache mode")
 )
 
-// cacheIndex indexes the literal subjects held in Sublist.cache so that a
-// wildcard insert or remove can find the affected entries without scanning
-// the whole cache. Implementations are accessed under the sublist write lock.
-//
-//nolint:unused // Agreed interface; implemented by the cache indexes.
+// cacheIndex holds the subjects in Sublist.cache so that a wildcard insert or
+// remove can find the affected entries without iterating the map.
+// Implementations are accessed under the sublist write lock.
 type cacheIndex interface {
 	insert(subject string)
 	remove(subject string)
-	// match calls fn for every indexed subject that pattern matches.
+	// match calls fn for every indexed subject that pattern matches. fn may
+	// remove the subject it is called with.
 	match(pattern string, fn func(subject string))
 	size() int
+	reset()
+}
+
+// dropFromCache deletes a cached subject. Assumes write lock is held.
+func (s *Sublist) dropFromCache(subject string) {
+	delete(s.cache, subject)
+	if s.cidx != nil {
+		s.cidx.remove(subject)
+	}
+}
+
+func (s *Sublist) resetCacheIndex() {
+	if s.cidx != nil {
+		s.cidx.reset()
+	}
 }
 
 // cacheCounters back matchCacheCounters and are written under the sublist
@@ -86,6 +100,7 @@ func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
 	default:
 		return errMatchCacheMode
 	}
+	s.resetCacheIndex()
 	s.modeVersion++
 	return nil
 }
@@ -97,6 +112,54 @@ func (s *Sublist) initCacheMechanisms() {
 		s.admit = &admitFilter{seed: maphash.MakeSeed()}
 	}
 	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
+	if os.Getenv("NATS_SLC_INDEX") == "dense" {
+		s.cidx = &denseIndex{pos: make(map[string]int)}
+	}
+}
+
+// denseIndex keeps the cached subjects in a slice, so a wildcard change scans
+// the slice instead of iterating the map. pos maps each subject to its slot
+// for swap-delete.
+type denseIndex struct {
+	keys []string
+	pos  map[string]int
+}
+
+func (d *denseIndex) insert(subject string) {
+	d.pos[subject] = len(d.keys)
+	d.keys = append(d.keys, subject)
+}
+
+func (d *denseIndex) remove(subject string) {
+	i, ok := d.pos[subject]
+	if !ok {
+		return
+	}
+	last := len(d.keys) - 1
+	d.keys[i] = d.keys[last]
+	d.pos[d.keys[i]] = i
+	d.keys[last] = ""
+	d.keys = d.keys[:last]
+	delete(d.pos, subject)
+}
+
+// match walks the slice from the end, so fn removing the current subject only
+// moves an already visited one into its slot.
+func (d *denseIndex) match(pattern string, fn func(string)) {
+	for i := len(d.keys) - 1; i >= 0; i-- {
+		if matchLiteral(d.keys[i], pattern) {
+			fn(d.keys[i])
+		}
+	}
+}
+
+func (d *denseIndex) size() int { return len(d.keys) }
+
+// reset reuses the slice but not the map, which would keep its peak size.
+func (d *denseIndex) reset() {
+	clear(d.keys)
+	d.keys = d.keys[:0]
+	d.pos = make(map[string]int)
 }
 
 // rebuiltCache copies the entries of m into a map with room for slCacheMax

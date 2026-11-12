@@ -23,6 +23,7 @@ var cacheSwitches = []struct {
 }{
 	{"NATS_SLC_ADMIT", []string{"", "1"}},
 	{"NATS_SLC_REBUILD", []string{"", "1"}},
+	{"NATS_SLC_INDEX", []string{"", "dense"}},
 }
 
 type cacheConfig struct {
@@ -253,8 +254,34 @@ func testCacheDifferential(t *testing.T) {
 		}
 	}
 
+	// The index must hold exactly the cached subjects. The size is checked
+	// after every operation and the contents every 100.
+	checkIndex := func(op int, full bool) {
+		t.Helper()
+		s.RLock()
+		defer s.RUnlock()
+		if s.cidx == nil {
+			return
+		}
+		if s.cidx.size() != len(s.cache) {
+			t.Fatalf("op %d: index holds %d subjects, cache %d", op, s.cidx.size(), len(s.cache))
+		}
+		if d, ok := s.cidx.(*denseIndex); ok && full {
+			if len(d.pos) != len(d.keys) {
+				t.Fatalf("op %d: dense index has %d positions for %d slots", op, len(d.pos), len(d.keys))
+			}
+			for i, k := range d.keys {
+				if _, cached := s.cache[k]; !cached || d.pos[k] != i {
+					t.Fatalf("op %d: dense index inconsistent at slot %d (%q)", op, i, k)
+				}
+			}
+		}
+	}
+	defer func() { checkIndex(ops, true) }()
+
 	var live []*subscription
 	for op := range ops {
+		checkIndex(op, op%100 == 0)
 		// Inserts outpace removes until about 100 subscriptions are live.
 		switch k := r.IntN(10); {
 		case k < 3 && len(live) < 100:
@@ -745,6 +772,45 @@ func BenchmarkCacheSweep(b *testing.B) {
 					s.cache[k] = emptyResult
 				}
 				s.reduceCacheCount(0)
+			}
+		})
+	}
+}
+
+// BenchmarkCacheIndex measures what a cache index saves on wildcard changes
+// and what it costs on misses. update subscribes and unsubscribes a wildcard
+// that matches nothing on a full cache; miss matches one-time subjects, each
+// stored and later swept.
+func BenchmarkCacheIndex(b *testing.B) {
+	configs := []cacheConfig{{"stock", nil}, {"dense", map[string]string{"NATS_SLC_INDEX": "dense"}}}
+	for _, c := range configs {
+		b.Run("op=update/config="+c.name, func(b *testing.B) {
+			setCacheConfig(b, c.env)
+			s := NewSublistWithCache()
+			s.Insert(newSub("svc.>"))
+			for i := range slCacheMax {
+				s.Match("svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i))
+			}
+			sub := newSub("none.*")
+			for b.Loop() {
+				s.Insert(sub)
+				s.Remove(sub)
+			}
+		})
+	}
+	subjects := make([]string, 1<<16)
+	for i := range subjects {
+		subjects[i] = "svc.once." + strconv.Itoa(i)
+	}
+	for _, c := range configs {
+		b.Run("op=miss/config="+c.name, func(b *testing.B) {
+			setCacheConfig(b, c.env)
+			s := NewSublistWithCache()
+			s.Insert(newSub("svc.>"))
+			i := 0
+			for b.Loop() {
+				s.Match(subjects[i%len(subjects)])
+				i++
 			}
 		})
 	}
