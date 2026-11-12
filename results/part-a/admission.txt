@@ -3,7 +3,7 @@
 # Date:     2026-11-06
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   78442ac5 (benchmark code; sub-benchmarks were later renamed to the
+# Commit:   78081823 (benchmark code; sub-benchmarks were later renamed to the
 #           config=<name> form so benchstat can pair them, and the raw file was
 #           relabeled to match. Measurements are unchanged.)
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \

@@ -1,9 +1,17 @@
 package server
 
 import (
+	"errors"
 	"hash/maphash"
 	"os"
 	"sync/atomic"
+)
+
+var _ matchCachePolicyTarget = (*Sublist)(nil)
+
+var (
+	errMatchCacheOptOut = errors.New("sublist: cache disabled by configuration")
+	errMatchCacheMode   = errors.New("sublist: unknown cache mode")
 )
 
 // cacheIndex indexes the literal subjects held in Sublist.cache so that a
@@ -19,14 +27,67 @@ type cacheIndex interface {
 	size() int
 }
 
-// cacheStats are cumulative cache maintenance counters, sampled by the cache
-// policy at each epoch. Plain fields are written under the sublist write lock.
-type cacheStats struct {
-	stores          uint64        // results stored in the cache, including overwrites
-	evictions       uint64        // entries dropped by reduceCacheCount
-	wildcardUpdates uint64        // wildcard inserts and removes applied to the cache
-	entriesScanned  uint64        // cache size summed over wildcard updates, i.e. the cost of a full scan
-	admitRejects    atomic.Uint64 // misses not admitted to the cache
+// cacheCounters back matchCacheCounters and are written under the sublist
+// write lock. Lookups and Hits are derived from the matches and matchHits
+// counters, which also count matchNoLock calls. Those always run under the
+// write lock, so subtracting them under the read lock is exact and the match
+// path needs no further atomic increments.
+type cacheCounters struct {
+	stores            uint64 // new keys stored by lookups
+	evictions         uint64 // entries dropped by reduceCacheCount
+	wildcardUpdates   uint64 // wildcard subscriptions inserted or removed
+	candidatesChecked uint64 // cached entries examined by wildcard maintenance
+	lockedMatches     uint64 // matchNoLock calls
+	lockedHits        uint64 // matchNoLock calls answered from the cache
+}
+
+func (s *Sublist) cacheMode() matchCacheMode {
+	if s.cache != nil {
+		return matchCacheOnScan
+	}
+	return matchCacheOff
+}
+
+func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
+	s.RLock()
+	defer s.RUnlock()
+	c := &s.cstats
+	return matchCacheSnapshot{
+		Mode:        s.cacheMode(),
+		ModeVersion: s.modeVersion,
+		Entries:     len(s.cache),
+		Counters: matchCacheCounters{
+			Lookups:           atomic.LoadUint64(&s.matches) - c.lockedMatches,
+			Hits:              atomic.LoadUint64(&s.matchHits) - c.lockedHits,
+			Stores:            c.stores,
+			WildcardUpdates:   c.wildcardUpdates,
+			CandidatesChecked: c.candidatesChecked,
+			Evictions:         c.evictions,
+		},
+	}
+}
+
+// applyMatchCacheMode switches the cache mode. Switching off drops the cache
+// and switching on starts an empty one. Subscriptions are unchanged, so genid
+// is not advanced; a lookup or sweep that spans the switch is discarded by its
+// mode version check.
+func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
+	s.Lock()
+	defer s.Unlock()
+	switch {
+	case next == s.cacheMode():
+		return nil
+	case !s.adaptive:
+		return errMatchCacheOptOut
+	case next == matchCacheOff:
+		s.cache = nil
+	case next == matchCacheOnScan:
+		s.cache = make(map[string]*SublistResult)
+	default:
+		return errMatchCacheMode
+	}
+	s.modeVersion++
+	return nil
 }
 
 // initCacheMechanisms enables the experimental cache mechanisms selected by
@@ -62,9 +123,10 @@ const (
 // approximate and lock-free: a false positive only admits a subject early,
 // and concurrent updates at worst lose a bit or clear a window early.
 type admitFilter struct {
-	seed maphash.Seed
-	n    atomic.Uint32
-	bits [admitBits / 64]atomic.Uint64
+	seed    maphash.Seed
+	n       atomic.Uint32
+	rejects atomic.Uint64 // misses not admitted
+	bits    [admitBits / 64]atomic.Uint64
 }
 
 // admit reports whether subject has missed before in the current window,
@@ -77,6 +139,7 @@ func (f *admitFilter) admit(subject string) bool {
 	if wi.Load()&bi != 0 && wj.Load()&bj != 0 {
 		return true
 	}
+	f.rejects.Add(1)
 	wi.Or(bi)
 	wj.Or(bj)
 	if f.n.Add(1)%admitWindow == 0 {

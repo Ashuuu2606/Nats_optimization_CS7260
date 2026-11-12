@@ -79,6 +79,23 @@ func forEachCacheConfig(t *testing.T, f func(*testing.T)) {
 	}
 }
 
+// switchModes starts a goroutine that switches the cache of s off and on every
+// interval until done is set. It calls started.Done once it is running.
+func switchModes(t *testing.T, s *Sublist, interval time.Duration, done *atomic.Bool, wg, started *sync.WaitGroup) {
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		started.Done()
+		for i := 0; !done.Load(); i++ {
+			if err := s.applyMatchCacheMode(matchCacheMode(i % 2)); err != nil {
+				t.Error(err)
+				return
+			}
+			time.Sleep(interval)
+		}
+	}()
+}
+
 // cacheMatchSet is an order-independent form of a SublistResult. Queue
 // subscriptions are keyed by the queue of their group, so a sub placed in the
 // wrong group shows up as a difference.
@@ -104,40 +121,41 @@ func newCacheMatchSet(r *SublistResult) cacheMatchSet {
 	return m
 }
 
-func TestCacheStats(t *testing.T) {
+func TestCacheCounters(t *testing.T) {
 	setCacheConfig(t, nil)
 	s := NewSublistWithCache()
-	check := func(stores, evictions, wildcardUpdates, entriesScanned uint64) {
+	var want matchCacheCounters
+	check := func() {
 		t.Helper()
-		s.RLock()
-		got := [4]uint64{s.cstats.stores, s.cstats.evictions, s.cstats.wildcardUpdates, s.cstats.entriesScanned}
-		s.RUnlock()
-		if want := [4]uint64{stores, evictions, wildcardUpdates, entriesScanned}; got != want {
-			t.Fatalf("stores, evictions, wildcardUpdates, entriesScanned = %v, want %v", got, want)
-		}
-		// Without admission control every miss is stored.
-		if n := s.cstats.admitRejects.Load(); n != 0 {
-			t.Fatalf("admitRejects = %d, want 0", n)
+		if got := s.snapshotMatchCache().Counters; got != want {
+			t.Fatalf("counters = %+v, want %+v", got, want)
 		}
 	}
 
 	for _, subj := range []string{"foo.bar", "foo.baz", "bar.baz", "foo.bar"} {
 		s.Match(subj)
 	}
-	check(3, 0, 0, 0)
+	want.Lookups, want.Hits, want.Stores = 4, 1, 3
+	check()
+
+	// Interest checks are not lookups, even when answered from the cache.
+	s.HasInterest("foo.bar")
+	s.NumInterest("foo.baz")
+	check()
 
 	// A wildcard insert and remove each scan the full cache. The remove also
 	// invalidates foo.bar and foo.baz, which is not an eviction.
 	wc := newSub("foo.*")
 	s.Insert(wc)
 	s.Remove(wc)
-	check(3, 0, 2, 6)
+	want.WildcardUpdates, want.CandidatesChecked = 2, 6
+	check()
 
 	// Literal changes go straight to their own entry.
 	lit := newSub("bar.baz")
 	s.Insert(lit)
 	s.Remove(lit)
-	check(3, 0, 2, 6)
+	check()
 
 	// The literal remove emptied the cache, so this overflows it by one entry
 	// and every entry the sweep drops is one of these.
@@ -151,7 +169,33 @@ func TestCacheStats(t *testing.T) {
 		}
 		return nil
 	})
-	check(3+fill, fill-uint64(s.CacheCount()), 2, 6)
+	want.Lookups += fill
+	want.Stores += fill
+	want.Evictions = fill - uint64(s.CacheCount())
+	check()
+
+	// Wildcard changes are counted with the cache off; nothing is scanned.
+	if err := s.applyMatchCacheMode(matchCacheOff); err != nil {
+		t.Fatal(err)
+	}
+	s.Match("foo.bar")
+	s.Insert(wc)
+	s.Remove(wc)
+	want.Lookups++
+	want.WildcardUpdates += 2
+	check()
+
+	// Lookups made internally under the lock, here by interest notification,
+	// are not counted.
+	if err := s.applyMatchCacheMode(matchCacheOnScan); err != nil {
+		t.Fatal(err)
+	}
+	ch := make(chan bool, 2)
+	for range 2 {
+		s.RegisterNotification("foo.qux", ch)
+		s.ClearNotification("foo.qux", ch)
+	}
+	check()
 }
 
 // TestCacheDifferential applies the same random operations to a cached sublist
@@ -235,6 +279,16 @@ func testCacheDifferential(t *testing.T) {
 				apply(op, func(sl *Sublist) error { return sl.RemoveBatch(batch) })
 			}
 
+		case r.IntN(2000) == 0:
+			// Switch the cache off or back on; results must not change.
+			mode := matchCacheMode(r.IntN(2))
+			if err := s.applyMatchCacheMode(mode); err != nil {
+				t.Fatalf("op %d: %v", op, err)
+			}
+			if snap := s.snapshotMatchCache(); snap.Mode != mode || (mode == matchCacheOff && snap.Entries != 0) {
+				t.Fatalf("op %d: snapshot %+v after switching to mode %d", op, snap, mode)
+			}
+
 		case r.IntN(4000) == 0:
 			// Batch removes clear the cache too often for it to fill, so
 			// occasionally match a burst of fresh subjects twice each. This
@@ -250,11 +304,9 @@ func testCacheDifferential(t *testing.T) {
 			match(op, subject(false))
 		}
 	}
-	s.RLock()
-	defer s.RUnlock()
-	if s.cstats.evictions == 0 || s.cstats.wildcardUpdates == 0 {
-		t.Fatalf("cache maintenance not exercised: %d evictions, %d wildcard updates",
-			s.cstats.evictions, s.cstats.wildcardUpdates)
+	snap := s.snapshotMatchCache()
+	if c := snap.Counters; c.Evictions == 0 || c.CandidatesChecked == 0 || snap.ModeVersion == 0 {
+		t.Fatalf("cache maintenance not exercised: %+v", snap)
 	}
 }
 
@@ -320,9 +372,10 @@ func testCacheConcurrentStability(t *testing.T) {
 
 // TestCacheConcurrentInvalidation checks that no result goes stale under
 // concurrency. Readers keep the cache populated for a small set of subjects
-// while a writer changes subscriptions that match them. After each change the
-// writer requires every subject to match as on an uncached reference, so a
-// result computed before the change and stored after it is detected.
+// and another goroutine switches the cache off and on, while a writer changes
+// subscriptions that match them. After each change the writer requires every
+// subject to match as on an uncached reference, so a result computed before
+// the change and stored after it is detected.
 func TestCacheConcurrentInvalidation(t *testing.T) {
 	forEachCacheConfig(t, testCacheConcurrentInvalidation)
 }
@@ -338,7 +391,7 @@ func testCacheConcurrentInvalidation(t *testing.T) {
 
 	var done atomic.Bool
 	var wg, started sync.WaitGroup
-	started.Add(readers)
+	started.Add(readers + 1)
 	for g := range readers {
 		wg.Add(1)
 		go func() {
@@ -351,6 +404,7 @@ func testCacheConcurrentInvalidation(t *testing.T) {
 			}
 		}()
 	}
+	switchModes(t, s, 50*time.Microsecond, &done, &wg, &started)
 	defer func() {
 		done.Store(true)
 		wg.Wait()
@@ -380,6 +434,142 @@ func testCacheConcurrentInvalidation(t *testing.T) {
 	}
 }
 
+func TestCacheModeSwitch(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	sub := newSub("foo.*")
+	s.Insert(sub)
+	s.Match("foo.bar")
+
+	steps := []struct {
+		mode    matchCacheMode
+		version uint64
+		entries int
+	}{
+		{matchCacheOnScan, 0, 1}, // already on: no change
+		{matchCacheOff, 1, 0},    // the cache is dropped
+		{matchCacheOff, 1, 0},
+		{matchCacheOnScan, 2, 0}, // a new, empty cache
+	}
+	for i, st := range steps {
+		if err := s.applyMatchCacheMode(st.mode); err != nil {
+			t.Fatalf("step %d: %v", i, err)
+		}
+		snap := s.snapshotMatchCache()
+		if snap.Mode != st.mode || snap.ModeVersion != st.version || snap.Entries != st.entries {
+			t.Fatalf("step %d: snapshot %+v, want mode %d, version %d, %d entries", i, snap, st.mode, st.version, st.entries)
+		}
+		if r := s.Match("foo.bar"); len(r.psubs) != 1 || r.psubs[0] != sub {
+			t.Fatalf("step %d: wrong result %+v", i, r)
+		}
+	}
+
+	// A rejected request leaves the state intact.
+	before := s.snapshotMatchCache()
+	if err := s.applyMatchCacheMode(matchCacheOnScan + 1); err != errMatchCacheMode {
+		t.Fatalf("unknown mode: error %v, want %v", err, errMatchCacheMode)
+	}
+	if after := s.snapshotMatchCache(); after != before {
+		t.Fatalf("snapshot %+v after rejected switch, want %+v", after, before)
+	}
+
+	// A sublist created without a cache cannot be switched on.
+	nc := NewSublistNoCache()
+	if err := nc.applyMatchCacheMode(matchCacheOnScan); err != errMatchCacheOptOut {
+		t.Fatalf("opt-out sublist: error %v, want %v", err, errMatchCacheOptOut)
+	}
+	if err := nc.applyMatchCacheMode(matchCacheOff); err != nil {
+		t.Fatalf("opt-out sublist, switch to current mode: %v", err)
+	}
+	if snap := nc.snapshotMatchCache(); snap.Mode != matchCacheOff || snap.ModeVersion != 0 {
+		t.Fatalf("opt-out sublist: snapshot %+v", snap)
+	}
+}
+
+// TestCachePendingSweep checks that a sweep scheduled before a mode switch
+// does not act on the cache that replaced the one it was scheduled for.
+func TestCachePendingSweep(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	ver := s.snapshotMatchCache().ModeVersion
+	s.applyMatchCacheMode(matchCacheOff)
+	s.applyMatchCacheMode(matchCacheOnScan)
+	for i := range slCacheSweep + 1 {
+		s.Match("p." + strconv.Itoa(i))
+	}
+	s.reduceCacheCount(ver)
+	if snap := s.snapshotMatchCache(); snap.Entries != slCacheSweep+1 || snap.Counters.Evictions != 0 {
+		t.Fatalf("stale sweep changed the cache: %+v", snap)
+	}
+
+	// While the stale sweep is pending, the new cache cannot schedule its own,
+	// so the stale one must sweep it if it has grown past the limit.
+	atomic.StoreInt32(&s.ccSweep, 1)
+	for i := range slCacheMax {
+		s.Match("q." + strconv.Itoa(i))
+	}
+	if n := s.CacheCount(); n <= slCacheMax {
+		t.Fatalf("cache count %d, want over %d", n, slCacheMax)
+	}
+	s.reduceCacheCount(ver)
+	if n := s.CacheCount(); n != slCacheSweep {
+		t.Fatalf("cache count %d after stale sweep of an overfull cache, want %d", n, slCacheSweep)
+	}
+}
+
+// TestCacheConcurrentSwitches switches the cache off and on while lookups
+// that overflow and sweep it, interest checks and subscription changes run
+// concurrently. Every match must stay correct, and since counters are
+// cumulative, none may decrease between snapshots taken meanwhile.
+func TestCacheConcurrentSwitches(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	sub := newSub("mono.*")
+	s.Insert(sub)
+	var done atomic.Bool
+	var wg, started sync.WaitGroup
+	started.Add(3)
+	switchModes(t, s, 20*time.Millisecond, &done, &wg, &started)
+	for g := range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			started.Done()
+			for i := 0; !done.Load(); i++ {
+				subj := "mono." + strconv.Itoa(i%2048)
+				if r := s.Match(subj); len(r.psubs) != 1 || r.psubs[0] != sub || !s.HasInterest(subj) {
+					t.Errorf("Match(%q) = %+v", subj, r)
+					return
+				}
+				if g == 0 && i%64 == 0 {
+					wc := newSub("mono.x.>")
+					s.Insert(wc)
+					s.Remove(wc)
+				}
+			}
+		}()
+	}
+	defer func() {
+		done.Store(true)
+		wg.Wait()
+	}()
+
+	started.Wait()
+	var prev matchCacheCounters
+	for range 100_000 {
+		c := s.snapshotMatchCache().Counters
+		if c.Lookups < prev.Lookups || c.Hits < prev.Hits || c.Stores < prev.Stores ||
+			c.WildcardUpdates < prev.WildcardUpdates || c.CandidatesChecked < prev.CandidatesChecked ||
+			c.Evictions < prev.Evictions || c.Hits > c.Lookups {
+			t.Fatalf("counters went from %+v to %+v", prev, c)
+		}
+		prev = c
+	}
+	if snap := s.snapshotMatchCache(); prev.Hits == 0 || prev.Evictions == 0 || snap.ModeVersion < 2 {
+		t.Fatalf("workload did not exercise hits, sweeps and switches: %+v", snap)
+	}
+}
+
 func TestCacheAdmission(t *testing.T) {
 	setCacheConfig(t, map[string]string{"NATS_SLC_ADMIT": "1"})
 	s := NewSublistWithCache()
@@ -395,7 +585,7 @@ func TestCacheAdmission(t *testing.T) {
 			t.Fatalf("match %d: cache count %d, want %d", i, n, cached)
 		}
 	}
-	if n := s.cstats.admitRejects.Load(); n != 1 {
+	if n := s.admit.rejects.Load(); n != 1 {
 		t.Fatalf("admitRejects = %d, want 1", n)
 	}
 
@@ -405,10 +595,7 @@ func TestCacheAdmission(t *testing.T) {
 	for i := range unique {
 		s.Match("inbox." + strconv.Itoa(i))
 	}
-	s.RLock()
-	stored := s.cstats.stores - 1
-	s.RUnlock()
-	if stored > unique/100 {
+	if stored := s.snapshotMatchCache().Counters.Stores - 1; stored > unique/100 {
 		t.Fatalf("%d of %d one-time subjects stored", stored, unique)
 	}
 }
@@ -424,7 +611,7 @@ func TestCacheRebuild(t *testing.T) {
 	before, old := maps.Clone(s.cache), reflect.ValueOf(s.cache).UnsafePointer()
 	s.RUnlock()
 
-	s.reduceCacheCount()
+	s.reduceCacheCount(0)
 	s.RLock()
 	defer s.RUnlock()
 	if reflect.ValueOf(s.cache).UnsafePointer() == old {
@@ -557,7 +744,7 @@ func BenchmarkCacheSweep(b *testing.B) {
 				for _, k := range keys {
 					s.cache[k] = emptyResult
 				}
-				s.reduceCacheCount()
+				s.reduceCacheCount(0)
 			}
 		})
 	}

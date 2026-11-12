@@ -3,7 +3,7 @@
 # Date:     2026-11-06
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   18fef744
+# Commit:   e65136ec
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
 #             -bench 'BenchmarkCache(Rebuild|Sweep)' -benchmem -count=10 \
 #             > results/part-a/rebuild_raw.txt

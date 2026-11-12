@@ -70,17 +70,23 @@ type Sublist struct {
 	sync.RWMutex
 	genid     uint64
 	matches   uint64
-	cacheHits uint64
+	matchHits uint64 // Match and MatchBytes calls answered from the cache
+	cacheHits uint64 // HasInterest and NumInterest calls answered from the cache
 	inserts   uint64
 	removes   uint64
 	root      *level
 	cache     map[string]*SublistResult
-	cstats    cacheStats
+	cstats    cacheCounters
 	admit     *admitFilter
 	rebuild   bool
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
+
+	// modeVersion advances on every cache mode change. adaptive is false for
+	// sublists created without a cache, which opt out of mode changes.
+	modeVersion uint64
+	adaptive    bool
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -123,7 +129,7 @@ func newLevel() *level {
 // NewSublist will create a default sublist with caching enabled per the flag.
 func NewSublist(enableCache bool) *Sublist {
 	if enableCache {
-		s := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		s := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult), adaptive: true}
 		s.initCacheMechanisms()
 		return s
 	}
@@ -455,6 +461,9 @@ func (s *Sublist) Insert(sub *subscription) error {
 
 	s.count++
 	s.inserts++
+	if haswc {
+		s.cstats.wildcardUpdates++
+	}
 
 	s.addToCache(subject, sub)
 	atomic.AddUint64(&s.genid, 1)
@@ -508,8 +517,7 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 		}
 		return
 	}
-	s.cstats.wildcardUpdates++
-	s.cstats.entriesScanned += uint64(len(s.cache))
+	s.cstats.candidatesChecked += uint64(len(s.cache))
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
 			s.cache[key] = r.addSubToResult(sub)
@@ -529,8 +537,7 @@ func (s *Sublist) removeFromCache(subject string) {
 		return
 	}
 	// Wildcard here.
-	s.cstats.wildcardUpdates++
-	s.cstats.entriesScanned += uint64(len(s.cache))
+	s.cstats.candidatesChecked += uint64(len(s.cache))
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
 			delete(s.cache, key)
@@ -572,6 +579,9 @@ func (s *Sublist) matchNoLock(subject string) *SublistResult {
 
 func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *SublistResult {
 	atomic.AddUint64(&s.matches, 1)
+	if !doLock {
+		s.cstats.lockedMatches++
+	}
 
 	// Check cache first.
 	if doLock {
@@ -579,11 +589,15 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	}
 	cacheEnabled := s.cache != nil
 	r, ok := s.cache[subject]
+	ver := s.modeVersion
 	if doLock {
 		s.RUnlock()
 	}
 	if ok {
-		atomic.AddUint64(&s.cacheHits, 1)
+		atomic.AddUint64(&s.matchHits, 1)
+		if !doLock {
+			s.cstats.lockedHits++
+		}
 		return r
 	}
 
@@ -612,7 +626,6 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	willCache := cacheEnabled
 	if willCache && s.admit != nil && !s.admit.admit(subject) {
 		willCache = false
-		s.cstats.admitRejects.Add(1)
 	}
 
 	// Get result from the main structure and place into the shared cache.
@@ -632,14 +645,18 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
 		result = emptyResult
 	}
-	// The cache may have been disabled since it was checked above.
-	if willCache && s.cache != nil {
+	// Store only into the cache instance checked above. A mode change since
+	// then has replaced or removed it.
+	if willCache && s.modeVersion == ver {
 		if doCopyOnCache {
 			subject = copyString(subject)
 		}
+		before := len(s.cache)
 		s.cache[subject] = result
-		s.cstats.stores++
 		n = len(s.cache)
+		if doLock && n > before {
+			s.cstats.stores++
+		}
 	}
 	if doLock {
 		if willCache {
@@ -651,7 +668,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 
 	// Reduce the cache count if we have exceeded our set maximum.
 	if willCache && n > slCacheMax && atomic.CompareAndSwapInt32(&s.ccSweep, 0, 1) {
-		go s.reduceCacheCount()
+		go s.reduceCacheCount(ver)
 	}
 
 	return result
@@ -707,12 +724,19 @@ func (s *Sublist) hasInterest(subject string, doLock bool, np, nq *int) bool {
 	return matchLevelForAny(s.root, tokens, np, nq)
 }
 
-// Remove entries in the cache until we are under the maximum.
+// Remove entries in the cache until we are under the maximum. A sweep
+// scheduled at mode version ver does not apply to a cache that has replaced
+// that one, unless the new cache is over the limit as well: its own sweep
+// could not be scheduled while this one was pending.
 // TODO(dlc) this could be smarter now that its not inline.
-func (s *Sublist) reduceCacheCount() {
+func (s *Sublist) reduceCacheCount(ver uint64) {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
 	// If we are over the cache limit randomly drop until under the limit.
 	s.Lock()
+	if s.modeVersion != ver && len(s.cache) <= slCacheMax {
+		s.Unlock()
+		return
+	}
 	n := len(s.cache)
 	for key := range s.cache {
 		delete(s.cache, key)
@@ -721,7 +745,7 @@ func (s *Sublist) reduceCacheCount() {
 		}
 	}
 	s.cstats.evictions += uint64(n - len(s.cache))
-	if s.rebuild && s.cache != nil {
+	if s.rebuild {
 		s.cache = rebuiltCache(s.cache)
 	}
 	s.Unlock()
@@ -934,6 +958,9 @@ func (s *Sublist) remove(sub *subscription, shouldLock bool, doCacheUpdates bool
 
 	s.count--
 	s.removes++
+	if haswc {
+		s.cstats.wildcardUpdates++
+	}
 
 	for i := len(levels) - 1; i >= 0; i-- {
 		l, n, t := levels[i].l, levels[i].n, levels[i].t
@@ -1128,7 +1155,7 @@ func (s *Sublist) Stats() *SublistStats {
 
 	st.NumCache = uint32(cc)
 	st.NumMatches = atomic.LoadUint64(&s.matches)
-	st.cacheHits = atomic.LoadUint64(&s.cacheHits)
+	st.cacheHits = atomic.LoadUint64(&s.matchHits) + atomic.LoadUint64(&s.cacheHits)
 	if st.NumMatches > 0 {
 		st.CacheHitRate = float64(st.cacheHits) / float64(st.NumMatches)
 	}
