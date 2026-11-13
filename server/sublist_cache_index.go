@@ -43,7 +43,7 @@ func (d *denseIndex) match(pattern string) []string {
 func (d *denseIndex) size() int { return len(d.keys) }
 
 // reset keeps the storage of keys and pos. pos is never iterated, so unlike
-// the cache map its peak size costs memory but not time.
+// the cache map its peak size adds no cost to scans.
 func (d *denseIndex) reset() {
 	clear(d.keys)
 	d.keys = d.keys[:0]
@@ -118,10 +118,10 @@ func (p *partIndex) reset() {
 	clear(p.hits)
 }
 
-// trieIndex stores the cached subjects in a token trie, so a wildcard visits
-// only the subjects that share its literal tokens. The last token of each
-// subject is a leaf holding the subject rather than a node, which saves an
-// allocation per insert.
+// trieIndex stores the cached subjects in a token trie, so a wildcard follows
+// its literal tokens and fans out only at its wildcards. The last token of
+// each subject is a leaf holding the subject rather than a node, which saves
+// an allocation per insert.
 type trieIndex struct {
 	root *trieNode
 	n    int
@@ -195,7 +195,7 @@ func (t *trieIndex) match(pattern string) []string {
 func (t *trieIndex) walk(n *trieNode, pattern string) {
 	tok, rest, more := strings.Cut(pattern, tsep)
 	switch {
-	case tok == fwcs:
+	case tok == fwcs: // only valid as the last token; Insert rejects others
 		t.all(n)
 	case tok == pwcs && more:
 		for _, k := range n.kids {

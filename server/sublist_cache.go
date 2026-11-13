@@ -18,7 +18,7 @@ var (
 // remove can find the affected entries without iterating the map.
 // Implementations are accessed under the sublist write lock.
 type cacheIndex interface {
-	insert(subject string)
+	insert(subject string) // subject is not already indexed
 	remove(subject string)
 	// match returns the indexed subjects that pattern matches, in a slice
 	// that is valid until the next call to match.

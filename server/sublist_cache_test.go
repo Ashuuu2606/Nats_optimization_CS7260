@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"reflect"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -274,6 +275,22 @@ func testCacheDifferential(t *testing.T) {
 		for k := range s.cache {
 			if hits := s.cidx.match(k); len(hits) != 1 || hits[0] != k {
 				t.Fatalf("op %d: index lookup of cached subject %q returned %q", op, k, hits)
+			}
+		}
+		// Wildcard lookups must return what a scan of the cache would.
+		for range 4 {
+			pattern := subject(true)
+			var want []string
+			for k := range s.cache {
+				if matchLiteral(k, pattern) {
+					want = append(want, k)
+				}
+			}
+			got := slices.Clone(s.cidx.match(pattern))
+			slices.Sort(got)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Fatalf("op %d: index match of %q returned %q, want %q", op, pattern, got, want)
 			}
 		}
 		if d, ok := s.cidx.(*denseIndex); ok {
@@ -793,8 +810,9 @@ func BenchmarkCacheSweep(b *testing.B) {
 // first token, as with $JS.ACK or _INBOX; with keys=spread first tokens vary.
 // match=none matches no entry; match=some and match=lead match 24 of the
 // 1,024, which are invalidated and stored again, lead with a leading *.
-// miss stores fresh subjects until the cache overflows and then sweeps it,
-// reporting the cost per stored miss including the sweep.
+// miss stores fresh subjects, sharing a first token or spread over 4,096,
+// until the cache overflows and then sweeps it, reporting the cost per stored
+// miss including the sweep.
 func BenchmarkCacheIndex(b *testing.B) {
 	var configs []cacheConfig
 	for _, v := range []string{"", "dense", "part", "trie"} {
@@ -804,9 +822,11 @@ func BenchmarkCacheIndex(b *testing.B) {
 		}
 		configs = append(configs, cacheConfig{name, map[string]string{"NATS_SLC_INDEX": v}})
 	}
-	fresh := make([]string, 1<<16)
-	for i := range fresh {
-		fresh[i] = "svc.once." + strconv.Itoa(i)
+	fresh := map[string][]string{}
+	for i := range 1 << 16 {
+		n := strconv.Itoa(i)
+		fresh["shared"] = append(fresh["shared"], "svc.once."+n)
+		fresh["spread"] = append(fresh["spread"], "d"+strconv.Itoa(i%4096)+".once."+n)
 	}
 	hot := map[string][]string{}
 	for i := range slCacheMax - slCacheSweep {
@@ -840,7 +860,7 @@ func BenchmarkCacheIndex(b *testing.B) {
 			b.Run("op=update/keys="+tc.keys+"/match="+tc.match+"/config="+c.name, func(b *testing.B) {
 				s := newCache(b, c.env)
 				for i := range 4 * slCacheMax {
-					s.Match(fresh[i])
+					s.Match(fresh["shared"][i])
 					if i%slCacheMax == slCacheMax-1 {
 						sweep(s)
 					}
@@ -862,19 +882,22 @@ func BenchmarkCacheIndex(b *testing.B) {
 			})
 		}
 	}
-	for _, c := range configs {
-		b.Run("op=miss/config="+c.name, func(b *testing.B) {
-			s := newCache(b, c.env)
-			const batch = slCacheMax + 1 - slCacheSweep
-			i := 0
-			for b.Loop() {
-				for range batch {
-					s.Match(fresh[i%len(fresh)])
-					i++
+	for _, keys := range []string{"shared", "spread"} {
+		for _, c := range configs {
+			b.Run("op=miss/keys="+keys+"/config="+c.name, func(b *testing.B) {
+				s := newCache(b, c.env)
+				const batch = slCacheMax + 1 - slCacheSweep
+				subjects := fresh[keys]
+				i := 0
+				for b.Loop() {
+					for range batch {
+						s.Match(subjects[i%len(subjects)])
+						i++
+					}
+					sweep(s)
 				}
-				sweep(s)
-			}
-			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(batch*b.N), "ns/miss")
-		})
+				b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(batch*b.N), "ns/miss")
+			})
+		}
 	}
 }
