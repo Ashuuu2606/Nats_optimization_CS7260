@@ -361,6 +361,112 @@ func testCacheDifferential(t *testing.T) {
 	}
 }
 
+// TestCacheIndexMatch drives each index directly with random inserts, removes
+// and resets over a few tokens, so subjects are often prefixes of each other,
+// and requires every match to equal a scan of the subjects it holds.
+func TestCacheIndexMatch(t *testing.T) {
+	tokens := []string{"a", "b", "ab"}
+	subject := func(r *rand.Rand, wildcards bool) string {
+		toks := make([]string, 1+r.IntN(4))
+		for i := range toks {
+			if wildcards && r.IntN(3) == 0 {
+				toks[i] = pwcs
+			} else {
+				toks[i] = tokens[r.IntN(len(tokens))]
+			}
+		}
+		if wildcards && r.IntN(3) == 0 {
+			toks[len(toks)-1] = fwcs
+		}
+		return strings.Join(toks, tsep)
+	}
+	indexes := map[string]func() cacheIndex{
+		"dense": func() cacheIndex { return newDenseIndex() },
+		"part":  func() cacheIndex { return &partIndex{parts: make(map[string]*denseIndex)} },
+		"trie":  func() cacheIndex { return &trieIndex{root: &trieNode{}} },
+	}
+	for name, newIndex := range indexes {
+		t.Run(name, func(t *testing.T) {
+			r := rand.New(rand.NewPCG(7260, 3))
+			idx, held := newIndex(), map[string]bool{}
+			for op := range 50_000 {
+				switch subj := subject(r, false); r.IntN(10) {
+				case 0, 1, 2:
+					if !held[subj] {
+						idx.insert(subj)
+						held[subj] = true
+					}
+				case 3, 4:
+					idx.remove(subj)
+					delete(held, subj)
+				case 5:
+					if r.IntN(50) == 0 {
+						idx.reset()
+						clear(held)
+					}
+				default:
+					pattern := subject(r, true)
+					var want []string
+					for k := range held {
+						if matchLiteral(k, pattern) {
+							want = append(want, k)
+						}
+					}
+					got := slices.Clone(idx.match(pattern))
+					slices.Sort(got)
+					slices.Sort(want)
+					if !slices.Equal(got, want) {
+						t.Fatalf("op %d: match(%q) = %q, want %q", op, pattern, got, want)
+					}
+				}
+				if idx.size() != len(held) {
+					t.Fatalf("op %d: size %d, want %d", op, idx.size(), len(held))
+				}
+				if n := indexedSubjects(t, idx); n != len(held) {
+					t.Fatalf("op %d: index stores %d subjects, want %d", op, n, len(held))
+				}
+			}
+		})
+	}
+}
+
+// indexedSubjects counts the subjects an index actually stores, failing on
+// empty partitions or trie nodes and on tokens that are both node and tail.
+func indexedSubjects(t *testing.T, idx cacheIndex) int {
+	t.Helper()
+	switch idx := idx.(type) {
+	case *partIndex:
+		n := 0
+		for tok, d := range idx.parts {
+			if d.size() == 0 {
+				t.Fatalf("empty partition %q", tok)
+			}
+			n += d.size()
+		}
+		return n
+	case *trieIndex:
+		var count func(n *trieNode, root bool) int
+		count = func(n *trieNode, root bool) int {
+			c := len(n.tails)
+			if n.key != "" {
+				c++
+			}
+			if !root && c == 0 && len(n.kids) == 0 {
+				t.Fatal("empty trie node not pruned")
+			}
+			for tok, k := range n.kids {
+				if _, ok := n.tails[tok]; ok {
+					t.Fatalf("token %q is both a node and a tail", tok)
+				}
+				c += count(k, false)
+			}
+			return c
+		}
+		return count(idx.root, true)
+	}
+	return idx.size()
+}
+
 // TestCacheConcurrentStability matches a fixed set of subjects from several
 // goroutines while another goroutine churns wildcard subscriptions in a
 // disjoint namespace. No result may differ from the one computed up front.
