@@ -23,7 +23,7 @@
 #   change with 24 matches, against 19.6 us for dense and 30.4 us for stock.
 #   It handles a leading * as well as a literal first token, so a fallback to
 #   a flat scan for such patterns brought no gain and was not added.
-# - The trie costs 83 to 107 ns more per stored miss than stock; dense costs
+# - The trie costs 82 to 107 ns more per stored miss than stock; dense costs
 #   20 ns. Expanding the trie lazily cut its cost for misses with varied first
 #   tokens from about 410 to 232 ns.
 # - Partitioning by first token is dominated: no better than dense when first

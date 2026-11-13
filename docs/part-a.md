@@ -1,0 +1,85 @@
+# Part A: cache mechanisms
+
+Part A changes how the account sublist maintains its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server. The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
+
+All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. They are microbenchmarks of the sublist alone; end-to-end numbers come from the Part C harness.
+
+## Mechanisms
+
+| Switch | Mechanism | Main cost |
+| --- | --- | --- |
+| `NATS_SLC_ADMIT=1` | Admission control | 8 KiB filter per cached sublist |
+| `NATS_SLC_REBUILD=1` | Map rebuild after each sweep | Copy and allocation on every sweep |
+| `NATS_SLC_INDEX=dense` | Cached subjects kept in a slice | 20 ns per stored miss |
+| `NATS_SLC_INDEX=trie` | Cached subjects kept in a lazily expanded token trie | 82 to 107 ns per stored miss |
+| `NATS_SLC_INDEX=part` | Cached subjects partitioned by first token | 83 to 202 ns per stored miss |
+| `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | Scans the cache per wildcard unless indexed |
+| `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
+
+### Admission control
+
+A subject is stored in the cache only on its second miss within a window of 8,192 first misses, tracked by a 64 Kbit lock-free filter (a TinyLFU doorkeeper). The admission decision is made before locking, so a rejected miss is matched under the read lock and not stored.
+
+With 30 to 50% one-time subjects, as from reply inboxes and JetStream acks, admission cuts time per match by 28 to 36% on one goroutine and by 56 to 67% on two or four, i.e. 2.3x to 3.0x throughput. With no one-time subjects every match is a hit and the filter is never consulted. ([admission.txt](../results/part-a/admission.txt))
+
+With admission on, three upstream tests fail on cache statistics, not on match results, because they expect the first match to fill the cache: `TestSublistAddCacheHitRate`, `TestSublistHasInterest`, `TestSublistNumInterest`.
+
+### Map rebuild after sweep
+
+Go maps never release storage, so a cache that overflowed far past its limit before a sweep ran keeps that storage, and every full scan of it pays. With rebuild on, a sweep copies the survivors into a map sized for the cache limit.
+
+After long one-time churn, a wildcard subscribe and unsubscribe on a full cache drops from 21.1 to 14.7 us, but every refill and sweep cycle costs 6.9 us and 53 KiB more. Rebuild pays off above roughly one wildcard change pair per sweep. ([rebuild.txt](../results/part-a/rebuild.txt))
+
+### Cache indexes
+
+Every wildcard subscribe or unsubscribe updates or invalidates the cached results it matches. Stock finds them by iterating the whole cache under the write lock. An index finds them directly, at a cost on every stored miss. After a sweep the index is rebuilt from the survivors, which was cheaper than removing each evicted subject.
+
+- **dense** keeps the subjects in a slice with a position map. It is the constant-factor baseline.
+- **trie** keeps them in a token trie that a wildcard follows literal token by literal token, fanning out at `*` and collecting a subtree at `>`. It expands lazily: a subject stays a single entry at the token where its path diverges from all others until a second subject continues with that token.
+- **part** partitions them by first token into dense indexes.
+
+| Wildcard change on a full cache | stock | dense | part | trie |
+| --- | --- | --- | --- | --- |
+| Matches no entry | 13.9 us | 4.85 us | 0.28 us | 0.28 us |
+| 24 matches, shared first token | 30.4 us | 19.6 us | 20.2 us | 9.0 us |
+| 24 matches, leading `*` | 27.1 us | 17.2 us | 17.6 us | 9.0 us |
+| 24 matches, varied first tokens | 21.1 us | 12.5 us | 8.6 us | 9.1 us |
+| Cost per stored miss, shared / varied first tokens | 148 / 150 ns | 168 / 170 ns | 231 / 352 ns | 255 / 232 ns |
+
+The trie is the only index that helps when cached subjects share a first token, which is common (`$JS.ACK`, `_INBOX`), and it handles a leading `*` as well as a literal first token, so no fallback to a flat scan was needed. Partitioning is dominated in every measured case. Lazy expansion cut the trie's cost on misses with varied first tokens from about 410 to 232 ns. Dense beats stock above roughly one wildcard change pair per 540 stored misses, and the trie beats dense above roughly one per 120. ([index.txt](../results/part-a/index.txt))
+
+### Selective invalidation
+
+Stock `RemoveBatch`, called when a client disconnects, drops the whole cache. With `NATS_SLC_SELRB=1`, a batch of at most 16 subscriptions is removed through the regular remove path, invalidating only the entries it affects. Without an index a wildcard in the batch would scan the whole cache, so such a batch still drops it; since nearly every client has an inbox wildcard, the mechanism is effective together with an index.
+
+With the trie, a disconnect followed by 16 or 256 lookups costs 1.7 vs 4.0 us (2.3x) and 3.8 vs 41.2 us (10.9x) against stock. Scanning without an index ranged from 2.1x slower to 3.6x faster than stock depending on how much of the cache is reused before the next disconnect. ([disconnect.txt](../results/part-a/disconnect.txt))
+
+### Sweep target
+
+Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%, so the remaining gap comes from random eviction and bounds what a better replacement policy could gain. ([sweep.txt](../results/part-a/sweep.txt))
+
+## Policy interface
+
+`Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches between `Off` and `OnScan`. A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
+
+The measurements above suggest what a policy can choose: no index, dense or trie from the ratio of wildcard changes to stored misses; rebuild from wildcard changes per sweep; selective invalidation when an index is on. Admission lowers the number of stored misses and so the cost of any index.
+
+## Findings in stock nats-server
+
+- `NumInterest` returns different counts for the same subject depending on whether it is cached: on a miss it stops at the first matching level of the trie. Admission makes misses more frequent, so it shows more often.
+- Inserting a weighted remote queue subscription into a subject that is already cached adds it once, while an uncached match adds it once per unit of weight (verified: 1 against 3 for weight 3).
+
+## Testing
+
+`server/sublist_cache_test.go` runs every test under all 32 combinations of switches:
+
+- **Differential:** 200,000 random operations, checking every match against an uncached sublist and the index against the cache.
+- **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.
+- **Concurrency:** stale results under concurrent subscription changes, mode switches during sweeps, and counters that must never decrease.
+
+Each mechanism was also checked by injecting bugs, every one of which the tests caught.
+
+```sh
+go test ./server/ -race -run 'TestSublist|TestCache' -count=1
+GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX -bench 'BenchmarkCache' -benchmem -count=10
+```
