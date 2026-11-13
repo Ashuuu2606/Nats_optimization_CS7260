@@ -1,58 +1,78 @@
-# Dense cache index (NATS_SLC_INDEX=dense) vs stock, BenchmarkCacheIndex
+# Cache indexes (NATS_SLC_INDEX=dense|part|trie) vs stock, BenchmarkCacheIndex
 #
 # Date:     2026-11-13
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   5149b391
+# Commit:   b2f1ed81
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
 #             -bench BenchmarkCacheIndex -benchmem -count=10 \
 #             > results/part-a/index_raw.txt
 #           benchstat -col /config results/part-a/index_raw.txt
 #
 # Sweeps run synchronously in all cases. update subscribes and unsubscribes a
-# wildcard on a full cache (1,024 entries) that has been swept four times;
-# match=none matches no entry, match=some matches 24, which are invalidated and
-# stored again. miss stores 769 fresh subjects and sweeps; sec/miss includes
-# the sweep and, for dense, rebuilding the index from the survivors.
+# wildcard on a full cache (1,024 entries) that has been swept four times.
+# keys=shared: all cached subjects share a first token; keys=spread: first
+# tokens vary. match=none matches no entry; match=some and match=lead match 24,
+# which are invalidated and stored again (lead uses a leading *). miss stores
+# 769 fresh subjects, sharing a first token or spread over 4,096, and sweeps;
+# sec/miss includes the sweep and rebuilding the index from the survivors.
 #
 # Summary:
-# - A wildcard change that matches nothing costs 13.8 us in stock and 4.8 us
-#   with the dense index (2.8x). With 24 matches it is 28.8 vs 19.7 us; there
-#   the 24 misses that refill the invalidated entries dominate.
-# - The index adds 20 ns (+13%) to every stored miss, sweep included. An
-#   earlier version that removed each evicted key from the index added 81 ns.
-# - So the index saves about 9 us per wildcard subscribe and unsubscribe and
-#   costs 20 ns per stored miss: it pays off above roughly one wildcard pair
-#   per 450 stored misses. Admission control lowers the number of stores and
-#   so the cost side. This is a candidate input for the Part B policy.
+# - The trie is the only index that helps when cached subjects share a first
+#   token, the common case for $JS.ACK and _INBOX subjects: 9.0 us per wildcard
+#   change with 24 matches, against 19.6 us for dense and 30.4 us for stock.
+#   It handles a leading * as well as a literal first token, so a fallback to
+#   a flat scan for such patterns brought no gain and was not added.
+# - The trie costs 83 to 107 ns more per stored miss than stock; dense costs
+#   20 ns. Expanding the trie lazily cut its cost for misses with varied first
+#   tokens from about 410 to 232 ns.
+# - Partitioning by first token is dominated: no better than dense when first
+#   tokens are shared, no better than the trie when they vary, and the most
+#   expensive on misses with varied first tokens (352 ns).
+# - Break-even, from the shared rows: dense beats stock above about one
+#   wildcard change pair per 540 stored misses, and the trie beats dense above
+#   about one per 120. Below both, no index is best. This is the choice for
+#   the Part B policy; admission control lowers the store count and so moves
+#   it toward an index.
 
 goos: darwin
 goarch: arm64
 pkg: github.com/nats-io/nats-server/v2/server
 cpu: Apple M4
-                                   │     stock     │                dense                │
-                                   │    sec/op     │   sec/op     vs base                │
-CacheIndex/op=update/match=none-10   13.788µ ± 14%   4.847µ ± 0%  -64.85% (p=0.000 n=10)
-CacheIndex/op=update/match=some-10    28.78µ ±  3%   19.67µ ± 2%  -31.65% (p=0.000 n=10)
-CacheIndex/op=miss-10                 117.6µ ±  0%   133.2µ ± 0%  +13.26% (p=0.000 n=10)
-geomean                               36.00µ         23.33µ       -35.20%
+                                               │     stock      │                dense                 │                 part                  │                trie                 │
+                                               │     sec/op     │    sec/op     vs base                │    sec/op     vs base                 │   sec/op     vs base                │
+CacheIndex/op=update/keys=shared/match=none-10   13912.0n ± 11%   4850.5n ± 1%  -65.13% (p=0.000 n=10)    276.7n ± 0%   -98.01% (p=0.000 n=10)   280.2n ± 0%  -97.99% (p=0.000 n=10)
+CacheIndex/op=update/keys=shared/match=some-10    30.392µ ±  5%   19.632µ ± 2%  -35.40% (p=0.000 n=10)   20.160µ ± 2%   -33.67% (p=0.000 n=10)   8.987µ ± 4%  -70.43% (p=0.000 n=10)
+CacheIndex/op=update/keys=shared/match=lead-10    27.061µ ±  5%   17.182µ ± 1%  -36.51% (p=0.000 n=10)   17.622µ ± 2%   -34.88% (p=0.000 n=10)   9.000µ ± 1%  -66.74% (p=0.000 n=10)
+CacheIndex/op=update/keys=spread/match=some-10    21.071µ ±  4%   12.542µ ± 4%  -40.48% (p=0.000 n=10)    8.627µ ± 6%   -59.06% (p=0.000 n=10)   9.077µ ± 5%  -56.92% (p=0.000 n=10)
+CacheIndex/op=miss/keys=shared-10                  113.9µ ±  1%    129.5µ ± 0%  +13.61% (p=0.000 n=10)    177.6µ ± 0%   +55.88% (p=0.000 n=10)   196.2µ ± 0%  +72.18% (p=0.000 n=10)
+CacheIndex/op=miss/keys=spread-10                  115.2µ ±  0%    130.7µ ± 0%  +13.53% (p=0.000 n=10)    270.5µ ± 0%  +134.90% (p=0.000 n=10)   178.1µ ± 0%  +54.62% (p=0.000 n=10)
+geomean                                            38.31µ          26.51µ       -30.80%                   18.55µ        -51.59%                  13.89µ       -63.74%
 
-                                   │    stock     │                 dense                 │
-                                   │     B/op     │     B/op      vs base                 │
-CacheIndex/op=update/match=none-10     496.0 ± 0%     496.0 ± 0%       ~ (p=1.000 n=10) ¹
-CacheIndex/op=update/match=some-10   3.484Ki ± 0%   3.484Ki ± 0%       ~ (p=1.000 n=10) ¹
-CacheIndex/op=miss-10                42.08Ki ± 0%   42.10Ki ± 0%  +0.05% (p=0.000 n=10)
-geomean                              4.141Ki        4.142Ki       +0.02%
+                                               │    stock     │                 dense                 │                   part                    │                   trie                   │
+                                               │     B/op     │     B/op      vs base                 │     B/op       vs base                    │     B/op       vs base                   │
+CacheIndex/op=update/keys=shared/match=none-10     496.0 ± 0%     496.0 ± 0%       ~ (p=1.000 n=10) ¹      496.0 ± 0%          ~ (p=1.000 n=10) ¹      496.0 ± 0%         ~ (p=1.000 n=10) ¹
+CacheIndex/op=update/keys=shared/match=some-10   3.852Ki ± 0%   3.852Ki ± 0%       ~ (p=1.000 n=10) ¹    3.852Ki ± 0%          ~ (p=1.000 n=10) ¹    5.969Ki ± 0%   +54.97% (p=0.000 n=10)
+CacheIndex/op=update/keys=shared/match=lead-10   3.852Ki ± 0%   3.852Ki ± 0%       ~ (p=1.000 n=10) ¹    3.852Ki ± 0%          ~ (p=1.000 n=10) ¹    5.969Ki ± 0%   +54.97% (p=0.000 n=10)
+CacheIndex/op=update/keys=spread/match=some-10   3.852Ki ± 0%   3.852Ki ± 0%       ~ (p=1.000 n=10) ¹    7.484Ki ± 0%    +94.32% (p=0.000 n=10)      6.578Ki ± 0%   +70.79% (p=0.000 n=10)
+CacheIndex/op=miss/keys=shared-10                42.08Ki ± 0%   42.09Ki ± 0%  +0.05% (p=0.000 n=10)     207.21Ki ± 0%   +392.48% (p=0.000 n=10)     199.90Ki ± 0%  +375.11% (p=0.000 n=10)
+CacheIndex/op=miss/keys=spread-10                42.08Ki ± 0%   42.10Ki ± 0%  +0.05% (p=0.000 n=10)     484.79Ki ± 0%  +1052.21% (p=0.000 n=10)     198.93Ki ± 0%  +372.80% (p=0.000 n=10)
+geomean                                          6.049Ki        6.050Ki       +0.02%                     13.25Ki        +118.98%                     12.86Ki       +112.52%
 ¹ all samples are equal
 
-                                   │    stock    │                dense                 │
-                                   │  allocs/op  │  allocs/op   vs base                 │
-CacheIndex/op=update/match=none-10    11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=10) ¹
-CacheIndex/op=update/match=some-10    131.0 ± 0%    131.0 ± 0%       ~ (p=1.000 n=10) ¹
-CacheIndex/op=miss-10                1.538k ± 0%   1.538k ± 0%       ~ (p=1.000 n=10) ¹
-geomean                               130.4         130.4       +0.00%
+                                               │    stock    │                dense                 │                  part                  │                 trie                 │
+                                               │  allocs/op  │  allocs/op   vs base                 │  allocs/op   vs base                   │  allocs/op   vs base                 │
+CacheIndex/op=update/keys=shared/match=none-10    11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=10) ¹    11.00 ± 0%         ~ (p=1.000 n=10) ¹    11.00 ± 0%       ~ (p=1.000 n=10) ¹
+CacheIndex/op=update/keys=shared/match=some-10    136.0 ± 0%    136.0 ± 0%       ~ (p=1.000 n=10) ¹    136.0 ± 0%         ~ (p=1.000 n=10) ¹    144.0 ± 0%  +5.88% (p=0.000 n=10)
+CacheIndex/op=update/keys=shared/match=lead-10    136.0 ± 0%    136.0 ± 0%       ~ (p=1.000 n=10) ¹    136.0 ± 0%         ~ (p=1.000 n=10) ¹    144.0 ± 0%  +5.88% (p=0.000 n=10)
+CacheIndex/op=update/keys=spread/match=some-10    136.0 ± 0%    136.0 ± 0%       ~ (p=1.000 n=10) ¹    156.0 ± 0%   +14.71% (p=0.000 n=10)      149.0 ± 0%  +9.56% (p=0.000 n=10)
+CacheIndex/op=miss/keys=shared-10                1.538k ± 0%   1.538k ± 0%       ~ (p=1.000 n=10) ¹   1.575k ± 0%    +2.41% (p=0.000 n=10)     1.571k ± 0%  +2.15% (p=0.000 n=10)
+CacheIndex/op=miss/keys=spread-10                1.538k ± 0%   1.538k ± 0%       ~ (p=1.000 n=10) ¹   5.659k ± 0%  +267.95% (p=0.000 n=10)     1.562k ± 0%  +1.59% (p=0.000 n=10)
+geomean                                           200.7         200.7       +0.00%                     256.2        +27.63%                     209.0       +4.13%
 ¹ all samples are equal
 
-                      │    stock    │                dense                │
-                      │  sec/miss   │  sec/miss    vs base                │
-CacheIndex/op=miss-10   152.9n ± 0%   173.2n ± 0%  +13.24% (p=0.000 n=10)
+                                  │    stock    │                dense                │                 part                 │                trie                 │
+                                  │  sec/miss   │  sec/miss    vs base                │  sec/miss    vs base                 │  sec/miss    vs base                │
+CacheIndex/op=miss/keys=shared-10   148.2n ± 1%   168.4n ± 0%  +13.60% (p=0.000 n=10)   231.0n ± 0%   +55.87% (p=0.000 n=10)   255.1n ± 0%  +72.17% (p=0.000 n=10)
+CacheIndex/op=miss/keys=spread-10   149.8n ± 0%   170.0n ± 0%  +13.52% (p=0.000 n=10)   351.8n ± 0%  +134.89% (p=0.000 n=10)   231.5n ± 0%  +54.62% (p=0.000 n=10)
+geomean                             149.0n        169.2n       +13.56%                  285.1n        +91.34%                  243.1n       +63.16%
