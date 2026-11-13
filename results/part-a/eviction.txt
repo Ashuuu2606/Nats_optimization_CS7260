@@ -1,0 +1,49 @@
+# Frequency-based eviction (NATS_SLC_EVICT=lfu) vs random eviction
+#
+# Date:     2026-11-13
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   ddbe2ff4
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheEviction -benchtime=4000000x -count=10 \
+#             > results/part-a/eviction_raw.txt
+#           benchstat -col /evict results/part-a/eviction_raw.txt
+#
+# One goroutine matches 4,000,000 subjects drawn from a Zipf distribution
+# (s=1.1) over 4,096 subjects; the shifting workload moves popularity to other
+# subjects every 65,536 lookups. Both policies run with the lock-free mirror
+# (NATS_SLC_LOCKFREE=1), so they differ only in what a sweep evicts. Sweeps
+# leave 256 (stock) or 768 entries.
+#
+# Summary:
+# - Evicting the least hit entries first raises the hit rate by 2.9 to 3.5
+#   points over random eviction: 78.3% to 81.8% at sweep 256 and 80.3% to
+#   83.3% at sweep 768, and by similar margins when popularity shifts.
+#   With fewer misses, the average lookup is also 3 to 12% faster.
+# - An ideal cache of 1,024 entries would hit 89.6% on the static workload
+#   (sweep.txt); most of the remaining gap comes from sweeping 25 to 75% of
+#   the cache at once rather than from the choice of victims.
+# - During development, two variants were measured and rejected: one bit per
+#   entry instead of a count (80.9% at sweep 256 but 79.5% at sweep 768,
+#   below random), and counts that are never halved (a review run measured
+#   73% against random's 80% on the shifting workload).
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                                             │   random    │                 lfu                 │
+                                             │   sec/op    │   sec/op     vs base                │
+CacheEviction/workload=static/sweep=256-10     68.34n ± 0%   60.26n ± 0%  -11.84% (p=0.000 n=10)
+CacheEviction/workload=static/sweep=768-10     82.33n ± 2%   77.83n ± 1%   -5.48% (p=0.000 n=10)
+CacheEviction/workload=shifting/sweep=256-10   67.76n ± 0%   61.85n ± 0%   -8.71% (p=0.000 n=10)
+CacheEviction/workload=shifting/sweep=768-10   81.84n ± 1%   79.17n ± 1%   -3.26% (p=0.000 n=10)
+geomean                                        74.74n        69.23n        -7.38%
+
+                                             │   random    │                lfu                 │
+                                             │  hit-rate   │  hit-rate    vs base               │
+CacheEviction/workload=static/sweep=256-10     783.4m ± 0%   818.3m ± 0%  +4.45% (p=0.000 n=10)
+CacheEviction/workload=static/sweep=768-10     802.9m ± 0%   833.0m ± 0%  +3.76% (p=0.000 n=10)
+CacheEviction/workload=shifting/sweep=256-10   781.0m ± 0%   813.7m ± 0%  +4.19% (p=0.000 n=10)
+CacheEviction/workload=shifting/sweep=768-10   800.4m ± 0%   829.5m ± 0%  +3.64% (p=0.000 n=10)
+geomean                                        791.8m        823.6m       +4.01%
