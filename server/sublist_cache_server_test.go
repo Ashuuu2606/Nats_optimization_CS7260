@@ -83,8 +83,8 @@ func TestCacheServerSubscriptionChanges(t *testing.T) {
 }
 
 // BenchmarkCacheServerChurn publishes through a running server from four
-// connections across 512 subjects, received by one connection subscribed to
-// all of them or by eight each subscribed to a share. Another connection
+// connections across 512 subjects, received by no one, by one connection
+// subscribed to all of them, or by eight each subscribed to a share. Another connection
 // subscribes and unsubscribes a literal subject at a fixed rate of pairs per
 // second; each subscribe and unsubscribe advances the account's generation,
 // which discards every publisher's private result cache. The timer stops when
@@ -96,7 +96,7 @@ func BenchmarkCacheServerChurn(b *testing.B) {
 	}
 	payload := make([]byte, 16)
 	configs := []cacheConfig{{"stock", nil}, {"lockfree", map[string]string{"NATS_SLC_LOCKFREE": "1"}}}
-	for _, subscribers := range []int{1, 8} {
+	for _, subscribers := range []int{0, 1, 8} {
 		for _, churn := range []int{0, 1000, 10000} {
 			for _, c := range configs {
 				name := "subscribers=" + strconv.Itoa(subscribers) + "/churn=" + strconv.Itoa(churn) + "/config=" + c.name
