@@ -18,9 +18,10 @@
 #   80.8% but makes each lookup 13% slower, because sweeps become frequent.
 #   512 gains one point of hit rate at no measurable cost.
 # - A cache that always held the 1,024 most popular subjects would hit 89.6%
-#   (computed from the distribution). The gap of about 9 points comes from
-#   random eviction, not from the sweep target, which bounds what a better
-#   replacement policy (Step 7) could gain on this workload.
+#   (computed from the distribution). The gap of about 9 points comes mostly
+#   from random eviction and partly from the cache running below its limit
+#   between sweeps, and bounds what a better replacement policy (Step 7)
+#   could gain on this workload.
 
 goos: darwin
 goarch: arm64

@@ -24,12 +24,12 @@
 #   It handles a leading * as well as a literal first token, so a fallback to
 #   a flat scan for such patterns brought no gain and was not added.
 # - The trie costs 82 to 107 ns more per stored miss than stock; dense costs
-#   20 ns. Expanding the trie lazily cut its cost for misses with varied first
-#   tokens from about 410 to 232 ns.
-# - Partitioning by first token is dominated: no better than dense when first
-#   tokens are shared, no better than the trie when they vary, and the most
-#   expensive on misses with varied first tokens (352 ns).
-# - Break-even, from the shared rows: dense beats stock above about one
+#   20 ns. Expanding the trie lazily halved its cost for misses with varied
+#   first tokens (see trie_lazy.txt).
+# - Partitioning by first token has no case where it clearly wins: no better than dense
+#   when first tokens are shared, at most 5% faster than the trie when they
+#   vary, and the most expensive on misses with varied first tokens (352 ns).
+# - Break-even, from the match=some shared row: dense beats stock above about one
 #   wildcard change pair per 540 stored misses, and the trie beats dense above
 #   about one per 120. Below both, no index is best. This is the choice for
 #   the Part B policy; admission control lowers the store count and so moves

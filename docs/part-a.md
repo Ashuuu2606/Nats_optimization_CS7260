@@ -13,7 +13,7 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_INDEX=dense` | Cached subjects kept in a slice | 20 ns per stored miss |
 | `NATS_SLC_INDEX=trie` | Cached subjects kept in a lazily expanded token trie | 82 to 107 ns per stored miss |
 | `NATS_SLC_INDEX=part` | Cached subjects partitioned by first token | 83 to 202 ns per stored miss |
-| `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | Scans the cache per wildcard unless indexed |
+| `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | One removal per subscription; falls back to stock for wildcards without an index |
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
 
 ### Admission control
@@ -32,7 +32,7 @@ After long one-time churn, a wildcard subscribe and unsubscribe on a full cache 
 
 ### Cache indexes
 
-Every wildcard subscribe or unsubscribe updates or invalidates the cached results it matches. Stock finds them by iterating the whole cache under the write lock. An index finds them directly, at a cost on every stored miss. After a sweep the index is rebuilt from the survivors, which was cheaper than removing each evicted subject.
+Every wildcard subscribe or unsubscribe updates or invalidates the cached results it matches. Stock finds them by iterating the whole cache under the write lock. An index finds them directly, at a cost on every stored miss. After a sweep the index is rebuilt from the survivors; removing each evicted subject instead cost 81 rather than 20 ns per stored miss for dense (`results/part-a/index.txt` at commit 13d861ef).
 
 - **dense** keeps the subjects in a slice with a position map. It is the constant-factor baseline.
 - **trie** keeps them in a token trie that a wildcard follows literal token by literal token, fanning out at `*` and collecting a subtree at `>`. It expands lazily: a subject stays a single entry at the token where its path diverges from all others until a second subject continues with that token.
@@ -46,17 +46,17 @@ Every wildcard subscribe or unsubscribe updates or invalidates the cached result
 | 24 matches, varied first tokens | 21.1 us | 12.5 us | 8.6 us | 9.1 us |
 | Cost per stored miss, shared / varied first tokens | 148 / 150 ns | 168 / 170 ns | 231 / 352 ns | 255 / 232 ns |
 
-The trie is the only index that helps when cached subjects share a first token, which is common (`$JS.ACK`, `_INBOX`), and it handles a leading `*` as well as a literal first token, so no fallback to a flat scan was needed. Partitioning is dominated in every measured case. Lazy expansion cut the trie's cost on misses with varied first tokens from about 410 to 232 ns. Dense beats stock above roughly one wildcard change pair per 540 stored misses, and the trie beats dense above roughly one per 120. ([index.txt](../results/part-a/index.txt))
+The trie is the only index that helps when cached subjects share a first token, which is common (`$JS.ACK`, `_INBOX`), and it handles a leading `*` as well as a literal first token, so no fallback to a flat scan was needed. Partitioning has no case where it clearly wins: it is no better than dense when first tokens are shared, at most 5% faster than the trie when they vary, and the costliest on misses with varied first tokens. Lazy expansion halved the trie's cost on misses with varied first tokens, from 447 to 232 ns, at 4% more on misses sharing a deep prefix and 9 to 13% more on wildcard updates with matches. From the 24-match, shared-first-token row, dense beats stock above roughly one wildcard change pair per 540 stored misses, and the trie beats dense above roughly one per 120. ([index.txt](../results/part-a/index.txt), [trie_lazy.txt](../results/part-a/trie_lazy.txt))
 
 ### Selective invalidation
 
 Stock `RemoveBatch`, called when a client disconnects, drops the whole cache. With `NATS_SLC_SELRB=1`, a batch of at most 16 subscriptions is removed through the regular remove path, invalidating only the entries it affects. Without an index a wildcard in the batch would scan the whole cache, so such a batch still drops it; since nearly every client has an inbox wildcard, the mechanism is effective together with an index.
 
-With the trie, a disconnect followed by 16 or 256 lookups costs 1.7 vs 4.0 us (2.3x) and 3.8 vs 41.2 us (10.9x) against stock. Scanning without an index ranged from 2.1x slower to 3.6x faster than stock depending on how much of the cache is reused before the next disconnect. ([disconnect.txt](../results/part-a/disconnect.txt))
+With the trie, a disconnect followed by 16 or 256 lookups costs 1.7 vs 4.0 us (2.3x) and 3.8 vs 41.2 us (10.9x) against stock. Whether scanning without an index would pay depends on how much of the cache is reused before the next disconnect, which a policy can estimate from the hit rate. ([disconnect.txt](../results/part-a/disconnect.txt))
 
 ### Sweep target
 
-Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%, so the remaining gap comes from random eviction and bounds what a better replacement policy could gain. ([sweep.txt](../results/part-a/sweep.txt))
+Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%. The gap comes mostly from random eviction and partly from the cache running below its limit between sweeps, and bounds what a better replacement policy could gain. ([sweep.txt](../results/part-a/sweep.txt))
 
 ## Policy interface
 
@@ -71,13 +71,12 @@ The measurements above suggest what a policy can choose: no index, dense or trie
 
 ## Testing
 
-`server/sublist_cache_test.go` runs every test under all 32 combinations of switches:
+`server/sublist_cache_test.go`:
 
-- **Differential:** 200,000 random operations, checking every match against an uncached sublist and the index against the cache.
+- **Differential** (all 32 switch combinations): 200,000 random operations, checking every match against an uncached sublist and the index against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.
-- **Concurrency:** stale results under concurrent subscription changes, mode switches during sweeps, and counters that must never decrease.
-
-Each mechanism was also checked by injecting bugs, every one of which the tests caught.
+- **Concurrency** (all 32 combinations for the first two): stale results under concurrent subscription changes, stability under wildcard churn, and mode switches during sweeps with counters that must never decrease.
+- **Unit tests** for counters, mode switches, pending sweeps, admission, rebuild, selective removal and the sweep target.
 
 ```sh
 go test ./server/ -race -run 'TestSublist|TestCache' -count=1

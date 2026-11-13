@@ -396,8 +396,8 @@ func TestCacheIndexMatch(t *testing.T) {
 	}
 	indexes := map[string]func() cacheIndex{
 		"dense": func() cacheIndex { return newDenseIndex() },
-		"part":  func() cacheIndex { return &partIndex{parts: make(map[string]*denseIndex)} },
-		"trie":  func() cacheIndex { return &trieIndex{root: &trieNode{}} },
+		"part":  func() cacheIndex { return newPartIndex() },
+		"trie":  func() cacheIndex { return newTrieIndex() },
 	}
 	for name, newIndex := range indexes {
 		t.Run(name, func(t *testing.T) {
@@ -850,8 +850,9 @@ func TestCacheSweepTarget(t *testing.T) {
 		want int
 	}{{"", slCacheSweep}, {"896", 896}, {"0", 0}, {"1024", slCacheSweep}, {"x", slCacheSweep}} {
 		setCacheConfig(t, map[string]string{"NATS_SLC_SWEEP": tc.env})
+		// Filling to the limit, not past it, starts no background sweep.
 		s := NewSublistWithCache()
-		for i := range slCacheMax + 1 {
+		for i := range slCacheMax {
 			s.Match("t." + strconv.Itoa(i))
 		}
 		s.reduceCacheCount(0)
@@ -1098,7 +1099,8 @@ func BenchmarkCacheIndex(b *testing.B) {
 // BenchmarkCacheDisconnect measures connection churn: a client subscribes to
 // its inbox and two subjects and disconnects, then the account matches a
 // number of its 512 cached subjects. Without selective invalidation every
-// disconnect drops the cache, so those lookups miss; with it they hit. The
+// disconnect drops the cache, so those lookups miss. With it and an index
+// they hit; without an index the inbox wildcard makes it drop the cache. The
 // client's subscriptions invalidate no cached entry.
 func BenchmarkCacheDisconnect(b *testing.B) {
 	configs := []cacheConfig{

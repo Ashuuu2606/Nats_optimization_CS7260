@@ -63,6 +63,10 @@ type partIndex struct {
 	hits  []string
 }
 
+func newPartIndex() *partIndex {
+	return &partIndex{parts: make(map[string]*denseIndex)}
+}
+
 func firstToken(subject string) string {
 	tok, _, _ := strings.Cut(subject, tsep)
 	return tok
@@ -127,6 +131,10 @@ type trieIndex struct {
 	root *trieNode
 	n    int
 	hits []string
+}
+
+func newTrieIndex() *trieIndex {
+	return &trieIndex{root: &trieNode{}}
 }
 
 type trieNode struct {

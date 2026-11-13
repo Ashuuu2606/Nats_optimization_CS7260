@@ -51,7 +51,7 @@ type cacheCounters struct {
 	stores            uint64 // new keys stored by lookups
 	evictions         uint64 // entries dropped by reduceCacheCount
 	wildcardUpdates   uint64 // wildcard subscriptions inserted or removed
-	candidatesChecked uint64 // cached entries examined by wildcard maintenance
+	candidatesChecked uint64 // cached entries a full scan examines per wildcard update, even with an index
 	lockedMatches     uint64 // matchNoLock calls
 	lockedHits        uint64 // matchNoLock calls answered from the cache
 }
@@ -122,9 +122,9 @@ func (s *Sublist) initCacheMechanisms() {
 	case "dense":
 		s.cidx = newDenseIndex()
 	case "part":
-		s.cidx = &partIndex{parts: make(map[string]*denseIndex)}
+		s.cidx = newPartIndex()
 	case "trie":
-		s.cidx = &trieIndex{root: &trieNode{}}
+		s.cidx = newTrieIndex()
 	}
 }
 

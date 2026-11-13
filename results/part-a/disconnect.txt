@@ -19,13 +19,10 @@
 #   disconnects: 1.7 vs 4.0 us per disconnect at 16 lookups (2.3x) and 3.8 vs
 #   41.2 us at 256 lookups (10.9x).
 # - Without an index, a batch holding a wildcard (here the inbox) falls back to
-#   dropping the cache, so selrb alone matches stock. An earlier version that
-#   always invalidated selectively was 2.1x slower than stock at 16 lookups
-#   and 3.6x faster at 256: each wildcard scans the full cache, which pays off
-#   only when enough of it is reused before the next disconnect. A review
-#   measured 20x slower than stock with 16 wildcards per disconnect and no
-#   reuse. Whether to scan without an index depends on that reuse, which the
-#   Part B policy can estimate from the hit rate.
+#   dropping the cache, so selrb alone matches stock. Invalidating selectively
+#   without an index scans the full cache per wildcard, which pays off only
+#   when enough of the cache is reused before the next disconnect; the Part B
+#   policy can estimate that reuse from the hit rate.
 
 goos: darwin
 goarch: arm64
