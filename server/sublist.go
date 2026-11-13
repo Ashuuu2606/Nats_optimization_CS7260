@@ -90,6 +90,7 @@ type Sublist struct {
 	adaptive    bool
 
 	selectiveRemove bool
+	sweepTo         int // entries a sweep leaves, slCacheSweep unless set
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -760,7 +761,7 @@ func (s *Sublist) reduceCacheCount(ver uint64) {
 	n := len(s.cache)
 	for key := range s.cache {
 		delete(s.cache, key)
-		if len(s.cache) <= slCacheSweep {
+		if len(s.cache) <= s.sweepTo {
 			break
 		}
 	}

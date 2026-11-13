@@ -28,6 +28,10 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_SELRB", []string{"", "1"}},
 }
 
+// cacheSettings are environment variables that tune a mechanism rather than
+// select one. setCacheConfig clears them too, but they are not combined.
+var cacheSettings = []string{"NATS_SLC_SWEEP"}
+
 type cacheConfig struct {
 	name string
 	env  map[string]string
@@ -70,6 +74,9 @@ func setCacheConfig(t testing.TB, env map[string]string) {
 	t.Helper()
 	for _, sw := range cacheSwitches {
 		t.Setenv(sw.env, env[sw.env])
+	}
+	for _, k := range cacheSettings {
+		t.Setenv(k, env[k])
 	}
 }
 
@@ -837,6 +844,33 @@ func TestCacheSelectiveRemoveBatch(t *testing.T) {
 	}
 }
 
+func TestCacheSweepTarget(t *testing.T) {
+	for _, tc := range []struct {
+		env  string
+		want int
+	}{{"", slCacheSweep}, {"896", 896}, {"0", 0}, {"1024", slCacheSweep}, {"x", slCacheSweep}} {
+		setCacheConfig(t, map[string]string{"NATS_SLC_SWEEP": tc.env})
+		s := NewSublistWithCache()
+		for i := range slCacheMax + 1 {
+			s.Match("t." + strconv.Itoa(i))
+		}
+		s.reduceCacheCount(0)
+		if n := s.CacheCount(); n != tc.want {
+			t.Fatalf("NATS_SLC_SWEEP=%q: %d entries after a sweep, want %d", tc.env, n, tc.want)
+		}
+	}
+}
+
+// TestCacheDifferentialSweepTarget runs the differential test with a high
+// sweep target, so sweeps are frequent, and every other mechanism enabled.
+func TestCacheDifferentialSweepTarget(t *testing.T) {
+	setCacheConfig(t, map[string]string{
+		"NATS_SLC_SWEEP": "896", "NATS_SLC_ADMIT": "1", "NATS_SLC_REBUILD": "1",
+		"NATS_SLC_INDEX": "trie", "NATS_SLC_SELRB": "1",
+	})
+	testCacheDifferential(t)
+}
+
 func TestCacheAdmitFilterWindow(t *testing.T) {
 	f := &admitFilter{seed: maphash.MakeSeed()}
 	if f.admit("a") || !f.admit("a") {
@@ -1108,5 +1142,35 @@ func BenchmarkCacheDisconnect(b *testing.B) {
 				}
 			})
 		}
+	}
+}
+
+// BenchmarkCacheSweepTarget matches subjects drawn from a Zipf distribution
+// over 4,096 subjects, more than the cache holds, and reports the hit rate
+// for each sweep target. Sweeps run in the background as in the server.
+func BenchmarkCacheSweepTarget(b *testing.B) {
+	subjects := make([]string, 4096)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	for _, target := range []string{"256", "512", "768", "896"} {
+		b.Run("sweep="+target, func(b *testing.B) {
+			setCacheConfig(b, map[string]string{"NATS_SLC_SWEEP": target})
+			s := NewSublistWithCache()
+			s.Insert(newSub("svc.>"))
+			z := rand.NewZipf(rand.New(rand.NewPCG(7260, 4)), 1.1, 1, uint64(len(subjects)-1))
+			draws := make([]uint64, 1<<20)
+			for i := range draws {
+				draws[i] = z.Uint64()
+			}
+			i := 0
+			start := s.snapshotMatchCache().Counters
+			for b.Loop() {
+				s.Match(subjects[draws[i%len(draws)]])
+				i++
+			}
+			c := s.snapshotMatchCache().Counters
+			b.ReportMetric(float64(c.Hits-start.Hits)/float64(c.Lookups-start.Lookups), "hit-rate")
+		})
 	}
 }
