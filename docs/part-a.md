@@ -1,8 +1,8 @@
 # Part A: cache mechanisms
 
-Part A changes how the account sublist maintains its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server. The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
+Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server. The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
 
-All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. They are microbenchmarks of the sublist alone; end-to-end numbers come from the Part C harness.
+All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. Most are microbenchmarks of the sublist alone; the lock-free results also include a running server with real client connections. Full end-to-end numbers come from the Part C harness.
 
 ## Mechanisms
 
@@ -15,6 +15,8 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_INDEX=part` | Cached subjects partitioned by first token | 83 to 202 ns per stored miss |
 | `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | One removal per subscription; falls back to stock for wildcards without an index |
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
+| `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 77 ns per stored miss, 8% on single-core hits |
+| `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
 
 ### Admission control
 
@@ -58,25 +60,51 @@ With the trie, a disconnect followed by 16 or 256 lookups costs 1.7 vs 4.0 us (2
 
 Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%. The gap comes mostly from random eviction and partly from the cache running below its limit between sweeps, and bounds what a better replacement policy could gain. ([sweep.txt](../results/part-a/sweep.txt))
 
+### Lock-free read path
+
+Every stock cache hit takes the sublist read lock and increments two shared counters. Those cache lines move between cores on every lookup, so hits get slower as cores are added: 8.6 ns on one core, 54 ns on two, 62 ns on four and 114 ns on eight, i.e. four cores give 7x less hit throughput than one.
+
+With `NATS_SLC_LOCKFREE=1` the cache is mirrored in an open-addressing table that lookups probe without the lock. All writes already happen under the write lock, so the table has a single writer; a lookup that starts after a write's lock is released sees it. Hits are counted in a striped counter whose stripe comes from the calling goroutine's stack address, so counts stay exact without a shared cache line. Hits cost 9.2, 4.8, 3.0 and 2.4 ns at one, two, four and eight cores: 11x, 21x and 48x stock from two cores up, and 8% slower on one. Each stored miss costs 77 ns more. ([lockfree.txt](../results/part-a/lockfree.txt))
+
+Each client also keeps a private result cache that is discarded whenever any subscription in the account changes. With the mirror on, a client instead matches against the shared cache after a change and rebuilds its private cache only after 1,024 messages without one (untuned). Through a running server with four publishers:
+
+| Subscribers | Churn (subscribe and unsubscribe pairs/s) | stock | lockfree |
+| --- | --- | --- | --- |
+| 0 | 0 | 14.1 Mmsgs/s | 40.9 Mmsgs/s |
+| 0 | 10,000 | 10.0 | 35.1 |
+| 1 | 10,000 | 2.77 | 3.24 |
+| 8 | 0 | 6.10 | 6.04 |
+| 8 | 10,000 | 4.41 | 5.71 |
+
+Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt))
+
+### Frequency-based eviction
+
+With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, starting at one, and a sweep evicts the least hit entries first and halves the survivors' counts. Under Zipf lookups the hit rate rises from 78.3 to 81.8% at the stock sweep target and from 80.3 to 83.3% at 768, by similar margins when popularity shifts, and lookups get 3 to 12% faster. One bit per entry instead of a count did worse than random at sweep 768, and counts that were never halved fell below random when popularity shifted. ([eviction.txt](../results/part-a/eviction.txt))
+
 ## Policy interface
 
 `Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches between `Off` and `OnScan`. A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
 
-The measurements above suggest what a policy can choose: no index, dense or trie from the ratio of wildcard changes to stored misses; rebuild from wildcard changes per sweep; selective invalidation when an index is on. Admission lowers the number of stored misses and so the cost of any index.
+The measurements above suggest what a policy can choose: no index, dense or trie from the ratio of wildcard changes to stored misses; rebuild from wildcard changes per sweep; selective invalidation when an index is on; the lock-free path on machines with several cores once hits outnumber stored misses. Admission lowers the number of stored misses and so the cost of any index and of the lock-free mirror. `CandidatesChecked` counts the entries a full scan examines even with an index, so a policy can estimate scan cost independently of the index in use.
 
 ## Findings in stock nats-server
 
-- `NumInterest` returns different counts for the same subject depending on whether it is cached: on a miss it stops at the first matching level of the trie. Admission makes misses more frequent, so it shows more often.
-- Inserting a weighted remote queue subscription into a subject that is already cached adds it once, while an uncached match adds it once per unit of weight (verified: 1 against 3 for weight 3).
+- `NumInterest`, and through it `Account.Interest`, returns different counts for the same subject depending on whether it is cached: on a miss it stops at the first matching level of the trie (subscriptions `foo.>` and `foo.bar`: 1 uncached, 2 cached). This is still present upstream; most callers only test for zero, but Raft's `SufficientInterest` compares the count with a quorum.
+- Inserting a weighted remote queue subscription into a subject that is already cached added it once, while an uncached match added it once per unit of weight. Upstream fixed this after our base commit (89c01e76).
+- Several fixes upstream since our base change how a wildcard character inside a token is matched; the indexes follow the base's matching rules and would need rechecking after a rebase.
 
 ## Testing
 
-`server/sublist_cache_test.go`:
+`server/sublist_cache_test.go` and `server/sublist_cache_server_test.go`:
 
-- **Differential** (all 32 switch combinations): 200,000 random operations, checking every match against an uncached sublist and the index against the cache.
+Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (12 configurations instead of 128 combinations).
+
+- **Differential:** 200,000 random operations, checking every match against an uncached sublist, and the index and the lock-free mirror against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.
-- **Concurrency** (all 32 combinations for the first two): stale results under concurrent subscription changes, stability under wildcard churn, and mode switches during sweeps with counters that must never decrease.
-- **Unit tests** for counters, mode switches, pending sweeps, admission, rebuild, selective removal and the sweep target.
+- **Concurrency:** stale results under concurrent subscription changes and batch removals, stability under wildcard churn, and mode switches during sweeps with counters that must never decrease.
+- **Server:** deliveries through a running server follow subscription changes while clients skip and after they rebuild their private caches.
+- **Unit tests** for counters, mode switches, pending sweeps, admission, rebuild, selective removal, the sweep target and eviction order, including victims chosen during concurrent hits.
 
 ```sh
 go test ./server/ -race -run 'TestSublist|TestCache' -count=1
