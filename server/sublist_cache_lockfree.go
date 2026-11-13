@@ -7,18 +7,20 @@ import (
 )
 
 // lfCache mirrors Sublist.cache in an open-addressing table that lookups read
-// without the sublist lock. Every write happens under the sublist write lock,
-// so the table has a single writer and needs no compare-and-swap. A lookup
+// without the sublist lock. Every write to the table happens under the sublist
+// write lock, so it has a single writer and needs no compare-and-swap. A lookup
 // that overlaps a write may see the entry before or after it; one that starts
 // after the write's lock is released sees it.
 type lfCache struct {
 	seed maphash.Seed
 	tab  atomic.Pointer[lfTable] // nil while the cache is off
+	lfu  bool                    // count hits per entry and evict the least hit first
 	_    [128]byte               // keeps what lookups read off lines others write
 
-	n    int // live entries
-	used int // slots holding an entry or a tombstone
-	_    [128]byte
+	n      int // live entries
+	used   int // slots holding an entry or a tombstone
+	bucket [freqMax + 1][]string
+	_      [128]byte
 
 	hits stripedCounter // lookups answered without the sublist lock
 }
@@ -29,8 +31,9 @@ type lfTable struct {
 }
 
 type lfEntry struct {
-	key string
-	r   atomic.Pointer[SublistResult]
+	key  string
+	r    atomic.Pointer[SublistResult]
+	freq atomic.Uint32 // recent hits, saturating at freqMax; counted only under lfu
 }
 
 // lfTomb marks a deleted slot, so probes for keys placed after it continue.
@@ -61,9 +64,47 @@ func (c *lfCache) get(key string) (*SublistResult, bool) {
 			return nil, false
 		}
 		if e != lfTomb && e.key == key {
+			if c.lfu {
+				if f := e.freq.Load(); f < freqMax {
+					e.freq.CompareAndSwap(f, f+1)
+				}
+			}
 			return e.r.Load(), true
 		}
 	}
+}
+
+// An entry's hit count starts at freqStart, so a new entry outranks those not
+// hit lately, and saturates at freqMax, so a hot entry is written only a few
+// times between sweeps. Each sweep halves the counts of the survivors.
+const (
+	freqStart = 1
+	freqMax   = 3
+)
+
+// victims returns n cached subjects to evict, the least hit first. Each count
+// is read once, so hits during the scan cannot select a subject twice.
+// Assumes write lock is held and the cache is on.
+func (c *lfCache) victims(n int) []string {
+	if n == 0 {
+		return nil
+	}
+	t := c.tab.Load()
+	for f := range c.bucket {
+		clear(c.bucket[f])
+		c.bucket[f] = c.bucket[f][:0]
+	}
+	for i := range t.slots {
+		if e := t.slots[i].Load(); e != nil && e != lfTomb {
+			f := e.freq.Load()
+			c.bucket[f] = append(c.bucket[f], e.key)
+		}
+	}
+	keys := make([]string, 0, n)
+	for _, b := range c.bucket {
+		keys = append(keys, b[:min(len(b), n-len(keys))]...)
+	}
+	return keys
 }
 
 // set inserts or updates key. Assumes write lock is held and the cache is on.
@@ -87,6 +128,7 @@ func (c *lfCache) set(key string, r *SublistResult) {
 	}
 	e := &lfEntry{key: key}
 	e.r.Store(r)
+	e.freq.Store(freqStart)
 	if free >= 0 {
 		t.slots[free].Store(e)
 	} else {
@@ -130,14 +172,18 @@ func (c *lfCache) rehash(size int) {
 }
 
 // retain publishes a table holding only the entries whose subjects are still
-// in m, after a sweep. It reuses their entries, clears tombstones, and sizes
-// the table for a full cache, which the cache refills toward.
+// in m, after a sweep. It reuses their entries, halves their hit counts,
+// clears tombstones, and sizes the table for a full cache, which the cache
+// refills toward.
 // Assumes write lock is held.
 func (c *lfCache) retain(m map[string]*SublistResult) {
 	old, t := c.tab.Load(), newLFTable(lfSlots(4*slCacheMax))
 	for i := range old.slots {
 		if e := old.slots[i].Load(); e != nil && e != lfTomb {
 			if _, ok := m[e.key]; ok {
+				if c.lfu {
+					e.freq.Store(e.freq.Load() / 2)
+				}
 				c.place(t, e)
 			}
 		}

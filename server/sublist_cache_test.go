@@ -27,6 +27,7 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_INDEX", []string{"", "dense", "part", "trie"}},
 	{"NATS_SLC_SELRB", []string{"", "1"}},
 	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
+	{"NATS_SLC_EVICT", []string{"", "lfu"}},
 }
 
 // cacheSettings are environment variables that tune a mechanism rather than
@@ -962,6 +963,92 @@ func TestCacheDifferentialSweepTarget(t *testing.T) {
 	testCacheDifferential(t)
 }
 
+// TestCacheLFUEviction checks that a sweep under frequency-based eviction
+// keeps the entries hit since they were stored and evicts the others first.
+func TestCacheLFUEviction(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_EVICT": "lfu"})
+	s := NewSublistWithCache()
+	s.Insert(newSub("c.>"))
+	for i := range slCacheMax {
+		s.Match("c." + strconv.Itoa(i))
+	}
+	hot := slCacheSweep / 2
+	for i := range hot {
+		s.Match("c." + strconv.Itoa(i))
+	}
+	s.reduceCacheCount(0)
+	if n := s.CacheCount(); n != slCacheSweep {
+		t.Fatalf("cache count %d after a sweep, want %d", n, slCacheSweep)
+	}
+	// The sweep halved every count, so none can be above freqMax/2.
+	tab := s.lfc.tab.Load()
+	for i := range tab.slots {
+		if e := tab.slots[i].Load(); e != nil && e != lfTomb && e.freq.Load() > freqMax/2 {
+			t.Fatalf("count of %q not halved by the sweep: %d", e.key, e.freq.Load())
+		}
+	}
+	for i := range hot {
+		if _, ok := s.lfc.get("c." + strconv.Itoa(i)); !ok {
+			t.Fatalf("subject hit since the last sweep was evicted: c.%d", i)
+		}
+	}
+
+	// When every entry is at the maximum count, a sweep still evicts down to
+	// the target, each subject once.
+	for i := range slCacheMax {
+		for range freqMax {
+			s.Match("c." + strconv.Itoa(i))
+		}
+	}
+	s.reduceCacheCount(0)
+	if n := s.CacheCount(); n != slCacheSweep {
+		t.Fatalf("cache count %d after sweeping hot entries, want %d", n, slCacheSweep)
+	}
+}
+
+// TestCacheLFUVictimsConcurrent selects victims while lookups keep raising
+// hit counts, which must not make any subject a victim twice.
+func TestCacheLFUVictimsConcurrent(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_EVICT": "lfu"})
+	s := NewSublistWithCache()
+	s.Insert(newSub("v.>"))
+	subjects := make([]string, slCacheMax)
+	for i := range subjects {
+		subjects[i] = "v." + strconv.Itoa(i)
+		s.Match(subjects[i])
+	}
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for g := range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := g; !done.Load(); i++ {
+				s.lfc.get(subjects[i%len(subjects)])
+			}
+		}()
+	}
+	defer func() {
+		done.Store(true)
+		wg.Wait()
+	}()
+	for range 200 {
+		s.Lock()
+		keys := s.lfc.victims(slCacheMax - slCacheSweep)
+		s.Unlock()
+		if len(keys) != slCacheMax-slCacheSweep {
+			t.Fatalf("%d victims, want %d", len(keys), slCacheMax-slCacheSweep)
+		}
+		seen := make(map[string]bool, len(keys))
+		for _, k := range keys {
+			if seen[k] {
+				t.Fatalf("subject %q selected twice", k)
+			}
+			seen[k] = true
+		}
+	}
+}
+
 func TestCacheAdmitFilterWindow(t *testing.T) {
 	f := &admitFilter{seed: maphash.MakeSeed()}
 	if f.admit("a") || !f.admit("a") {
@@ -1292,5 +1379,55 @@ func BenchmarkCacheHit(b *testing.B) {
 				}
 			})
 		})
+	}
+}
+
+// BenchmarkCacheEviction compares random and lfu eviction on lookups drawn
+// from a Zipf distribution over 4,096 subjects, static or shifting, reporting
+// the hit rate. Both use the lock-free mirror, so they differ only in what a
+// sweep evicts. The hit rate includes a cold start, so compare runs with a
+// fixed -benchtime count.
+func BenchmarkCacheEviction(b *testing.B) {
+	subjects := make([]string, 4096)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	draws := make([]uint64, 1<<20)
+	z := rand.NewZipf(rand.New(rand.NewPCG(7260, 4)), 1.1, 1, uint64(len(subjects)-1))
+	for i := range draws {
+		draws[i] = z.Uint64()
+	}
+	for _, shift := range []bool{false, true} {
+		for _, sweep := range []string{"256", "768"} {
+			for _, evict := range []string{"random", "lfu"} {
+				workload := "static"
+				if shift {
+					workload = "shifting"
+				}
+				b.Run("workload="+workload+"/sweep="+sweep+"/evict="+evict, func(b *testing.B) {
+					env := map[string]string{"NATS_SLC_LOCKFREE": "1", "NATS_SLC_SWEEP": sweep}
+					if evict == "lfu" {
+						env["NATS_SLC_EVICT"] = "lfu"
+					}
+					setCacheConfig(b, env)
+					s := NewSublistWithCache()
+					s.Insert(newSub("svc.>"))
+					i := 0
+					start := s.snapshotMatchCache().Counters
+					for b.Loop() {
+						// A shifting workload moves popularity to other subjects
+						// every 65,536 lookups.
+						d := draws[i%len(draws)]
+						if shift {
+							d = (d + uint64(i>>16)*512) % uint64(len(subjects))
+						}
+						s.Match(subjects[d])
+						i++
+					}
+					c := s.snapshotMatchCache().Counters
+					b.ReportMetric(float64(c.Hits-start.Hits)/float64(c.Lookups-start.Lookups), "hit-rate")
+				})
+			}
+		}
 	}
 }

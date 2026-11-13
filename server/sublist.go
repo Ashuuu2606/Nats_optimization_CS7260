@@ -754,24 +754,32 @@ func (s *Sublist) hasInterest(subject string, doLock bool, np, nq *int) bool {
 	return matchLevelForAny(s.root, tokens, np, nq)
 }
 
-// Remove entries in the cache until we are under the maximum. A sweep
+// Remove entries in the cache until we are under the maximum, at random or,
+// under lfu eviction, the least hit first. A sweep
 // scheduled at mode version ver does not apply to a cache that has replaced
 // that one, unless the new cache is over the limit as well: its own sweep
 // could not be scheduled while this one was pending.
 // TODO(dlc) this could be smarter now that its not inline.
 func (s *Sublist) reduceCacheCount(ver uint64) {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
-	// If we are over the cache limit randomly drop until under the limit.
+	// If we are over the cache limit drop entries until under the limit.
 	s.Lock()
 	if s.modeVersion != ver && len(s.cache) <= slCacheMax {
 		s.Unlock()
 		return
 	}
 	n := len(s.cache)
-	for key := range s.cache {
-		delete(s.cache, key)
-		if len(s.cache) <= s.sweepTo {
-			break
+	if s.lfc != nil && s.lfc.lfu {
+		// A batch removal may have emptied the cache since this was scheduled.
+		for _, key := range s.lfc.victims(max(n-s.sweepTo, 0)) {
+			delete(s.cache, key)
+		}
+	} else {
+		for key := range s.cache {
+			delete(s.cache, key)
+			if len(s.cache) <= s.sweepTo {
+				break
+			}
 		}
 	}
 	s.cstats.evictions += uint64(n - len(s.cache))
