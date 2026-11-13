@@ -3,7 +3,7 @@
 # Date:     2026-11-13
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   ddbe2ff4
+# Commit:   a60f78d5
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
 #             -bench BenchmarkCacheEviction -benchtime=4000000x -count=10 \
 #             > results/part-a/eviction_raw.txt
