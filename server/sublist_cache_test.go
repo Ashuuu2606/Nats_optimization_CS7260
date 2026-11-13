@@ -778,40 +778,78 @@ func BenchmarkCacheSweep(b *testing.B) {
 }
 
 // BenchmarkCacheIndex measures what a cache index saves on wildcard changes
-// and what it costs on misses. update subscribes and unsubscribes a wildcard
-// that matches nothing on a full cache; miss matches one-time subjects, each
-// stored and later swept.
+// and what it costs on misses. Sweeps run synchronously so that every
+// configuration does the same work.
+//
+// update subscribes and unsubscribes a wildcard on a full cache that has been
+// swept several times. With match=none the wildcard matches no entry; with
+// match=some it matches 24 of the 1,024, which are invalidated and stored
+// again. miss stores fresh subjects until the cache overflows and then sweeps
+// it, reporting the cost per stored miss including the sweep.
 func BenchmarkCacheIndex(b *testing.B) {
 	configs := []cacheConfig{{"stock", nil}, {"dense", map[string]string{"NATS_SLC_INDEX": "dense"}}}
-	for _, c := range configs {
-		b.Run("op=update/config="+c.name, func(b *testing.B) {
-			setCacheConfig(b, c.env)
-			s := NewSublistWithCache()
-			s.Insert(newSub("svc.>"))
-			for i := range slCacheMax {
-				s.Match("svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i))
-			}
-			sub := newSub("none.*")
-			for b.Loop() {
-				s.Insert(sub)
-				s.Remove(sub)
-			}
-		})
+	fresh := make([]string, 1<<16)
+	for i := range fresh {
+		fresh[i] = "svc.once." + strconv.Itoa(i)
 	}
-	subjects := make([]string, 1<<16)
-	for i := range subjects {
-		subjects[i] = "svc.once." + strconv.Itoa(i)
+	hot := make([]string, slCacheMax-slCacheSweep)
+	for i := range hot {
+		hot[i] = "svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i)
+	}
+
+	// Holding ccSweep keeps match from scheduling sweeps of its own.
+	// reduceCacheCount releases it, so sweep takes it again.
+	newCache := func(b *testing.B, env map[string]string) *Sublist {
+		setCacheConfig(b, env)
+		s := NewSublistWithCache()
+		s.Insert(newSub("svc.>"))
+		atomic.StoreInt32(&s.ccSweep, 1)
+		return s
+	}
+	sweep := func(s *Sublist) {
+		s.reduceCacheCount(s.modeVersion)
+		atomic.StoreInt32(&s.ccSweep, 1)
+	}
+
+	for _, c := range configs {
+		for _, m := range []struct{ name, pattern string }{{"none", "none.*"}, {"some", "svc.a7.*"}} {
+			b.Run("op=update/match="+m.name+"/config="+c.name, func(b *testing.B) {
+				s := newCache(b, c.env)
+				for i := range 4 * slCacheMax {
+					s.Match(fresh[i])
+					if i%slCacheMax == slCacheMax-1 {
+						sweep(s)
+					}
+				}
+				for _, subj := range hot {
+					s.Match(subj)
+				}
+				sub := newSub(m.pattern)
+				for b.Loop() {
+					s.Insert(sub)
+					s.Remove(sub)
+					if m.name == "some" {
+						for i := 7; i < len(hot); i += 32 {
+							s.Match(hot[i])
+						}
+					}
+				}
+			})
+		}
 	}
 	for _, c := range configs {
 		b.Run("op=miss/config="+c.name, func(b *testing.B) {
-			setCacheConfig(b, c.env)
-			s := NewSublistWithCache()
-			s.Insert(newSub("svc.>"))
+			s := newCache(b, c.env)
+			const batch = slCacheMax + 1 - slCacheSweep
 			i := 0
 			for b.Loop() {
-				s.Match(subjects[i%len(subjects)])
-				i++
+				for range batch {
+					s.Match(fresh[i%len(fresh)])
+					i++
+				}
+				sweep(s)
 			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(batch*b.N), "ns/miss")
 		})
 	}
 }

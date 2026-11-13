@@ -20,9 +20,9 @@ var (
 type cacheIndex interface {
 	insert(subject string)
 	remove(subject string)
-	// match calls fn for every indexed subject that pattern matches. fn may
-	// remove the subject it is called with.
-	match(pattern string, fn func(subject string))
+	// match returns the indexed subjects that pattern matches, in a slice
+	// that is valid until the next call to match.
+	match(pattern string) []string
 	size() int
 	reset()
 }
@@ -123,6 +123,7 @@ func (s *Sublist) initCacheMechanisms() {
 type denseIndex struct {
 	keys []string
 	pos  map[string]int
+	hits []string
 }
 
 func (d *denseIndex) insert(subject string) {
@@ -143,23 +144,26 @@ func (d *denseIndex) remove(subject string) {
 	delete(d.pos, subject)
 }
 
-// match walks the slice from the end, so fn removing the current subject only
-// moves an already visited one into its slot.
-func (d *denseIndex) match(pattern string, fn func(string)) {
-	for i := len(d.keys) - 1; i >= 0; i-- {
-		if matchLiteral(d.keys[i], pattern) {
-			fn(d.keys[i])
+func (d *denseIndex) match(pattern string) []string {
+	clear(d.hits)
+	d.hits = d.hits[:0]
+	for _, k := range d.keys {
+		if matchLiteral(k, pattern) {
+			d.hits = append(d.hits, k)
 		}
 	}
+	return d.hits
 }
 
 func (d *denseIndex) size() int { return len(d.keys) }
 
-// reset reuses the slice but not the map, which would keep its peak size.
+// reset keeps the storage of keys and pos. pos is never iterated, so unlike
+// the cache map its peak size costs memory but not time.
 func (d *denseIndex) reset() {
 	clear(d.keys)
 	d.keys = d.keys[:0]
-	d.pos = make(map[string]int)
+	clear(d.pos)
+	clear(d.hits)
 }
 
 // rebuiltCache copies the entries of m into a map with room for slCacheMax

@@ -520,9 +520,9 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 	}
 	s.cstats.candidatesChecked += uint64(len(s.cache))
 	if s.cidx != nil {
-		s.cidx.match(subject, func(key string) {
+		for _, key := range s.cidx.match(subject) {
 			s.cache[key] = s.cache[key].addSubToResult(sub)
-		})
+		}
 		return
 	}
 	for key, r := range s.cache {
@@ -546,7 +546,9 @@ func (s *Sublist) removeFromCache(subject string) {
 	// Wildcard here.
 	s.cstats.candidatesChecked += uint64(len(s.cache))
 	if s.cidx != nil {
-		s.cidx.match(subject, s.dropFromCache)
+		for _, key := range s.cidx.match(subject) {
+			s.dropFromCache(key)
+		}
 		return
 	}
 	for key := range s.cache {
@@ -755,12 +757,18 @@ func (s *Sublist) reduceCacheCount(ver uint64) {
 	}
 	n := len(s.cache)
 	for key := range s.cache {
-		s.dropFromCache(key)
+		delete(s.cache, key)
 		if len(s.cache) <= slCacheSweep {
 			break
 		}
 	}
 	s.cstats.evictions += uint64(n - len(s.cache))
+	if s.cidx != nil {
+		s.cidx.reset()
+		for key := range s.cache {
+			s.cidx.insert(key)
+		}
+	}
 	if s.rebuild {
 		s.cache = rebuiltCache(s.cache)
 	}
