@@ -3,7 +3,7 @@
 # Date:     2026-11-13
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   b2f1ed81
+# Commit:   19826332
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
 #             -bench BenchmarkCacheIndex -benchmem -count=10 \
 #             > results/part-a/index_raw.txt
