@@ -15,7 +15,7 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_INDEX=part` | Cached subjects partitioned by first token | 83 to 202 ns per stored miss |
 | `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | One removal per subscription; falls back to stock for wildcards without an index |
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
-| `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 77 ns per stored miss, 8% on single-core hits |
+| `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
 | `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
 
 ### Admission control
@@ -58,15 +58,15 @@ With the trie, a disconnect followed by 16 or 256 lookups costs 1.7 vs 4.0 us (2
 
 ### Sweep target
 
-Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%. The gap comes mostly from random eviction and partly from the cache running below its limit between sweeps, and bounds what a better replacement policy could gain. ([sweep.txt](../results/part-a/sweep.txt))
+Under Zipf lookups over 4,096 subjects, raising the sweep target from 256 to 896 lifts the hit rate from 78.4% to 80.8% at 13% more time per lookup; 512 gains one point at no measurable cost. An ideal cache of 1,024 entries would hit 89.6%; frequency-based eviction (below) closes about a third of that gap. ([sweep.txt](../results/part-a/sweep.txt))
 
 ### Lock-free read path
 
 Every stock cache hit takes the sublist read lock and increments two shared counters. Those cache lines move between cores on every lookup, so hits get slower as cores are added: 8.6 ns on one core, 54 ns on two, 62 ns on four and 114 ns on eight, i.e. four cores give 7x less hit throughput than one.
 
-With `NATS_SLC_LOCKFREE=1` the cache is mirrored in an open-addressing table that lookups probe without the lock. All writes already happen under the write lock, so the table has a single writer; a lookup that starts after a write's lock is released sees it. Hits are counted in a striped counter whose stripe comes from the calling goroutine's stack address, so counts stay exact without a shared cache line. Hits cost 9.2, 4.8, 3.0 and 2.4 ns at one, two, four and eight cores: 11x, 21x and 48x stock from two cores up, and 8% slower on one. Each stored miss costs 77 ns more. ([lockfree.txt](../results/part-a/lockfree.txt))
+With `NATS_SLC_LOCKFREE=1` the cache is mirrored in an open-addressing table that lookups probe without the lock. All writes already happen under the write lock, so the table has a single writer; a lookup that starts after a write's lock is released sees it. Hits are counted in a striped counter whose stripe comes from the calling goroutine's stack address, so counts stay exact with little contention. Hits cost 9.7, 5.0, 3.0 and 2.3 ns at one, two, four and eight cores: 11x, 21x and 48x stock from two cores up, and 13% slower on one. Each stored miss costs 73 ns more. ([lockfree.txt](../results/part-a/lockfree.txt))
 
-Each client also keeps a private result cache that is discarded whenever any subscription in the account changes. With the mirror on, a client instead matches against the shared cache after a change and rebuilds its private cache only after 1,024 messages without one (untuned). Through a running server with four publishers:
+Each client also keeps a private result cache that is discarded whenever any subscription in the account changes; routes, gateways and leaf nodes keep their own and are unchanged. With the mirror on, a client instead matches against the shared cache after a change and rebuilds its private cache only after 1,024 messages without one (untuned). Through a running server with four publishers:
 
 | Subscribers | Churn (subscribe and unsubscribe pairs/s) | stock | lockfree |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Without subscribers every message reaches the shared sublist, because private ca
 
 ### Frequency-based eviction
 
-With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, starting at one, and a sweep evicts the least hit entries first and halves the survivors' counts. Under Zipf lookups the hit rate rises from 78.3 to 81.8% at the stock sweep target and from 80.3 to 83.3% at 768, by similar margins when popularity shifts, and lookups get 3 to 12% faster. One bit per entry instead of a count did worse than random at sweep 768, and counts that were never halved fell below random when popularity shifted. ([eviction.txt](../results/part-a/eviction.txt))
+With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, starting at one, and a sweep evicts the least hit entries first and halves the survivors' counts. Under Zipf lookups the hit rate rises from 78.3 to 81.8% at the stock sweep target and from 80.3 to 83.3% at 768 (random eviction measured 78.3% here and 78.4% in the separate sweep run), by similar margins when popularity shifts, and lookups get 3 to 12% faster. The starting count, cap and halving were chosen in short trial runs that are not recorded. ([eviction.txt](../results/part-a/eviction.txt))
 
 ## Policy interface
 

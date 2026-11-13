@@ -3,7 +3,7 @@
 # Date:     2026-11-13
 # Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
 # Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
-# Commit:   24351343
+# Commit:   205eaf7a
 # Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
 #             -bench BenchmarkCacheServerChurn -benchtime=2000000x -count=10 \
 #             > results/part-a/server_churn_raw.txt
@@ -31,8 +31,8 @@
 #   messages before the next change. Lockfree loses 5 to 15%: 3.24 vs 2.77
 #   Mmsgs/s with one subscriber (+17%) and 5.71 vs 4.41 with eight (+29%).
 # - Without churn and with subscribers the two are within about 1%; with eight
-#   subscribers lockfree is 1.1% slower (p=0.011), as the private cache is
-#   slightly cheaper than the shared mirror when nothing changes.
+#   subscribers lockfree is 1.1% slower (p=0.011), for a reason not measured.
+#   After the first 1,024 messages both use the private cache.
 # - The churned subjects are literal and never invalidate cached results.
 
 goos: darwin
