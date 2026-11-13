@@ -1,0 +1,58 @@
+# Dense cache index (NATS_SLC_INDEX=dense) vs stock, BenchmarkCacheIndex
+#
+# Date:     2026-11-13
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   5149b391
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheIndex -benchmem -count=10 \
+#             > results/part-a/index_raw.txt
+#           benchstat -col /config results/part-a/index_raw.txt
+#
+# Sweeps run synchronously in all cases. update subscribes and unsubscribes a
+# wildcard on a full cache (1,024 entries) that has been swept four times;
+# match=none matches no entry, match=some matches 24, which are invalidated and
+# stored again. miss stores 769 fresh subjects and sweeps; sec/miss includes
+# the sweep and, for dense, rebuilding the index from the survivors.
+#
+# Summary:
+# - A wildcard change that matches nothing costs 13.8 us in stock and 4.8 us
+#   with the dense index (2.8x). With 24 matches it is 28.8 vs 19.7 us; there
+#   the 24 misses that refill the invalidated entries dominate.
+# - The index adds 20 ns (+13%) to every stored miss, sweep included. An
+#   earlier version that removed each evicted key from the index added 81 ns.
+# - So the index saves about 9 us per wildcard subscribe and unsubscribe and
+#   costs 20 ns per stored miss: it pays off above roughly one wildcard pair
+#   per 450 stored misses. Admission control lowers the number of stores and
+#   so the cost side. This is a candidate input for the Part B policy.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                                   │     stock     │                dense                │
+                                   │    sec/op     │   sec/op     vs base                │
+CacheIndex/op=update/match=none-10   13.788µ ± 14%   4.847µ ± 0%  -64.85% (p=0.000 n=10)
+CacheIndex/op=update/match=some-10    28.78µ ±  3%   19.67µ ± 2%  -31.65% (p=0.000 n=10)
+CacheIndex/op=miss-10                 117.6µ ±  0%   133.2µ ± 0%  +13.26% (p=0.000 n=10)
+geomean                               36.00µ         23.33µ       -35.20%
+
+                                   │    stock     │                 dense                 │
+                                   │     B/op     │     B/op      vs base                 │
+CacheIndex/op=update/match=none-10     496.0 ± 0%     496.0 ± 0%       ~ (p=1.000 n=10) ¹
+CacheIndex/op=update/match=some-10   3.484Ki ± 0%   3.484Ki ± 0%       ~ (p=1.000 n=10) ¹
+CacheIndex/op=miss-10                42.08Ki ± 0%   42.10Ki ± 0%  +0.05% (p=0.000 n=10)
+geomean                              4.141Ki        4.142Ki       +0.02%
+¹ all samples are equal
+
+                                   │    stock    │                dense                 │
+                                   │  allocs/op  │  allocs/op   vs base                 │
+CacheIndex/op=update/match=none-10    11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=10) ¹
+CacheIndex/op=update/match=some-10    131.0 ± 0%    131.0 ± 0%       ~ (p=1.000 n=10) ¹
+CacheIndex/op=miss-10                1.538k ± 0%   1.538k ± 0%       ~ (p=1.000 n=10) ¹
+geomean                               130.4         130.4       +0.00%
+¹ all samples are equal
+
+                      │    stock    │                dense                │
+                      │  sec/miss   │  sec/miss    vs base                │
+CacheIndex/op=miss-10   152.9n ± 0%   173.2n ± 0%  +13.24% (p=0.000 n=10)
