@@ -112,58 +112,14 @@ func (s *Sublist) initCacheMechanisms() {
 		s.admit = &admitFilter{seed: maphash.MakeSeed()}
 	}
 	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
-	if os.Getenv("NATS_SLC_INDEX") == "dense" {
-		s.cidx = &denseIndex{pos: make(map[string]int)}
+	switch os.Getenv("NATS_SLC_INDEX") {
+	case "dense":
+		s.cidx = newDenseIndex()
+	case "part":
+		s.cidx = &partIndex{parts: make(map[string]*denseIndex)}
+	case "trie":
+		s.cidx = &trieIndex{root: &trieNode{}}
 	}
-}
-
-// denseIndex keeps the cached subjects in a slice, so a wildcard change scans
-// the slice instead of iterating the map. pos maps each subject to its slot
-// for swap-delete.
-type denseIndex struct {
-	keys []string
-	pos  map[string]int
-	hits []string
-}
-
-func (d *denseIndex) insert(subject string) {
-	d.pos[subject] = len(d.keys)
-	d.keys = append(d.keys, subject)
-}
-
-func (d *denseIndex) remove(subject string) {
-	i, ok := d.pos[subject]
-	if !ok {
-		return
-	}
-	last := len(d.keys) - 1
-	d.keys[i] = d.keys[last]
-	d.pos[d.keys[i]] = i
-	d.keys[last] = ""
-	d.keys = d.keys[:last]
-	delete(d.pos, subject)
-}
-
-func (d *denseIndex) match(pattern string) []string {
-	clear(d.hits)
-	d.hits = d.hits[:0]
-	for _, k := range d.keys {
-		if matchLiteral(k, pattern) {
-			d.hits = append(d.hits, k)
-		}
-	}
-	return d.hits
-}
-
-func (d *denseIndex) size() int { return len(d.keys) }
-
-// reset keeps the storage of keys and pos. pos is never iterated, so unlike
-// the cache map its peak size costs memory but not time.
-func (d *denseIndex) reset() {
-	clear(d.keys)
-	d.keys = d.keys[:0]
-	clear(d.pos)
-	clear(d.hits)
 }
 
 // rebuiltCache copies the entries of m into a map with room for slCacheMax

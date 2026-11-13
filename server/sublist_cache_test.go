@@ -23,7 +23,7 @@ var cacheSwitches = []struct {
 }{
 	{"NATS_SLC_ADMIT", []string{"", "1"}},
 	{"NATS_SLC_REBUILD", []string{"", "1"}},
-	{"NATS_SLC_INDEX", []string{"", "dense"}},
+	{"NATS_SLC_INDEX", []string{"", "dense", "part", "trie"}},
 }
 
 type cacheConfig struct {
@@ -266,18 +266,24 @@ func testCacheDifferential(t *testing.T) {
 		if s.cidx.size() != len(s.cache) {
 			t.Fatalf("op %d: index holds %d subjects, cache %d", op, s.cidx.size(), len(s.cache))
 		}
-		if d, ok := s.cidx.(*denseIndex); ok && full {
-			if len(d.pos) != len(d.keys) {
-				t.Fatalf("op %d: dense index has %d positions for %d slots", op, len(d.pos), len(d.keys))
+		if !full {
+			return
+		}
+		// With equal sizes, finding every cached subject means the index
+		// holds exactly the cached subjects.
+		for k := range s.cache {
+			if hits := s.cidx.match(k); len(hits) != 1 || hits[0] != k {
+				t.Fatalf("op %d: index lookup of cached subject %q returned %q", op, k, hits)
 			}
+		}
+		if d, ok := s.cidx.(*denseIndex); ok {
 			for i, k := range d.keys {
-				if _, cached := s.cache[k]; !cached || d.pos[k] != i {
-					t.Fatalf("op %d: dense index inconsistent at slot %d (%q)", op, i, k)
+				if d.pos[k] != i {
+					t.Fatalf("op %d: dense index position of %q is %d, want %d", op, k, d.pos[k], i)
 				}
 			}
 		}
 	}
-	defer func() { checkIndex(ops, true) }()
 
 	var live []*subscription
 	for op := range ops {
@@ -331,6 +337,7 @@ func testCacheDifferential(t *testing.T) {
 			match(op, subject(false))
 		}
 	}
+	checkIndex(ops, true)
 	snap := s.snapshotMatchCache()
 	if c := snap.Counters; c.Evictions == 0 || c.CandidatesChecked == 0 || snap.ModeVersion == 0 {
 		t.Fatalf("cache maintenance not exercised: %+v", snap)
@@ -782,19 +789,36 @@ func BenchmarkCacheSweep(b *testing.B) {
 // configuration does the same work.
 //
 // update subscribes and unsubscribes a wildcard on a full cache that has been
-// swept several times. With match=none the wildcard matches no entry; with
-// match=some it matches 24 of the 1,024, which are invalidated and stored
-// again. miss stores fresh subjects until the cache overflows and then sweeps
-// it, reporting the cost per stored miss including the sweep.
+// swept several times. With keys=shared every cached subject has the same
+// first token, as with $JS.ACK or _INBOX; with keys=spread first tokens vary.
+// match=none matches no entry; match=some and match=lead match 24 of the
+// 1,024, which are invalidated and stored again, lead with a leading *.
+// miss stores fresh subjects until the cache overflows and then sweeps it,
+// reporting the cost per stored miss including the sweep.
 func BenchmarkCacheIndex(b *testing.B) {
-	configs := []cacheConfig{{"stock", nil}, {"dense", map[string]string{"NATS_SLC_INDEX": "dense"}}}
+	var configs []cacheConfig
+	for _, v := range []string{"", "dense", "part", "trie"} {
+		name := v
+		if v == "" {
+			name = "stock"
+		}
+		configs = append(configs, cacheConfig{name, map[string]string{"NATS_SLC_INDEX": v}})
+	}
 	fresh := make([]string, 1<<16)
 	for i := range fresh {
 		fresh[i] = "svc.once." + strconv.Itoa(i)
 	}
-	hot := make([]string, slCacheMax-slCacheSweep)
-	for i := range hot {
-		hot[i] = "svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i)
+	hot := map[string][]string{}
+	for i := range slCacheMax - slCacheSweep {
+		a, n := "a"+strconv.Itoa(i%32), "b"+strconv.Itoa(i)
+		hot["shared"] = append(hot["shared"], "svc."+a+"."+n)
+		hot["spread"] = append(hot["spread"], a+".svc."+n)
+	}
+	cases := []struct{ keys, match, pattern string }{
+		{"shared", "none", "none.*"},
+		{"shared", "some", "svc.a7.*"},
+		{"shared", "lead", "*.a7.*"},
+		{"spread", "some", "a7.svc.*"},
 	}
 
 	// Holding ccSweep keeps match from scheduling sweeps of its own.
@@ -802,7 +826,7 @@ func BenchmarkCacheIndex(b *testing.B) {
 	newCache := func(b *testing.B, env map[string]string) *Sublist {
 		setCacheConfig(b, env)
 		s := NewSublistWithCache()
-		s.Insert(newSub("svc.>"))
+		s.Insert(newSub(">"))
 		atomic.StoreInt32(&s.ccSweep, 1)
 		return s
 	}
@@ -811,9 +835,9 @@ func BenchmarkCacheIndex(b *testing.B) {
 		atomic.StoreInt32(&s.ccSweep, 1)
 	}
 
-	for _, c := range configs {
-		for _, m := range []struct{ name, pattern string }{{"none", "none.*"}, {"some", "svc.a7.*"}} {
-			b.Run("op=update/match="+m.name+"/config="+c.name, func(b *testing.B) {
+	for _, tc := range cases {
+		for _, c := range configs {
+			b.Run("op=update/keys="+tc.keys+"/match="+tc.match+"/config="+c.name, func(b *testing.B) {
 				s := newCache(b, c.env)
 				for i := range 4 * slCacheMax {
 					s.Match(fresh[i])
@@ -821,16 +845,17 @@ func BenchmarkCacheIndex(b *testing.B) {
 						sweep(s)
 					}
 				}
-				for _, subj := range hot {
+				keys := hot[tc.keys]
+				for _, subj := range keys {
 					s.Match(subj)
 				}
-				sub := newSub(m.pattern)
+				sub := newSub(tc.pattern)
 				for b.Loop() {
 					s.Insert(sub)
 					s.Remove(sub)
-					if m.name == "some" {
-						for i := 7; i < len(hot); i += 32 {
-							s.Match(hot[i])
+					if tc.match != "none" {
+						for i := 7; i < len(keys); i += 32 {
+							s.Match(keys[i])
 						}
 					}
 				}
