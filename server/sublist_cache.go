@@ -28,11 +28,22 @@ type cacheIndex interface {
 	reset()
 }
 
+// cacheSet stores a result for a cached subject. Assumes write lock is held.
+func (s *Sublist) cacheSet(subject string, r *SublistResult) {
+	s.cache[subject] = r
+	if s.lfc != nil {
+		s.lfc.set(subject, r)
+	}
+}
+
 // dropFromCache deletes a cached subject. Assumes write lock is held.
 func (s *Sublist) dropFromCache(subject string) {
 	delete(s.cache, subject)
 	if s.cidx != nil {
 		s.cidx.remove(subject)
+	}
+	if s.lfc != nil {
+		s.lfc.del(subject)
 	}
 }
 
@@ -67,13 +78,22 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 	s.RLock()
 	defer s.RUnlock()
 	c := &s.cstats
+	// Hits are loaded before matches, which are counted first, so a snapshot
+	// never shows more hits than lookups. Lock-free hits count as both.
+	hits := atomic.LoadUint64(&s.matchHits) - c.lockedHits
+	lookups := atomic.LoadUint64(&s.matches) - c.lockedMatches
+	if s.lfc != nil {
+		h := s.lfc.hits.load()
+		hits += h
+		lookups += h
+	}
 	return matchCacheSnapshot{
 		Mode:        s.cacheMode(),
 		ModeVersion: s.modeVersion,
 		Entries:     len(s.cache),
 		Counters: matchCacheCounters{
-			Lookups:           atomic.LoadUint64(&s.matches) - c.lockedMatches,
-			Hits:              atomic.LoadUint64(&s.matchHits) - c.lockedHits,
+			Lookups:           lookups,
+			Hits:              hits,
 			Stores:            c.stores,
 			WildcardUpdates:   c.wildcardUpdates,
 			CandidatesChecked: c.candidatesChecked,
@@ -96,8 +116,14 @@ func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
 		return errMatchCacheOptOut
 	case next == matchCacheOff:
 		s.cache = nil
+		if s.lfc != nil {
+			s.lfc.off()
+		}
 	case next == matchCacheOnScan:
 		s.cache = make(map[string]*SublistResult)
+		if s.lfc != nil {
+			s.lfc.reset()
+		}
 	default:
 		return errMatchCacheMode
 	}
@@ -114,6 +140,9 @@ func (s *Sublist) initCacheMechanisms() {
 	}
 	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
 	s.selectiveRemove = os.Getenv("NATS_SLC_SELRB") == "1"
+	if os.Getenv("NATS_SLC_LOCKFREE") == "1" {
+		s.lfc = newLFCache()
+	}
 	s.sweepTo = slCacheSweep
 	if n, err := strconv.Atoi(os.Getenv("NATS_SLC_SWEEP")); err == nil && n >= 0 && n < slCacheMax {
 		s.sweepTo = n

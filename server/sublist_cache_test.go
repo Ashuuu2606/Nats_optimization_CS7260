@@ -26,6 +26,7 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_REBUILD", []string{"", "1"}},
 	{"NATS_SLC_INDEX", []string{"", "dense", "part", "trie"}},
 	{"NATS_SLC_SELRB", []string{"", "1"}},
+	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
 }
 
 // cacheSettings are environment variables that tune a mechanism rather than
@@ -37,32 +38,85 @@ type cacheConfig struct {
 	env  map[string]string
 }
 
-// cacheConfigs holds every combination of switch settings. A configuration is
-// named by its enabled switches, e.g. "admit+rebuild", or "stock" if none.
+// cacheConfigs covers every pair of settings of any two switches, starting
+// from stock, every switch on, and each switch on alone. Every combination would grow too fast
+// to run; most interactions between mechanisms involve two of them. A
+// configuration is named by its enabled switches, e.g. "admit+rebuild".
 var cacheConfigs = func() []cacheConfig {
-	configs := []cacheConfig{{env: map[string]string{}}}
+	// All combinations, as indexes into each switch's values.
+	all := [][]int{{}}
 	for _, sw := range cacheSwitches {
-		label := strings.ToLower(strings.TrimPrefix(sw.env, "NATS_SLC_"))
-		var next []cacheConfig
-		for _, c := range configs {
-			for _, v := range sw.values {
-				nc := cacheConfig{name: c.name, env: maps.Clone(c.env)}
-				nc.env[sw.env] = v
-				if v != "" {
-					l := label
-					if v != "1" {
-						l += "=" + v
-					}
-					nc.name = strings.TrimPrefix(nc.name+"+"+l, "+")
-				}
-				next = append(next, nc)
+		var next [][]int
+		for _, c := range all {
+			for v := range sw.values {
+				next = append(next, append(slices.Clone(c), v))
 			}
 		}
-		configs = next
+		all = next
 	}
-	for i := range configs {
-		if configs[i].name == "" {
-			configs[i].name = "stock"
+	type pair struct{ i, vi, j, vj int }
+	uncovered := map[pair]bool{}
+	for _, c := range all {
+		for i := range c {
+			for j := i + 1; j < len(c); j++ {
+				uncovered[pair{i, c[i], j, c[j]}] = true
+			}
+		}
+	}
+	gain := func(c []int) int {
+		n := 0
+		for i := range c {
+			for j := i + 1; j < len(c); j++ {
+				if uncovered[pair{i, c[i], j, c[j]}] {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	var chosen [][]int
+	take := func(c []int) {
+		for i := range c {
+			for j := i + 1; j < len(c); j++ {
+				delete(uncovered, pair{i, c[i], j, c[j]})
+			}
+		}
+		chosen = append(chosen, c)
+	}
+	take(all[0])
+	take(all[len(all)-1])
+	for i, sw := range cacheSwitches {
+		for v := 1; v < len(sw.values); v++ {
+			c := make([]int, len(cacheSwitches))
+			c[i] = v
+			take(c)
+		}
+	}
+	for len(uncovered) > 0 {
+		best := all[0]
+		for _, c := range all {
+			if gain(c) > gain(best) {
+				best = c
+			}
+		}
+		take(best)
+	}
+
+	configs := make([]cacheConfig, len(chosen))
+	for k, c := range chosen {
+		env, names := map[string]string{}, []string{}
+		for i, v := range c {
+			sw := cacheSwitches[i]
+			env[sw.env] = sw.values[v]
+			if name := strings.ToLower(strings.TrimPrefix(sw.env, "NATS_SLC_")); sw.values[v] == "1" {
+				names = append(names, name)
+			} else if sw.values[v] != "" {
+				names = append(names, name+"="+sw.values[v])
+			}
+		}
+		configs[k] = cacheConfig{strings.Join(names, "+"), env}
+		if configs[k].name == "" {
+			configs[k].name = "stock"
 		}
 	}
 	return configs
@@ -269,6 +323,9 @@ func testCacheDifferential(t *testing.T) {
 		t.Helper()
 		s.RLock()
 		defer s.RUnlock()
+		if s.lfc != nil && full {
+			checkLFCache(t, op, s)
+		}
 		if s.cidx == nil {
 			return
 		}
@@ -444,6 +501,31 @@ func TestCacheIndexMatch(t *testing.T) {
 	}
 }
 
+// checkLFCache requires the lock-free mirror to hold exactly the cached
+// subjects with the same results. Assumes the sublist lock is held.
+func checkLFCache(t *testing.T, op int, s *Sublist) {
+	t.Helper()
+	tab := s.lfc.tab.Load()
+	if (tab == nil) != (s.cache == nil) {
+		t.Fatalf("op %d: mirror on %v, cache on %v", op, tab != nil, s.cache != nil)
+	}
+	if tab == nil {
+		return
+	}
+	n := 0
+	for i := range tab.slots {
+		if e := tab.slots[i].Load(); e != nil && e != lfTomb {
+			if r, ok := s.cache[e.key]; !ok || r != e.r.Load() {
+				t.Fatalf("op %d: mirror entry %q does not match the cache", op, e.key)
+			}
+			n++
+		}
+	}
+	if n != len(s.cache) || s.lfc.n != n {
+		t.Fatalf("op %d: mirror holds %d entries (counted %d), cache %d", op, n, s.lfc.n, len(s.cache))
+	}
+}
+
 // indexedSubjects counts the subjects an index actually stores, failing on
 // empty partitions or trie nodes and on tokens that are both node and tail.
 func indexedSubjects(t *testing.T, idx cacheIndex) int {
@@ -585,7 +667,12 @@ func testCacheConcurrentInvalidation(t *testing.T) {
 	r := rand.New(rand.NewPCG(7260, 2))
 	var live []*subscription
 	for op := range changes {
-		if len(live) > 0 && r.IntN(2) == 0 {
+		if len(live) > 1 && r.IntN(8) == 0 {
+			batch := []*subscription{live[len(live)-1], live[len(live)-2]}
+			live = live[:len(live)-2]
+			s.RemoveBatch(batch)
+			ref.RemoveBatch(batch)
+		} else if len(live) > 0 && r.IntN(2) == 0 {
 			i := r.IntN(len(live))
 			s.Remove(live[i])
 			ref.Remove(live[i])
@@ -693,7 +780,10 @@ func TestCachePendingSweep(t *testing.T) {
 // concurrently. Every match must stay correct, and since counters are
 // cumulative, none may decrease between snapshots taken meanwhile.
 func TestCacheConcurrentSwitches(t *testing.T) {
-	setCacheConfig(t, nil)
+	forEachCacheConfig(t, testCacheConcurrentSwitches)
+}
+
+func testCacheConcurrentSwitches(t *testing.T) {
 	s := NewSublistWithCache()
 	sub := newSub("mono.*")
 	s.Insert(sub)
@@ -1016,6 +1106,7 @@ func BenchmarkCacheIndex(b *testing.B) {
 		}
 		configs = append(configs, cacheConfig{name, map[string]string{"NATS_SLC_INDEX": v}})
 	}
+	configs = append(configs, cacheConfig{"lockfree", map[string]string{"NATS_SLC_LOCKFREE": "1"}})
 	fresh := map[string][]string{}
 	for i := range 1 << 16 {
 		n := strconv.Itoa(i)
@@ -1173,6 +1264,33 @@ func BenchmarkCacheSweepTarget(b *testing.B) {
 			}
 			c := s.snapshotMatchCache().Counters
 			b.ReportMetric(float64(c.Hits-start.Hits)/float64(c.Lookups-start.Lookups), "hit-rate")
+		})
+	}
+}
+
+// BenchmarkCacheHit measures parallel lookups of 512 cached subjects, which
+// all hit. Run it with -cpu to see how the read path scales with cores.
+func BenchmarkCacheHit(b *testing.B) {
+	subjects := make([]string, 512)
+	for i := range subjects {
+		subjects[i] = "svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i)
+	}
+	for _, c := range []cacheConfig{{"stock", nil}, {"lockfree", map[string]string{"NATS_SLC_LOCKFREE": "1"}}} {
+		b.Run("config="+c.name, func(b *testing.B) {
+			setCacheConfig(b, c.env)
+			s := NewSublistWithCache()
+			for _, subj := range subjects {
+				s.Insert(newSub(subj))
+				s.Match(subj)
+			}
+			var next atomic.Uint64
+			b.RunParallel(func(pb *testing.PB) {
+				i := next.Add(1) * 97
+				for pb.Next() {
+					s.Match(subjects[i%uint64(len(subjects))])
+					i++
+				}
+			})
 		})
 	}
 }

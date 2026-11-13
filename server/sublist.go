@@ -90,7 +90,8 @@ type Sublist struct {
 	adaptive    bool
 
 	selectiveRemove bool
-	sweepTo         int // entries a sweep leaves, slCacheSweep unless set
+	sweepTo         int      // entries a sweep leaves, slCacheSweep unless set
+	lfc             *lfCache // lock-free mirror of cache, if enabled
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -517,20 +518,20 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 	// If literal we can direct match.
 	if subjectIsLiteral(subject) {
 		if r := s.cache[subject]; r != nil {
-			s.cache[subject] = r.addSubToResult(sub)
+			s.cacheSet(subject, r.addSubToResult(sub))
 		}
 		return
 	}
 	s.cstats.candidatesChecked += uint64(len(s.cache))
 	if s.cidx != nil {
 		for _, key := range s.cidx.match(subject) {
-			s.cache[key] = s.cache[key].addSubToResult(sub)
+			s.cacheSet(key, s.cache[key].addSubToResult(sub))
 		}
 		return
 	}
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
-			s.cache[key] = r.addSubToResult(sub)
+			s.cacheSet(key, r.addSubToResult(sub))
 		}
 	}
 }
@@ -556,7 +557,7 @@ func (s *Sublist) removeFromCache(subject string) {
 	}
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
-			delete(s.cache, key)
+			s.dropFromCache(key)
 		}
 	}
 }
@@ -594,6 +595,14 @@ func (s *Sublist) matchNoLock(subject string) *SublistResult {
 }
 
 func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *SublistResult {
+	// Lookups that hit the lock-free mirror take neither the sublist lock nor
+	// a shared counter. They count as both a match and a hit.
+	if c := s.lfc; c != nil && doLock {
+		if r, ok := c.get(subject); ok {
+			c.hits.add()
+			return r
+		}
+	}
 	atomic.AddUint64(&s.matches, 1)
 	if !doLock {
 		s.cstats.lockedMatches++
@@ -668,7 +677,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 			subject = copyString(subject)
 		}
 		before := len(s.cache)
-		s.cache[subject] = result
+		s.cacheSet(subject, result)
 		n = len(s.cache)
 		if n > before {
 			if s.cidx != nil {
@@ -771,6 +780,9 @@ func (s *Sublist) reduceCacheCount(ver uint64) {
 		for key := range s.cache {
 			s.cidx.insert(key)
 		}
+	}
+	if s.lfc != nil {
+		s.lfc.retain(s.cache)
 	}
 	if s.rebuild {
 		s.cache = rebuiltCache(s.cache)
@@ -1046,6 +1058,9 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 	if wasEnabled && !selective {
 		s.cache = make(map[string]*SublistResult)
 		s.resetCacheIndex()
+		if s.lfc != nil {
+			s.lfc.reset()
+		}
 	}
 	return err
 }
@@ -1188,6 +1203,11 @@ func (s *Sublist) Stats() *SublistStats {
 	st.NumCache = uint32(cc)
 	st.NumMatches = atomic.LoadUint64(&s.matches)
 	st.cacheHits = atomic.LoadUint64(&s.matchHits) + atomic.LoadUint64(&s.cacheHits)
+	if s.lfc != nil {
+		h := s.lfc.hits.load()
+		st.cacheHits += h
+		st.NumMatches += h
+	}
 	if st.NumMatches > 0 {
 		st.CacheHitRate = float64(st.cacheHits) / float64(st.NumMatches)
 	}
