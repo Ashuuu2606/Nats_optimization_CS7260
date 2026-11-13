@@ -112,6 +112,7 @@ func (s *Sublist) initCacheMechanisms() {
 		s.admit = &admitFilter{seed: maphash.MakeSeed()}
 	}
 	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
+	s.selectiveRemove = os.Getenv("NATS_SLC_SELRB") == "1"
 	switch os.Getenv("NATS_SLC_INDEX") {
 	case "dense":
 		s.cidx = newDenseIndex()
@@ -120,6 +121,29 @@ func (s *Sublist) initCacheMechanisms() {
 	case "trie":
 		s.cidx = &trieIndex{root: &trieNode{}}
 	}
+}
+
+// slSelectiveRemoveMax is the largest RemoveBatch that NATS_SLC_SELRB
+// invalidates entry by entry instead of dropping the cache.
+const slSelectiveRemoveMax = 16
+
+// selectiveRemoveOK reports whether RemoveBatch should invalidate subs entry
+// by entry. A literal subscription invalidates one entry directly, but without
+// an index each wildcard scans the whole cache, which costs far more than
+// dropping it. Assumes write lock is held.
+func (s *Sublist) selectiveRemoveOK(subs []*subscription) bool {
+	if !s.selectiveRemove || len(subs) > slSelectiveRemoveMax {
+		return false
+	}
+	if s.cidx != nil {
+		return true
+	}
+	for _, sub := range subs {
+		if subjectHasWildcard(bytesToString(sub.subject)) {
+			return false
+		}
+	}
+	return true
 }
 
 // rebuiltCache copies the entries of m into a map with room for slCacheMax

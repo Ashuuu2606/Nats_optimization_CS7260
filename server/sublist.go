@@ -88,6 +88,8 @@ type Sublist struct {
 	// sublists created without a cache, which opt out of mode changes.
 	modeVersion uint64
 	adaptive    bool
+
+	selectiveRemove bool
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -1022,21 +1024,25 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 	// has a large number of subscriptions compared to this client. Quick and dirty testing
 	// though said just disabling all the time best for now.
 
-	// Turn off our cache if enabled.
+	// Turn off our cache if enabled, unless the batch is cheap enough to
+	// invalidate only the entries it affects.
 	wasEnabled := s.cache != nil
-	s.cache = nil
+	selective := wasEnabled && s.selectiveRemoveOK(subs)
+	if !selective {
+		s.cache = nil
+	}
 	// We will try to remove all subscriptions but will report the first that caused
 	// an error. In other words, we don't bail out at the first error which would
 	// possibly leave a bunch of subscriptions that could have been removed.
 	var err error
 	for _, sub := range subs {
-		if lerr := s.remove(sub, false, false); lerr != nil && err == nil {
+		if lerr := s.remove(sub, false, selective); lerr != nil && err == nil {
 			err = lerr
 		}
 	}
-	// Turn caching back on here.
+	// Turn caching back on here if it was turned off.
 	atomic.AddUint64(&s.genid, 1)
-	if wasEnabled {
+	if wasEnabled && !selective {
 		s.cache = make(map[string]*SublistResult)
 		s.resetCacheIndex()
 	}

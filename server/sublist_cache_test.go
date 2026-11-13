@@ -25,6 +25,7 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_ADMIT", []string{"", "1"}},
 	{"NATS_SLC_REBUILD", []string{"", "1"}},
 	{"NATS_SLC_INDEX", []string{"", "dense", "part", "trie"}},
+	{"NATS_SLC_SELRB", []string{"", "1"}},
 }
 
 type cacheConfig struct {
@@ -316,7 +317,13 @@ func testCacheDifferential(t *testing.T) {
 			live = append(live, sub)
 
 		case k < 4 && len(live) > 0:
-			batch := make([]*subscription, min(1+r.IntN(3), len(live)))
+			// Mostly small batches, as from a client disconnecting, and some
+			// past the selective invalidation limit.
+			n := 1 + r.IntN(3)
+			if r.IntN(20) == 0 {
+				n = 1 + r.IntN(2*slSelectiveRemoveMax)
+			}
+			batch := make([]*subscription, min(n, len(live)))
 			for i := range batch {
 				j := r.IntN(len(live))
 				batch[i] = live[j]
@@ -340,7 +347,7 @@ func testCacheDifferential(t *testing.T) {
 			}
 
 		case r.IntN(4000) == 0:
-			// Batch removes clear the cache too often for it to fill, so
+			// Batch removes often clear the cache before it fills, so
 			// occasionally match a burst of fresh subjects twice each. This
 			// overflows the cache with or without admission, and the sweep
 			// then runs concurrently with the following operations.
@@ -784,6 +791,52 @@ func TestCacheRebuild(t *testing.T) {
 	}
 }
 
+func TestCacheSelectiveRemoveBatch(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_SELRB": "1"})
+	s := NewSublistWithCache()
+	keep := newSub("keep.*")
+	s.Insert(keep)
+	for i := range 100 {
+		s.Match("keep." + strconv.Itoa(i))
+	}
+	batch := func(n int) []*subscription {
+		var subs []*subscription
+		for i := 1; i <= n; i++ {
+			subs = append(subs, newSub("gone."+strconv.Itoa(i)))
+		}
+		for _, sub := range subs {
+			s.Insert(sub)
+		}
+		s.Match("gone.1")
+		return subs
+	}
+
+	// A small batch invalidates only the entry it affects.
+	s.RemoveBatch(batch(slSelectiveRemoveMax))
+	if n := s.CacheCount(); n != 100 {
+		t.Fatalf("cache count %d after a small batch, want 100", n)
+	}
+	if r := s.Match("gone.1"); len(r.psubs) != 0 {
+		t.Fatalf("stale result after a small batch: %+v", r)
+	}
+
+	// A larger batch drops the cache, as without the switch.
+	s.RemoveBatch(batch(slSelectiveRemoveMax + 1))
+	if n := s.CacheCount(); n != 0 {
+		t.Fatalf("cache count %d after a large batch, want 0", n)
+	}
+
+	// Without an index a wildcard would scan the cache, so a small batch
+	// containing one also drops it.
+	for i := range 100 {
+		s.Match("keep." + strconv.Itoa(i))
+	}
+	s.RemoveBatch(append(batch(2), newSub("gone.*")))
+	if n := s.CacheCount(); n != 0 {
+		t.Fatalf("cache count %d after a batch with a wildcard, want 0", n)
+	}
+}
+
 func TestCacheAdmitFilterWindow(t *testing.T) {
 	f := &admitFilter{seed: maphash.MakeSeed()}
 	if f.admit("a") || !f.admit("a") {
@@ -1003,6 +1056,56 @@ func BenchmarkCacheIndex(b *testing.B) {
 					sweep(s)
 				}
 				b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(batch*b.N), "ns/miss")
+			})
+		}
+	}
+}
+
+// BenchmarkCacheDisconnect measures connection churn: a client subscribes to
+// its inbox and two subjects and disconnects, then the account matches a
+// number of its 512 cached subjects. Without selective invalidation every
+// disconnect drops the cache, so those lookups miss; with it they hit. The
+// client's subscriptions invalidate no cached entry.
+func BenchmarkCacheDisconnect(b *testing.B) {
+	configs := []cacheConfig{
+		{"stock", nil},
+		{"selrb", map[string]string{"NATS_SLC_SELRB": "1"}},
+		{"selrb+trie", map[string]string{"NATS_SLC_SELRB": "1", "NATS_SLC_INDEX": "trie"}},
+	}
+	hot := make([]string, 512)
+	for i := range hot {
+		hot[i] = "svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i)
+	}
+	for _, lookups := range []int{16, 256} {
+		for _, c := range configs {
+			b.Run("lookups="+strconv.Itoa(lookups)+"/config="+c.name, func(b *testing.B) {
+				setCacheConfig(b, c.env)
+				s := NewSublistWithCache()
+				for i := range 32 {
+					s.Insert(newSub("svc.a" + strconv.Itoa(i) + ".*"))
+				}
+				for _, subj := range hot {
+					s.Match(subj)
+				}
+				n, h := 0, 0
+				for b.Loop() {
+					id := strconv.Itoa(n)
+					n++
+					c := &client{kind: CLIENT}
+					subs := []*subscription{
+						{client: c, subject: []byte("_INBOX." + id + ".*")},
+						{client: c, subject: []byte("svc.c" + id + ".x")},
+						{client: c, subject: []byte("svc.c" + id + ".y")},
+					}
+					for _, sub := range subs {
+						s.Insert(sub)
+					}
+					s.RemoveBatch(subs)
+					for range lookups {
+						s.Match(hot[h%len(hot)])
+						h++
+					}
+				}
 			})
 		}
 	}
