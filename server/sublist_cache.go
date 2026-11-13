@@ -160,6 +160,33 @@ func (s *Sublist) initCacheMechanisms() {
 	}
 }
 
+// l1SettleMsgs is how many messages a client matches against a lock-free
+// sublist after the account's subscriptions change before it rebuilds its
+// private result cache. It has not been tuned.
+const l1SettleMsgs = 1024
+
+// lockFreeOn reports whether lookups currently use the lock-free mirror,
+// which NATS_SLC_LOCKFREE and NATS_SLC_EVICT=lfu enable and which is empty
+// while the cache is off.
+func (s *Sublist) lockFreeOn() bool {
+	return s.lfc != nil && s.lfc.tab.Load() != nil
+}
+
+// settling reports whether a client should match against a lock-free sublist
+// directly rather than through its private result cache. The private cache is
+// rebuilt on every subscription change in the account, so while changes keep
+// coming the client drops it and waits for l1SettleMsgs messages without one.
+func (rc *readCache) settling(genid uint64) bool {
+	if genid != rc.genid {
+		rc.genid, rc.results, rc.settled = genid, nil, 0
+	}
+	if rc.results != nil || rc.settled >= l1SettleMsgs {
+		return false
+	}
+	rc.settled++
+	return true
+}
+
 // slSelectiveRemoveMax is the largest RemoveBatch that NATS_SLC_SELRB
 // invalidates entry by entry instead of dropping the cache.
 const slSelectiveRemoveMax = 16

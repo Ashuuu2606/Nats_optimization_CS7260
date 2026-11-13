@@ -816,19 +816,25 @@ func testCacheConcurrentSwitches(t *testing.T) {
 		wg.Wait()
 	}()
 
+	// Take snapshots until the workload has produced hits, sweeps and
+	// switches, which takes longer than any fixed count on a fast machine.
 	started.Wait()
 	var prev matchCacheCounters
-	for range 100_000 {
-		c := s.snapshotMatchCache().Counters
+	for deadline := time.Now().Add(10 * time.Second); ; {
+		snap := s.snapshotMatchCache()
+		c := snap.Counters
 		if c.Lookups < prev.Lookups || c.Hits < prev.Hits || c.Stores < prev.Stores ||
 			c.WildcardUpdates < prev.WildcardUpdates || c.CandidatesChecked < prev.CandidatesChecked ||
 			c.Evictions < prev.Evictions || c.Hits > c.Lookups {
 			t.Fatalf("counters went from %+v to %+v", prev, c)
 		}
 		prev = c
-	}
-	if snap := s.snapshotMatchCache(); prev.Hits == 0 || prev.Evictions == 0 || snap.ModeVersion < 2 {
-		t.Fatalf("workload did not exercise hits, sweeps and switches: %+v", snap)
+		if c.Hits > 0 && c.Evictions > 0 && snap.ModeVersion >= 2 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("workload did not exercise hits, sweeps and switches: %+v", snap)
+		}
 	}
 }
 
