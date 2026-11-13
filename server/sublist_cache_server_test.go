@@ -84,10 +84,10 @@ func TestCacheServerSubscriptionChanges(t *testing.T) {
 
 // BenchmarkCacheServerChurn publishes through a running server from four
 // connections across 512 subjects, received by no one, by one connection
-// subscribed to all of them, or by eight each subscribed to a share. Another connection
-// subscribes and unsubscribes a literal subject at a fixed rate of pairs per
-// second; each subscribe and unsubscribe advances the account's generation,
-// which discards every publisher's private result cache. The timer stops when
+// subscribed to all of them, or by eight each subscribed to a share. Another
+// connection subscribes and unsubscribes a literal subject at a fixed rate of
+// pairs per second; each subscribe and unsubscribe advances the account's
+// generation, which discards every publisher's private result cache. The timer stops when
 // the publishers have flushed, so it measures what the server takes in.
 func BenchmarkCacheServerChurn(b *testing.B) {
 	subjects := make([]string, 512)

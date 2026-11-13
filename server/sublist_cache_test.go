@@ -40,9 +40,10 @@ type cacheConfig struct {
 }
 
 // cacheConfigs covers every pair of settings of any two switches, starting
-// from stock, every switch on, and each switch on alone. Every combination would grow too fast
-// to run; most interactions between mechanisms involve two of them. A
-// configuration is named by its enabled switches, e.g. "admit+rebuild".
+// from stock, every switch on, and each switch on alone. Every combination
+// would grow too fast to run; most interactions between mechanisms involve
+// two of them. A configuration is named by its enabled switches, e.g.
+// "admit+rebuild".
 var cacheConfigs = func() []cacheConfig {
 	// All combinations, as indexes into each switch's values.
 	all := [][]int{{}}

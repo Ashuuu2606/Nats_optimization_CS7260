@@ -166,7 +166,7 @@ func (s *Sublist) initCacheMechanisms() {
 const l1SettleMsgs = 1024
 
 // lockFreeOn reports whether lookups currently use the lock-free mirror,
-// which NATS_SLC_LOCKFREE and NATS_SLC_EVICT=lfu enable and which is empty
+// which NATS_SLC_LOCKFREE and NATS_SLC_EVICT=lfu enable and which is removed
 // while the cache is off.
 func (s *Sublist) lockFreeOn() bool {
 	return s.lfc != nil && s.lfc.tab.Load() != nil

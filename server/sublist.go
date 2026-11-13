@@ -755,10 +755,10 @@ func (s *Sublist) hasInterest(subject string, doLock bool, np, nq *int) bool {
 }
 
 // Remove entries in the cache until we are under the maximum, at random or,
-// under lfu eviction, the least hit first. A sweep
-// scheduled at mode version ver does not apply to a cache that has replaced
-// that one, unless the new cache is over the limit as well: its own sweep
-// could not be scheduled while this one was pending.
+// under lfu eviction, the least hit first. A sweep scheduled at mode version
+// ver does not apply to a cache that has replaced that one, unless the new
+// cache is over the limit as well: its own sweep could not be scheduled while
+// this one was pending.
 // TODO(dlc) this could be smarter now that its not inline.
 func (s *Sublist) reduceCacheCount(ver uint64) {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
