@@ -121,9 +121,9 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 
 // applyMatchCacheMode switches the cache mode. Switching off drops the cache
 // and switching on starts an empty one; switching between caching modes keeps
-// the cached results and only builds or drops the index. Subscriptions are unchanged, so genid
-// is not advanced; a lookup or sweep that spans the switch is discarded by its
-// mode version check.
+// the cached results and only builds or drops the index. Subscriptions are
+// unchanged, so genid is not advanced; a lookup or sweep that spans the switch
+// is discarded by its mode version check.
 func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
 	s.Lock()
 	defer s.Unlock()

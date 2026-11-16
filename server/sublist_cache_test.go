@@ -1464,3 +1464,23 @@ func BenchmarkCacheEviction(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkCacheModeSwitch measures switching a full cache from scanning to an
+// index and back, which builds the index under the sublist write lock.
+func BenchmarkCacheModeSwitch(b *testing.B) {
+	for _, mode := range []matchCacheMode{matchCacheOnDense, matchCacheOnTrie} {
+		name := map[matchCacheMode]string{matchCacheOnDense: "dense", matchCacheOnTrie: "trie"}[mode]
+		b.Run("to="+name, func(b *testing.B) {
+			setCacheConfig(b, nil)
+			s := NewSublistWithCache()
+			s.Insert(newSub("svc.>"))
+			for i := range slCacheMax {
+				s.Match("svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i))
+			}
+			for b.Loop() {
+				s.applyMatchCacheMode(mode)
+				s.applyMatchCacheMode(matchCacheOnScan)
+			}
+		})
+	}
+}
