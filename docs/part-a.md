@@ -10,9 +10,8 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | --- | --- | --- |
 | `NATS_SLC_ADMIT=1` | Admission control | 8 KiB filter per cached sublist |
 | `NATS_SLC_REBUILD=1` | Map rebuild after each sweep | Copy and allocation on every sweep |
-| `NATS_SLC_INDEX=dense` | Cached subjects kept in a slice | 20 ns per stored miss |
-| `NATS_SLC_INDEX=trie` | Cached subjects kept in a lazily expanded token trie | 82 to 107 ns per stored miss |
-| `NATS_SLC_INDEX=part` | Cached subjects partitioned by first token | 83 to 202 ns per stored miss |
+| `NATS_SLC_INDEX=dense` | Cached subjects kept in a slice (starting mode `OnDense`) | 20 ns per stored miss |
+| `NATS_SLC_INDEX=trie` | Cached subjects kept in a lazily expanded token trie (starting mode `OnTrie`) | 82 to 107 ns per stored miss |
 | `NATS_SLC_SELRB=1` | Selective invalidation on small batch removals | One removal per subscription; falls back to stock for wildcards without an index |
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
 | `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
@@ -38,7 +37,7 @@ Every wildcard subscribe or unsubscribe updates or invalidates the cached result
 
 - **dense** keeps the subjects in a slice with a position map. It is the constant-factor baseline.
 - **trie** keeps them in a token trie that a wildcard follows literal token by literal token, fanning out at `*` and collecting a subtree at `>`. It expands lazily: a subject stays a single entry at the token where its path diverges from all others until a second subject continues with that token.
-- **part** partitions them by first token into dense indexes.
+- **part** partitioned them by first token into dense indexes. It was removed after these measurements, as no case favored it.
 
 | Wildcard change on a full cache | stock | dense | part | trie |
 | --- | --- | --- | --- | --- |
@@ -84,9 +83,15 @@ With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, startin
 
 ## Policy interface
 
-`Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches between `Off` and `OnScan`. A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
+`Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches at runtime between `Off`, `OnScan`, `OnDense` and `OnTrie`. Switching between the three caching modes keeps the cached results and only builds or drops the index; switching off drops the cache. A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
 
 The measurements above suggest what a policy can choose: no index, dense or trie from the ratio of wildcard changes to stored misses; rebuild from wildcard changes per sweep; selective invalidation when an index is on; the lock-free path on machines with several cores once hits outnumber stored misses. Admission lowers the number of stored misses and so the cost of any index and of the lock-free mirror. `CandidatesChecked` counts the entries a full scan examines even with an index, so a policy can estimate scan cost independently of the index in use.
+
+The same counters appear in `/subsz`, summed over accounts, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked` and `num_evictions`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
+
+## Baseline
+
+Part A enlarges the `Sublist` struct, which moves it to a different allocation size class and changes how its lock and counters fall on cache lines. With no subscribers, where every message takes the shared read lock, that alone makes Part A with all switches off about 11% faster than stock; padding only stock's struct to the same size closes most of the gap. Mechanisms should therefore be compared against Part A with all switches off. ([layout.txt](../results/part-a/layout.txt))
 
 ## Findings in stock nats-server
 
