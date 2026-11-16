@@ -10,6 +10,10 @@
 | --- | --- |
 | `Off` | Bypass the shared cache. Lookups that reach the account matcher still use the subscription trie. |
 | `OnScan` | Use stock shared caching. Wildcard subscription changes scan cached subjects for entries to update or invalidate. |
+| `OnDense` | Shared caching with a dense index of the cached subjects. Wildcard changes scan the index instead of the cache map. |
+| `OnTrie` | Shared caching with a token trie of the cached subjects. Wildcard changes visit only the subjects sharing their literal tokens. |
+
+Switching between `OnScan`, `OnDense` and `OnTrie` keeps the cached results and only builds or drops the index. The indexes add a cost to every stored miss and save work on wildcard changes; `docs/part-a.md` on `part-a-mechanisms` gives the measured break-even rates.
 
 Both modes must be runnable with the controller disabled for fixed-mode tests and benchmarks. Adaptive `Off` must allow a later switch to `OnScan`; `no_sublist_cache: true` remains an explicit opt-out from adaptation.
 
@@ -23,6 +27,8 @@ type matchCacheMode uint8
 const (
     matchCacheOff matchCacheMode = iota
     matchCacheOnScan
+    matchCacheOnDense
+    matchCacheOnTrie
 )
 
 type matchCacheCounters struct {

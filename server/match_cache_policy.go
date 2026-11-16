@@ -7,8 +7,10 @@ package server
 type matchCacheMode uint8
 
 const (
-	matchCacheOff    matchCacheMode = iota // shared cache bypassed
-	matchCacheOnScan                       // stock caching; wildcard changes scan the cache
+	matchCacheOff     matchCacheMode = iota // shared cache bypassed
+	matchCacheOnScan                        // stock caching; wildcard changes scan the cache
+	matchCacheOnDense                       // caching with a dense index of cached subjects
+	matchCacheOnTrie                        // caching with a token trie of cached subjects
 )
 
 // matchCacheCounters are cumulative over the life of a sublist, across mode
