@@ -1,6 +1,6 @@
 # Part A: cache mechanisms
 
-Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server. The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
+Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server (its throughput can differ through the struct layout; see Baseline). The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
 
 All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. Most are microbenchmarks of the sublist alone; the lock-free results also include a running server with real client connections. Full end-to-end numbers come from the Part C harness.
 
@@ -83,15 +83,15 @@ With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, startin
 
 ## Policy interface
 
-`Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches at runtime between `Off`, `OnScan`, `OnDense` and `OnTrie`. Switching between the three caching modes keeps the cached results and only builds or drops the index; switching off drops the cache. A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
+`Sublist` implements `matchCachePolicyTarget` from `server/match_cache_policy.go`: `snapshotMatchCache` returns the mode, mode version, entry count and cumulative counters, and `applyMatchCacheMode` switches at runtime between `Off`, `OnScan`, `OnDense` and `OnTrie`. Switching between the three caching modes keeps the cached results and only builds or drops the index, which holds the write lock for about 55 us (dense) or 95 us (trie) with 1,024 cached subjects; switching off drops the cache. ([modes.txt](../results/part-a/modes.txt)) A lookup or sweep that spans a switch is discarded through the mode version. `Lookups` and `Hits` are derived from the stock counters, with match hits counted apart from interest-check hits, so the match path gained no atomic operations.
 
 The measurements above suggest what a policy can choose: no index, dense or trie from the ratio of wildcard changes to stored misses; rebuild from wildcard changes per sweep; selective invalidation when an index is on; the lock-free path on machines with several cores once hits outnumber stored misses. Admission lowers the number of stored misses and so the cost of any index and of the lock-free mirror. `CandidatesChecked` counts the entries a full scan examines even with an index, so a policy can estimate scan cost independently of the index in use.
 
-The same counters appear in `/subsz`, summed over accounts, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked` and `num_evictions`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
+The same counters appear in `/subsz`, summed over accounts, and per account in `/accountz`, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked` and `num_evictions`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
 
 ## Baseline
 
-Part A enlarges the `Sublist` struct, which moves it to a different allocation size class and changes how its lock and counters fall on cache lines. With no subscribers, where every message takes the shared read lock, that alone makes Part A with all switches off about 11% faster than stock; padding only stock's struct to the same size closes most of the gap. Mechanisms should therefore be compared against Part A with all switches off. ([layout.txt](../results/part-a/layout.txt))
+Part A enlarges the `Sublist` struct, which moves it to a different allocation size class and changes how its lock and counters fall on cache lines. With no subscribers, where every message takes the shared read lock, Part A with all switches off is 11 to 14% faster than stock; padding only stock's struct to the same size closes about three quarters of the gap, so the difference is mostly layout rather than code. Mechanisms should therefore be compared against Part A with all switches off. ([layout.txt](../results/part-a/layout.txt))
 
 ## Findings in stock nats-server
 
@@ -103,7 +103,7 @@ Part A enlarges the `Sublist` struct, which moves it to a different allocation s
 
 `server/sublist_cache_test.go` and `server/sublist_cache_server_test.go`:
 
-Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (12 configurations instead of 128 combinations).
+Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (10 configurations instead of 96 combinations).
 
 - **Differential:** 200,000 random operations, checking every match against an uncached sublist, and the index and the lock-free mirror against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.

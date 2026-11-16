@@ -18,11 +18,16 @@
 # - With no subscribers every message reaches the shared sublist, because a
 #   client's private cache never stores empty results, and each cache hit
 #   takes the read lock and updates two shared counters.
-# - Part A with every switch off is about 11% faster than stock here. Padding
-#   only stock's Sublist from 104 to 216 bytes, which moves it to the same
-#   allocation size class as Part A's, closes most of that gap. The difference
-#   comes from how the hot lock and counters fall on cache lines, not from
-#   Part A's code paths; about 2 to 3% remains unexplained.
+# - Part A with every switch off is 11 to 14% faster than stock here (medians
+#   of the two tables below). Padding only stock's Sublist from 104 to 216
+#   bytes, which moves it to the same allocation size class as Part A's,
+#   closes about three quarters of that gap. The difference is therefore
+#   mostly the struct's size and placement, likely how the hot lock and
+#   counters fall on cache lines, rather than Part A's code paths; the
+#   experiment does not isolate the exact mechanism, and 3 to 5% remains
+#   unexplained.
+# - Two runs are outliers and were kept: stock at 8.22 in round 4 of the first
+#   table and parta-off at 11.66 in round 3 of the second.
 # - Comparisons of mechanisms should therefore use parta-off as the baseline,
 #   which shares the layout.
 #

@@ -1,0 +1,26 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheModeSwitch/to=dense-10         	   21886	     53883 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22441	     53296 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22614	     53308 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22171	     53719 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22369	     53732 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22132	     53912 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22405	     53468 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22489	     53406 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22189	     53523 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=dense-10         	   22375	     53645 ns/op	  168840 B/op	      35 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12722	     94540 ns/op	  149959 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12657	     94559 ns/op	  150084 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12735	     94339 ns/op	  150015 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12608	     94894 ns/op	  149857 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12716	     94561 ns/op	  149982 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12571	     95236 ns/op	  149957 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12745	     94267 ns/op	  149900 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12627	     94682 ns/op	  149876 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12690	     94572 ns/op	  149894 B/op	     342 allocs/op
+BenchmarkCacheModeSwitch/to=trie-10          	   12747	     94263 ns/op	  150004 B/op	     342 allocs/op
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	25.608s
