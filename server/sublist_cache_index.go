@@ -55,71 +55,9 @@ func newDenseIndex() *denseIndex {
 	return &denseIndex{pos: make(map[string]int)}
 }
 
-// partIndex partitions the cached subjects by first token into dense indexes,
-// so a wildcard with a literal first token scans only its partition.
-type partIndex struct {
-	parts map[string]*denseIndex
-	n     int
-	hits  []string
-}
-
-func newPartIndex() *partIndex {
-	return &partIndex{parts: make(map[string]*denseIndex)}
-}
-
 func firstToken(subject string) string {
 	tok, _, _ := strings.Cut(subject, tsep)
 	return tok
-}
-
-func (p *partIndex) insert(subject string) {
-	tok := firstToken(subject)
-	d := p.parts[tok]
-	if d == nil {
-		d = newDenseIndex()
-		p.parts[tok] = d
-	}
-	d.insert(subject)
-	p.n++
-}
-
-func (p *partIndex) remove(subject string) {
-	tok := firstToken(subject)
-	d := p.parts[tok]
-	if d == nil {
-		return
-	}
-	n := d.size()
-	d.remove(subject)
-	if d.size() < n {
-		p.n--
-		if d.size() == 0 {
-			delete(p.parts, tok)
-		}
-	}
-}
-
-func (p *partIndex) match(pattern string) []string {
-	if tok := firstToken(pattern); tok != pwcs && tok != fwcs {
-		if d := p.parts[tok]; d != nil {
-			return d.match(pattern)
-		}
-		return nil
-	}
-	clear(p.hits)
-	p.hits = p.hits[:0]
-	for _, d := range p.parts {
-		p.hits = append(p.hits, d.match(pattern)...)
-	}
-	return p.hits
-}
-
-func (p *partIndex) size() int { return p.n }
-
-func (p *partIndex) reset() {
-	p.parts = make(map[string]*denseIndex)
-	p.n = 0
-	clear(p.hits)
 }
 
 // trieIndex stores the cached subjects in a token trie, so a wildcard follows

@@ -68,10 +68,27 @@ type cacheCounters struct {
 }
 
 func (s *Sublist) cacheMode() matchCacheMode {
-	if s.cache != nil {
-		return matchCacheOnScan
+	if s.cache == nil {
+		return matchCacheOff
 	}
-	return matchCacheOff
+	switch s.cidx.(type) {
+	case *denseIndex:
+		return matchCacheOnDense
+	case *trieIndex:
+		return matchCacheOnTrie
+	}
+	return matchCacheOnScan
+}
+
+// newCacheIndex returns an empty index for a caching mode, or nil for scans.
+func newCacheIndex(mode matchCacheMode) cacheIndex {
+	switch mode {
+	case matchCacheOnDense:
+		return newDenseIndex()
+	case matchCacheOnTrie:
+		return newTrieIndex()
+	}
+	return nil
 }
 
 func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
@@ -103,31 +120,38 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 }
 
 // applyMatchCacheMode switches the cache mode. Switching off drops the cache
-// and switching on starts an empty one. Subscriptions are unchanged, so genid
+// and switching on starts an empty one; switching between caching modes keeps
+// the cached results and only builds or drops the index. Subscriptions are unchanged, so genid
 // is not advanced; a lookup or sweep that spans the switch is discarded by its
 // mode version check.
 func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
 	s.Lock()
 	defer s.Unlock()
-	switch {
-	case next == s.cacheMode():
+	switch cur := s.cacheMode(); {
+	case next == cur:
 		return nil
 	case !s.adaptive:
 		return errMatchCacheOptOut
+	case next > matchCacheOnTrie:
+		return errMatchCacheMode
 	case next == matchCacheOff:
-		s.cache = nil
+		s.cache, s.cidx = nil, nil
 		if s.lfc != nil {
 			s.lfc.off()
 		}
-	case next == matchCacheOnScan:
-		s.cache = make(map[string]*SublistResult)
-		if s.lfc != nil {
-			s.lfc.reset()
-		}
 	default:
-		return errMatchCacheMode
+		if cur == matchCacheOff {
+			s.cache = make(map[string]*SublistResult)
+			if s.lfc != nil {
+				s.lfc.reset()
+			}
+		}
+		if s.cidx = newCacheIndex(next); s.cidx != nil {
+			for key := range s.cache {
+				s.cidx.insert(key)
+			}
+		}
 	}
-	s.resetCacheIndex()
 	s.modeVersion++
 	return nil
 }
@@ -152,11 +176,9 @@ func (s *Sublist) initCacheMechanisms() {
 	}
 	switch os.Getenv("NATS_SLC_INDEX") {
 	case "dense":
-		s.cidx = newDenseIndex()
-	case "part":
-		s.cidx = newPartIndex()
+		s.cidx = newCacheIndex(matchCacheOnDense)
 	case "trie":
-		s.cidx = newTrieIndex()
+		s.cidx = newCacheIndex(matchCacheOnTrie)
 	}
 }
 

@@ -24,7 +24,7 @@ var cacheSwitches = []struct {
 }{
 	{"NATS_SLC_ADMIT", []string{"", "1"}},
 	{"NATS_SLC_REBUILD", []string{"", "1"}},
-	{"NATS_SLC_INDEX", []string{"", "dense", "part", "trie"}},
+	{"NATS_SLC_INDEX", []string{"", "dense", "trie"}},
 	{"NATS_SLC_SELRB", []string{"", "1"}},
 	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
 	{"NATS_SLC_EVICT", []string{"", "lfu"}},
@@ -153,7 +153,7 @@ func switchModes(t *testing.T, s *Sublist, interval time.Duration, done *atomic.
 		defer wg.Done()
 		started.Done()
 		for i := 0; !done.Load(); i++ {
-			if err := s.applyMatchCacheMode(matchCacheMode(i % 2)); err != nil {
+			if err := s.applyMatchCacheMode(matchCacheMode(i % 4)); err != nil {
 				t.Error(err)
 				return
 			}
@@ -404,7 +404,7 @@ func testCacheDifferential(t *testing.T) {
 
 		case r.IntN(2000) == 0:
 			// Switch the cache off or back on; results must not change.
-			mode := matchCacheMode(r.IntN(2))
+			mode := matchCacheMode(r.IntN(4))
 			if err := s.applyMatchCacheMode(mode); err != nil {
 				t.Fatalf("op %d: %v", op, err)
 			}
@@ -455,7 +455,6 @@ func TestCacheIndexMatch(t *testing.T) {
 	}
 	indexes := map[string]func() cacheIndex{
 		"dense": func() cacheIndex { return newDenseIndex() },
-		"part":  func() cacheIndex { return newPartIndex() },
 		"trie":  func() cacheIndex { return newTrieIndex() },
 	}
 	for name, newIndex := range indexes {
@@ -529,19 +528,10 @@ func checkLFCache(t *testing.T, op int, s *Sublist) {
 }
 
 // indexedSubjects counts the subjects an index actually stores, failing on
-// empty partitions or trie nodes and on tokens that are both node and tail.
+// empty trie nodes and on tokens that are both node and tail.
 func indexedSubjects(t *testing.T, idx cacheIndex) int {
 	t.Helper()
 	switch idx := idx.(type) {
-	case *partIndex:
-		n := 0
-		for tok, d := range idx.parts {
-			if d.size() == 0 {
-				t.Fatalf("empty partition %q", tok)
-			}
-			n += d.size()
-		}
-		return n
 	case *trieIndex:
 		var count func(n *trieNode, root bool) int
 		count = func(n *trieNode, root bool) int {
@@ -706,10 +696,14 @@ func TestCacheModeSwitch(t *testing.T) {
 		version uint64
 		entries int
 	}{
-		{matchCacheOnScan, 0, 1}, // already on: no change
-		{matchCacheOff, 1, 0},    // the cache is dropped
-		{matchCacheOff, 1, 0},
-		{matchCacheOnScan, 2, 0}, // a new, empty cache
+		{matchCacheOnScan, 0, 1},  // already on: no change
+		{matchCacheOnDense, 1, 1}, // the cache is kept and indexed
+		{matchCacheOnTrie, 2, 1},
+		{matchCacheOnScan, 3, 1},
+		{matchCacheOff, 4, 0}, // the cache is dropped
+		{matchCacheOff, 4, 0},
+		{matchCacheOnTrie, 5, 0}, // a new, empty cache
+		{matchCacheOnDense, 6, 1},
 	}
 	for i, st := range steps {
 		if err := s.applyMatchCacheMode(st.mode); err != nil {
@@ -719,6 +713,11 @@ func TestCacheModeSwitch(t *testing.T) {
 		if snap.Mode != st.mode || snap.ModeVersion != st.version || snap.Entries != st.entries {
 			t.Fatalf("step %d: snapshot %+v, want mode %d, version %d, %d entries", i, snap, st.mode, st.version, st.entries)
 		}
+		s.RLock()
+		if s.cidx != nil && s.cidx.size() != len(s.cache) {
+			t.Fatalf("step %d: index holds %d subjects, cache %d", i, s.cidx.size(), len(s.cache))
+		}
+		s.RUnlock()
 		if r := s.Match("foo.bar"); len(r.psubs) != 1 || r.psubs[0] != sub {
 			t.Fatalf("step %d: wrong result %+v", i, r)
 		}
@@ -726,7 +725,7 @@ func TestCacheModeSwitch(t *testing.T) {
 
 	// A rejected request leaves the state intact.
 	before := s.snapshotMatchCache()
-	if err := s.applyMatchCacheMode(matchCacheOnScan + 1); err != errMatchCacheMode {
+	if err := s.applyMatchCacheMode(matchCacheOnTrie + 1); err != errMatchCacheMode {
 		t.Fatalf("unknown mode: error %v, want %v", err, errMatchCacheMode)
 	}
 	if after := s.snapshotMatchCache(); after != before {
@@ -1193,7 +1192,7 @@ func BenchmarkCacheSweep(b *testing.B) {
 // miss including the sweep.
 func BenchmarkCacheIndex(b *testing.B) {
 	var configs []cacheConfig
-	for _, v := range []string{"", "dense", "part", "trie"} {
+	for _, v := range []string{"", "dense", "trie"} {
 		name := v
 		if v == "" {
 			name = "stock"
