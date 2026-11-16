@@ -10,6 +10,35 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
+// TestCacheServerSubsz checks that /subsz reports the cache counters.
+func TestCacheServerSubsz(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := RunServer(DefaultOptions())
+	defer s.Shutdown()
+	nc, err := nats.Connect(s.ClientURL())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer nc.Close()
+	sub, _ := nc.SubscribeSync("foo.*")
+	for range 10 {
+		nc.Publish("foo.bar", nil)
+	}
+	nc.Flush()
+	for range 10 {
+		if _, err := sub.NextMsg(time.Second); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sz, err := s.Subsz(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sz.NumLookups == 0 || sz.NumStores == 0 || sz.NumHits > sz.NumLookups || sz.NumWildcardUpdates == 0 {
+		t.Fatalf("subsz cache counters missing: %+v", sz.SublistStats)
+	}
+}
+
 // TestCacheServerSubscriptionChanges checks through a running server that a
 // publisher's messages follow subscription changes, both while it matches
 // against a lock-free sublist directly and after it has rebuilt its private

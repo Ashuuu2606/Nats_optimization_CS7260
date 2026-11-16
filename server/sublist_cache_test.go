@@ -684,6 +684,33 @@ func testCacheConcurrentInvalidation(t *testing.T) {
 	}
 }
 
+// TestCacheStatsCounters checks that Stats reports the cache counters of the
+// policy snapshot and that aggregating stats sums them.
+func TestCacheStatsCounters(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	wc := newSub("foo.*")
+	s.Insert(wc)
+	for _, subj := range []string{"foo.bar", "foo.baz", "foo.bar"} {
+		s.Match(subj)
+	}
+	s.HasInterest("foo.bar")
+	s.Remove(wc)
+
+	c := s.snapshotMatchCache().Counters
+	st := s.Stats()
+	got := matchCacheCounters{st.NumLookups, st.NumHits, st.NumStores, st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions}
+	if got != c || c.Lookups != 3 || c.Hits != 1 {
+		t.Fatalf("stats counters %+v, snapshot %+v", got, c)
+	}
+	total := &SublistStats{}
+	total.add(st)
+	total.add(st)
+	if total.NumLookups != 2*c.Lookups || total.NumCandidatesChecked != 2*c.CandidatesChecked {
+		t.Fatalf("aggregated stats %+v, want twice %+v", total, c)
+	}
+}
+
 func TestCacheModeSwitch(t *testing.T) {
 	setCacheConfig(t, nil)
 	s := NewSublistWithCache()

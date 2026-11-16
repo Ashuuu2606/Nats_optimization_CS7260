@@ -1171,6 +1171,15 @@ type SublistStats struct {
 	totFanout    int
 	cacheCnt     int
 	cacheHits    uint64
+
+	// Cache counters from doc/NATS_AB_INTERFACE.md. Unlike CacheHitRate,
+	// NumHits/NumLookups counts only Match calls, not interest checks.
+	NumLookups           uint64 `json:"num_lookups"`
+	NumHits              uint64 `json:"num_hits"`
+	NumStores            uint64 `json:"num_stores"`
+	NumWildcardUpdates   uint64 `json:"num_wildcard_updates"`
+	NumCandidatesChecked uint64 `json:"num_candidates_checked"`
+	NumEvictions         uint64 `json:"num_evictions"`
 }
 
 func (s *SublistStats) add(stat *SublistStats) {
@@ -1180,6 +1189,12 @@ func (s *SublistStats) add(stat *SublistStats) {
 	s.NumRemoves += stat.NumRemoves
 	s.NumMatches += stat.NumMatches
 	s.cacheHits += stat.cacheHits
+	s.NumLookups += stat.NumLookups
+	s.NumHits += stat.NumHits
+	s.NumStores += stat.NumStores
+	s.NumWildcardUpdates += stat.NumWildcardUpdates
+	s.NumCandidatesChecked += stat.NumCandidatesChecked
+	s.NumEvictions += stat.NumEvictions
 	if s.MaxFanout < stat.MaxFanout {
 		s.MaxFanout = stat.MaxFanout
 	}
@@ -1219,6 +1234,9 @@ func (s *Sublist) Stats() *SublistStats {
 	if st.NumMatches > 0 {
 		st.CacheHitRate = float64(st.cacheHits) / float64(st.NumMatches)
 	}
+	c := s.snapshotMatchCache().Counters
+	st.NumLookups, st.NumHits, st.NumStores = c.Lookups, c.Hits, c.Stores
+	st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions = c.WildcardUpdates, c.CandidatesChecked, c.Evictions
 
 	// whip through cache for fanout stats, this can be off if cache is full and doing evictions.
 	// If this is called frequently, which it should not be, this could hurt performance.
