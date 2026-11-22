@@ -4,14 +4,31 @@
 # .md with the header (machine, commits, command) and the median tables.
 #
 #   eval/build.sh                     # once, and after changing the server
-#   eval/matrix.sh lockfree           # REPS=5 DUR=10s by default
+#   eval/matrix.sh lockfree           # REPS=10 DUR=10s by default
 #   REPS=3 DUR=5s eval/matrix.sh full
+#   DRYRUN=1 eval/matrix.sh full      # runs and estimated time only
 #
 # Repetitions are the outer loop, so slow drift of the machine spreads over
-# all configurations instead of biasing one.
+# all configurations instead of biasing one, and the configuration order
+# rotates by one each repetition, so no configuration always runs first or
+# right after the same neighbour.
+#
+# Besides the plan's configurations, every plan runs:
+#   - parta-off, Part A with every switch off: the baseline for mechanisms,
+#     since Part A's struct layout alone changes throughput (docs/part-a.md);
+#   - stock-noprobe, stock without the correctness probe, a control for the
+#     probe's cost (PROBE_CONTROL=0 to skip);
+#   - policy, Part B's adaptive policy, if eval/bin/nats-server-policy exists
+#     (POLICY=0 to skip). POLICY_ENV=<switches> instead runs the policy as
+#     switches of nats-server-parta, as before.
+# Before the runs, calibrateMatchCache's costs are recorded per Part A
+# configuration (<stem>_calibration.jsonl; CALIBRATE=0 to skip). After them, a
+# profiling pass runs each workload and configuration once more with pprof
+# (<stem>_pprof/ and <stem>_pprof.jsonl, not part of the results; PPROF=0 to
+# skip).
 set -euo pipefail
-plan=${1:?usage: matrix.sh smoke|lockfree|jsmqtt|full|partA|churn|cores|onetime|phase}
-REPS=${REPS:-5}
+plan=${1:?usage: matrix.sh smoke|headline|lockfree|jsmqtt|full|partA|churn|cores|onetime|phase}
+REPS=${REPS:-10}
 DUR=${DUR:-10s}
 WARMUP=${WARMUP:-2s}
 PROCS=${PROCS:-4}
@@ -25,6 +42,8 @@ B=eval/bin
 
 # name|binary|cache switches|extra harness flags
 C_STOCK="stock|$B/nats-server-stock||"
+C_STOCK_NOPROBE="stock-noprobe|$B/nats-server-stock||-probe 0"
+C_LOCKFREE_NOPROBE="lockfree-noprobe|$B/nats-server-parta|NATS_SLC_LOCKFREE=1|-probe 0"
 C_PARTA_OFF="parta-off|$B/nats-server-parta||"
 C_NOCACHE="nocache|$B/nats-server-stock||-nocache"
 C_LOCKFREE="lockfree|$B/nats-server-parta|NATS_SLC_LOCKFREE=1|"
@@ -57,9 +76,16 @@ W_MQTT0_S="mqtt-qos0-sess200|-traffic mqtt -conns 8 -subs 4 -mqttchurn 200"
 
 case $plan in
 smoke)
-	REPS=1 DUR=2s WARMUP=1s
+	REPS=${SMOKE_REPS:-1} DUR=2s WARMUP=1s BURNIN=${BURNIN:-0}
 	configs=("$C_STOCK" "$C_LOCKFREE")
 	workloads=("$W_RR_W1K" "$W_PUB0") ;;
+headline)
+	# Part A's headline: four publishers, no subscribers, all cores to the
+	# server; stock 14.1M and lockfree 40.9M msgs/s in process. Recorded here
+	# end to end, with and without the probe, and with 10k literal churn/s.
+	configs=("$C_STOCK" "$C_LOCKFREE" "$C_LOCKFREE_NOPROBE")
+	workloads=("headline-pub-nosub|-traffic pub -subs 0 -procs 0"
+		"headline-pub-nosub-lchurn10k|-traffic pub -subs 0 -lchurn 10000 -procs 0") ;;
 lockfree)
 	# Part A's suggestion: NATS_SLC_LOCKFREE against stock on request-reply
 	# and churn, with Part A's no-subscriber case as a reference point.
@@ -118,9 +144,29 @@ phase)
 *)
 	echo "unknown plan $plan" >&2; exit 1 ;;
 esac
-if [ -n "${POLICY_ENV:-}" ]; then
-	configs+=("policy|$B/nats-server-parta|$POLICY_ENV|")
+# add_config appends a configuration unless one of that name is already in.
+add_config() {
+	local c
+	for c in "${configs[@]}"; do
+		[ "${c%%|*}" = "${1%%|*}" ] && return
+	done
+	configs+=("$1")
+}
+# The baseline right after stock, then the controls and the policy.
+if [ "$plan" != smoke ]; then
+	rest=("${configs[@]:1}")
+	configs=("${configs[0]}")
+	add_config "$C_PARTA_OFF"
+	for c in "${rest[@]}"; do add_config "$c"; done
+	[ "${PROBE_CONTROL:-1}" = 0 ] || add_config "$C_STOCK_NOPROBE"
 fi
+if [ -n "${POLICY_ENV:-}" ]; then
+	add_config "policy|$B/nats-server-parta|$POLICY_ENV|"
+elif [ "${POLICY:-1}" != 0 ] && [ "$plan" != smoke ] && [ -x "$B/nats-server-policy" ]; then
+	add_config "policy|$B/nats-server-policy|NATS_SLC_POLICY=1|"
+fi
+PPROF=${PPROF:-1}
+CALIBRATE=${CALIBRATE:-1}
 
 if [ -n "${DRYRUN:-}" ]; then
 	# Estimate: warm-up + window + about 1.5 s of setup per run (windows
@@ -130,13 +176,19 @@ if [ -n "${DRYRUN:-}" ]; then
 		d=$(sed -n 's/.*-dur \([0-9]*\)s.*/\1/p' <<< "${w#*|}")
 		secs=$(( secs + ${d:-${DUR%s}} + ${WARMUP%s} ))
 	done
-	secs=$(( (secs * 2 + 3 * ${#workloads[@]}) / 2 * ${#configs[@]} * REPS ))
-	echo "$plan: ${#configs[@]} configs x ${#workloads[@]} workloads x $REPS reps = $(( ${#configs[@]} * ${#workloads[@]} * REPS )) runs, about $(( secs / 60 )) min"
+	passes=$REPS
+	[ "$PPROF" = 0 ] || passes=$((REPS + 1))
+	secs=$(( (secs * 2 + 3 * ${#workloads[@]}) / 2 * ${#configs[@]} * passes ))
+	echo "$plan: ${#configs[@]} configs x ${#workloads[@]} workloads x $REPS reps = $(( ${#configs[@]} * ${#workloads[@]} * REPS )) runs (+1 profiling pass: $([ "$PPROF" = 0 ] && echo no || echo yes)), about $(( secs / 60 )) min"
+	echo "  configs: $(for c in "${configs[@]}"; do printf '%s ' "${c%%|*}"; done)"
 	exit 0
 fi
 
-for b in "$B/harness" "$B/nats-server-stock" "$B/nats-server-parta"; do
-	[ -x "$b" ] || { echo "missing $b: run eval/build.sh" >&2; exit 1; }
+for c in "${configs[@]}"; do
+	IFS='|' read -r _ b _ <<< "$c"
+	for b in "$B/harness" "$b"; do
+		[ -x "$b" ] || { echo "missing $b: run eval/build.sh" >&2; exit 1; }
+	done
 done
 
 # The first minutes after an idle period ran up to 60% faster on macOS (see
@@ -151,19 +203,43 @@ if [ "$BURNIN" != 0 ]; then
 	"$B/harness" -bin "$bin" -env "$env" -warmup 0s -dur "$BURNIN" -procs "$PROCS" $wflags $extra > /dev/null || true
 fi
 
-mkdir -p results/part-c
+outdir=${OUTDIR:-results/part-c}
+mkdir -p "$outdir"
 host=$(sysctl -n machdep.cpu.brand_string | tr -d ' ')-$(sysctl -n hw.ncpu)c
-stem=results/part-c/$(date +%Y-%m-%d)_${host}_${plan}
+stem=$outdir/$(date +%Y-%m-%d)_${host}_${plan}
 # Never overwrite an earlier result of the same plan from the same day.
 [ -e "$stem.jsonl" ] && stem=${stem}_$(date +%H%M)
 out=$stem.jsonl
 : > "$out"
+
+# calibrateMatchCache's costs for the switches of each Part A configuration,
+# measured on this machine before the runs.
+if [ "$CALIBRATE" != 0 ] && [ -x "$B/server.test" ]; then
+	echo "calibrating" >&2
+	: > "${stem}_calibration.jsonl"
+	for c in "${configs[@]}"; do
+		IFS='|' read -r name bin env _ <<< "$c"
+		case $bin in *nats-server-stock) continue ;; esac
+		# shellcheck disable=SC2046
+		raw=$(env -i PATH="$PATH" HOME="$HOME" NATS_SLC_CALIBRATE_RECORD=1 $(tr ',' ' ' <<< "$env") \
+			"$B/server.test" -test.run '^TestCacheCalibrateRecord$' 2> /dev/null) || true
+		costs=$(grep -m1 '^{' <<< "$raw" || true)
+		[ -n "$costs" ] || { echo "calibration failed for $name" >&2; continue; }
+		printf '{"config":"%s","env":"%s","costs_ns":%s}\n' "$name" "$env" "$costs" >> "${stem}_calibration.jsonl"
+	done
+fi
 total=$(( REPS * ${#configs[@]} * ${#workloads[@]} ))
 i=0
+nc=${#configs[@]}
 for rep in $(seq 1 "$REPS"); do
+	# This repetition's configuration order: rotated by rep - 1.
+	order=()
+	for k in $(seq 0 $((nc - 1))); do
+		order+=("${configs[$(( (k + rep - 1) % nc ))]}")
+	done
 	for w in "${workloads[@]}"; do
 		IFS='|' read -r label wflags <<< "$w"
-		for c in "${configs[@]}"; do
+		for c in "${order[@]}"; do
 			IFS='|' read -r name bin env extra <<< "$c"
 			i=$((i + 1))
 			echo "[$i/$total] rep=$rep $label $name" >&2
@@ -175,16 +251,36 @@ for rep in $(seq 1 "$REPS"); do
 	done
 done
 
+# Profiling pass: one more run of each workload and configuration with
+# pprof, outside the results since profiling slows the server.
+if [ "$PPROF" != 0 ]; then
+	mkdir -p "${stem}_pprof"
+	: > "${stem}_pprof.jsonl"
+	for w in "${workloads[@]}"; do
+		IFS='|' read -r label wflags <<< "$w"
+		for c in "${configs[@]}"; do
+			IFS='|' read -r name bin env extra <<< "$c"
+			echo "[profile] $label $name" >&2
+			# shellcheck disable=SC2086
+			"$B/harness" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep 0 \
+				-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" -pprof "${stem}_pprof" $wflags $extra >> "${stem}_pprof.jsonl" \
+				|| echo "profile run failed: $label $name" >&2
+		done
+	done
+fi
+
 {
 	echo "# Part C: $plan"
 	echo
 	echo "- Date: $(date '+%Y-%m-%d %H:%M %Z')"
 	echo "- Machine: $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores ($(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo ?) performance + $(sysctl -n hw.perflevel1.physicalcpu 2>/dev/null || echo ?) efficiency), $(sysctl -n hw.memsize | awk '{print $1/2^30}') GiB, macOS $(sw_vers -productVersion)"
-	echo "- Binaries: stock $(cat $B/nats-server-stock.commit), parta $(cat $B/nats-server-parta.commit), $(GOTOOLCHAIN=${GOTOOLCHAIN:-go1.26.9} go version | cut -d' ' -f3)"
+	echo "- Binaries: stock $(cat $B/nats-server-stock.commit), parta $(cat $B/nats-server-parta.commit), policy $(cat $B/nats-server-policy.commit 2> /dev/null || echo none), $(GOTOOLCHAIN=${GOTOOLCHAIN:-go1.26.9} go version | cut -d' ' -f3)"
 	echo "- Command: \`REPS=$REPS DUR=$DUR WARMUP=$WARMUP PROCS=$PROCS BURNIN=$BURNIN eval/matrix.sh $plan\` (harness commit $(git rev-parse --short HEAD))"
 	echo "- Server GOMAXPROCS=$PROCS unless a workload sets -procs (0 = all cores); harness and server share the machine and are not pinned (macOS has no CPU affinity)."
 	echo "- Medians over repetitions. Bound (server/client/neither): runs where the server used at least 90% of its cores / the harness used at least 3 cores / neither side saturated, usually waiting on a lock. Sub changes/s: subscription inserts + removes the server applied (churn plus the probe's 200/s)."
-	echo "- Violations = stale-result probe failures + undelivered messages; must be 0."
+	echo "- $REPS repetitions; configuration order rotated by one each repetition. Violations = stale-result probe failures + undelivered messages; must be 0."
+	[ "$PPROF" = 0 ] || echo "- Profiles (CPU over the window, heap, allocs) from a separate unmeasured pass: \`${stem}_pprof/\`."
+	[ ! -s "${stem}_calibration.jsonl" ] || echo "- calibrateMatchCache costs (ns) per configuration: \`${stem}_calibration.jsonl\`."
 	"$B/harness" summarize "$out"
 } > "$stem.md"
 "$B/harness" csv "$out" > "$stem.csv"

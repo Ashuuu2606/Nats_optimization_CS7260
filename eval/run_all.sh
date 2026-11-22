@@ -1,21 +1,35 @@
 #!/bin/bash
 # Runs the whole Part C evaluation in sequence: build, the probe check, every
-# plan, and the plots. Leave the machine otherwise idle while it runs.
+# plan, and the plots. Leave the machine otherwise idle while it runs, and
+# start it under nohup so closing the terminal does not interrupt it:
 #
-#   eval/run_all.sh                    # REPS=3 DUR=5s: about 4 hours
-#   REPS=5 DUR=10s eval/run_all.sh     # about 9 hours
+#   nohup eval/run_all.sh > results/part-c/run_all.log 2>&1 &
+#   REPS=5 eval/run_all.sh                 # fewer repetitions (default 10)
 #   PLANS="partA cores" eval/run_all.sh
+#   DRYRUN=1 eval/run_all.sh               # estimated time per plan only
 set -euo pipefail
-export REPS=${REPS:-3} DUR=${DUR:-5s}
+export REPS=${REPS:-10} DUR=${DUR:-5s}
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-PLANS=${PLANS:-"partA lockfree onetime cores churn phase jsmqtt full"}
+PLANS=${PLANS:-"headline partA lockfree onetime cores churn phase jsmqtt full"}
 
+if [ -n "${DRYRUN:-}" ]; then
+	for p in $PLANS; do eval/matrix.sh "$p"; done
+	exit 0
+fi
+# Marks the start, so the plots cover this run's results even past midnight.
+start=$(mktemp)
+trap 'rm -f "$start"' EXIT
 eval/build.sh
 eval/probe_check.sh
 for p in $PLANS; do
 	echo "=== $p ($(date '+%H:%M'))" >&2
 	eval/matrix.sh "$p"
 done
-eval/plot.sh results/part-c/"$(date +%Y-%m-%d)"_*.jsonl
+# Results only: not the profiling passes or the calibration records.
+files=()
+while IFS= read -r f; do
+	case $f in *_pprof.jsonl | *_calibration.jsonl) ;; *) files+=("$f") ;; esac
+done < <(find results/part-c -maxdepth 1 -name '*.jsonl' -newer "$start" | sort)
+eval/plot.sh "${files[@]}"
 echo "done $(date '+%H:%M')" >&2

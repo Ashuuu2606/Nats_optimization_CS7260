@@ -6,9 +6,11 @@ Per input file, depending on its labels:
   - sweeps (labels "<family>@<value>"): throughput, and p99 latency for
     round-trip traffic, against the swept value, one line per configuration;
   - phase runs (time series): throughput over time, phase B shaded;
-  - everything else: a heatmap of median throughput relative to stock,
+  - everything else: heatmaps of median throughput relative to stock and to
+    parta-off (Part A with every switch off, the baseline for mechanisms),
     workloads x configurations.
-Medians over repetitions throughout. Each configuration keeps one color and
+Medians over repetitions throughout; sweeps shade the 95% confidence interval
+of the median where there are at least 6 repetitions. Each configuration keeps one color and
 line style in every plot.
 """
 import collections
@@ -36,9 +38,11 @@ NEUTRAL = "#8a8983"
 S = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 STYLE = {
     "stock": (INK, "-"),
+    "stock-noprobe": (INK, "--"),
     "nocache": (NEUTRAL, "--"),
     "lockfree": (S[0], "-"),
     "admit+lockfree": (S[0], "--"),
+    "lockfree-noprobe": (S[0], ":"),
     "admit": (S[1], "-"),
     "trie": (S[2], "-"),
     "dense": (S[2], ":"),
@@ -48,6 +52,24 @@ STYLE = {
     "parta-off": (S[6], "-"),
     "policy": (S[7], "-"),
 }
+
+
+def median_ci(v):
+    """Distribution-free confidence interval of at least 95% for the median
+    (order statistics k and n+1-k), as in the harness summary; None below 6
+    values."""
+    n = len(v)
+    k, cum, p = 0, 0.0, 0.5 ** n
+    for i in range(n):
+        if cum + p > 0.025:
+            break
+        cum += p
+        k = i + 1
+        p = p * (n - i) / (i + 1)
+    if k < 1:
+        return None
+    s = sorted(v)
+    return s[k - 1], s[n - k]
 
 
 def style(config):
@@ -142,6 +164,10 @@ def sweep_plots(runs, stem, outdir, written):
         for c in configs:
             xs = sorted(by_cfg[c])
             ends[0].append(line(axes[0], xs, [statistics.median(v[0] for v in by_cfg[c][x]) for x in xs], c))
+            cis = [median_ci([v[0] for v in by_cfg[c][x]]) for x in xs]
+            if all(cis):
+                axes[0].fill_between(xs, [lo for lo, _ in cis], [hi for _, hi in cis],
+                                     color=style(c)[0], alpha=0.12, linewidth=0, zorder=2)
             if lat[fam]:
                 ends[1].append(line(axes[1], xs, [statistics.median(v[1] for v in by_cfg[c][x]) for x in xs], c))
         xlabel = sweep_xlabel(fam)
@@ -244,7 +270,7 @@ def phase_bands(length, end):
     return bands
 
 
-def heatmap(runs, stem, outdir, written):
+def heatmap(runs, stem, outdir, written, base_cfg="stock"):
     med = collections.defaultdict(list)
     labels, configs = [], []
     for r in runs:
@@ -253,16 +279,16 @@ def heatmap(runs, stem, outdir, written):
             labels.append(r["label"])
         if r["config"] not in configs:
             configs.append(r["config"])
-    if "stock" not in configs:
+    if base_cfg not in configs:
         return
-    configs = [c for c in order(configs) if c != "stock"]
+    configs = [c for c in order(configs) if c != base_cfg]
     grid = []
     for lab in labels:
-        base = statistics.median(med[(lab, "stock")]) if med[(lab, "stock")] else None
+        base = statistics.median(med[(lab, base_cfg)]) if med[(lab, base_cfg)] else None
         grid.append([statistics.median(med[(lab, c)]) / base if base and med[(lab, c)] else float("nan") for c in configs])
     finite = [v for row in grid for v in row if v == v]
     lo, hi = min(finite + [0.99]), max(finite + [1.01])
-    # Diverging: orange (worse than stock) -> neutral gray at 1.0 -> blue (better).
+    # Diverging: orange (worse than the base) -> neutral gray at 1.0 -> blue (better).
     cmap = LinearSegmentedColormap.from_list("div", ["#c2410c", "#f4c9b4", "#efeeea", "#b7d3f6", "#1c5cab"])
     norm = TwoSlopeNorm(vmin=min(lo, 0.5), vcenter=1.0, vmax=max(hi, 1.5))
     fig, ax = plt.subplots(figsize=(max(6.5, 2.0 + 1.05 * len(configs)), 1.2 + 0.42 * len(labels)), facecolor=SURFACE)
@@ -282,10 +308,10 @@ def heatmap(runs, stem, outdir, written):
     ax.tick_params(which="both", length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_title("Median throughput relative to stock\n1.00 = stock, blue = faster, orange = slower",
+    ax.set_title("Median throughput relative to %s\n1.00 = %s, blue = faster, orange = slower" % (base_cfg, base_cfg),
                  loc="left", fontsize=10, color=INK)
     fig.tight_layout()
-    path = os.path.join(outdir, "%s_vs_stock.png" % stem)
+    path = os.path.join(outdir, "%s_vs_%s.png" % (stem, base_cfg))
     fig.savefig(path, dpi=160, facecolor=SURFACE)
     plt.close(fig)
     written.append(path)
@@ -317,6 +343,7 @@ def main(files):
             phase_plots(phases, stem, outdir, written)
         if rest:
             heatmap(rest, stem, outdir, written)
+            heatmap(rest, stem, outdir, written, "parta-off")
     for p in written:
         print(p)
 

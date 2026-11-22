@@ -32,6 +32,9 @@ func startServer() (*server, error) {
 	if *traffic == "mqtt" {
 		ports = append(ports, *mqttPort)
 	}
+	if *pprofDir != "" {
+		ports = append(ports, *pprofPort)
+	}
 	for _, p := range ports {
 		l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
 		if err != nil {
@@ -100,6 +103,9 @@ func serverConf(dir string) string {
 	if *noCache {
 		b.WriteString("no_sublist_cache: true\n")
 	}
+	if *pprofDir != "" {
+		fmt.Fprintf(&b, "prof_port: %d\n", *pprofPort)
+	}
 	if *traffic == "js" || *traffic == "mqtt" {
 		fmt.Fprintf(&b, "jetstream { store_dir: %q, max_memory_store: 4GB }\n", filepath.Join(dir, "js"))
 	}
@@ -164,14 +170,35 @@ type varz struct {
 	InMsgs        int64 `json:"in_msgs"`
 	OutMsgs       int64 `json:"out_msgs"`
 	SlowConsumers int64 `json:"slow_consumers"`
+	Mem           int64 `json:"mem"` // resident set size, bytes
 }
 
+// subsz holds the stock /subsz fields and Part A's cache counters, which are
+// summed over accounts. Stock binaries lack the Part A fields (HasLookups
+// false).
 type subsz struct {
 	NumCache     uint32  `json:"num_cache"`
 	NumInserts   uint64  `json:"num_inserts"`
 	NumRemoves   uint64  `json:"num_removes"`
 	NumMatches   uint64  `json:"num_matches"`
 	CacheHitRate float64 `json:"cache_hit_rate"`
+
+	NumLookups           *uint64 `json:"num_lookups"`
+	NumHits              uint64  `json:"num_hits"`
+	NumStores            uint64  `json:"num_stores"`
+	NumWildcardUpdates   uint64  `json:"num_wildcard_updates"`
+	NumCandidatesChecked uint64  `json:"num_candidates_checked"`
+	NumWildcardMatches   uint64  `json:"num_wildcard_matches"`
+	NumEvictions         uint64  `json:"num_evictions"`
+}
+
+// memstats is the part of the server's Go runtime statistics, served by
+// expvar at /debug/vars on the monitoring port, that the harness records.
+type memstats struct {
+	TotalAlloc uint64 `json:"TotalAlloc"`
+	Mallocs    uint64 `json:"Mallocs"`
+	HeapAlloc  uint64 `json:"HeapAlloc"`
+	NumGC      uint32 `json:"NumGC"`
 }
 
 func (s *server) varz() (v varz) {
@@ -182,6 +209,36 @@ func (s *server) varz() (v varz) {
 func (s *server) subsz() (z subsz) {
 	s.get("/subsz", &z)
 	return
+}
+
+func (s *server) memstats() memstats {
+	var v struct {
+		Memstats memstats `json:"memstats"`
+	}
+	s.get("/debug/vars", &v)
+	return v.Memstats
+}
+
+// profile fetches a pprof profile from the server's profiling port into
+// <pprofDir>/<name>.
+func (s *server) profile(path, name string) {
+	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d%s", *pprofPort, path))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "harness: profile %s: %v\n", path, err)
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		fmt.Fprintf(os.Stderr, "harness: profile %s: %s\n", path, resp.Status)
+		return
+	}
+	f, err := os.Create(filepath.Join(*pprofDir, name))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "harness: profile %s: %v\n", path, err)
+		return
+	}
+	defer f.Close()
+	io.Copy(f, resp.Body)
 }
 
 func (s *server) get(path string, v any) {

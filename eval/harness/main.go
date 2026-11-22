@@ -35,6 +35,11 @@ var (
 	mport    = flag.Int("mport", 8333, "monitoring port")
 	srvLog   = flag.String("log", "", "server log file (default: discarded)")
 
+	// Profiles. Profiling slows the server, so eval/matrix.sh profiles in a
+	// separate pass whose runs are not part of the measured results.
+	pprofDir  = flag.String("pprof", "", "if set, save the server's CPU profile over the window and heap and allocs profiles at its end to this directory")
+	pprofPort = flag.Int("pport", 6333, "server profiling port, used with -pprof")
+
 	// Labels copied into the result.
 	label  = flag.String("label", "", "workload label for grouping results")
 	config = flag.String("config", "", "configuration name for grouping results")
@@ -117,9 +122,35 @@ type result struct {
 	HarnessCPUPct float64 `json:"harness_cpu_pct"`
 	Bound         string  `json:"bound"` // see classifyBound
 	MatchesPerS   float64 `json:"matches_per_s"`
+	// HitRate is hits / lookups from Part A's counters, or for binaries
+	// without them (stock) the stock cache_hit_rate, which also counts
+	// interest-check hits and can exceed one; HitRateSrc says which.
 	HitRate       float64 `json:"hit_rate"`
+	HitRateSrc    string  `json:"hit_rate_src"` // "lookups" | "stock"
 	CacheEntries  uint32  `json:"cache_entries_end"`
 	SlowConsumers int64   `json:"slow_consumers"`
+
+	// Part A's cache counters as rates (0 for stock binaries).
+	LookupsPerS           float64 `json:"lookups_per_s"`
+	StoresPerS            float64 `json:"stores_per_s"`
+	WildcardUpdatesPerS   float64 `json:"wildcard_updates_per_s"`
+	WildcardMatchesPerS   float64 `json:"wildcard_matches_per_s"`
+	CandidatesCheckedPerS float64 `json:"candidates_checked_per_s"`
+	EvictionsPerS         float64 `json:"evictions_per_s"`
+
+	// Cost per operation, an operation being the unit of the headline
+	// throughput (request, acknowledged publish or ingested message), and
+	// per message the server took in.
+	ServerCPUnsPerOp    float64 `json:"server_cpu_ns_per_op"`
+	ServerCPUnsPerInMsg float64 `json:"server_cpu_ns_per_in_msg"`
+	AllocBytesPerOp     float64 `json:"alloc_bytes_per_op"`
+	MallocsPerOp        float64 `json:"mallocs_per_op"`
+	GCsPerS             float64 `json:"gcs_per_s"`
+	ServerRSSMiB        float64 `json:"server_rss_mib"`  // at the end of the window
+	ServerHeapMiB       float64 `json:"server_heap_mib"` // live heap at the end of the window
+
+	ProbeOn bool   `json:"probe_on"`
+	Pprof   string `json:"pprof,omitempty"` // profile file prefix, for profiled runs
 
 	ProbeIters     int64 `json:"probe_iters"`
 	ProbeMissed    int64 `json:"probe_missed"`
@@ -222,6 +253,24 @@ func main() {
 	}
 
 	time.Sleep(*warmup)
+	prefix := ""
+	profDone := make(chan struct{})
+	if *pprofDir != "" {
+		if err := os.MkdirAll(*pprofDir, 0o755); err != nil {
+			fatalf("%v", err)
+		}
+		prefix = fileSafe(*label + "_" + *config + "_rep" + fmt.Sprint(*rep))
+		secs := int(dur.Seconds())
+		if secs < 1 {
+			secs = 1
+		}
+		go func() {
+			defer close(profDone)
+			srv.profile(fmt.Sprintf("/debug/pprof/profile?seconds=%d", secs), prefix+"_cpu.pb.gz")
+		}()
+	} else {
+		close(profDone)
+	}
 	a := snapshot(srv)
 	measuring.Store(true)
 	// Phases start with A at the start of the window; warm-up is phase A.
@@ -255,6 +304,11 @@ func main() {
 	close(windowDone)
 	b := snapshot(srv)
 	<-seriesDone
+	if *pprofDir != "" {
+		<-profDone
+		srv.profile("/debug/pprof/heap", prefix+"_heap.pb.gz")
+		srv.profile("/debug/pprof/allocs", prefix+"_allocs.pb.gz")
+	}
 	stop.Store(true)
 
 	done := make(chan struct{})
@@ -268,6 +322,7 @@ func main() {
 
 	r := buildResult(a, b, &lat, &pr, missing)
 	r.Series = series
+	r.Pprof = prefix
 	out, _ := json.Marshal(r)
 	fmt.Println(string(out))
 }
@@ -295,9 +350,7 @@ func sampleSeries(srv *server, start snap, done chan struct{}) []sample {
 			SubChangesPerS: float64(cur.subChanges-prev.subChanges) / w,
 			ServerCPUPct:   100 * (cur.srvCPU - prev.srvCPU) / w,
 		}
-		if dm := cur.matches - prev.matches; dm > 0 {
-			s.HitRate = (cur.hits - prev.hits) / float64(dm)
-		}
+		s.HitRate, _ = hitRate(prev, cur)
 		out = append(out, s)
 		prev = cur
 	}
@@ -328,14 +381,60 @@ func buildResult(a, b snap, lat *latencies, pr *probeStats, missing int64) resul
 
 		ProbeIters: pr.iters.Load(), ProbeMissed: pr.missed.Load(),
 		ProbeStale: pr.stale.Load(), ProbeErrors: pr.errors.Load(),
-		DeliveryMissed: missing,
+		DeliveryMissed: missing, ProbeOn: *probeRate > 0,
+
+		LookupsPerS:           float64(b.lookups-a.lookups) / w,
+		StoresPerS:            float64(b.stores-a.stores) / w,
+		WildcardUpdatesPerS:   float64(b.wcUpdates-a.wcUpdates) / w,
+		WildcardMatchesPerS:   float64(b.wcMatches-a.wcMatches) / w,
+		CandidatesCheckedPerS: float64(b.candidates-a.candidates) / w,
+		EvictionsPerS:         float64(b.evictions-a.evictions) / w,
+
+		GCsPerS:       float64(b.numGC-a.numGC) / w,
+		ServerRSSMiB:  float64(b.rss) / (1 << 20),
+		ServerHeapMiB: float64(b.heap) / (1 << 20),
 	}
-	if dm := b.matches - a.matches; dm > 0 {
-		r.HitRate = (b.hits - a.hits) / float64(dm)
-	}
+	r.HitRate, r.HitRateSrc = hitRate(a, b)
 	r.LatP50us, r.LatP90us, r.LatP99us, r.LatP999us, r.LatMaxus = lat.percentiles()
 	r.Bound = classifyBound(r.ServerCPUPct, r.HarnessCPUPct, *procs)
+	thr, _, _ := throughput(args)
+	if ops := thr(r) * w; ops > 0 {
+		r.ServerCPUnsPerOp = (b.srvCPU - a.srvCPU) * 1e9 / ops
+		r.AllocBytesPerOp = float64(b.totalAlloc-a.totalAlloc) / ops
+		r.MallocsPerOp = float64(b.mallocs-a.mallocs) / ops
+	}
+	if in := b.inMsgs - a.inMsgs; in > 0 {
+		r.ServerCPUnsPerInMsg = (b.srvCPU - a.srvCPU) * 1e9 / float64(in)
+	}
 	return r
+}
+
+// hitRate is the cache hit rate between two snapshots: hits / lookups from
+// Part A's counters when the server has them, as docs/part-a.md recommends,
+// and otherwise (stock) the stock cache_hit_rate, which divides hits from
+// both Match and interest checks by Match calls only.
+func hitRate(a, b snap) (float64, string) {
+	if b.hasLookups {
+		if dl := b.lookups - a.lookups; dl > 0 {
+			return float64(b.hits-a.hits) / float64(dl), "lookups"
+		}
+		return 0, "lookups"
+	}
+	if dm := b.matches - a.matches; dm > 0 {
+		return (b.stockHits - a.stockHits) / float64(dm), "stock"
+	}
+	return 0, "stock"
+}
+
+// fileSafe replaces characters that are awkward in file names.
+func fileSafe(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch r {
+		case '/', ' ', ':', '*', '>', '|':
+			return '_'
+		}
+		return r
+	}, s)
 }
 
 // classifyBound names what limited a run: "server" if the server used at
@@ -386,11 +485,18 @@ func (l *latencies) percentiles() (p50, p90, p99, p999, max float64) {
 type snap struct {
 	wall                                                        time.Time
 	pubs, recv, reqs, reqErr, wchurn, lchurn, cchurn, cchurnErr int64
-	inMsgs, outMsgs, slow                                       int64
+	inMsgs, outMsgs, slow, rss                                  int64
 	matches, subChanges                                         uint64
-	hits                                                        float64
+	stockHits                                                   float64
 	cacheEntries                                                uint32
 	srvCPU, selfCPU                                             float64
+
+	// Part A's counters; hasLookups is false for stock binaries.
+	hasLookups                                                         bool
+	lookups, hits, stores, wcUpdates, wcMatches, candidates, evictions uint64
+
+	totalAlloc, mallocs, heap uint64
+	numGC                     uint32
 }
 
 func snapshot(srv *server) snap {
@@ -399,11 +505,18 @@ func snapshot(srv *server) snap {
 	s.pubs, s.recv, s.reqs, s.reqErr = cnt.pubs.Load(), cnt.recv.Load(), cnt.reqs.Load(), cnt.reqErr.Load()
 	s.wchurn, s.lchurn, s.cchurn, s.cchurnErr = cnt.wchurn.Load(), cnt.lchurn.Load(), cnt.cchurn.Load(), cnt.cchurnErr.Load()
 	v := srv.varz()
-	s.inMsgs, s.outMsgs, s.slow = v.InMsgs, v.OutMsgs, v.SlowConsumers
+	s.inMsgs, s.outMsgs, s.slow, s.rss = v.InMsgs, v.OutMsgs, v.SlowConsumers, v.Mem
 	z := srv.subsz()
 	s.matches, s.cacheEntries = z.NumMatches, z.NumCache
 	s.subChanges = z.NumInserts + z.NumRemoves
-	s.hits = z.CacheHitRate * float64(z.NumMatches)
+	s.stockHits = z.CacheHitRate * float64(z.NumMatches)
+	if z.NumLookups != nil {
+		s.hasLookups, s.lookups, s.hits = true, *z.NumLookups, z.NumHits
+		s.stores, s.wcUpdates, s.wcMatches = z.NumStores, z.NumWildcardUpdates, z.NumWildcardMatches
+		s.candidates, s.evictions = z.NumCandidatesChecked, z.NumEvictions
+	}
+	m := srv.memstats()
+	s.totalAlloc, s.mallocs, s.heap, s.numGC = m.TotalAlloc, m.Mallocs, m.HeapAlloc, m.NumGC
 	s.srvCPU = srv.cpuSeconds()
 	var ru syscall.Rusage
 	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)

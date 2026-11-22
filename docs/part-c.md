@@ -1,6 +1,6 @@
 # Part C: end-to-end evaluation, status
 
-Status as of 2026-11-15, 23:30, branch `part-c-eval`. The harness code is complete. Six of the eight plans have run (573 runs, 0 violations). **The results are in [part-c-results.md](part-c-results.md)**; `churn` and `full` are still to run. How to run everything is in [eval/README.md](../eval/README.md).
+Status as of 2026-11-22, branch `part-c-results` (on `part-a-mechanisms` at `fd39439c`). The harness now includes the review fixes: 10 repetitions with confidence intervals, rotated configuration order, `parta-off` as the baseline, a probe-off control, Part A's new `/subsz` counters, calibration costs, per-operation CPU and memory, and pprof profiles. Part B's policy runs in every plan. **The full rerun has not started yet**, so the results in [part-c-results.md](part-c-results.md) are still the 2026-11-15 ones: six of eight plans, 3 repetitions, on Part A at `17eb5302`. The remaining work is in [part-c-todo.md](part-c-todo.md). How to run everything is in [eval/README.md](../eval/README.md).
 
 ## What Part C must deliver
 
@@ -15,19 +15,24 @@ The Part A teammate also asked us to test `NATS_SLC_LOCKFREE=1` against stock on
 | Request-reply, publish/subscribe, JetStream and MQTT workloads | `eval/harness/` (`workload.go`, `jetstream.go`, `mqtt.go`) |
 | Churn: wildcard, literal, client disconnects, MQTT sessions | `-wchurn`, `-lchurn`, `-cchurn`, `-mqttchurn` |
 | Measurement: throughput, latency percentiles, server and client CPU, applied churn, cache statistics, bottleneck | `eval/harness/main.go`, one JSON line per run |
-| Each mechanism on and off, combinations, against stock and `nocache` | 11 configurations in `eval/matrix.sh` |
+| Cost per operation: server CPU, allocations, GC, RSS and heap; pprof profiles in a separate pass | `eval/harness/main.go`, `-pprof`; `<stem>_pprof/` |
+| Part A's cache counters (lookups, hits, stores, wildcard updates and matches, candidates, evictions); hit rate as hits / lookups | `/subsz`, recorded per run |
+| `calibrateMatchCache` costs per configuration, for checking Part B's cost model | `<stem>_calibration.jsonl` |
+| Each mechanism on and off, combinations, against stock, `parta-off` (the baseline) and `nocache` | 11 configurations in `eval/matrix.sh`, plus `parta-off` in every plan |
+| 10 repetitions, rotated configuration order, 95% confidence intervals of medians and ratios | `eval/matrix.sh`, `eval/harness/summarize.go` |
+| Probe-off control for the probe's cost; Part A's 41M msgs/s headline recorded as data | `stock-noprobe` in every plan; `headline` plan |
 | Sweeps: churn rate, server cores, fraction of one-time subjects; a replica of Part A's server table | `churn`, `cores`, `onetime`, `partA` plans |
 | Correctness check in every run, proven able to fail | probe in `eval/harness/probe.go`; `eval/probe_check.sh` |
-| Ready for Part B's policy | `phase` plan with a time series; `POLICY_ENV=<switch>` adds the policy to any plan |
+| Part B's policy | `eval/build.sh` builds it from `part-b-policy` merged with the latest Part A; configuration `policy` in every plan |
 | Results with date, machine, commits and exact command | `results/part-c/<date>_<machine>_<plan>.{jsonl,md,csv}` |
-| Plots | `eval/plot.sh`: sweep lines, phase time series, a heatmap relative to stock |
+| Plots | `eval/plot.sh`: sweep lines with confidence bands, phase time series, heatmaps relative to stock and to `parta-off` |
 | One command for everything | `eval/run_all.sh` |
 
-Stock means a binary built from `main` (upstream `64dda80`), not Part A's binary with its switches off. That build is a separate configuration, `parta-off`.
+Stock means a binary built from `main` (upstream `64dda80`), not Part A's binary with its switches off. That build is a separate configuration, `parta-off`, and it is the baseline for mechanisms: Part A's larger `Sublist` struct changes throughput by itself (`docs/part-a.md`, Baseline).
 
 ## Findings so far
 
-The current findings are in [part-c-results.md](part-c-results.md). In short:
+The findings below are from the 2026-11-15 runs, measured against stock on older Part A code, and will be replaced by the rerun. A smoke run on 2026-11-22 (2 repetitions, 2 s) reproduced the headline end to end: lockfree 40.5M vs stock 8.5M msgs/s without subscribers on all cores. The current findings are in [part-c-results.md](part-c-results.md). In short:
 
 - **LOCKFREE** gives 3.4 to 3.8x publishing without subscribers and 1.3x with subscribers under churn, but nothing on request-reply (0.97 to 1.02x), JetStream or MQTT. It needs at least 2 server cores.
 - **Admission control works:** with LOCKFREE it gives 2.66x at 10% one-time subjects, where LOCKFREE alone gives 1.15x. Above 30% one-time subjects LOCKFREE alone is slower than stock.
@@ -90,24 +95,21 @@ These are recorded so earlier numbers are read correctly.
 ## Open issues for Part A (Ashutosh)
 
 1. **Not merged into `main`.** The README requires a PR reviewed by a teammate. The interface contract is also only on `Part-A/B-Interface`, not on `main`.
-2. **The index cannot be switched while the server runs.** `applyMatchCacheMode` only switches between `Off` and `OnScan`; every mechanism is fixed by environment variables when a sublist is created. The README's policy chooses "between scanning, indexing and bypassing", so Part B needs the index, at least, as a runtime mode. This is the main dependency for the project's central claim.
-3. **Part A's binary with every switch off is not equivalent to stock.** It is 1.14 to 1.20x faster publishing without subscribers (server-bound), but 0.93x on request-reply with client churn, 0.94x on JetStream and 0.75x without subscribers on 2 cores. It should match stock; the cause is unknown.
-4. **Hit rates in `/subsz` are over-counted.** All mechanisms on gave a hit rate of 1.064 on JetStream, which is impossible, and LOCKFREE reads exactly 0.240 on every request-reply workload. `snapshotMatchCache` computes its counters separately and may be fine.
-5. **Request:** expose the policy counters (Stores, WildcardUpdates, CandidatesChecked, Evictions) in `/subsz`, so the harness can record them and Part B can calibrate from end-to-end runs.
+2. ~~**The index cannot be switched while the server runs.**~~ Done in `f689d845`: `applyMatchCacheMode` switches between `Off`, `OnScan`, `OnDense` and `OnTrie` at runtime.
+3. ~~**Part A's binary with every switch off is not equivalent to stock.**~~ Explained in `docs/part-a.md` (Baseline): Part A's larger `Sublist` struct changes cache-line placement, and padding stock's struct closes about three quarters of the gap. Part C now compares mechanisms against `parta-off` and shows stock alongside. The earlier gaps were 1.14 to 1.20x publishing without subscribers, 0.93x on request-reply with client churn, 0.94x on JetStream and 0.75x without subscribers on 2 cores.
+4. ~~**Hit rates in `/subsz` are over-counted.**~~ Explained in `docs/part-a.md`: stock's `cache_hit_rate` counts interest-check hits too, so it can exceed one, in stock as well. The harness now uses `num_hits / num_lookups`. Still to check in the rerun: LOCKFREE read exactly 0.240 on every request-reply workload under the old formula.
+5. ~~**Request:** expose the policy counters in `/subsz`.~~ Done in `9b6d462f`; the harness records them.
 6. Checked here: Part A's code passes `go test ./server/ -race -run 'TestSublist|TestCache'`. With admission on, three upstream tests fail on cache statistics, as their doc says; the team should agree whether that is acceptable.
 
 ## Dependencies on Part B (Krteyu)
 
-- `part-b-policy` has no commits beyond `main` yet.
-- Once the policy has a switch, `POLICY_ENV=<switch> eval/matrix.sh phase` compares it with stock, `nocache` and the fixed mechanisms over alternating steady and hostile phases, with a time series. Any other plan accepts `POLICY_ENV` too.
-- The yardstick for the policy is the best fixed configuration per workload, which the `full` and sweep plans produce. Sharing those numbers early lets Part B calibrate against measured costs.
+- The policy landed on `part-b-policy` (`cd7e57ce`, 2026-11-22), switched on with `NATS_SLC_POLICY=1`. It lacks the last 2 Part A commits, so `eval/build.sh` merges `origin/part-a-mechanisms` into it in a temporary worktree; the merge is clean.
+- Every plan runs it as configuration `policy`; the `phase` plan shows its reaction over time.
+- The yardstick for the policy is the best fixed configuration per workload, which the `full` and sweep plans produce. The calibration records and per-run counters let Part B check its cost model against measured CPU per operation.
 
 ## Left to do in Part C
 
-1. **Run the remaining plans:** `nohup env PLANS="churn full" eval/run_all.sh &` (about 2 h 20 min at 3 x 5 s, Mac otherwise idle), then add their findings to `part-c-results.md`. The `churn` plan is where the index and selective invalidation should show their value. Done: lockfree, partA, onetime, phase, jsmqtt, cores.
-2. **Policy evaluation** when Part B lands (no code changes needed).
-3. **Write-up:** `part-c-results.md` covers the six plans run so far, with plots in `results/part-c/plots/`. Add `churn` and `full`, and optionally rerun with 5 x 10 s for the final report.
-4. **Pull request** from `part-c-eval` to `main`, reviewed by a teammate. The branch currently contains `part-a-mechanisms` merged in, so either merge Part A first or rebase Part C onto `main` before opening it.
+See [part-c-todo.md](part-c-todo.md). In short: the full rerun of all nine plans at 10 repetitions (`DRYRUN=1 eval/run_all.sh` estimates about 20 hours at 5 s windows), then the write-up from its results and a pull request to `main`.
 
 ## Machine and conventions
 
