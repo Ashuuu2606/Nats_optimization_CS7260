@@ -55,11 +55,6 @@ func newDenseIndex() *denseIndex {
 	return &denseIndex{pos: make(map[string]int)}
 }
 
-func firstToken(subject string) string {
-	tok, _, _ := strings.Cut(subject, tsep)
-	return tok
-}
-
 // trieIndex stores the cached subjects in a token trie, so a wildcard follows
 // its literal tokens and fans out only at its wildcards. The trie expands
 // lazily: a subject is kept as an end or a tail at the first token where its

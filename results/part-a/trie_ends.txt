@@ -11,8 +11,8 @@
 #           at each commit, labelled version=before and version=after;
 #           benchstat -col /version -row /config trie_ends_raw.txt
 #
-# The cache holds 1,024 two-token subjects under one prefix (svc.N), as reply
-# inboxes do, and a wildcard svc.*.none, which matches none of them, is
+# The cache holds 1,024 two-token subjects under one prefix (svc.N), as
+# old-style reply inboxes do, and a wildcard svc.*.none, which matches none of them, is
 # subscribed and unsubscribed.
 #
 # Summary:
