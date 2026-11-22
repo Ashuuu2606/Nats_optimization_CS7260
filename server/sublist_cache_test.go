@@ -209,12 +209,12 @@ func TestCacheCounters(t *testing.T) {
 	s.NumInterest("foo.baz")
 	check()
 
-	// A wildcard insert and remove each scan the full cache. The remove also
-	// invalidates foo.bar and foo.baz, which is not an eviction.
+	// A wildcard insert and remove each scan the full cache and match foo.bar
+	// and foo.baz. The remove invalidates them, which is not an eviction.
 	wc := newSub("foo.*")
 	s.Insert(wc)
 	s.Remove(wc)
-	want.WildcardUpdates, want.CandidatesChecked = 2, 6
+	want.WildcardUpdates, want.CandidatesChecked, want.WildcardMatches = 2, 6, 4
 	check()
 
 	// Literal changes go straight to their own entry.
@@ -706,7 +706,11 @@ func TestCacheStatsCounters(t *testing.T) {
 
 	c := s.snapshotMatchCache().Counters
 	st := s.Stats()
-	got := matchCacheCounters{st.NumLookups, st.NumHits, st.NumStores, st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions}
+	got := matchCacheCounters{
+		Lookups: st.NumLookups, Hits: st.NumHits, Stores: st.NumStores,
+		WildcardUpdates: st.NumWildcardUpdates, CandidatesChecked: st.NumCandidatesChecked,
+		WildcardMatches: st.NumWildcardMatches, Evictions: st.NumEvictions,
+	}
 	if got != c || c.Lookups != 3 || c.Hits != 1 {
 		t.Fatalf("stats counters %+v, snapshot %+v", got, c)
 	}
@@ -749,6 +753,25 @@ func TestCacheCalibrate(t *testing.T) {
 	for mode, c := range calibrateMatchCache() {
 		if mode != int(matchCacheOff) && c.WildcardPerMatch <= 0 {
 			t.Fatalf("sweep 900, mode %d: no cost per matched subject: %+v", mode, c)
+		}
+	}
+}
+
+// TestCacheWildcardMatches checks that every caching mode counts the cached
+// subjects wildcard changes match, whether it scans or uses an index.
+func TestCacheWildcardMatches(t *testing.T) {
+	setCacheConfig(t, nil)
+	for _, mode := range []matchCacheMode{matchCacheOnScan, matchCacheOnDense, matchCacheOnTrie} {
+		s := NewSublistWithCache()
+		s.applyMatchCacheMode(mode)
+		for _, subj := range []string{"foo.bar", "foo.baz", "bar.baz"} {
+			s.Match(subj)
+		}
+		wc := newSub("foo.*")
+		s.Insert(wc)
+		s.Remove(wc)
+		if n := s.snapshotMatchCache().Counters.WildcardMatches; n != 4 {
+			t.Fatalf("mode %d: %d wildcard matches, want 4", mode, n)
 		}
 	}
 }
