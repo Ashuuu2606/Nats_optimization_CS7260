@@ -1,0 +1,8 @@
+{
+  "go": "go1.26.9",
+  "host": "macOS-26.6.2-arm64-arm-64bit",
+  "stock": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+  "part_a": "2fa41fbd37b39ceebc34c7492779cdc9241a2007",
+  "harness": "0d603e6aa7860b2105ad35ba2d2b9989c0699d38",
+  "integrated_head": "ee151c2628d1fe989754265dd00ae80f7200f2ec"
+}

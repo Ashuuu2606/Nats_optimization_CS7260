@@ -81,6 +81,34 @@ func TestMatchCacheControllerRecoversFromOff(t *testing.T) {
 	}
 }
 
+func TestMatchCacheControllerIdleOff(t *testing.T) {
+	target := &fakeMatchCachePolicyTarget{}
+	target.snapshot.Counters.Lookups = 1000 // Past traffic is not evidence.
+	logged := 0
+	controller := matchCacheController{
+		target: target,
+		onSwitch: func(_, _ matchCacheMode, _ string) {
+			logged++
+		},
+	}
+	now := time.Unix(0, 0)
+	for i := range 36 {
+		if err := controller.tick(now.Add(time.Duration(i) * time.Second)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(target.requests) != 0 || logged != 0 {
+		t.Fatalf("idle account requested %v and logged %d switches", target.requests, logged)
+	}
+	target.snapshot.Counters.Lookups++
+	if err := controller.tick(now.Add(36 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(target.requests, []matchCacheMode{matchCacheOnScan}) || logged != 1 {
+		t.Fatalf("resumed traffic requested %v and logged %d switches", target.requests, logged)
+	}
+}
+
 func TestMatchCacheControllerProbeDeadline(t *testing.T) {
 	for _, test := range []struct {
 		name    string
@@ -111,7 +139,7 @@ func TestMatchCacheControllerProbeDeadline(t *testing.T) {
 			}
 
 			tick(start, 0, 0)
-			tick(probeStart, 0, 0, matchCacheOnScan)
+			tick(probeStart, 1, 0, matchCacheOnScan)
 			tick(probeStart.Add(time.Second), 1000, 900, matchCacheOnScan)   // Crosses the switch.
 			tick(probeStart.Add(2*time.Second), 1000, 900, matchCacheOnScan) // Warm-up.
 			tick(probeStart.Add(3*time.Second), test.lookups, test.hits[0], matchCacheOnScan)
@@ -206,6 +234,7 @@ func TestMatchCacheControllerAccountMatcher(t *testing.T) {
 	deliver("policy.repeated")
 	deliver("policy.firstSeenWhileOff")
 	tick(matchCacheInterval) // Observe Off.
+	sl.Match("traffic.while.off")
 	tick(matchCacheOffDelay)
 	tick(matchCacheInterval) // Observe OnScan.
 	sl.Match("reused")
@@ -240,5 +269,33 @@ func TestMatchCacheControllerAccountOptOut(t *testing.T) {
 	}
 	if snap := sl.snapshotMatchCache(); snap.Mode != matchCacheOff || snap.ModeVersion != 0 {
 		t.Fatalf("fixed Off: %+v", snap)
+	}
+}
+
+func TestMatchCacheControllerExplicitIndexTakesPrecedence(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		mode matchCacheMode
+	}{
+		{"dense", matchCacheOnDense},
+		{"trie", matchCacheOnTrie},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			setCacheConfig(t, map[string]string{"NATS_SLC_INDEX": test.name})
+			t.Setenv("NATS_SLC_POLICY", "")
+			opts := DefaultOptions()
+			s := RunServer(opts)
+			defer s.Shutdown()
+			logger := &captureNoticeLogger{}
+			s.SetLogger(logger, false, false)
+			t.Setenv("NATS_SLC_POLICY", "1")
+			s.startMatchCachePolicy(opts)
+			logger.Lock()
+			announced := slices.Contains(logger.notices, "Match cache policy disabled by explicit NATS_SLC_INDEX="+test.name)
+			logger.Unlock()
+			if snap := s.GlobalAccount().sl.snapshotMatchCache(); !announced || snap.Mode != test.mode || snap.ModeVersion != 0 {
+				t.Fatalf("explicit index precedence: announced=%v snapshot=%+v", announced, snap)
+			}
+		})
 	}
 }

@@ -69,7 +69,9 @@ func (c *matchCacheController) tick(now time.Time) error {
 
 	switch current.Mode {
 	case matchCacheOff:
-		if now.Before(c.probeAfter) {
+		// Wait for a lookup in this Off interval. Once the cooldown has
+		// elapsed, renewed traffic can trigger the probe on the next tick.
+		if now.Before(c.probeAfter) || current.Counters.Lookups == previous.Counters.Lookups {
 			return nil
 		}
 		c.probeAfter = now.Add(matchCacheOffDelay)
@@ -120,6 +122,11 @@ func (c *matchCacheController) tick(now time.Time) error {
 
 func (s *Server) startMatchCachePolicy(opts *Options) {
 	if opts.NoSublistCache || os.Getenv("NATS_SLC_POLICY") != "1" {
+		return
+	}
+	switch index := os.Getenv("NATS_SLC_INDEX"); index {
+	case "dense", "trie":
+		s.Noticef("Match cache policy disabled by explicit NATS_SLC_INDEX=%s", index)
 		return
 	}
 	s.startGoRoutine(s.runMatchCachePolicy)

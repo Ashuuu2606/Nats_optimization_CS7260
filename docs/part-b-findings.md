@@ -1,69 +1,53 @@
 # Part B adaptive subject-match cache
 
-Part B adds an opt-in per-account Off/OnScan controller. Set `NATS_SLC_POLICY=1` to enable it. Default caching stays fixed OnScan, and `no_sublist_cache: true` stays a hard opt-out. Decisions use same-version cumulative lookup and hit deltas. The original probe timing and hit-rate thresholds are retained.
+Set `NATS_SLC_POLICY=1` to enable the per-account Off/OnScan controller. Default caching uses fixed OnScan. `no_sublist_cache: true` is a hard opt-out. An explicit `NATS_SLC_INDEX=dense` or `trie` selects a fixed index and takes precedence over the adaptive flag. The server logs that decision at startup when adaptation was requested.
 
-## Measurements
+The controller uses same-version deltas of shared matcher lookups and hits. It keeps the original thresholds, warm-up, and cooldown. Once the cooldown expires, an Off account starts an OnScan probe only if at least one lookup reached its shared matcher during the latest sample interval. An idle Off account makes no transitions and emits no transition logs.
 
-| Comparison | Result |
-|---|---|
-| 512 repeated subjects with literal churn | OnScan used about 8% less CPU per inbound publish than fixed Off. All ten confirmation pairs agreed. |
-| Unique subjects with wildcard churn | Off used about 33% less CPU per publish than OnScan. All ten confirmation pairs agreed. |
-| Cost score versus fitted hit-rate rule | Both selected the cheaper mode in 10 of 10 eligible held-out workload settings. |
-| Earlier probe versus original timing | CPU per publish fell about 8% with 5-second phases, then rose about 1.5% with 15-second phases and 10% with held-out 8-second phases. With literal churn held constant, the paired CPU penalty was 0.031–0.059 µs per publish. |
-| Original timing versus fixed Off | In the alternating workload, fixed Off led at the 5- and 15-second phase lengths by median paired gaps of 0.204 and 0.128 µs per publish. |
+## Policy and attribution
 
-Screening used 440 runs and confirmation used 90 runs. All four additional correctness trials reported zero errors. The timing study alternated repeated subjects with literal churn and unique subjects with wildcard churn. Baseline diagnostics showed delayed and unsuccessful recovery probes. Shorter Off dwell helped only on one schedule, so the submission uses the original timing.
+The cost-score experiment was offline. It used hits, misses, and OnScan scan-work counts and tied a fitted hit-rate rule on all ten eligible held-out workload settings. [Held-out predictions](../eval/part-b/previous-held-out-score.json) The live controller uses hit rate alone. It does not read `WildcardUpdates` or `CandidatesChecked` or apply the Part A break-even estimates.
 
-### Upstream comparison
+In the original alternating-workload experiments, fixed Off used less CPU than adaptive on all three schedules. The previously reported 13.7% compares the integrated adaptive build with stock at matched load. It is a whole-build CPU result. Part A's no-subscriber result and its padding ablation concern a different workload. Struct layout is a possible explanation for a Part A baseline difference in this workload, pending a workload-specific ablation. [Earlier stock comparison data](../eval/part-b/previous-stock-comparison.jsonl)
 
-Each row is the median of three interleaved runs. CPU values are in µs per inbound publish.
+The post-rebase attribution matrix includes stock, Part A fixed OnScan, integrated fixed OnScan, integrated adaptive, and integrated fixed Off. Compare Part A against stock to measure the baseline shift, and adaptive against fixed OnScan in the same binary to isolate the policy. Fixed Off is also a comparator. These tests measure CPU per publish at matched load.
 
-| Phase length | Stock CPU | Adaptive CPU | Integrated Off CPU | Adaptive CPU reduction versus stock, paired median (range) | Achieved publishes/s, range | Delivery errors |
-|---|---:|---:|---:|---:|---:|---:|
-| 5 s | 1.531 | 1.488 | 1.295 | 2.6% (2.3% to 4.3%) | 800,046–800,062 | 0 |
-| 15 s | 1.525 | 1.413 | 1.287 | 7.2% (6.8% to 8.7%) | 800,025–800,060 | 0 |
-| 8 s | 1.525 | 1.316 | 1.287 | 13.7% (12.8% to 13.7%) | 800,051–800,058 | 0 |
+<!-- attribution:start -->
+Three serial repeats per mode and schedule. CPU values are medians in µs per inbound publish. Positive paired percentages mean lower CPU for the first mode.
 
-All configurations used the same offered load and delivery probe settings. Integrated fixed Off used the least CPU across all three schedules. The adaptive controller achieved a double-digit CPU reduction versus stock only on the eight-second schedule.
+| Schedule | Stock | Part A OnScan | Integrated OnScan | Adaptive | Fixed Off | Part A vs. stock | Adaptive vs. stock | Adaptive vs. integrated OnScan |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 s | 1.546 | 1.589 | 1.588 | 1.516 | 1.325 | -2.3% | +1.9% | +3.6% |
+| 15 s | 1.538 | 1.568 | 1.566 | 1.408 | 1.296 | -2.0% | +8.4% | +10.1% |
+| 8 s | 1.537 | 1.564 | 1.565 | 1.316 | 1.288 | -1.9% | +14.4% | +15.9% |
 
-In the steady publish check, original timing used 1.181 µs per inbound publish, compared with 1.159 for fixed OnScan and 1.161 for earlier probing. The steady request-reply check measured median p99 of 491 µs with original timing and 485 µs with earlier probing. Both reported zero request errors.
+Attribution runs achieved 799,994–800,062 publishes/s and about 1,020 applied subscription changes/s. Across all 57 runs the harness recorded zero delivery or probe errors.
 
-Both timing variants measured a median p99 of 605 µs on changing request-reply, with zero request errors.
+Adaptive used less CPU than integrated OnScan in all nine pairs. Part A fixed OnScan used roughly 2% more CPU than stock in these workloads. Integrated fixed Off had the lowest median CPU on all three schedules, although adaptive narrowly beat Off in one eight-second pair. These are CPU savings at matched load.
 
-The proposal’s 10% throughput figure describes an earlier combined-mechanism observation at 200 connections/s. The matched-load comparison here measures CPU per inbound publish. The proposal states project-level evaluation criteria separately.
+With matching wildcard churn, the fixed modes used 1.358 (Off), 1.435 (OnScan), 1.434 (OnDense), and 1.401 (OnTrie) µs per publish. These runs achieved 800,041–800,066 publishes/s and about 5,020 applied changes/s. The three cache-enabled modes hit on about 94.6% of shared lookups. Trie used roughly 2.3% less CPU than OnScan, while fixed Off still had the lowest CPU.
+
+[Per-run data](../eval/part-b/results.jsonl) · [Run provenance](../eval/part-b/provenance.json)
+<!-- attribution:end -->
+
+## Calibration and mode selection
+
+`calibrateMatchCache()` returns a per-mode array of nanosecond estimates on private single-threaded sublists. It measures hits, stored and rejected misses, wildcard base work plus work per matched cached subject, and entry into each mode. `CandidatesChecked` counts **full-scan-equivalent entries** even in indexed modes. It cannot supply the number of matched cached subjects priced by the calibrator. `WildcardUpdates` counts subscription operations, and queue-weight work can affect candidate counts without adding a wildcard update.
+
+The fixed-mode comparison runs Off, OnScan, OnDense, and OnTrie with a repeated 512-subject pool and matching wildcard churn. It measures whole-server CPU under contention, which the calibrator does not model. The controller stays two-mode. A four-mode rule would need an appropriate matched-subject signal, switching and warm-up costs, and an OnScan probe or another independent reuse signal when Off emits no cache hits.
 
 ## Reproduction
 
-Use Go 1.26.9. The intended PR base is Part A at `0500f8f15cb90f8e01ee4343b9a21dd050196e44`. Upstream stock is `64dda80fdd87b41b2afcdc5faf5d846db6c189b0`. Part C’s harness is pinned at `0d603e6aa7860b2105ad35ba2d2b9989c0699d38`. The temporary harness diff gives phase A literal churn, phase B wildcard churn, unique subjects in phase B, and boundary snapshots. It is stored with the raw results rather than in the submission.
+Run from the repository root with Python 3 and Go 1.26.9. The benchmark driver pins upstream stock at `64dda80fdd87b41b2afcdc5faf5d846db6c189b0`, Part A at `2fa41fbd37b39ceebc34c7492779cdc9241a2007`, and Part C's harness at `0d603e6aa7860b2105ad35ba2d2b9989c0699d38`. The integrated binary is built from the Part B checkout.
 
 ```sh
-repo=$PWD
-artifact=/private/tmp/nats-part-b-final
-go version
-go build -o "$artifact/nats-final" .
-mkdir -p "$artifact/stock"
-git archive 64dda80 | tar -x -C "$artifact/stock"
-(cd "$artifact/stock" && go build -o "$artifact/nats-stock" .)
-git archive 0d603e6a eval/harness | tar -x -C "$artifact"
-(cd "$artifact" && patch -p1 < harness.diff)
-go build -o "$artifact/harness" "$artifact"/eval/harness/*.go
-python3 "$artifact/confirm.py"
-cd "$repo"
-go test -race ./server -run '^(TestMatchCacheController|TestCacheModeSwitch|TestCachePendingSweep|TestCacheConcurrent|TestCacheServerSubscriptionChanges|TestSublistRaceOn)' -count=1 -v
+out="$(mktemp -d)/part-b-results"
+GOTOOLCHAIN=go1.26.9 python3 eval/part-b/run.py "$out"
+python3 eval/part-b/summarize.py "$out/runs.jsonl"
+GOTOOLCHAIN=go1.26.9 go test -race ./server -run '^(TestMatchCacheController|TestCacheModeSwitch|TestCachePendingSweep|TestCacheConcurrent|TestCacheServerSubscriptionChanges|TestSublistRaceOn)' -count=1 -v
+GOTOOLCHAIN=go1.26.9 go test ./server -run '^TestCacheCalibrate$' -count=1 -v
 ```
 
-The confirmation runner rotates stock defaults, integrated adaptive, and integrated fixed Off over three repeats per schedule. It offers 800,000 publishes/s across four publishers, uses one subscriber, requests 500 subscription pairs/s per phase, and runs the delivery probe at 10 iterations/s. Windows are 30, 60, and 32 seconds for 5-, 15-, and 8-second phases, respectively, after a five-second warm-up.
+The driver prints and saves the exact harness invocations. It rotates modes for three serial repetitions, offers 800,000 publishes/s across four connections, runs one subscriber and a delivery probe at 10 iterations/s, and logs applied churn. The 5-, 15-, and 8-second phase schedules measure 30, 60, and 32 seconds after a five-second warm-up. Stock lacks the dedicated lookup and hit counters, which are recorded as unavailable for it.
 
-The five-second adaptive invocation is shown below. For stock, select `nats-stock`, use `-config stock`, and omit the environment flag. For fixed Off, keep `nats-final`, use `-config off`, and replace the environment flag with `-nocache`.
-
-```sh
-"$artifact/harness" -bin "$artifact/nats-final" -port 14337 -mport 18337 \
-  -traffic pub -conns 4 -subs 1 -pool 512 -procs 4 -wchurn 500 -lchurn 500 \
-  -phase 5s -dur 30s -warmup 5s -interval 1s -rate 200000 -probe 10 \
-  -label upstream-comparison -rep 0 -config adaptive -env=NATS_SLC_POLICY=1 \
-  -log "$artifact/adaptive-example.log"
-```
-
-All 16 top-level focused tests passed under the race detector, including the policy, opt-out, live delivery, and sublist race tests.
-
-[Exact stock comparison invocations](/private/tmp/nats-part-b-final/commands.sh) · [Harness diff](/private/tmp/nats-part-b-final/harness.diff) · [Confirmation results](/private/tmp/nats-part-b-final/results.txt) · [Race-test output](/private/tmp/nats-part-b-final/tests.txt) · [Timing validation](/private/tmp/nats-timing/validation-summary.txt) · [Crossover results](/private/tmp/nats-crossover/summary.txt)
+On Go 1.26.9, all 18 focused top-level race tests passed, along with the Part A calibration test.
