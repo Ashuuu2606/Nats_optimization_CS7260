@@ -1,0 +1,220 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
+// server is a nats-server child process.
+type server struct {
+	cmd    *exec.Cmd
+	dir    string
+	exited chan struct{}
+	once   sync.Once
+}
+
+func startServer() (*server, error) {
+	// A server left over from an earlier run would answer the health check
+	// and silently be measured instead of this one.
+	ports := []int{*port, *mport}
+	if *traffic == "mqtt" {
+		ports = append(ports, *mqttPort)
+	}
+	for _, p := range ports {
+		l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
+		if err != nil {
+			return nil, fmt.Errorf("port %d is in use (a leftover nats-server? try: pkill -f eval/bin/nats-server): %v", p, err)
+		}
+		l.Close()
+	}
+	dir, err := os.MkdirTemp("", "harness")
+	if err != nil {
+		return nil, err
+	}
+	conf := filepath.Join(dir, "server.conf")
+	if err := os.WriteFile(conf, []byte(serverConf(dir)), 0o644); err != nil {
+		return nil, err
+	}
+	cmd := exec.Command(*bin, "-c", conf)
+	cmd.Env = serverEnv()
+	if *srvLog != "" {
+		f, err := os.Create(*srvLog)
+		if err != nil {
+			return nil, err
+		}
+		cmd.Stdout, cmd.Stderr = f, f
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	s := &server{cmd: cmd, dir: dir}
+	exited := make(chan struct{})
+	go func() { cmd.Wait(); close(exited) }()
+	s.exited = exited
+	// Stop the server if the harness is interrupted or its output pipe
+	// closes, so no server outlives its run.
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM, syscall.SIGPIPE, syscall.SIGHUP)
+	go func() {
+		<-sig
+		stopping.Store(true)
+		s.kill()
+		os.Exit(1)
+	}()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		select {
+		case <-exited:
+			return nil, fmt.Errorf("server exited during startup (see -log)")
+		default:
+		}
+		if resp, err := http.Get(s.mon("/healthz")); err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == 200 {
+				return s, nil
+			}
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	s.kill()
+	return nil, fmt.Errorf("server not healthy after 10s")
+}
+
+// serverConf is the server configuration: JetStream for js and mqtt traffic
+// (MQTT requires it and a server name), the MQTT listener for mqtt traffic.
+func serverConf(dir string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "server_name: harness\nlisten: \"127.0.0.1:%d\"\nhttp: \"127.0.0.1:%d\"\n", *port, *mport)
+	if *noCache {
+		b.WriteString("no_sublist_cache: true\n")
+	}
+	if *traffic == "js" || *traffic == "mqtt" {
+		fmt.Fprintf(&b, "jetstream { store_dir: %q, max_memory_store: 4GB }\n", filepath.Join(dir, "js"))
+	}
+	if *traffic == "mqtt" {
+		fmt.Fprintf(&b, "mqtt { listen: \"127.0.0.1:%d\" }\n", *mqttPort)
+	}
+	return b.String()
+}
+
+// serverEnv is the harness environment without any cache switch or
+// GOMAXPROCS, plus the requested ones, so a stray variable in the shell
+// cannot leak into a run.
+func serverEnv() []string {
+	var env []string
+	for _, kv := range os.Environ() {
+		if strings.HasPrefix(kv, "NATS_SLC") || strings.HasPrefix(kv, "GOMAXPROCS=") {
+			continue
+		}
+		env = append(env, kv)
+	}
+	if *procs > 0 {
+		env = append(env, "GOMAXPROCS="+strconv.Itoa(*procs))
+	}
+	for _, kv := range strings.Split(*envFlags, ",") {
+		if kv = strings.TrimSpace(kv); kv != "" {
+			if !strings.HasPrefix(kv, "NATS_SLC") {
+				fatalf("-env accepts only NATS_SLC_* switches, got %q", kv)
+			}
+			env = append(env, kv)
+		}
+	}
+	return env
+}
+
+func (s *server) kill() {
+	s.once.Do(func() {
+		s.cmd.Process.Signal(os.Interrupt)
+		select {
+		case <-s.exited:
+		case <-time.After(5 * time.Second):
+			s.cmd.Process.Kill()
+			<-s.exited
+		}
+		os.RemoveAll(s.dir)
+	})
+}
+
+// alive fails the run if the server has exited, e.g. crashed under load.
+func (s *server) alive() {
+	select {
+	case <-s.exited:
+		fatalf("server exited during the run (see -log)")
+	default:
+	}
+}
+
+func (s *server) mon(path string) string {
+	return fmt.Sprintf("http://127.0.0.1:%d%s", *mport, path)
+}
+
+type varz struct {
+	InMsgs        int64 `json:"in_msgs"`
+	OutMsgs       int64 `json:"out_msgs"`
+	SlowConsumers int64 `json:"slow_consumers"`
+}
+
+type subsz struct {
+	NumCache     uint32  `json:"num_cache"`
+	NumInserts   uint64  `json:"num_inserts"`
+	NumRemoves   uint64  `json:"num_removes"`
+	NumMatches   uint64  `json:"num_matches"`
+	CacheHitRate float64 `json:"cache_hit_rate"`
+}
+
+func (s *server) varz() (v varz) {
+	s.get("/varz", &v)
+	return
+}
+
+func (s *server) subsz() (z subsz) {
+	s.get("/subsz", &z)
+	return
+}
+
+func (s *server) get(path string, v any) {
+	resp, err := http.Get(s.mon(path))
+	if err != nil {
+		fatalf("monitor %s: %v", path, err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	if err := json.Unmarshal(b, v); err != nil {
+		fatalf("monitor %s: %v", path, err)
+	}
+}
+
+// cpuSeconds is the server's user plus system CPU time so far, from ps
+// (formats [[DD-]HH:]MM:SS.ss).
+func (s *server) cpuSeconds() float64 {
+	out, err := exec.Command("ps", "-o", "time=", "-p", strconv.Itoa(s.cmd.Process.Pid)).Output()
+	if err != nil {
+		fatalf("ps: %v", err)
+	}
+	f := strings.TrimSpace(string(out))
+	days := 0.0
+	if i := strings.Index(f, "-"); i >= 0 {
+		days, _ = strconv.ParseFloat(f[:i], 64)
+		f = f[i+1:]
+	}
+	secs, mult := 0.0, 1.0
+	parts := strings.Split(f, ":")
+	for i := len(parts) - 1; i >= 0; i-- {
+		v, _ := strconv.ParseFloat(parts[i], 64)
+		secs += v * mult
+		mult *= 60
+	}
+	return secs + days*86400
+}
