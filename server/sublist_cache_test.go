@@ -711,6 +711,30 @@ func TestCacheStatsCounters(t *testing.T) {
 	}
 }
 
+func TestCacheCalibrate(t *testing.T) {
+	forEachCacheConfig(t, func(t *testing.T) {
+		start := time.Now()
+		costs := calibrateMatchCache()
+		if d := time.Since(start); d > 10*time.Second {
+			t.Fatalf("calibration took %v", d)
+		}
+		for mode, c := range costs {
+			if c.Hit <= 0 || c.Store <= 0 || c.Reject <= 0 || c.WildcardBase <= 0 || c.WildcardPerMatch < 0 {
+				t.Fatalf("mode %d: invalid costs %+v", mode, c)
+			}
+		}
+		for _, mode := range []matchCacheMode{matchCacheOnDense, matchCacheOnTrie} {
+			if costs[mode].Enter <= 0 {
+				t.Fatalf("mode %d: no cost for building the index: %+v", mode, costs[mode])
+			}
+		}
+		// The trie skips the full cache scan, which costs over ten times more.
+		if costs[matchCacheOnTrie].WildcardBase >= costs[matchCacheOnScan].WildcardBase {
+			t.Fatalf("trie wildcard change not cheaper than a scan: %+v", costs)
+		}
+	})
+}
+
 func TestCacheModeSwitch(t *testing.T) {
 	setCacheConfig(t, nil)
 	s := NewSublistWithCache()
