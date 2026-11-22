@@ -19,6 +19,7 @@ type matchCacheCounters struct {
 	Lookups, Hits, Stores uint64
 	WildcardUpdates       uint64
 	CandidatesChecked     uint64
+	WildcardMatches       uint64
 	Evictions             uint64
 }
 
