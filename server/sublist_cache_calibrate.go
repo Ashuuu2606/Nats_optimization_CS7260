@@ -16,8 +16,10 @@ type matchCacheModeCosts struct {
 	Reject float64 // miss not stored, as under admission; under Off, any lookup
 
 	// A wildcard subscribe or unsubscribe on a full cache costs WildcardBase
-	// plus WildcardPerMatch for each cached subject it matches. For scans the
-	// base grows with the number of cached subjects.
+	// plus WildcardPerMatch for each cached subject it matches, averaged over
+	// subscribes and unsubscribes. For scans the base grows with the number of
+	// cached subjects. An unsubscribe also invalidates the subjects it matches,
+	// which then cost Store each when looked up again.
 	WildcardBase     float64
 	WildcardPerMatch float64
 
@@ -144,19 +146,22 @@ func calibrateMode(mode matchCacheMode, subjects []string) matchCacheModeCosts {
 	c.WildcardBase = calibrateWildcard(s)
 
 	// "c.*" matches every cached subject: the insert updates them all and the
-	// remove invalidates them, so they are stored again after each pair.
+	// remove invalidates them. Each is timed on its own, and the subjects are
+	// stored again between pairs, untimed.
 	const pairs = 16
 	sub := &subscription{subject: []byte("c.*")}
-	start = time.Now()
+	var changes time.Duration
 	for range pairs {
+		start = time.Now()
 		s.Insert(sub)
 		s.Remove(sub)
+		changes += time.Since(start)
 		for _, subj := range full {
 			s.Match(subj)
 		}
 	}
-	perPair := perOp(start, pairs) - float64(len(full))*c.Store
-	c.WildcardPerMatch = max(0, perPair-2*c.WildcardBase) / float64(2*len(full))
+	perChange := float64(changes.Nanoseconds()) / (2 * pairs)
+	c.WildcardPerMatch = max(0, perChange-c.WildcardBase) / float64(len(full))
 
 	if mode != matchCacheOnScan {
 		start = time.Now()
@@ -170,10 +175,11 @@ func calibrateMode(mode matchCacheMode, subjects []string) matchCacheModeCosts {
 }
 
 // calibrateWildcard returns the cost of a wildcard subscribe or unsubscribe
-// on s that matches nothing it caches.
+// on s that matches nothing it caches. Its first token matches the cached
+// subjects, so scans cannot reject them on the first byte.
 func calibrateWildcard(s *Sublist) float64 {
 	const pairs = 256
-	sub := &subscription{subject: []byte("none.*")}
+	sub := &subscription{subject: []byte("c.*.none")}
 	start := time.Now()
 	for range pairs {
 		s.Insert(sub)

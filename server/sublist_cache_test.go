@@ -726,8 +726,11 @@ func TestCacheCalibrate(t *testing.T) {
 			t.Fatalf("calibration took %v", d)
 		}
 		for mode, c := range costs {
-			if c.Hit <= 0 || c.Store <= 0 || c.Reject <= 0 || c.WildcardBase <= 0 || c.WildcardPerMatch < 0 {
+			if c.Hit <= 0 || c.Store <= 0 || c.Reject <= 0 || c.WildcardBase <= 0 {
 				t.Fatalf("mode %d: invalid costs %+v", mode, c)
+			}
+			if mode != int(matchCacheOff) && c.WildcardPerMatch <= 0 {
+				t.Fatalf("mode %d: no cost per matched subject: %+v", mode, c)
 			}
 		}
 		for _, mode := range []matchCacheMode{matchCacheOnDense, matchCacheOnTrie} {
@@ -740,6 +743,14 @@ func TestCacheCalibrate(t *testing.T) {
 			t.Fatalf("trie wildcard change not cheaper than a scan: %+v", costs)
 		}
 	})
+	// A high sweep target makes stores costlier, which must not leak into
+	// the cost per matched subject.
+	setCacheConfig(t, map[string]string{"NATS_SLC_SWEEP": "900"})
+	for mode, c := range calibrateMatchCache() {
+		if mode != int(matchCacheOff) && c.WildcardPerMatch <= 0 {
+			t.Fatalf("sweep 900, mode %d: no cost per matched subject: %+v", mode, c)
+		}
+	}
 }
 
 func TestCacheModeSwitch(t *testing.T) {
