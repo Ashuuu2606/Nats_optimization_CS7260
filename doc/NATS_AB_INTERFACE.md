@@ -35,6 +35,7 @@ type matchCacheCounters struct {
     Lookups, Hits, Stores uint64
     WildcardUpdates      uint64
     CandidatesChecked    uint64
+    WildcardMatches      uint64
     Evictions            uint64
 }
 
@@ -63,6 +64,7 @@ The controller calls both methods without holding the sublist lock. It has no di
 | `Stores` | New cache keys inserted by lookups. |
 | `WildcardUpdates` | Successful wildcard subscription additions and removals, including batch removals and updates in `Off`. |
 | `CandidatesChecked` | Cached subjects examined during wildcard cache maintenance. |
+| `WildcardMatches` | Cached subjects that wildcard cache maintenance updated or invalidated, so a cost model can price work per matched subject. |
 | `Evictions` | Entries removed for capacity or replacement. Excludes subscription invalidation and cache clears during switches. |
 
 Counters remain cumulative across switches. Part B computes deltas and excludes intervals that span a mode change when estimating steady-state costs. Use dedicated `Lookups` and `Hits` counters: the stock hit counter can include interest-only checks.
