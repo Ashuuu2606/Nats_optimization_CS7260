@@ -62,9 +62,11 @@ func firstToken(subject string) string {
 
 // trieIndex stores the cached subjects in a token trie, so a wildcard follows
 // its literal tokens and fans out only at its wildcards. The trie expands
-// lazily: a subject is kept as a tail at the first token where its path
-// diverges from every other subject, and that token becomes a node only when
-// a second subject continues with it. Nodes are not collapsed on removal.
+// lazily: a subject is kept as an end or a tail at the first token where its
+// path diverges from every other subject, and that token becomes a node only
+// when a second subject needs it. Ends and tails are kept apart so that a
+// wildcard skips the subjects that cannot have its remaining tokens. Nodes
+// are not collapsed on removal.
 type trieIndex struct {
 	root *trieNode
 	n    int
@@ -75,10 +77,23 @@ func newTrieIndex() *trieIndex {
 	return &trieIndex{root: &trieNode{}}
 }
 
+// A token is in at most one of a node's kids, ends and tails.
 type trieNode struct {
-	kids  map[string]*trieNode // tokens expanded into nodes, never also in tails
-	tails map[string]string    // tokens continued by a single subject
+	kids  map[string]*trieNode // tokens expanded into nodes
+	ends  map[string]string    // tokens a single subject ends with
+	tails map[string]string    // tokens a single subject continues past
 	key   string               // the subject ending at this node, if any
+}
+
+func (n *trieNode) put(tok, subject string, more bool) {
+	m := &n.ends
+	if more {
+		m = &n.tails
+	}
+	if *m == nil {
+		*m = make(map[string]string)
+	}
+	(*m)[tok] = subject
 }
 
 func (t *trieIndex) insert(subject string) {
@@ -88,26 +103,28 @@ func (t *trieIndex) insert(subject string) {
 		tok, r, more := strings.Cut(rest, tsep)
 		k := n.kids[tok]
 		if k == nil {
-			other, shared := n.tails[tok]
-			if !shared {
-				if n.tails == nil {
-					n.tails = make(map[string]string)
+			other, ended := n.ends[tok]
+			if !ended {
+				var continued bool
+				if other, continued = n.tails[tok]; !continued {
+					n.put(tok, subject, more)
+					return
 				}
-				n.tails[tok] = subject
-				return
 			}
-			// Both subjects continue with tok, so it needs a node. The two
-			// share every byte up to the end of tok.
+			// Both subjects use tok, so it needs a node. The two share every
+			// byte up to the end of tok.
+			delete(n.ends, tok)
 			delete(n.tails, tok)
 			k = &trieNode{}
 			if n.kids == nil {
 				n.kids = make(map[string]*trieNode)
 			}
 			n.kids[tok] = k
-			if end := len(subject) - len(rest) + len(tok); end == len(other) {
+			if ended {
 				k.key = other
 			} else {
-				k.tails = map[string]string{firstToken(other[end+1:]): other}
+				next, _, more := strings.Cut(other[len(subject)-len(rest)+len(tok)+1:], tsep)
+				k.put(next, other, more)
 			}
 		}
 		if !more {
@@ -128,11 +145,15 @@ func (t *trieIndex) remove(subject string) {
 // nodes left empty. It reports whether the subject was present.
 func (t *trieIndex) unlink(n *trieNode, subject, rest string) bool {
 	tok, rest, more := strings.Cut(rest, tsep)
-	if other, ok := n.tails[tok]; ok {
+	m := n.ends
+	if more {
+		m = n.tails
+	}
+	if other, ok := m[tok]; ok {
 		if other != subject {
 			return false
 		}
-		delete(n.tails, tok)
+		delete(m, tok)
 		return true
 	}
 	k := n.kids[tok]
@@ -148,7 +169,7 @@ func (t *trieIndex) unlink(n *trieNode, subject, rest string) bool {
 	default:
 		k.key = ""
 	}
-	if k.key == "" && len(k.kids) == 0 && len(k.tails) == 0 {
+	if k.key == "" && len(k.kids) == 0 && len(k.ends) == 0 && len(k.tails) == 0 {
 		delete(n.kids, tok)
 	}
 	return true
@@ -165,39 +186,49 @@ func (t *trieIndex) match(pattern string) []string {
 // Tails are checked against the whole pattern.
 func (t *trieIndex) walk(n *trieNode, pattern, rest string) {
 	tok, rest, more := strings.Cut(rest, tsep)
-	switch tok {
-	case fwcs: // only valid as the last token; Insert rejects others
+	switch {
+	case tok == fwcs: // only valid as the last token; Insert rejects others
 		t.below(n)
-	case pwcs:
+	case tok == pwcs && more:
 		for _, subject := range n.tails {
 			if matchLiteral(subject, pattern) {
 				t.hits = append(t.hits, subject)
 			}
 		}
 		for _, k := range n.kids {
-			t.next(k, pattern, rest, more)
+			t.walk(k, pattern, rest)
 		}
-	default:
+	case tok == pwcs:
+		for _, subject := range n.ends {
+			t.hits = append(t.hits, subject)
+		}
+		for _, k := range n.kids {
+			if k.key != "" {
+				t.hits = append(t.hits, k.key)
+			}
+		}
+	case more:
 		if subject, ok := n.tails[tok]; ok {
 			if matchLiteral(subject, pattern) {
 				t.hits = append(t.hits, subject)
 			}
 		} else if k := n.kids[tok]; k != nil {
-			t.next(k, pattern, rest, more)
+			t.walk(k, pattern, rest)
 		}
-	}
-}
-
-func (t *trieIndex) next(k *trieNode, pattern, rest string, more bool) {
-	if more {
-		t.walk(k, pattern, rest)
-	} else if k.key != "" {
-		t.hits = append(t.hits, k.key)
+	default:
+		if subject, ok := n.ends[tok]; ok {
+			t.hits = append(t.hits, subject)
+		} else if k := n.kids[tok]; k != nil && k.key != "" {
+			t.hits = append(t.hits, k.key)
+		}
 	}
 }
 
 // below collects every subject with at least one token below n.
 func (t *trieIndex) below(n *trieNode) {
+	for _, subject := range n.ends {
+		t.hits = append(t.hits, subject)
+	}
 	for _, subject := range n.tails {
 		t.hits = append(t.hits, subject)
 	}

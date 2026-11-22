@@ -528,23 +528,30 @@ func checkLFCache(t *testing.T, op int, s *Sublist) {
 }
 
 // indexedSubjects counts the subjects an index actually stores, failing on
-// empty trie nodes and on tokens that are both node and tail.
+// empty trie nodes and on tokens held in more than one way.
 func indexedSubjects(t *testing.T, idx cacheIndex) int {
 	t.Helper()
 	switch idx := idx.(type) {
 	case *trieIndex:
 		var count func(n *trieNode, root bool) int
 		count = func(n *trieNode, root bool) int {
-			c := len(n.tails)
+			c := len(n.ends) + len(n.tails)
 			if n.key != "" {
 				c++
 			}
 			if !root && c == 0 && len(n.kids) == 0 {
 				t.Fatal("empty trie node not pruned")
 			}
-			for tok, k := range n.kids {
+			for tok := range n.ends {
 				if _, ok := n.tails[tok]; ok {
-					t.Fatalf("token %q is both a node and a tail", tok)
+					t.Fatalf("token %q is both an end and a tail", tok)
+				}
+			}
+			for tok, k := range n.kids {
+				_, end := n.ends[tok]
+				_, tail := n.tails[tok]
+				if end || tail {
+					t.Fatalf("token %q is both a node and an end or tail", tok)
 				}
 				c += count(k, false)
 			}
@@ -1235,7 +1242,8 @@ func BenchmarkCacheSweep(b *testing.B) {
 //
 // update subscribes and unsubscribes a wildcard on a full cache that has been
 // swept several times. With keys=shared every cached subject has the same
-// first token, as with $JS.ACK or _INBOX; with keys=spread first tokens vary.
+// first token, as with $JS.ACK or _INBOX; with keys=spread first tokens vary;
+// with keys=flat every subject is two tokens under one prefix, like inboxes.
 // match=none matches no entry; match=some and match=lead match 24 of the
 // 1,024, which are invalidated and stored again, lead with a leading *.
 // miss stores fresh subjects, sharing a first token or spread over 4,096,
@@ -1262,12 +1270,14 @@ func BenchmarkCacheIndex(b *testing.B) {
 		a, n := "a"+strconv.Itoa(i%32), "b"+strconv.Itoa(i)
 		hot["shared"] = append(hot["shared"], "svc."+a+"."+n)
 		hot["spread"] = append(hot["spread"], a+".svc."+n)
+		hot["flat"] = append(hot["flat"], "svc."+n)
 	}
 	cases := []struct{ keys, match, pattern string }{
 		{"shared", "none", "none.*"},
 		{"shared", "some", "svc.a7.*"},
 		{"shared", "lead", "*.a7.*"},
 		{"spread", "some", "a7.svc.*"},
+		{"flat", "none", "svc.*.none"},
 	}
 
 	// Holding ccSweep keeps match from scheduling sweeps of its own.
