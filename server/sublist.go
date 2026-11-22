@@ -524,13 +524,16 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 	}
 	s.cstats.candidatesChecked += uint64(len(s.cache))
 	if s.cidx != nil {
-		for _, key := range s.cidx.match(subject) {
+		matched := s.cidx.match(subject)
+		s.cstats.wildcardMatches += uint64(len(matched))
+		for _, key := range matched {
 			s.cacheSet(key, s.cache[key].addSubToResult(sub))
 		}
 		return
 	}
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
+			s.cstats.wildcardMatches++
 			s.cacheSet(key, r.addSubToResult(sub))
 		}
 	}
@@ -550,13 +553,16 @@ func (s *Sublist) removeFromCache(subject string) {
 	// Wildcard here.
 	s.cstats.candidatesChecked += uint64(len(s.cache))
 	if s.cidx != nil {
-		for _, key := range s.cidx.match(subject) {
+		matched := s.cidx.match(subject)
+		s.cstats.wildcardMatches += uint64(len(matched))
+		for _, key := range matched {
 			s.dropFromCache(key)
 		}
 		return
 	}
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
+			s.cstats.wildcardMatches++
 			s.dropFromCache(key)
 		}
 	}
@@ -1179,6 +1185,7 @@ type SublistStats struct {
 	NumStores            uint64 `json:"num_stores"`
 	NumWildcardUpdates   uint64 `json:"num_wildcard_updates"`
 	NumCandidatesChecked uint64 `json:"num_candidates_checked"`
+	NumWildcardMatches   uint64 `json:"num_wildcard_matches"`
 	NumEvictions         uint64 `json:"num_evictions"`
 }
 
@@ -1194,6 +1201,7 @@ func (s *SublistStats) add(stat *SublistStats) {
 	s.NumStores += stat.NumStores
 	s.NumWildcardUpdates += stat.NumWildcardUpdates
 	s.NumCandidatesChecked += stat.NumCandidatesChecked
+	s.NumWildcardMatches += stat.NumWildcardMatches
 	s.NumEvictions += stat.NumEvictions
 	if s.MaxFanout < stat.MaxFanout {
 		s.MaxFanout = stat.MaxFanout
@@ -1237,6 +1245,7 @@ func (s *Sublist) Stats() *SublistStats {
 	c := s.snapshotMatchCache().Counters
 	st.NumLookups, st.NumHits, st.NumStores = c.Lookups, c.Hits, c.Stores
 	st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions = c.WildcardUpdates, c.CandidatesChecked, c.Evictions
+	st.NumWildcardMatches = c.WildcardMatches
 
 	// whip through cache for fanout stats, this can be off if cache is full and doing evictions.
 	// If this is called frequently, which it should not be, this could hurt performance.

@@ -63,6 +63,7 @@ type cacheCounters struct {
 	evictions         uint64 // entries dropped by reduceCacheCount
 	wildcardUpdates   uint64 // wildcard subscriptions inserted or removed
 	candidatesChecked uint64 // cached entries a full scan examines per wildcard update, even with an index
+	wildcardMatches   uint64 // cached entries wildcard updates updated or invalidated
 	lockedMatches     uint64 // matchNoLock calls
 	lockedHits        uint64 // matchNoLock calls answered from the cache
 }
@@ -114,6 +115,7 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 			Stores:            c.stores,
 			WildcardUpdates:   c.wildcardUpdates,
 			CandidatesChecked: c.candidatesChecked,
+			WildcardMatches:   c.wildcardMatches,
 			Evictions:         c.evictions,
 		},
 	}
