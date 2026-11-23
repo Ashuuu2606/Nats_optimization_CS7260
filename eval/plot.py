@@ -83,8 +83,6 @@ def throughput(r):
         return r["reqs_per_s"], "requests/s"
     if t == "js" or (t == "mqtt" and a.get("mqttqos") == "1"):
         return r["reqs_per_s"], "acknowledged publishes/s"
-    if t == "mqtt":
-        return r["pubs_per_s"], "publishes/s"
     return r["in_msgs_per_s"], "messages in/s"
 
 

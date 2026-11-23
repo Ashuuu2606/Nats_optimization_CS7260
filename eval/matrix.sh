@@ -255,7 +255,7 @@ out=$stem.jsonl
 		echo "own affinity: $(taskset -pc $$ 2> /dev/null)"
 		echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2> /dev/null || echo ?)"
 		echo "ulimit -n: $(ulimit -n)"
-		env | grep '^SLURM_' | sort
+		env | grep '^SLURM_' | sort || true  # none outside Slurm
 	fi
 } > "${stem}_machine.txt"
 

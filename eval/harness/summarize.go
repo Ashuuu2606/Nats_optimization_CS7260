@@ -37,15 +37,17 @@ func readResults(files []string) []result {
 }
 
 // throughput returns the headline metric of a run's traffic type, its unit,
-// and whether the traffic has a round trip with recorded latency.
+// and whether the traffic has a round trip with recorded latency. Traffic
+// without acknowledgements (pub, MQTT QoS 0) is measured by the messages the
+// server took in (/varz in_msgs), not by the harness's publish calls: those
+// only fill a client-side buffer, so they also count messages still in it,
+// or lost with a failed write.
 func throughput(args map[string]string) (func(result) float64, string, bool) {
 	switch t := args["traffic"]; {
 	case t == "reqrep":
 		return func(r result) float64 { return r.ReqsPerS }, "req/s", true
 	case t == "js" || (t == "mqtt" && args["mqttqos"] == "1"):
 		return func(r result) float64 { return r.ReqsPerS }, "acked pubs/s", true
-	case t == "mqtt":
-		return func(r result) float64 { return r.PubsPerS }, "pubs/s", false
 	}
 	return func(r result) float64 { return r.InMsgsPerS }, "in msgs/s", false
 }

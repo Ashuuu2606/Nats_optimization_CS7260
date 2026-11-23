@@ -31,9 +31,19 @@ func startMQTT(addr string, wg *sync.WaitGroup, lat *latencies) {
 			r := rand.New(rand.NewSource(int64(c + 200)))
 			var mine []time.Duration
 			start, n := time.Now(), 0
+			// fail counts a write or flush error. With QoS 0 nothing
+			// acknowledges a publish, so a failed write is the only sign that
+			// buffered messages did not reach the server.
+			fail := func(err error) {
+				cnt.reqErr.Add(1)
+				fmt.Fprintf(os.Stderr, "mqtt publish: %v\n", err)
+			}
 			for !stop.Load() {
 				if *mqttQoS == 0 && *rate > 0 && n >= int(time.Since(start).Seconds()*float64(*rate)) {
-					m.w.Flush()
+					if err := m.w.Flush(); err != nil {
+						fail(err)
+						return
+					}
 					time.Sleep(200 * time.Microsecond)
 					continue
 				}
@@ -44,8 +54,7 @@ func startMQTT(addr string, wg *sync.WaitGroup, lat *latencies) {
 				topic := "svc/g" + strconv.Itoa(k%groups) + "/s" + strconv.Itoa(k)
 				t0 := time.Now()
 				if err := m.publish(topic, payload, byte(*mqttQoS)); err != nil {
-					cnt.reqErr.Add(1)
-					fmt.Fprintf(os.Stderr, "mqtt publish: %v\n", err)
+					fail(err)
 					return
 				}
 				cnt.pubs.Add(1)
@@ -56,10 +65,15 @@ func startMQTT(addr string, wg *sync.WaitGroup, lat *latencies) {
 						mine = append(mine, time.Since(t0))
 					}
 				} else if n%64 == 0 {
-					m.w.Flush()
+					if err := m.w.Flush(); err != nil {
+						fail(err)
+						return
+					}
 				}
 			}
-			m.w.Flush()
+			if err := m.w.Flush(); err != nil {
+				fail(err)
+			}
 			lat.add(mine)
 		}()
 	}
@@ -91,7 +105,9 @@ func mqttSession(addr string, id int64) error {
 	if err := m.subscribe("cmd/"+strconv.FormatInt(id, 10)+"/#", 0); err != nil {
 		return err
 	}
-	m.packet(0xE0, nil) // DISCONNECT
+	if err := m.packet(0xE0, nil); err != nil { // DISCONNECT
+		return err
+	}
 	return m.w.Flush()
 }
 
@@ -112,7 +128,10 @@ func mqttDial(addr, clientID string) (*mqttConn, error) {
 	m := &mqttConn{c: c, r: bufio.NewReader(c), w: bufio.NewWriterSize(c, 32<<10)}
 	// Protocol "MQTT" level 4, clean session, keep-alive off.
 	body := []byte{0, 4, 'M', 'Q', 'T', 'T', 4, 0x02, 0, 0}
-	m.packet(0x10, append(body, mqttString(clientID)...))
+	if err := m.packet(0x10, append(body, mqttString(clientID)...)); err != nil {
+		c.Close()
+		return nil, err
+	}
 	if err := m.w.Flush(); err != nil {
 		c.Close()
 		return nil, err
@@ -134,13 +153,17 @@ func (m *mqttConn) nextID() []byte {
 	return []byte{byte(m.pid >> 8), byte(m.pid)}
 }
 
-// publish sends a message; with QoS 1 it waits for the PUBACK.
+// publish sends a message; with QoS 1 it waits for the PUBACK. With QoS 0
+// it only buffers the message, so it reports write errors from the buffer
+// (bufio keeps the first one), and the caller must check its flushes.
 func (m *mqttConn) publish(topic string, payload []byte, qos byte) error {
 	body := mqttString(topic)
 	if qos == 1 {
 		body = append(body, m.nextID()...)
 	}
-	m.packet(0x30|qos<<1, append(body, payload...))
+	if err := m.packet(0x30|qos<<1, append(body, payload...)); err != nil {
+		return err
+	}
 	if qos == 0 {
 		return nil
 	}
@@ -152,7 +175,9 @@ func (m *mqttConn) publish(topic string, payload []byte, qos byte) error {
 
 func (m *mqttConn) subscribe(filter string, qos byte) error {
 	body := append(m.nextID(), mqttString(filter)...)
-	m.packet(0x82, append(body, qos))
+	if err := m.packet(0x82, append(body, qos)); err != nil {
+		return err
+	}
 	if err := m.w.Flush(); err != nil {
 		return err
 	}
@@ -172,7 +197,10 @@ func (m *mqttConn) await(typ byte) error {
 	}
 }
 
-func (m *mqttConn) packet(header byte, body []byte) {
+// packet buffers one MQTT packet. The buffered writer keeps the first write
+// error and returns it from every later write, so the final Write reports
+// any failure in the packet, including one from an earlier flush.
+func (m *mqttConn) packet(header byte, body []byte) error {
 	m.w.WriteByte(header)
 	n := len(body)
 	for {
@@ -185,7 +213,8 @@ func (m *mqttConn) packet(header byte, body []byte) {
 			break
 		}
 	}
-	m.w.Write(body)
+	_, err := m.w.Write(body)
+	return err
 }
 
 func (m *mqttConn) read() (byte, []byte, error) {
