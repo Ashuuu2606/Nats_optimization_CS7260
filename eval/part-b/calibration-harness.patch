@@ -1,0 +1,10 @@
+--- a/eval/harness/main.go
++++ b/eval/harness/main.go
+@@ -420 +420 @@
+-	raw, _ := json.Marshal(map[string]any{"time": s.wall, "inbound": s.inMsgs, "cpu_seconds": s.srvCPU, "lookups": z.NumLookups, "hits": z.NumHits, "candidates": z.NumCandidates, "wildcard_changes": z.NumWildcardUpdates, "sub_changes": s.subChanges, "phase": phaseName(), "wchurn_pairs": s.wchurn, "lchurn_pairs": s.lchurn})
++	raw, _ := json.Marshal(map[string]any{"time": s.wall, "inbound": s.inMsgs, "cpu_seconds": s.srvCPU, "lookups": z.NumLookups, "hits": z.NumHits, "candidates": z.NumCandidates, "stores": z.NumStores, "wildcard_matches": z.NumWildcardMatches, "wildcard_changes": z.NumWildcardUpdates, "sub_changes": s.subChanges, "phase": phaseName(), "wchurn_pairs": s.wchurn, "lchurn_pairs": s.lchurn})
+--- a/eval/harness/server.go
++++ b/eval/harness/server.go
+@@ -175,0 +176,2 @@
++ NumStores uint64 `json:"num_stores"`
++ NumWildcardMatches uint64 `json:"num_wildcard_matches"`

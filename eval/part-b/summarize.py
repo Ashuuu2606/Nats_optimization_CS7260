@@ -27,12 +27,15 @@ for workload, modes in groups.items():
               f"delivery errors {errors}")
         if min(rate) < 0.98 * 800_000 or max(rate) > 1.02 * 800_000:
             print("  Achieved rate outside the 2% matched-load tolerance.")
-    if "adaptive" in modes:
-        for baseline in ("stock", "integrated-scan", "off"):
+    for subject, baselines in (("adaptive", ("stock", "integrated-scan", "off")),
+                               ("part-a-scan", ("stock",))):
+        if subject not in modes:
+            continue
+        for baseline in baselines:
             pairs = []
-            for rep in sorted(modes["adaptive"].keys() & modes[baseline].keys()):
-                a = modes["adaptive"][rep]["cpu_us_per_publish"]
+            for rep in sorted(modes[subject].keys() & modes[baseline].keys()):
+                a = modes[subject][rep]["cpu_us_per_publish"]
                 b = modes[baseline][rep]["cpu_us_per_publish"]
                 pairs.append(round(100 * (1 - a / b), 2))
             if pairs:
-                print("adaptive reduction vs", baseline, "median", median(pairs), "pairs", pairs)
+                print(subject, "reduction vs", baseline, "median", median(pairs), "pairs", pairs)

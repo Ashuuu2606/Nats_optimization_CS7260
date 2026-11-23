@@ -25,10 +25,33 @@ def export(revision, dest, *paths):
     run(["tar", "-xf", "-"], cwd=dest, input=archive)
 
 
+def calibrate(go, out):
+    original = REPO / "server" / "sublist_cache_test.go"
+    replacement = out / "calibration_test.go"
+    replacement.write_text(original.read_text() + """
+func TestCacheModelHostCosts(t *testing.T) {
+    setCacheConfig(t, nil)
+    fmt.Printf("MODEL_COSTS %+v\\n", calibrateMatchCache())
+}
+""")
+    overlay = out / "overlay.json"
+    # Let Go resolve the overlay key relative to its working directory,
+    # including when the caller reached the checkout through a symlink.
+    overlay.write_text(json.dumps({"Replace": {"server/sublist_cache_test.go": str(replacement)}}))
+    costs = out / "calibration-costs.txt"
+    with costs.open("w") as log:
+        run([go, "test", "-overlay", str(overlay), "./server", "-run",
+             "^TestCacheModelHostCosts$", "-count=3", "-v"], stdout=log)
+    if costs.read_text().count("MODEL_COSTS ") != 3:
+        raise SystemExit(f"calibration did not produce three samples; see {costs}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for run artifacts")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--study", choices=("attribution", "calibration"), default="attribution")
+    parser.add_argument("--smoke", action="store_true", help="run one short fixed OnScan trial")
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir()
@@ -39,15 +62,20 @@ def main():
 
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     (out / "provenance.json").write_text(json.dumps(
-        {"go": version, "host": platform.platform(), "stock": STOCK, "part_a": PART_A,
+        {"go": version, "host": platform.platform(), "study": args.study, "stock": STOCK, "part_a": PART_A,
          "harness": HARNESS, "integrated_head": revision}, indent=2) + "\n")
-    export(STOCK, out / "stock")
-    export(PART_A, out / "part-a")
     export(HARNESS, out / "part-c")
     with (HERE / "phase-harness.patch").open("rb") as patch:
         run(["patch", "-p1"], cwd=out / "part-c", stdin=patch)
-    run([go, "build", "-o", str(out / "nats-stock"), "."], cwd=out / "stock")
-    run([go, "build", "-o", str(out / "nats-part-a"), "."], cwd=out / "part-a")
+    if args.study == "calibration":
+        with (HERE / "calibration-harness.patch").open("rb") as patch:
+            run(["patch", "-p1"], cwd=out / "part-c", stdin=patch)
+        calibrate(go, out)
+    elif not args.smoke:
+        export(STOCK, out / "stock")
+        export(PART_A, out / "part-a")
+        run([go, "build", "-o", str(out / "nats-stock"), "."], cwd=out / "stock")
+        run([go, "build", "-o", str(out / "nats-part-a"), "."], cwd=out / "part-a")
     run([go, "build", "-o", str(out / "nats-integrated"), "."])
     sources = sorted((out / "part-c" / "eval" / "harness").glob("*.go"))
     run([go, "build", "-o", str(out / "harness"), *map(str, sources)])
@@ -69,6 +97,16 @@ def main():
     ]
     plans.append(("indexed-churn", ["-dur", "15s", "-wchurn", "2500", "-wchurnmatch"],
                   ["off", "integrated-scan", "dense", "trie"]))
+    if args.study == "calibration":
+        modes = ["off", "integrated-scan", "dense", "trie"]
+        plans = [
+            ("phase8", ["-phase", "8s", "-dur", "32s", "-wchurn", "500", "-lchurn", "500"],
+             modes + ["adaptive"]),
+            ("matched-wildcards", ["-dur", "12s", "-wchurn", "2500", "-wchurnmatch"], modes),
+        ]
+    if args.smoke:
+        plans = [("smoke", ["-dur", "4s", "-wchurn", "100", "-wchurnmatch"], ["integrated-scan"])]
+        args.repeats = 1
     with (out / "commands.sh").open("w") as commands, (out / "runs.jsonl").open("w") as compact:
         for plan, flags, modes in plans:
             for rep in range(args.repeats):
@@ -77,9 +115,11 @@ def main():
                     binary, options = fixed[mode]
                     stem = out / f"{plan}-{rep}-{mode}"
                     cmd = [str(out / "harness"), "-bin", str(out / binary),
-                           "-traffic", "pub", "-port", "14339", "-mport", "18339",
+                           "-traffic", "pub", "-port", "14340" if args.study == "calibration" else "14339",
+                           "-mport", "18340" if args.study == "calibration" else "18339",
                            "-conns", "4", "-subs", "1", "-pool", "512", "-procs", "4",
-                           "-rate", "200000", "-warmup", "5s", "-interval", "1s",
+                           "-rate", "20000" if args.smoke else "200000",
+                           "-warmup", "1s" if args.smoke else "5s", "-interval", "1s",
                            "-probe", "10", "-label", plan, "-rep", str(rep),
                            "-config", mode, "-log", str(stem.with_suffix(".log")), *flags, *options]
                     print(shlex.join(cmd), file=commands, flush=True)
