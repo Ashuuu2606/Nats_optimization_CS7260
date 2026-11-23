@@ -10,7 +10,7 @@ import subprocess
 
 PART_A = "2fa41fbd37b39ceebc34c7492779cdc9241a2007"
 STOCK = "64dda80fdd87b41b2afcdc5faf5d846db6c189b0"
-HARNESS = "0d603e6aa7860b2105ad35ba2d2b9989c0699d38"
+HARNESS = "9b874273bc50b781496b408564607a3235c8f752"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 

@@ -64,7 +64,7 @@ The calibrated model excludes contention and case-specific matching costs. [Comp
 
 ## Reproduction
 
-Run with Python 3 and Go 1.26.9. Both studies export Part C’s harness at `0d603e6aa7860b2105ad35ba2d2b9989c0699d38` and apply the small harness patches stored with the runner. The driver saves the exact serial invocations in `commands.sh` and raw output in the requested directory.
+Run with Python 3 and Go 1.26.9. The current runner exports Part C’s harness at `9b874273bc50b781496b408564607a3235c8f752` from `part-c-results` and applies the harness patches stored with the runner. The packaged measurements record their original harness revision, `0d603e6aa7860b2105ad35ba2d2b9989c0699d38`. The `eval/harness` source is identical at both revisions. The driver saves the exact serial invocations in `commands.sh` and raw output in the requested directory.
 
 ```sh
 python3 eval/part-b/summarize.py eval/part-b/results.jsonl
