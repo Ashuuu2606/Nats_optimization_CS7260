@@ -27,6 +27,11 @@
 # (<stem>_pprof/ and <stem>_pprof.jsonl, not part of the results; PPROF=0 to
 # skip).
 set -euo pipefail
+# macOS: keep the machine from idle-sleeping for the whole plan. A run during
+# sleep stalls for minutes (seen 2026-11-22: a 5 s run took 9 min).
+if [ "$(uname)" = Darwin ] && [ -z "${MATRIX_CAFFEINATED:-}" ] && command -v caffeinate > /dev/null; then
+	MATRIX_CAFFEINATED=1 exec caffeinate -i "$0" "$@"
+fi
 plan=${1:?usage: matrix.sh smoke|headline|lockfree|jsmqtt|full|partA|churn|cores|onetime|phase}
 REPS=${REPS:-10}
 DUR=${DUR:-10s}
@@ -191,6 +196,19 @@ for c in "${configs[@]}"; do
 	done
 done
 
+# Pinning (Linux): with SERVER_CPUS and CLIENT_CPUS set, every server runs on
+# the first -procs CPUs of SERVER_CPUS (all of them for -procs 0) and the
+# harness on CLIENT_CPUS, so they never share a core. eval/pace/cpus.sh picks
+# the two lists from the node's topology.
+RUN=("$B/harness")
+PIN=()
+if [ -n "${SERVER_CPUS:-}" ] || [ -n "${CLIENT_CPUS:-}" ]; then
+	[ -n "${SERVER_CPUS:-}" ] && [ -n "${CLIENT_CPUS:-}" ] || { echo "set both SERVER_CPUS and CLIENT_CPUS" >&2; exit 1; }
+	command -v taskset > /dev/null || { echo "pinning needs taskset (Linux)" >&2; exit 1; }
+	RUN=(taskset -c "$CLIENT_CPUS" "$B/harness")
+	PIN=(-servercpus "$SERVER_CPUS" -clientcpus "$CLIENT_CPUS")
+fi
+
 # The first minutes after an idle period ran up to 60% faster on macOS (see
 # results/part-c/2026-11-15_AppleM5-10c_lockfree.md), so a discarded
 # burn-in precedes the measured runs.
@@ -200,17 +218,46 @@ if [ "$BURNIN" != 0 ]; then
 	IFS='|' read -r _ bin env extra <<< "${configs[0]}"
 	echo "burn-in $BURNIN" >&2
 	# shellcheck disable=SC2086
-	"$B/harness" -bin "$bin" -env "$env" -warmup 0s -dur "$BURNIN" -procs "$PROCS" $wflags $extra > /dev/null || true
+	"${RUN[@]}" -bin "$bin" -env "$env" -warmup 0s -dur "$BURNIN" -procs "$PROCS" ${PIN[@]+"${PIN[@]}"} $wflags $extra > /dev/null || true
 fi
 
 outdir=${OUTDIR:-results/part-c}
 mkdir -p "$outdir"
-host=$(sysctl -n machdep.cpu.brand_string | tr -d ' ')-$(sysctl -n hw.ncpu)c
+# Machine description: CPU model, cores, memory and OS, on macOS or Linux.
+if [ "$(uname)" = Darwin ]; then
+	cpu_model=$(sysctl -n machdep.cpu.brand_string)
+	ncpu=$(sysctl -n hw.ncpu)
+	machine="$cpu_model, $ncpu cores ($(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo ?) performance + $(sysctl -n hw.perflevel1.physicalcpu 2>/dev/null || echo ?) efficiency), $(sysctl -n hw.memsize | awk '{print $1/2^30}') GiB, macOS $(sw_vers -productVersion)"
+else
+	cpu_model=$(lscpu | sed -n 's/^Model name: *//p' | head -1)
+	ncpu=$(nproc --all)
+	machine="$cpu_model, $ncpu CPUs ($(lscpu | sed -n 's/^Socket(s): *//p') sockets, $(lscpu | sed -n 's/^Core(s) per socket: *//p') cores per socket, $(lscpu | sed -n 's/^Thread(s) per core: *//p') threads per core), $(awk '/MemTotal/ {printf "%.0f", $2/2^20}' /proc/meminfo) GiB, $(. /etc/os-release && echo "$PRETTY_NAME"), kernel $(uname -r), host $(hostname -s)${SLURM_JOB_ID:+, Slurm job $SLURM_JOB_ID}"
+fi
+host=$(tr -d ' ()@' <<< "$cpu_model" | cut -c1-40)-${ncpu}c
 stem=$outdir/$(date +%Y-%m-%d)_${host}_${plan}
 # Never overwrite an earlier result of the same plan from the same day.
 [ -e "$stem.jsonl" ] && stem=${stem}_$(date +%H%M)
 out=$stem.jsonl
 : > "$out"
+
+# The full machine record next to the results.
+{
+	echo "# $machine"
+	echo "# date: $(date '+%Y-%m-%d %H:%M %Z')"
+	echo "# SERVER_CPUS=${SERVER_CPUS:-} CLIENT_CPUS=${CLIENT_CPUS:-}"
+	if [ "$(uname)" = Darwin ]; then
+		sysctl hw machdep.cpu 2> /dev/null
+	else
+		uname -a
+		lscpu
+		command -v numactl > /dev/null && numactl --hardware
+		echo "cgroup cpuset: $(cat /sys/fs/cgroup/cpuset.cpus.effective 2> /dev/null || cat /sys/fs/cgroup/cpuset/cpuset.cpus 2> /dev/null || echo ?)"
+		echo "own affinity: $(taskset -pc $$ 2> /dev/null)"
+		echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2> /dev/null || echo ?)"
+		echo "ulimit -n: $(ulimit -n)"
+		env | grep '^SLURM_' | sort
+	fi
+} > "${stem}_machine.txt"
 
 # calibrateMatchCache's costs for the switches of each Part A configuration,
 # measured on this machine before the runs.
@@ -221,8 +268,10 @@ if [ "$CALIBRATE" != 0 ] && [ -x "$B/server.test" ]; then
 		IFS='|' read -r name bin env _ <<< "$c"
 		case $bin in *nats-server-stock) continue ;; esac
 		# shellcheck disable=SC2046
+		cal=("$B/server.test")
+		[ -z "${SERVER_CPUS:-}" ] || cal=(taskset -c "$SERVER_CPUS" "$B/server.test")
 		raw=$(env -i PATH="$PATH" HOME="$HOME" NATS_SLC_CALIBRATE_RECORD=1 $(tr ',' ' ' <<< "$env") \
-			"$B/server.test" -test.run '^TestCacheCalibrateRecord$' 2> /dev/null) || true
+			"${cal[@]}" -test.run '^TestCacheCalibrateRecord$' 2> /dev/null) || true
 		costs=$(grep -m1 '^{' <<< "$raw" || true)
 		[ -n "$costs" ] || { echo "calibration failed for $name" >&2; continue; }
 		printf '{"config":"%s","env":"%s","costs_ns":%s}\n' "$name" "$env" "$costs" >> "${stem}_calibration.jsonl"
@@ -244,8 +293,8 @@ for rep in $(seq 1 "$REPS"); do
 			i=$((i + 1))
 			echo "[$i/$total] rep=$rep $label $name" >&2
 			# shellcheck disable=SC2086
-			"$B/harness" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep "$rep" \
-				-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" $wflags $extra >> "$out" \
+			"${RUN[@]}" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep "$rep" \
+				-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" ${PIN[@]+"${PIN[@]}"} $wflags $extra >> "$out" \
 				|| echo "run failed: rep=$rep $label $name" >&2
 		done
 	done
@@ -262,8 +311,8 @@ if [ "$PPROF" != 0 ]; then
 			IFS='|' read -r name bin env extra <<< "$c"
 			echo "[profile] $label $name" >&2
 			# shellcheck disable=SC2086
-			"$B/harness" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep 0 \
-				-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" -pprof "${stem}_pprof" $wflags $extra >> "${stem}_pprof.jsonl" \
+			"${RUN[@]}" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep 0 \
+				-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" -pprof "${stem}_pprof" ${PIN[@]+"${PIN[@]}"} $wflags $extra >> "${stem}_pprof.jsonl" \
 				|| echo "profile run failed: $label $name" >&2
 		done
 	done
@@ -273,11 +322,15 @@ fi
 	echo "# Part C: $plan"
 	echo
 	echo "- Date: $(date '+%Y-%m-%d %H:%M %Z')"
-	echo "- Machine: $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores ($(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo ?) performance + $(sysctl -n hw.perflevel1.physicalcpu 2>/dev/null || echo ?) efficiency), $(sysctl -n hw.memsize | awk '{print $1/2^30}') GiB, macOS $(sw_vers -productVersion)"
+	echo "- Machine: $machine (full record: \`${stem}_machine.txt\`)"
 	echo "- Binaries: stock $(cat $B/nats-server-stock.commit), parta $(cat $B/nats-server-parta.commit), policy $(cat $B/nats-server-policy.commit 2> /dev/null || echo none), $(GOTOOLCHAIN=${GOTOOLCHAIN:-go1.26.9} go version | cut -d' ' -f3)"
 	echo "- Command: \`REPS=$REPS DUR=$DUR WARMUP=$WARMUP PROCS=$PROCS BURNIN=$BURNIN eval/matrix.sh $plan\` (harness commit $(git rev-parse --short HEAD))"
-	echo "- Server GOMAXPROCS=$PROCS unless a workload sets -procs (0 = all cores); harness and server share the machine and are not pinned (macOS has no CPU affinity)."
-	echo "- Medians over repetitions. Bound (server/client/neither): runs where the server used at least 90% of its cores / the harness used at least 3 cores / neither side saturated, usually waiting on a lock. Sub changes/s: subscription inserts + removes the server applied (churn plus the probe's 200/s)."
+	if [ -n "${SERVER_CPUS:-}" ]; then
+		echo "- Pinned: server on the first -procs CPUs of $SERVER_CPUS (all of them for -procs 0), harness on $CLIENT_CPUS; GOMAXPROCS = the server's CPU count. Server GOMAXPROCS=$PROCS unless a workload sets -procs. Each run records the CPUs both processes were allowed (\`server_cpus_allowed\`, \`harness_cpus_allowed\`)."
+	else
+		echo "- Server GOMAXPROCS=$PROCS unless a workload sets -procs (0 = all cores); harness and server share the machine and are not pinned."
+	fi
+	echo "- Medians over repetitions. Bound (server/client/neither): runs where the server used at least 90% of its cores / the harness used at least 90% of its pinned cores (unpinned: 3 cores) / neither side saturated, usually waiting on a lock. Sub changes/s: subscription inserts + removes the server applied (churn plus the probe's 200/s)."
 	echo "- $REPS repetitions; configuration order rotated by one each repetition. Violations = stale-result probe failures + undelivered messages; must be 0."
 	[ "$PPROF" = 0 ] || echo "- Profiles (CPU over the window, heap, allocs) from a separate unmeasured pass: \`${stem}_pprof/\`."
 	[ ! -s "${stem}_calibration.jsonl" ] || echo "- calibrateMatchCache costs (ns) per configuration: \`${stem}_calibration.jsonl\`."

@@ -17,6 +17,9 @@ import (
 	"time"
 )
 
+// srvAllowed is the CPU list the server may run on, read once it is up.
+var srvAllowed string
+
 // server is a nats-server child process.
 type server struct {
 	cmd    *exec.Cmd
@@ -51,6 +54,10 @@ func startServer() (*server, error) {
 		return nil, err
 	}
 	cmd := exec.Command(*bin, "-c", conf)
+	if cpus := pinnedServerCPUs(); cpus != nil {
+		// taskset execs the server in place, so the PID stays the server's.
+		cmd = exec.Command("taskset", "-c", cpuListString(cpus), *bin, "-c", conf)
+	}
 	cmd.Env = serverEnv()
 	if *srvLog != "" {
 		f, err := os.Create(*srvLog)
@@ -86,6 +93,13 @@ func startServer() (*server, error) {
 		if resp, err := http.Get(s.mon("/healthz")); err == nil {
 			resp.Body.Close()
 			if resp.StatusCode == 200 {
+				srvAllowed = cpusAllowed(strconv.Itoa(cmd.Process.Pid))
+				if want := pinnedServerCPUs(); want != nil {
+					if got, _ := parseCPUList(srvAllowed); cpuListString(got) != cpuListString(want) {
+						s.kill()
+						return nil, fmt.Errorf("server pinned to %q, want %s", srvAllowed, cpuListString(want))
+					}
+				}
 				return s, nil
 			}
 		}
@@ -126,7 +140,9 @@ func serverEnv() []string {
 		}
 		env = append(env, kv)
 	}
-	if *procs > 0 {
+	if cpus := pinnedServerCPUs(); cpus != nil {
+		env = append(env, "GOMAXPROCS="+strconv.Itoa(len(cpus)))
+	} else if *procs > 0 {
 		env = append(env, "GOMAXPROCS="+strconv.Itoa(*procs))
 	}
 	for _, kv := range strings.Split(*envFlags, ",") {
@@ -253,9 +269,12 @@ func (s *server) get(path string, v any) {
 	}
 }
 
-// cpuSeconds is the server's user plus system CPU time so far, from ps
-// (formats [[DD-]HH:]MM:SS.ss).
+// cpuSeconds is the server's user plus system CPU time so far: from /proc on
+// Linux, else from ps (macOS formats [[DD-]HH:]MM:SS.ss).
 func (s *server) cpuSeconds() float64 {
+	if v, ok := procCPUSeconds(s.cmd.Process.Pid); ok {
+		return v
+	}
 	out, err := exec.Command("ps", "-o", "time=", "-p", strconv.Itoa(s.cmd.Process.Pid)).Output()
 	if err != nil {
 		fatalf("ps: %v", err)

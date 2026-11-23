@@ -39,6 +39,12 @@ Combined list of the remaining Part C work and the review feedback (merge the la
 
 ## 6. Full rerun
 
+On PACE, on an exclusive node with the server and harness pinned to separate cores and the CPU model recorded (`eval/pace/README.md`):
+
+- ✅ Scripts: availability check, login-node setup, Slurm jobs for the matrix, Krteyu's `eval/part-b/run.py` (pinned, without changing it) and `BenchmarkCacheServerChurn`. Harness pinning, Linux CPU time from `/proc`, CPU model and allowed-CPU records.
+- ⬜ Run `eval/pace/check.sh` on PACE: partitions, time limits, whether `--exclusive` is granted, the node's CPU, whether pinning works.
+- ⬜ `eval/pace/setup.sh`, then submit the jobs.
+
 - ⬜ Rebuild the binaries (`eval/build.sh`).
 - ⬜ Rerun the six earlier plans (`lockfree`, `partA`, `onetime`, `phase`, `jsmqtt`, `cores`); they measured old Part A code (`17eb5302`).
 - ⬜ Run the plans never run: `churn`, `full`.

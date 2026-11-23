@@ -14,6 +14,8 @@ nohup eval/run_all.sh > results/part-c/run_all.log 2>&1 &
                          # nohup so a closed terminal does not stop it
 ```
 
+To run on a PACE node with the server and harness pinned to separate cores, see [pace/README.md](pace/README.md). With `SERVER_CPUS` and `CLIENT_CPUS` set (Linux), `eval/matrix.sh` pins every run that way.
+
 `eval/build.sh` builds `nats-server-policy` from `origin/part-b-policy` with `origin/part-a-mechanisms` merged in (in a temporary worktree, nothing committed), so the policy runs on the same Part A code as `parta`. Set `POLICY_REF=` to skip it, or `POLICY_REF`/`POLICY_MERGE` to other refs.
 
 `eval/matrix.sh <plan>` writes under `results/part-c/<date>_<machine>_<plan>` (`OUTDIR` to write elsewhere, e.g. for tests):

@@ -13,7 +13,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"sort"
 	"strings"
@@ -30,10 +29,17 @@ var (
 	bin      = flag.String("bin", "eval/bin/nats-server-parta", "nats-server binary")
 	envFlags = flag.String("env", "", "comma-separated cache switches for the server, e.g. NATS_SLC_LOCKFREE=1,NATS_SLC_INDEX=trie")
 	noCache  = flag.Bool("nocache", false, "run the server with no_sublist_cache: true")
-	procs    = flag.Int("procs", 4, "GOMAXPROCS of the server (0 = all cores)")
-	port     = flag.Int("port", 4333, "client port")
-	mport    = flag.Int("mport", 8333, "monitoring port")
-	srvLog   = flag.String("log", "", "server log file (default: discarded)")
+	procs    = flag.Int("procs", 4, "GOMAXPROCS of the server (0 = all cores, or all of -servercpus)")
+
+	// Pinning (Linux). The server is started under taskset on the first
+	// -procs CPUs of -servercpus. The harness itself is pinned by whoever
+	// starts it (eval/matrix.sh runs it under taskset -c $CLIENT_CPUS);
+	// -clientcpus only records that list and sizes the "client" bound.
+	serverCPUs = flag.String("servercpus", "", "Linux: CPU list the server is pinned to, e.g. 0-7; it uses the first -procs of them")
+	clientCPUs = flag.String("clientcpus", "", "Linux: CPU list the harness was pinned to, for the record and the bound")
+	port       = flag.Int("port", 4333, "client port")
+	mport      = flag.Int("mport", 8333, "monitoring port")
+	srvLog     = flag.String("log", "", "server log file (default: discarded)")
 
 	// Profiles. Profiling slows the server, so eval/matrix.sh profiles in a
 	// separate pass whose runs are not part of the measured results.
@@ -88,17 +94,23 @@ var (
 )
 
 type result struct {
-	Time       string            `json:"time"`
-	Label      string            `json:"label"`
-	Config     string            `json:"config"`
-	Rep        int               `json:"rep"`
-	Bin        string            `json:"bin"`
-	Env        string            `json:"env"`
-	NoCache    bool              `json:"nocache"`
-	Args       map[string]string `json:"args"`
-	Host       string            `json:"host"`
-	HarnessGo  string            `json:"harness_go"`
-	WindowSecs float64           `json:"window_s"`
+	Time     string            `json:"time"`
+	Label    string            `json:"label"`
+	Config   string            `json:"config"`
+	Rep      int               `json:"rep"`
+	Bin      string            `json:"bin"`
+	Env      string            `json:"env"`
+	NoCache  bool              `json:"nocache"`
+	Args     map[string]string `json:"args"`
+	Host     string            `json:"host"`
+	CPUModel string            `json:"cpu_model"`
+	Hostname string            `json:"hostname"`
+	// CPUs each process was allowed to run on, read from /proc (Linux):
+	// shows whether pinning took effect.
+	ServerCPUsAllowed  string  `json:"server_cpus_allowed,omitempty"`
+	HarnessCPUsAllowed string  `json:"harness_cpus_allowed,omitempty"`
+	HarnessGo          string  `json:"harness_go"`
+	WindowSecs         float64 `json:"window_s"`
 
 	InMsgsPerS  float64 `json:"in_msgs_per_s"`
 	OutMsgsPerS float64 `json:"out_msgs_per_s"`
@@ -396,7 +408,13 @@ func buildResult(a, b snap, lat *latencies, pr *probeStats, missing int64) resul
 	}
 	r.HitRate, r.HitRateSrc = hitRate(a, b)
 	r.LatP50us, r.LatP90us, r.LatP99us, r.LatP999us, r.LatMaxus = lat.percentiles()
-	r.Bound = classifyBound(r.ServerCPUPct, r.HarnessCPUPct, *procs)
+	r.Bound = classifyBound(r.ServerCPUPct, r.HarnessCPUPct, serverCores(*procs, *serverCPUs), clientCores(*clientCPUs))
+	r.CPUModel = cpuModel()
+	r.Hostname, _ = os.Hostname()
+	if runtime.GOOS == "linux" {
+		r.ServerCPUsAllowed = srvAllowed
+		r.HarnessCPUsAllowed = cpusAllowed("self")
+	}
 	thr, _, _ := throughput(args)
 	if ops := thr(r) * w; ops > 0 {
 		r.ServerCPUnsPerOp = (b.srvCPU - a.srvCPU) * 1e9 / ops
@@ -438,20 +456,21 @@ func fileSafe(s string) string {
 }
 
 // classifyBound names what limited a run: "server" if the server used at
-// least 90% of its cores, "client" if the harness used at least 3 cores, and
-// otherwise "neither". Neither side saturated usually means waiting rather
+// least 90% of its cores, "client" if the harness used at least 90% of the
+// cores it is pinned to (or, unpinned, at least 3 cores), and otherwise
+// "neither". Neither side saturated usually means waiting rather
 // than computing: in stock with one-time subjects the server used 1.8 of 4
 // cores and the harness 0.6, consistent with contention on the shared cache
 // lock, so such a run is not client-bound.
-func classifyBound(serverPct, harnessPct float64, procs int) string {
-	cores := procs
-	if cores <= 0 {
-		cores = runtime.NumCPU()
+func classifyBound(serverPct, harnessPct float64, srvCores, cliCores int) string {
+	clientLimit := 300.0
+	if cliCores > 0 {
+		clientLimit = 90 * float64(cliCores)
 	}
 	switch {
-	case serverPct >= 90*float64(cores):
+	case serverPct >= 90*float64(srvCores):
 		return "server"
-	case harnessPct >= 300:
+	case harnessPct >= clientLimit:
 		return "client"
 	}
 	return "neither"
@@ -536,8 +555,7 @@ func connect(url string, opts ...nats.Option) *nats.Conn {
 }
 
 func hostInfo() string {
-	cpu, _ := exec.Command("sysctl", "-n", "machdep.cpu.brand_string").Output()
-	return fmt.Sprintf("%s, %d cores, %s/%s", strings.TrimSpace(string(cpu)), runtime.NumCPU(), runtime.GOOS, runtime.GOARCH)
+	return fmt.Sprintf("%s, %d cores, %s/%s", cpuModel(), runtime.NumCPU(), runtime.GOOS, runtime.GOARCH)
 }
 
 func fatalf(format string, a ...any) {

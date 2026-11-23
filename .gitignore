@@ -55,3 +55,4 @@ coverage.out
 pkg
 eval/bin/
 eval/.venv/
+eval/pace/logs/

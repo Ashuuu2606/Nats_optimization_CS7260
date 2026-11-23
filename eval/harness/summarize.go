@@ -27,7 +27,7 @@ func readResults(files []string) []result {
 				// Recompute so results recorded before "neither" existed
 				// are labelled the same way.
 				p, _ := strconv.Atoi(r.Args["procs"])
-				r.Bound = classifyBound(r.ServerCPUPct, r.HarnessCPUPct, p)
+				r.Bound = classifyBound(r.ServerCPUPct, r.HarnessCPUPct, serverCores(p, r.Args["servercpus"]), clientCores(r.Args["clientcpus"]))
 				out = append(out, r)
 			}
 		}
