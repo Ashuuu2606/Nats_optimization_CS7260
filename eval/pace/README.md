@@ -55,7 +55,17 @@ The estimates were made on the laptop; a different node may differ, but run time
 
 - **Matrix:** `eval/matrix.sh` runs each harness under `taskset -c $CLIENT_CPUS`, and the harness (`-servercpus`) starts the server under `taskset -c` on the first `-procs` CPUs of `SERVER_CPUS`, with `GOMAXPROCS` equal to that count. A workload with `-procs 0` gets all 8 server cores. Each run records the CPU lists both processes were actually allowed (`server_cpus_allowed`, `harness_cpus_allowed`), and the harness refuses to run if the server's list is not the requested one. The "client" bound is 90% of the harness's pinned cores.
 - **Krteyu's `run.py`:** `eval/pace/part_b_pinned.py` runs it unchanged, except that each harness command gets the `taskset` prefix and its `-bin` becomes a wrapper that execs the server under `taskset` (the PID is the server's, so the harness still measures and stops it). It also points `run.py`'s `HARNESS` from `0d603e6a`, which is no longer on GitHub, to `9b874273`, which has the identical harness files.
-- **`BenchmarkCacheServerChurn`** runs server and clients in one process, so they cannot be separated; it is pinned to both core lists together.
+- **`BenchmarkCacheServerChurn`:** `bench.sbatch` enables `NATS_CACHE_BENCH_PROCESS=1`. The test executable starts a child copy that hosts only the server, pinned to `SERVER_CPUS`; publishers, subscribers and churn stay in the parent, pinned to `CLIENT_CPUS`. Each process gets its own CPU count as `GOMAXPROCS`. The benchmark checks both actual CPU masks before timing and records them in `# cache-bench` JSON lines in the raw results. The four publishers, 512 subjects, 16-byte payload, subscriber/churn combinations and flush-based timing are preserved. Ordinary benchmark commands still use the original in-process mode. These PACE results use separate processes and must be labelled that way when compared with the earlier laptop results. As in the original benchmark, `config=stock` is Part A's code with switches off; the matrix also runs the upstream stock binary.
+
+Before the long benchmark job, a short check on an allocated compute node is:
+
+```sh
+eval "$(python3 -I eval/pace/cpus.py)"
+NATS_CACHE_BENCH_PROCESS=1 GOMAXPROCS=8 taskset -c "$CLIENT_CPUS" go test ./server/ \
+    -run '^$' -bench '^BenchmarkCacheServerChurn$' -benchtime=2000x -count=1
+```
+
+Every `# cache-bench` line must show the selected server and client CPU lists on separate cores. This command uses the default eight client cores; use their actual count for `GOMAXPROCS` if `CLIENT_N` was changed.
 
 ## Known limits
 

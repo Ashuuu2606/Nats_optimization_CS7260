@@ -139,13 +139,12 @@ func BenchmarkCacheServerChurn(b *testing.B) {
 
 func benchmarkCacheServerChurn(b *testing.B, env map[string]string, subscribers, churn int, subjects []string, payload []byte) {
 	setCacheConfig(b, env)
-	s := RunServer(DefaultOptions())
-	defer s.Shutdown()
+	url := cacheServerChurnURL(b, env)
 
 	// With one subscriber it takes every subject; with more, each
 	// takes the subjects of its share of the 32 groups.
 	for i := range subscribers {
-		sc, err := nats.Connect(s.ClientURL())
+		sc, err := nats.Connect(url)
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -165,7 +164,7 @@ func benchmarkCacheServerChurn(b *testing.B, env map[string]string, subscribers,
 	var done sync.WaitGroup
 	stop := make(chan struct{})
 	if churn > 0 {
-		cc, err := nats.Connect(s.ClientURL())
+		cc, err := nats.Connect(url)
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -194,7 +193,7 @@ func benchmarkCacheServerChurn(b *testing.B, env map[string]string, subscribers,
 	conns := make([]*nats.Conn, publishers)
 	for i := range conns {
 		var err error
-		if conns[i], err = nats.Connect(s.ClientURL()); err != nil {
+		if conns[i], err = nats.Connect(url); err != nil {
 			b.Fatal(err)
 		}
 		defer conns[i].Close()

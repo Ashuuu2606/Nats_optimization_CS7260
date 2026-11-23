@@ -42,6 +42,7 @@ Combined list of the remaining Part C work and the review feedback (merge the la
 On PACE, on an exclusive node with the server and harness pinned to separate cores and the CPU model recorded (`eval/pace/README.md`):
 
 - ✅ Scripts: availability check, login-node setup, Slurm jobs for the matrix, Krteyu's `eval/part-b/run.py` (pinned, without changing it) and `BenchmarkCacheServerChurn`. Harness pinning, Linux CPU time from `/proc`, CPU model and allowed-CPU records.
+- ✅ `BenchmarkCacheServerChurn` has a separate-process server mode for PACE; the benchmark job pins server and clients to disjoint CPU lists and records their verified affinity. The original in-process mode remains available.
 - ⬜ Run `eval/pace/check.sh` on PACE: partitions, time limits, whether `--exclusive` is granted, the node's CPU, whether pinning works.
 - ⬜ `eval/pace/setup.sh`, then submit the jobs.
 
