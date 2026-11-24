@@ -315,12 +315,32 @@ func TestCacheWriteLockTimes(t *testing.T) {
 
 // TestCacheOptimisticStore stores misses while a covering wildcard is
 // subscribed and unsubscribed, and requires every cached result to include
-// the wildcard while it is subscribed, so that no store raced past a change.
+// the wildcard exactly while it is subscribed, so that no store raced past a
+// change.
 func TestCacheOptimisticStore(t *testing.T) {
-	setCacheConfig(t, map[string]string{"NATS_SLC_OPTSTORE": "1"})
+	for _, env := range []map[string]string{
+		{"NATS_SLC_OPTSTORE": "1"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_INDEX": "trie"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_LOCKFREE": "1"},
+	} {
+		setCacheConfig(t, env)
+		testCacheOptimisticStore(t)
+	}
+}
+
+func testCacheOptimisticStore(t *testing.T) {
 	s := NewSublistWithCache()
 	s.sweepTo = slCacheMax
 	wc := newSub("o.>")
+
+	// Invalid subjects return early and must release the read lock.
+	for _, subj := range []string{"o..x", "o."} {
+		s.Match(subj)
+		if !s.TryLock() {
+			t.Fatalf("lock still held after matching %q", subj)
+		}
+		s.Unlock()
+	}
 
 	var done atomic.Bool
 	var wg sync.WaitGroup
@@ -337,17 +357,21 @@ func TestCacheOptimisticStore(t *testing.T) {
 		done.Store(true)
 		wg.Wait()
 	}()
-	for range 5_000 {
-		s.Insert(wc)
+	check := func(subscribed bool) {
+		t.Helper()
 		s.RLock()
+		defer s.RUnlock()
 		for key, r := range s.cache {
-			if !slices.Contains(r.psubs, wc) {
-				s.RUnlock()
-				t.Fatalf("cached %q misses the subscribed wildcard", key)
+			if slices.Contains(r.psubs, wc) != subscribed {
+				t.Fatalf("cached %q includes the wildcard: %v, subscribed: %v", key, !subscribed, subscribed)
 			}
 		}
-		s.RUnlock()
+	}
+	for range 5_000 {
+		s.Insert(wc)
+		check(true)
 		s.Remove(wc)
+		check(false)
 	}
 }
 

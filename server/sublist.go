@@ -617,14 +617,15 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		s.cstats.lockedMatches++
 	}
 
-	// Check cache first.
+	// Check cache first. With optStore a miss keeps the read lock to match.
 	if doLock {
 		s.RLock()
 	}
 	cacheEnabled := s.cache != nil
 	r, ok := s.cache[subject]
 	ver := s.modeVersion
-	if doLock {
+	rlocked := doLock && cacheEnabled && !ok && s.optStore
+	if doLock && !rlocked {
 		s.RUnlock()
 	}
 	if !cacheEnabled && doLock && s.shadow != nil {
@@ -644,6 +645,9 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	for i := 0; i < len(subject); i++ {
 		if subject[i] == btsep {
 			if i-start == 0 {
+				if rlocked {
+					s.RUnlock()
+				}
 				return emptyResult
 			}
 			tokens = append(tokens, subject[start:i])
@@ -651,6 +655,9 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		}
 	}
 	if start >= len(subject) {
+		if rlocked {
+			s.RUnlock()
+		}
 		return emptyResult
 	}
 	tokens = append(tokens, subject[start:])
@@ -666,12 +673,13 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	}
 
 	// Get result from the main structure and place into the shared cache.
-	// Hold the read lock to avoid race between match and store.
+	// A result to store is matched under the write lock, unless optStore is
+	// set.
 	var n int
 	var locked time.Time
 	wlocked := doLock && willCache && !s.optStore
 
-	if doLock {
+	if doLock && !rlocked {
 		if wlocked {
 			locked = s.wlock()
 		} else {

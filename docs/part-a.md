@@ -16,7 +16,7 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
 | `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
 | `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
-| `NATS_SLC_OPTSTORE=1` | Stored misses are matched under the read lock and only stored under the write lock | One more read-lock round per stored miss |
+| `NATS_SLC_OPTSTORE=1` | Stored misses are matched under the read lock and only stored under the write lock | None measured; a result is dropped if subscriptions change during its match |
 | `NATS_SLC_SHADOW=1` | While the cache is off, estimate the hit rate it would have | A hash per lookup while off, 13% on one core |
 
 ### Admission control
@@ -83,7 +83,7 @@ Without subscribers every message reaches the shared sublist, because private ca
 
 ### Optimistic store
 
-Stock takes the write lock before matching a miss it will store, so every lookup waits for the whole trie match. With `NATS_SLC_OPTSTORE=1` the match runs under the read lock, and the write lock is taken only to store the result, which is dropped if a subscription changed in between. Through Part C's harness this is 37% faster with 8 subscribers and matching wildcard churn, 6% faster in request/reply and 5% slower with one-time subjects and no subscribers, where a match is too cheap to be worth a second lock round. The write lock's held time per lock separates these cases: over 200 ns where it helps or is neutral, about 100 ns where it costs. ([optstore.txt](../results/part-a/optstore.txt))
+Stock takes the write lock before matching a miss it will store, so every lookup outside the lock-free mirror waits for the whole trie match. With `NATS_SLC_OPTSTORE=1` a miss keeps the read lock it checked the cache under, matches under it, and takes the write lock only to store the result, which is dropped if a subscription changed in between; a miss still takes two lock rounds. Through Part C's harness this halves the time a stored miss holds the write lock in request/reply and is 29% faster with 8 subscribers and matching wildcard churn, 1 to 9% faster in request/reply, and 1 to 7% faster with one-time subjects; no workload measured was slower. A first version that took the read lock again to match was 5% slower with one-time subjects. ([optstore.txt](../results/part-a/optstore.txt))
 
 ### Frequency-based eviction
 
