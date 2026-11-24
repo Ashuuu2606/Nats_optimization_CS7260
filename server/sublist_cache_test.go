@@ -322,6 +322,7 @@ func TestCacheOptimisticStore(t *testing.T) {
 		{"NATS_SLC_OPTSTORE": "1"},
 		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_INDEX": "trie"},
 		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_LOCKFREE": "1"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_ADMIT": "1"},
 	} {
 		setCacheConfig(t, env)
 		testCacheOptimisticStore(t)
