@@ -16,6 +16,7 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
 | `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
 | `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
+| `NATS_SLC_OPTSTORE=1` | Stored misses are matched under the read lock and only stored under the write lock | One more read-lock round per stored miss |
 
 ### Admission control
 
@@ -79,6 +80,10 @@ Each client also keeps a private result cache that is discarded whenever any sub
 
 Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt)) Under churn that gain matches what discarding private caches costs: through Part C's harness, with 8 subscribers and unrelated churn, a build that never discards them is 23% faster and the lock-free path 24%. In request/reply the lock-free path does not help, because the mirror misses for the reasons given under admission control. ([reqrep.txt](../results/part-a/reqrep.txt))
 
+### Optimistic store
+
+Stock takes the write lock before matching a miss it will store, so every lookup waits for the whole trie match. With `NATS_SLC_OPTSTORE=1` the match runs under the read lock, and the write lock is taken only to store the result, which is dropped if a subscription changed in between. Through Part C's harness this is 37% faster with 8 subscribers and matching wildcard churn, 6% faster in request/reply and 5% slower with one-time subjects and no subscribers, where a match is too cheap to be worth a second lock round. The write lock's held time per lock separates these cases: over 200 ns where it helps or is neutral, about 100 ns where it costs. ([optstore.txt](../results/part-a/optstore.txt))
+
 ### Frequency-based eviction
 
 With `NATS_SLC_EVICT=lfu` each mirror entry counts its hits up to three, starting at one, and a sweep evicts the least hit entries first and halves the survivors' counts. Under Zipf lookups the hit rate rises from 78.3 to 81.8% at the stock sweep target and from 80.3 to 83.3% at 768 (random eviction measured 78.3% here and 78.4% in the separate sweep run), by similar margins when popularity shifts, and lookups get 3 to 12% faster. The starting count, cap and halving were chosen in short trial runs that are not recorded. ([eviction.txt](../results/part-a/eviction.txt))
@@ -109,7 +114,7 @@ Part A enlarges the `Sublist` struct, which moves it to a different allocation s
 
 `server/sublist_cache_test.go` and `server/sublist_cache_server_test.go`:
 
-Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (10 configurations instead of 96 combinations).
+Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (11 configurations instead of 192 combinations).
 
 - **Differential:** 200,000 random operations, checking every match against an uncached sublist, and the index and the lock-free mirror against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.

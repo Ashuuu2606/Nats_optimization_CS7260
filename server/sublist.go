@@ -91,6 +91,7 @@ type Sublist struct {
 	adaptive    bool
 
 	selectiveRemove bool
+	optStore        bool     // match stored misses under the read lock
 	sweepTo         int      // entries a sweep leaves, slCacheSweep unless set
 	lfc             *lfCache // lock-free mirror of cache, if enabled
 }
@@ -664,9 +665,10 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// Hold the read lock to avoid race between match and store.
 	var n int
 	var locked time.Time
+	wlocked := doLock && willCache && !s.optStore
 
 	if doLock {
-		if willCache {
+		if wlocked {
 			locked = s.wlock()
 		} else {
 			s.RLock()
@@ -677,6 +679,14 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// Check for empty result.
 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
 		result = emptyResult
+	}
+	// With optStore the match ran under the read lock, and the result is
+	// stored only if no subscription has changed since.
+	if doLock && willCache && !wlocked {
+		gen := atomic.LoadUint64(&s.genid)
+		s.RUnlock()
+		locked, wlocked = s.wlock(), true
+		willCache = atomic.LoadUint64(&s.genid) == gen
 	}
 	// Store only into the cache instance checked above. A mode change since
 	// then has replaced or removed it.
@@ -697,7 +707,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		}
 	}
 	if doLock {
-		if willCache {
+		if wlocked {
 			s.wunlock(locked)
 		} else {
 			s.RUnlock()

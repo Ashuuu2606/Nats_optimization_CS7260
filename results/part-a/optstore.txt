@@ -1,0 +1,48 @@
+# Optimistic store (NATS_SLC_OPTSTORE=1)
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Server:   Part A at 1d45a353 plus optimistic store (this commit). "base" is
+#           that build with the listed switches, "opt" the same build with
+#           NATS_SLC_OPTSTORE=1 added.
+# Harness:  Part C's eval/harness at 1d02434a, -warmup 2s -dur 5s -procs 4,
+#           probe on unless noted, plus per workload:
+#             rr-probe             -traffic reqrep -inflight 32
+#             rr-noprobe           -traffic reqrep -inflight 32 -probe 0
+#             pub-onetime10        -traffic pub -subs 0 -onetime 0.1
+#             pub-onetime50        -traffic pub -subs 0 -onetime 0.5
+#             pub8-wmatch5k        -traffic pub -subs 8 -wchurn 5000 -wchurnmatch
+#             rr-probe-admit       rr-probe with NATS_SLC_ADMIT=1
+#             pub-onetime50-admit  pub-onetime50 with NATS_SLC_ADMIT=1
+#           /subsz read 3 s and 6 s after start for the write-lock counters.
+#           Five repetitions; base and opt alternate which runs first.
+#           Raw rows: optstore_raw.txt.
+#
+# A stored miss normally takes the write lock before matching, so the whole
+# trie match blocks every lookup. With optimistic store the match runs under
+# the read lock; the write lock is then taken only to store, and the result
+# is not stored if the subscription generation changed in between.
+#
+# Medians of five; opt/base is the median of the per-repetition ratios.
+#
+#   workload              opt/base   range        base held/lock   opt held/lock   held% base -> opt
+#   pub8-wmatch5k           1.37    1.27-1.43        3,315 ns        2,845 ns        30.5 -> 27.4
+#   rr-probe                1.06    1.03-1.07          533 ns          224 ns        17.4 ->  7.4
+#   rr-probe-admit          1.03    1.01-1.03        1,173 ns          398 ns         1.2 ->  0.5
+#   rr-noprobe              1.01    1.00-1.04          365 ns          191 ns        10.4 ->  5.6
+#   pub-onetime50-admit     1.00    0.99-1.00          213 ns          149 ns         2.3 ->  1.8
+#   pub-onetime10           0.95    0.94-0.98          101 ns           91 ns        11.2 ->  9.6
+#   pub-onetime50           0.95    0.93-0.97           85 ns           76 ns        26.8 -> 23.2
+#
+# Summary:
+# - Optimistic store pays when a match is costly relative to taking a lock:
+#   37% with 8 subscribers and matching wildcard churn, where about 82k
+#   misses/s are stored again after invalidation, and 6% in request/reply.
+# - It costs 5% with one-time subjects and no subscribers, where a match
+#   takes well under 100 ns and the extra read-lock round outweighs it.
+# - Held time per write lock, from the write-lock counters, separates the
+#   two groups here (over 200 ns where it helps or is neutral, about 100 ns
+#   or less where it costs), so a policy can switch it on from that counter.
+#   Seven workloads on one machine; the boundary is not a calibrated
+#   threshold.

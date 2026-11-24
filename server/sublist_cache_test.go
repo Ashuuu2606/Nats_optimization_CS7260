@@ -28,6 +28,7 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_SELRB", []string{"", "1"}},
 	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
 	{"NATS_SLC_EVICT", []string{"", "lfu"}},
+	{"NATS_SLC_OPTSTORE", []string{"", "1"}},
 }
 
 // cacheSettings are environment variables that tune a mechanism rather than
@@ -307,6 +308,44 @@ func TestCacheWriteLockTimes(t *testing.T) {
 	s.wunlock(locked)
 	if held := s.snapshotMatchCache().Counters.WriteLockHeld - before; held < writeLockSample*uint64(blocked) {
 		t.Fatalf("held %v, want at least %v", time.Duration(held), writeLockSample*blocked)
+	}
+}
+
+// TestCacheOptimisticStore stores misses while a covering wildcard is
+// subscribed and unsubscribed, and requires every cached result to include
+// the wildcard while it is subscribed, so that no store raced past a change.
+func TestCacheOptimisticStore(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_OPTSTORE": "1"})
+	s := NewSublistWithCache()
+	s.sweepTo = slCacheMax
+	wc := newSub("o.>")
+
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for g := range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !done.Load(); i++ {
+				s.Match(fmt.Sprintf("o.%d.%d", g, i%(slCacheMax/4)))
+			}
+		}()
+	}
+	defer func() {
+		done.Store(true)
+		wg.Wait()
+	}()
+	for range 5_000 {
+		s.Insert(wc)
+		s.RLock()
+		for key, r := range s.cache {
+			if !slices.Contains(r.psubs, wc) {
+				s.RUnlock()
+				t.Fatalf("cached %q misses the subscribed wildcard", key)
+			}
+		}
+		s.RUnlock()
+		s.Remove(wc)
 	}
 }
 
