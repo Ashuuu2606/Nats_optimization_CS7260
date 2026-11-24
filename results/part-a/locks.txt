@@ -23,16 +23,22 @@
 #           repetitions; cache and nocache alternate which runs first.
 #           Raw rows: locks_raw.txt.
 #
-# Overhead: one write lock in 64 is timed while held; a contended lock is
-# timed while waiting. Against ff625997, BenchmarkCacheDisconnect and
-# BenchmarkCacheIndex/op=update (stock, trie) show no significant change
-# (10 interleaved runs each, every p > 0.1, geomean +1.2% within +-7% noise).
-# Timing every lock cost 19 to 24% on BenchmarkCacheDisconnect, which stores
-# 256 misses per operation.
+# Overhead: one write lock in 64 on average, at random gaps, is timed while
+# held and the total scaled up; a contended lock is timed while waiting.
+# Against ff625997, BenchmarkCacheDisconnect and BenchmarkCacheIndex/op=update
+# (stock, trie) show no significant change (10 interleaved runs each, every
+# p > 0.1, geomean +1.2% within +-7% noise); that run timed every 64th lock
+# rather than a random one. Timing every lock cost 19 to 24% on
+# BenchmarkCacheDisconnect, which stores 256 misses per operation.
+# Raw: locks_overhead_raw.txt. A timed lock also counts the clock read in
+# wunlock, tens of nanoseconds, so held times are a few percent high.
+# Below about 1k write locks/s (pub0, pub8, nocache rows), few locks are timed
+# in the 3 s window and held% is noise.
 #
 # held% and wait% are nanoseconds held or waited per second of wall time:
 # held% is the share of time the write lock was held, wait% the average
-# number of writers waiting for it, x100. Medians of three.
+# number of writers waiting for it, x100. Readers waiting behind a writer,
+# which is what lookups pay, are not counted. Medians of three.
 #
 #   workload        cache/nocache   range       hits   held%   wait%   write locks/s
 #   pub0                 1.57      1.57-1.58    1.00     0.3     0.1        0.1k
@@ -47,20 +53,25 @@
 #   pub8-wmatch5k        0.28      0.27-0.28    0.84    29.1   207.6       92.2k
 #
 # Spearman rank correlation with cache/nocache over the ten workloads:
-#   hits per lookup  +0.56
+#   hits per lookup  +0.57
 #   held share       -0.96
 #   wait share       -0.85
 #
 # Summary:
 # - The share of time the write lock is held ranks the ten workloads almost
-#   exactly by how much the cache helps or hurts; the hit rate does not.
-#   With matching wildcard churn the cache answers 84% of lookups and is
-#   still 3.6x slower than no cache, holding the write lock 29% of the time;
-#   request/reply without the probe hits nothing and loses only 6%.
+#   exactly by how much the cache helps or hurts; the hit rate ranks them
+#   weakly and in part the wrong way. With matching wildcard churn the cache
+#   answers 84% of lookups and is still 3.6x slower than no cache, holding
+#   the write lock 29% of the time; request/reply without the probe hits
+#   nothing and loses only 6%.
 # - Stored misses (request/reply, one-time subjects) and wildcard updates
-#   that rewrite cached results (wmatch5k, 3.1 us per lock) are what hold the
-#   lock. Each stored miss holds it for the full trie match, 380 to 630 ns in
-#   request/reply.
+#   that rewrite cached results are what hold the lock. In wmatch5k about
+#   82k of the 92k write locks/s are misses stored after invalidation and
+#   about 10k are subscription changes. Each stored miss holds the lock for
+#   the full trie match, 380 to 630 ns per write lock in request/reply.
+# - With the cache off the counters only see subscription changes, so a
+#   policy that has switched the cache off cannot use them to decide when
+#   to switch it back on.
 # - Without a cache the same workloads take 0 to 10k write locks/s, only for
 #   subscription changes.
 # - These are one machine and one set of synthetic workloads, ranked over ten

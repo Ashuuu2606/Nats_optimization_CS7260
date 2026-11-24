@@ -286,15 +286,22 @@ func TestCacheWriteLockTimes(t *testing.T) {
 		s.Insert(newSub("foo.bar"))
 		close(done)
 	}()
+	// Once the insert waits in Lock, new readers are refused.
+	for s.TryRLock() {
+		s.RUnlock()
+		runtime.Gosched()
+	}
 	time.Sleep(blocked)
 	s.RUnlock()
 	<-done
-	if c := s.snapshotMatchCache().Counters; c.WriteLocks != 1 || c.WriteLockWait < uint64(blocked/2) || c.WriteLockHeld >= c.WriteLockWait {
+	if c := s.snapshotMatchCache().Counters; c.WriteLocks != 1 || c.WriteLockWait < uint64(blocked) {
 		t.Fatalf("after a blocked insert: %+v", c)
 	}
 
 	before := s.snapshotMatchCache().Counters.WriteLockHeld
-	s.cstats.writeLocks = writeLockSample - 1
+	s.Lock()
+	s.cstats.untimedLocks = 0
+	s.Unlock()
 	locked := s.wlock()
 	time.Sleep(blocked)
 	s.wunlock(locked)

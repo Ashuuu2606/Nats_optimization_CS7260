@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"hash/maphash"
+	"math/rand/v2"
 	"os"
 	"strconv"
 	"sync/atomic"
@@ -68,6 +69,7 @@ type cacheCounters struct {
 	writeLocks        uint64 // write locks taken through wlock
 	writeLockWait     uint64 // nanoseconds those waited for the lock
 	writeLockHeld     uint64 // nanoseconds the timed ones held it
+	untimedLocks      uint64 // write locks to take before timing the next
 	lockedMatches     uint64 // matchNoLock calls
 	lockedHits        uint64 // matchNoLock calls answered from the cache
 }
@@ -129,8 +131,10 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 }
 
 // Reading the clock costs about as much as storing a miss, so only one write
-// lock in writeLockSample is timed while held, and the snapshot scales up the
-// total. Waiting is timed only when the lock is contended, and then always.
+// lock in writeLockSample, on average, is timed while held, and the snapshot
+// scales up the total. The gaps between timed locks are random, so that a
+// workload's own period, such as a sweep every few hundred stores, cannot
+// bias the sample. Waiting is timed only when the lock is contended.
 const writeLockSample = 64
 
 // wlock takes the write lock and, if this lock is timed, returns when it did,
@@ -142,7 +146,12 @@ func (s *Sublist) wlock() time.Time {
 		s.Lock()
 	}
 	s.cstats.writeLocks++
-	timed := s.cstats.writeLocks%writeLockSample == 0
+	timed := s.cstats.untimedLocks == 0
+	if timed {
+		s.cstats.untimedLocks = rand.Uint64N(2*writeLockSample - 1)
+	} else {
+		s.cstats.untimedLocks--
+	}
 	if !start.IsZero() || timed {
 		now := time.Now()
 		if !start.IsZero() {

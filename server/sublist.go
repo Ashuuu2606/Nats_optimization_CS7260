@@ -400,7 +400,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	for t := range strings.SplitSeq(subject, tsep) {
 		lt := len(t)
 		if lt == 0 || sfwc {
-			s.Unlock()
+			s.wunlock(locked)
 			return ErrInvalidSubject
 		}
 
