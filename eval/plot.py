@@ -79,16 +79,18 @@ def style(config):
 def throughput(r):
     a = r["args"]
     t = a.get("traffic")
-    if t == "reqrep":
+    if t in ("reqrep", "mixed"):
         return r["reqs_per_s"], "requests/s"
     if t == "js" or (t == "mqtt" and a.get("mqttqos") == "1"):
         return r["reqs_per_s"], "acknowledged publishes/s"
+    if r.get("accounts"):
+        return r["accounts"][0]["throughput"], "account A messages in/s"
     return r["in_msgs_per_s"], "messages in/s"
 
 
 def has_latency(r):
     a = r["args"]
-    return a.get("traffic") in ("reqrep", "js") or (a.get("traffic") == "mqtt" and a.get("mqttqos") == "1")
+    return a.get("traffic") in ("reqrep", "mixed", "js") or (a.get("traffic") == "mqtt" and a.get("mqttqos") == "1")
 
 
 def human(x, _=None):

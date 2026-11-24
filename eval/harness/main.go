@@ -56,7 +56,7 @@ var (
 	dur    = flag.Duration("dur", 10*time.Second, "measurement window")
 
 	// Foreground traffic.
-	traffic    = flag.String("traffic", "reqrep", "reqrep | pub | js | mqtt | none")
+	traffic    = flag.String("traffic", "reqrep", "reqrep | pub | mixed | js | mqtt | none")
 	conns      = flag.Int("conns", 4, "requester, publisher or MQTT device connections")
 	inflight   = flag.Int("inflight", 8, "reqrep, js: concurrent requests or publishes per connection")
 	services   = flag.Int("services", 512, "reqrep: service subjects")
@@ -66,8 +66,25 @@ var (
 	pool       = flag.Int("pool", 512, "pub: distinct subjects (0 = every subject new)")
 	onetime    = flag.Float64("onetime", 0, "pub: fraction of messages to one-time _INBOX subjects")
 	subs       = flag.Int("subs", 0, "pub, mqtt: NATS subscriber connections sharing all subjects (0 = no delivery)")
-	rate       = flag.Int("rate", 0, "pub, mqtt QoS 0: messages/s per connection (0 = flat out)")
+	rate       = flag.Int("rate", 0, "pub, mqtt QoS 0: messages/s per connection; reqrep, mixed: requests/s per connection, open loop within -inflight (0 = flat out)")
+	zipf       = flag.Float64("zipf", 0, "pub, reqrep, mixed: Zipf exponent (> 1) of subject or service popularity, rank 0 hottest (0 = uniform)")
 	payloadSz  = flag.Int("payload", 16, "payload bytes")
+
+	// Mixed microservice traffic: reqrep requests (-conns, -inflight,
+	// -services, -zipf, -rate) plus events on evt.gN.sM fanned out to -subs
+	// subscriber connections.
+	evConns = flag.Int("evconns", 2, "mixed: event publisher connections")
+	evRate  = flag.Int("evrate", 20000, "mixed: events/s per event publisher connection (0 = flat out)")
+	evPool  = flag.Int("evpool", 512, "mixed: distinct event subjects")
+
+	// Two accounts. The main workload, the churn and the probe run in
+	// account A; -acctb's workload runs in account B at the same time.
+	accounts = flag.Bool("accounts", false, "configure accounts A and B and run the workload in A (implied by -acctb)")
+	acctB    = flag.String("acctb", "", "account B's workload as key=value pairs, e.g. traffic=reqrep,inflight=32")
+
+	// Reuse distances of the generated subject streams. Slows the load
+	// generator, so record them in a separate, unmeasured run.
+	reuseDist = flag.Bool("reusedist", false, "record subject reuse distances per connection and per account")
 
 	// JetStream: publishers wait for each PubAck (reply to a one-time inbox),
 	// consumers ack each message on a one-time $JS.ACK subject.
@@ -84,6 +101,7 @@ var (
 	wchurnMatch = flag.Bool("wchurnmatch", false, "churned wildcards match traffic subjects (svc.gN.*) instead of an unused namespace")
 	lchurn      = flag.Int("lchurn", 0, "literal subscribe+unsubscribe pairs/s")
 	cchurn      = flag.Int("cchurn", 0, "client connects/s; each subscribes an inbox wildcard and a literal, then disconnects")
+	churnConns  = flag.Int("churnconns", 1, "connections that share each of -wchurn and -lchurn")
 
 	// Correctness probe.
 	probeRate = flag.Int("probe", 100, "stale-result probe iterations/s (0 = off)")
@@ -170,7 +188,49 @@ type result struct {
 	ProbeErrors    int64 `json:"probe_errors"`
 	DeliveryMissed int64 `json:"delivery_missing"`
 
+	// OfferedPerS is the offered load of the headline traffic with -rate
+	// (operations/s over all connections), 0 when it ran flat out.
+	OfferedPerS float64 `json:"offered_per_s,omitempty"`
+
+	// Accounts holds per-account results with -accounts: A (the main
+	// workload, churn and probe) then B (-acctb). /varz-derived fields above
+	// are then server-wide; ServerCPUnsPerOp divides the server's CPU by
+	// the sum of both accounts' headline operations.
+	Accounts []acctResult `json:"accounts,omitempty"`
+
+	// Reuse holds the reuse distances of each generated subject stream with
+	// -reusedist, keyed by stream ("pub", "req", "evt"), prefixed by the
+	// account with -accounts ("B/req").
+	Reuse map[string]*reuseStats `json:"reuse,omitempty"`
+
 	Series []sample `json:"series,omitempty"`
+}
+
+// acctResult is one account's share of a two-account run. Throughput is
+// the account's headline: completed requests for reqrep and mixed, messages
+// the server took in from the account (/accstatz) for pub.
+type acctResult struct {
+	Account        string  `json:"account"`
+	Traffic        string  `json:"traffic"`
+	Flags          string  `json:"flags,omitempty"`
+	Throughput     float64 `json:"throughput"`
+	OfferedPerS    float64 `json:"offered_per_s,omitempty"`
+	InMsgsPerS     float64 `json:"in_msgs_per_s"`
+	OutMsgsPerS    float64 `json:"out_msgs_per_s"`
+	PubsPerS       float64 `json:"pubs_per_s"`
+	RecvPerS       float64 `json:"recv_per_s"`
+	ReqsPerS       float64 `json:"reqs_per_s"`
+	ReqErrors      int64   `json:"req_errors"`
+	LatP50us       float64 `json:"lat_p50_us"`
+	LatP99us       float64 `json:"lat_p99_us"`
+	SubChangesPerS float64 `json:"sub_changes_per_s"`
+	MatchesPerS    float64 `json:"matches_per_s"`
+	LookupsPerS    float64 `json:"lookups_per_s"`
+	StoresPerS     float64 `json:"stores_per_s"`
+	HitRate        float64 `json:"hit_rate"`
+	HitRateSrc     string  `json:"hit_rate_src"`
+	CacheEntries   uint32  `json:"cache_entries_end"`
+	DeliveryMissed int64   `json:"delivery_missing"`
 }
 
 // sample is one interval of the time series.
@@ -192,7 +252,8 @@ type counters struct {
 }
 
 var (
-	cnt       counters
+	cnt       counters    // the main workload's, churn's and the probe's
+	wls       []*workload // the main workload, then account B's
 	stop      atomic.Bool
 	measuring atomic.Bool
 	phaseB    atomic.Bool
@@ -225,10 +286,23 @@ func main() {
 		case "csv":
 			writeCSV(os.Args[2:])
 			return
+		case "median":
+			medianCmd(os.Args[2:])
+			return
 		}
 	}
 	flag.Parse()
+	if flag.NArg() > 0 {
+		fatalf("unexpected arguments %q", flag.Args())
+	}
 	payload = make([]byte, *payloadSz)
+	if *acctB != "" {
+		*accounts = true
+	}
+	wls = []*workload{mainWorkload()}
+	if *acctB != "" {
+		wls = append(wls, parseAcctB(*acctB))
+	}
 
 	srv, err := startServer()
 	if err != nil {
@@ -239,21 +313,8 @@ func main() {
 	addr := fmt.Sprintf("127.0.0.1:%d", *port)
 
 	var wg sync.WaitGroup
-	var lat latencies
-	switch *traffic {
-	case "reqrep":
-		startReqRep(url, &wg, &lat)
-	case "pub":
-		startSubscribers(url)
-		startPub(url, &wg)
-	case "js":
-		startJS(url, &wg, &lat)
-	case "mqtt":
-		startSubscribers(url)
-		startMQTT(fmt.Sprintf("127.0.0.1:%d", *mqttPort), &wg, &lat)
-	case "none":
-	default:
-		fatalf("unknown traffic %q", *traffic)
+	for _, w := range wls {
+		w.start(url, &wg)
 	}
 	startChurn(url, addr, &wg)
 	var pr probeStats
@@ -330,9 +391,12 @@ func main() {
 	case <-time.After(*reqTimeout + 10*time.Second):
 		fmt.Fprintln(os.Stderr, "harness: workers did not stop in time")
 	}
-	missing := drainDelivery()
+	missing := make([]int64, len(wls))
+	for i, w := range wls {
+		missing[i] = w.drainDelivery()
+	}
 
-	r := buildResult(a, b, &lat, &pr, missing)
+	r := buildResult(a, b, wls[0].lat, &pr, missing)
 	r.Series = series
 	r.Pprof = prefix
 	out, _ := json.Marshal(r)
@@ -368,7 +432,11 @@ func sampleSeries(srv *server, start snap, done chan struct{}) []sample {
 	}
 }
 
-func buildResult(a, b snap, lat *latencies, pr *probeStats, missing int64) result {
+func buildResult(a, b snap, lat *latencies, pr *probeStats, missingPer []int64) result {
+	var missing int64
+	for _, m := range missingPer {
+		missing += m
+	}
 	w := b.wall.Sub(a.wall).Seconds()
 	per := func(x, y int64) float64 { return float64(y-x) / w }
 	args := map[string]string{}
@@ -415,8 +483,32 @@ func buildResult(a, b snap, lat *latencies, pr *probeStats, missing int64) resul
 		r.ServerCPUsAllowed = srvAllowed
 		r.HarnessCPUsAllowed = cpusAllowed("self")
 	}
+	r.OfferedPerS = wls[0].offered()
+	if *accounts {
+		for i, wl := range wls {
+			r.Accounts = append(r.Accounts, acctResultOf(wl, a.accts[i], b.accts[i], w, missingPer[i]))
+		}
+	}
+	for _, wl := range wls {
+		for name, t := range wl.reuse {
+			if r.Reuse == nil {
+				r.Reuse = map[string]*reuseStats{}
+			}
+			if wl.acct != "" {
+				name = wl.acct + "/" + name
+			}
+			r.Reuse[name] = t.stats()
+		}
+	}
 	thr, _, _ := throughput(args)
-	if ops := thr(r) * w; ops > 0 {
+	ops := thr(r) * w
+	if len(r.Accounts) > 1 {
+		ops = 0
+		for _, ar := range r.Accounts {
+			ops += ar.Throughput * w
+		}
+	}
+	if ops > 0 {
 		r.ServerCPUnsPerOp = (b.srvCPU - a.srvCPU) * 1e9 / ops
 		r.AllocBytesPerOp = float64(b.totalAlloc-a.totalAlloc) / ops
 		r.MallocsPerOp = float64(b.mallocs-a.mallocs) / ops
@@ -516,6 +608,62 @@ type snap struct {
 
 	totalAlloc, mallocs, heap uint64
 	numGC                     uint32
+
+	accts []acctSnap // with -accounts, one per workload
+}
+
+// acctSnap is one account's state at one edge of the window.
+type acctSnap struct {
+	pubs, recv, reqs, reqErr                   int64
+	inMsgs, outMsgs                            int64
+	subChanges, matches, lookups, hits, stores uint64
+	stockHits                                  float64
+	hasLookups                                 bool
+	cacheEntries                               uint32
+}
+
+func acctSnapshot(srv *server, w *workload, stat map[string]accStat) acctSnap {
+	s := acctSnap{pubs: w.cnt.pubs.Load(), recv: w.cnt.recv.Load(), reqs: w.cnt.reqs.Load(), reqErr: w.cnt.reqErr.Load()}
+	st := stat[w.acct]
+	s.inMsgs, s.outMsgs = st.Received.Msgs, st.Sent.Msgs
+	z := srv.accountSublist(w.acct)
+	s.matches, s.cacheEntries = z.NumMatches, z.NumCache
+	s.subChanges = z.NumInserts + z.NumRemoves
+	s.stockHits = z.CacheHitRate * float64(z.NumMatches)
+	if z.NumLookups != nil {
+		s.hasLookups, s.lookups, s.hits, s.stores = true, *z.NumLookups, z.NumHits, z.NumStores
+	}
+	return s
+}
+
+func acctResultOf(w *workload, a, b acctSnap, secs float64, missing int64) acctResult {
+	per := func(x, y int64) float64 { return float64(y-x) / secs }
+	r := acctResult{
+		Account: w.acct, Traffic: w.traffic, Flags: w.flags, OfferedPerS: w.offered(),
+		InMsgsPerS: per(a.inMsgs, b.inMsgs), OutMsgsPerS: per(a.outMsgs, b.outMsgs),
+		PubsPerS: per(a.pubs, b.pubs), RecvPerS: per(a.recv, b.recv),
+		ReqsPerS: per(a.reqs, b.reqs), ReqErrors: b.reqErr - a.reqErr,
+		SubChangesPerS: float64(b.subChanges-a.subChanges) / secs,
+		MatchesPerS:    float64(b.matches-a.matches) / secs,
+		LookupsPerS:    float64(b.lookups-a.lookups) / secs,
+		StoresPerS:     float64(b.stores-a.stores) / secs,
+		CacheEntries:   b.cacheEntries, DeliveryMissed: missing,
+	}
+	r.Throughput = r.InMsgsPerS
+	if w.traffic == "reqrep" || w.traffic == "mixed" {
+		r.Throughput = r.ReqsPerS
+	}
+	r.LatP50us, _, r.LatP99us, _, _ = w.lat.percentiles()
+	r.HitRateSrc = "stock"
+	if b.hasLookups {
+		r.HitRateSrc = "lookups"
+		if dl := b.lookups - a.lookups; dl > 0 {
+			r.HitRate = float64(b.hits-a.hits) / float64(dl)
+		}
+	} else if dm := b.matches - a.matches; dm > 0 {
+		r.HitRate = (b.stockHits - a.stockHits) / float64(dm)
+	}
+	return r
 }
 
 func snapshot(srv *server) snap {
@@ -533,6 +681,12 @@ func snapshot(srv *server) snap {
 		s.hasLookups, s.lookups, s.hits = true, *z.NumLookups, z.NumHits
 		s.stores, s.wcUpdates, s.wcMatches = z.NumStores, z.NumWildcardUpdates, z.NumWildcardMatches
 		s.candidates, s.evictions = z.NumCandidatesChecked, z.NumEvictions
+	}
+	if *accounts {
+		stat := srv.accstatz()
+		for _, w := range wls {
+			s.accts = append(s.accts, acctSnapshot(srv, w, stat))
+		}
 	}
 	m := srv.memstats()
 	s.totalAlloc, s.mallocs, s.heap, s.numGC = m.TotalAlloc, m.Mallocs, m.HeapAlloc, m.NumGC

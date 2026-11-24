@@ -15,7 +15,9 @@ RR = "rr rr-wchurn1k rr-wchurn10k rr-lchurn10k rr-cchurn500 rr-oldreq".split()
 PUB = "pub-nosub pub-nosub-lchurn10k pub-8sub-lchurn10k".split()
 JS = "js-ack js-ack-wchurn1k js-ack-file".split()
 MQTT = "mqtt-qos0 mqtt-qos1 mqtt-qos0-sess200".split()
-# These are the default plans in matrix.sh, including the policy and controls.
+# The plans as recorded on 2026-11-23 (matrix.sh at 6ef0cf05), including the
+# policy and controls. Later runs write <stem>_expected.tsv, which the check
+# uses instead, so these stay fixed for the recorded experiment.
 PLANS = {
     "headline": (["headline-pub-nosub", "headline-pub-nosub-lchurn10k"],
                  "stock parta-off lockfree lockfree-noprobe stock-noprobe policy".split()),
@@ -40,6 +42,44 @@ PLANS = {
              ["stock", "parta-off", "nocache", "lockfree", "admit", "dense", "trie",
               "trie+selrb", "lfu", "admit+lockfree", ALL, "stock-noprobe", "policy"]),
 }
+# Every plan matrix.sh knows. A file name is <date>_<host>_<plan>[-<tag>][_HHMM].jsonl.
+KNOWN_PLANS = list(PLANS) + ["matched", "conns", "accounts", "zipf", "mixed", "rrcontrols"]
+FILE_RE = re.compile(r"_(" + "|".join(KNOWN_PLANS) + r")(?:-([A-Za-z0-9]+))?(?:_\d{4})?\.jsonl$")
+ANCILLARY = ("_pprof.jsonl", "_calibration.jsonl", "_reuse.jsonl")
+
+
+def plan_of(path):
+    """Returns (plan, plan with tag) for a measured matrix file, or None."""
+    found = FILE_RE.search(path.name)
+    if not found:
+        return None
+    return found[1], found[1] + ("-" + found[2] if found[2] else "")
+
+
+def read_expected(path):
+    """Reads <stem>_expected.tsv: (pairs of label and config, reps)."""
+    pairs, reps = [], None
+    for line in path.read_text().splitlines():
+        if line.startswith("#"):
+            m = re.search(r"reps=(\d+)", line)
+            reps = int(m[1]) if m else reps
+        elif line.strip():
+            label, config = line.split("\t")
+            pairs.append((label, config))
+    return pairs, reps
+
+
+def headline(row):
+    """The headline throughput field's value, as in summarize.go."""
+    args = row.get("args") or {}
+    traffic = args.get("traffic")
+    if traffic in ("reqrep", "mixed", "js") or (traffic == "mqtt" and args.get("mqttqos") == "1"):
+        return "reqs_per_s", row.get("reqs_per_s")
+    if row.get("accounts"):
+        return "accounts[0].throughput", row["accounts"][0].get("throughput")
+    return "in_msgs_per_s", row.get("in_msgs_per_s")
+
+
 COUNTERS = ("probe_missed", "probe_stale", "probe_errors", "delivery_missing",
             "req_errors", "cchurn_errors", "slow_consumers")
 
@@ -106,9 +146,9 @@ def positive(value):
 def check_matrix(audit, files, reps, plans):
     by_plan = {}
     for path in files:
-        if path.name.endswith(("_pprof.jsonl", "_calibration.jsonl")):
+        if path.name.endswith(ANCILLARY):
             continue
-        found = re.search(r"_(" + "|".join(PLANS) + r")(?:_\d{4})?\.jsonl$", path.name)
+        found = plan_of(path)
         if not found:
             audit.errors.append(f"unrecognized matrix filename: {path}")
             continue
@@ -124,8 +164,17 @@ def check_matrix(audit, files, reps, plans):
             continue
         path = by_plan[plan]
         rows = audit.read(path)
-        labels, configs = PLANS[plan]
-        expected = set(itertools.product(labels, configs, range(1, reps + 1)))
+        manifest = path.with_name(path.stem + "_expected.tsv")
+        if manifest.is_file():
+            pairs, plan_reps = read_expected(manifest)
+            expected = {(label, config, rep) for label, config in pairs
+                        for rep in range(1, (plan_reps or reps) + 1)}
+        elif plan in PLANS:
+            labels, configs = PLANS[plan]
+            expected = set(itertools.product(labels, configs, range(1, reps + 1)))
+        else:
+            audit.errors.append(f"{plan}: no {manifest.name}, and the plan has no recorded layout")
+            continue
         counts = Counter((r.get("label"), r.get("config"), r.get("rep")) for r in rows)
         missing, extra = expected - counts.keys(), counts.keys() - expected
         duplicates = [key for key, count in counts.items() if count != 1]
@@ -144,9 +193,16 @@ def check_matrix(audit, files, reps, plans):
                 audit.require(isinstance(value, (int, float)) and math.isfinite(value) and value >= 0,
                               f"{context}: missing/invalid {field}")
             args = row.get("args") or {}
-            metric = "reqs_per_s" if args.get("traffic") in ("reqrep", "js") or (
-                args.get("traffic") == "mqtt" and args.get("mqttqos") == "1") else "in_msgs_per_s"
-            audit.require(positive(row.get(metric)), f"{context}: invalid/zero {metric}")
+            metric, value = headline(row)
+            audit.require(positive(value), f"{context}: invalid/zero {metric}")
+            for account in row.get("accounts") or []:
+                check_counters(audit, account, f"{context}/account {account.get('account')}",
+                               ("delivery_missing", "req_errors"))
+                audit.require(positive(account.get("throughput")),
+                              f"{context}/account {account.get('account')}: invalid/zero throughput")
+            offered = row.get("offered_per_s") or 0
+            if offered and value and value < 0.98 * offered:
+                audit.notes.append(f"{context}: achieved {value:.0f} of offered {offered:.0f}/s; not a matched-load point")
             models.add(row.get("cpu_model"))
             probe = not str(row.get("config", "")).endswith("-noprobe")
             audit.require(row.get("probe_on") is probe, f"{context}: incorrect probe_on")
@@ -201,7 +257,14 @@ def check_part_b(audit, directory, reps):
                       "Part B: missing source/toolchain provenance")
     except (OSError, ValueError, AttributeError) as exc:
         audit.errors.append(f"Part B metadata: {exc}")
-    audit.notes.append("Part B is capped near 800k messages/s; compare CPU cost when throughput reaches that ceiling.")
+    try:
+        rate = str(json.loads((directory / "pinning.json").read_text()).get("rate_per_conn", "run.py default"))
+    except (OSError, ValueError, AttributeError):
+        rate = "run.py default"
+    if rate == "0":
+        audit.notes.append("Part B ran without a rate cap (PARTB_RATE=0); throughput measures capacity.")
+    else:
+        audit.notes.append("Part B is capped near 800k messages/s; compare CPU cost when throughput reaches that ceiling.")
     audit.notes.append("Part B's old harness records intended CPU pools and measures Linux CPU with whole-second ps resolution.")
     print(f"Part B: {len(rows)}/{len(expected)} trials")
 
@@ -260,7 +323,9 @@ def check_benchmark(audit, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, nargs="+", help="measured matrix JSONL files; ancillary JSONL files are ignored")
-    parser.add_argument("--plans", nargs="+", choices=PLANS, default=list(PLANS))
+    parser.add_argument("--plans", nargs="+", default=list(PLANS),
+                        help="plans to require, with a tag where the run had one (e.g. conns-same); "
+                             "default: the recorded 2026-11-23 plans")
     parser.add_argument("--reps", type=int, default=10)
     parser.add_argument("--part-b", type=Path, help="Part B output directory")
     parser.add_argument("--part-b-reps", type=int, default=3)
@@ -268,6 +333,9 @@ def main():
     args = parser.parse_args()
     if not (args.matrix or args.part_b or args.bench) or min(args.reps, args.part_b_reps) < 1:
         parser.error("supply results to check and positive repetition counts")
+    unknown = [p for p in args.plans if p.split("-", 1)[0] not in KNOWN_PLANS]
+    if unknown:
+        parser.error(f"unknown plans {unknown}; known: {KNOWN_PLANS}")
     audit = Audit()
     if args.matrix:
         check_matrix(audit, args.matrix, args.reps, args.plans)

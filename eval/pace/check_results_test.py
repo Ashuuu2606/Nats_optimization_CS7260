@@ -44,6 +44,37 @@ class CheckResultsTest(unittest.TestCase):
         check_matrix(audit, [path], 1, ["headline"])
         self.assertEqual(audit.errors, [])
 
+    def test_manifest_layout_with_twins_tag_and_accounts(self):
+        path = self.root / "2026-11-25_fixture_accounts-same4.jsonl"
+        pairs = [("acct-reuse+rr", c) for c in ("stock", "stock-noprobe", "lockfree", "lockfree-noprobe")]
+        path.with_name(path.stem + "_expected.tsv").write_text(
+            "# reps=2 plan=accounts\n" + "".join(f"{l}\t{c}\n" for l, c in pairs))
+        for suffix in (".md", ".csv", "_machine.txt"):
+            path.with_name(path.stem + suffix).write_text("fixture\n")
+        rows = []
+        for (label, config), rep in itertools.product(pairs, (1, 2)):
+            probe = not config.endswith("-noprobe")
+            rows.append({**dict.fromkeys(COUNTERS, 0), "label": label, "config": config, "rep": rep,
+                         **dict.fromkeys(("server_cpu_pct", "harness_cpu_pct", "server_cpu_ns_per_op",
+                                          "alloc_bytes_per_op", "lat_p50_us", "lat_p99_us"), 0),
+                         "window_s": 5.0, "in_msgs_per_s": 1000, "probe_on": probe,
+                         "probe_iters": 500 if probe else 0, "cpu_model": "fixture CPU",
+                         "server_cpus_allowed": "0-3", "harness_cpus_allowed": "8-15",
+                         "accounts": [{"account": "A", "throughput": 900, "delivery_missing": 0, "req_errors": 0},
+                                      {"account": "B", "throughput": 50, "delivery_missing": 0, "req_errors": 0}],
+                         "args": {"traffic": "pub", "procs": "4", "servercpus": "0-7", "clientcpus": "8-15"}})
+        self.write_rows(path, rows)
+        audit = Audit()
+        check_matrix(audit, [path], 10, ["accounts-same4"])
+        self.assertEqual(audit.errors, [])
+        rows[-1]["accounts"][1]["delivery_missing"] = 3
+        del rows[0]
+        self.write_rows(path, rows)
+        audit = Audit()
+        check_matrix(audit, [path], 10, ["accounts-same4"])
+        self.assertTrue(any("missing trials" in x for x in audit.errors))
+        self.assertTrue(any("account B: delivery_missing=3" in x for x in audit.errors))
+
     def test_duplicate_cannot_hide_missing_trial(self):
         path, rows = self.matrix()
         rows[-1] = rows[0].copy()

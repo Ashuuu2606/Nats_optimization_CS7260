@@ -33,8 +33,9 @@ recorded files and binaries, while Git tracks those copied source trees separate
 Use a full clone on a PACE login node. The [pinned invocation](../../eval/pace/README.md#one-command-replication)
 prepares `../nats-part-b`, builds the recorded source combinations and submits all four
 jobs. Do not run the archived Linux binaries on a different platform; the scripts rebuild
-them with Go 1.26.9. The server and harness source is unchanged from measured commit
-`6ef0cf053c1531093d2cf90b854c18393476cc00`; subsequent changes add results and reproduction tooling.
+them with Go 1.26.9. Through commit `1d02434a`, the server and harness source is unchanged
+from measured commit `6ef0cf053c1531093d2cf90b854c18393476cc00`; later commits add
+follow-up workloads and change `matrix.sh` defaults, so reproduce from `1d02434a`.
 
 The matrix used stock `865fba20886603c031ce8eaff6ab82771c21033e` and policy
 `54bdba47f0bc99fd117f4a90160fe56c2e895ca2` merged with Part A

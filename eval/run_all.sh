@@ -20,8 +20,16 @@ fi
 # Marks the start, so the plots cover this run's results even past midnight.
 start=$(mktemp)
 trap 'rm -f "$start"' EXIT
-eval/build.sh
-eval/probe_check.sh
+# SKIP_BUILD=1 uses eval/bin as built by eval/pace/setup.sh, so jobs on
+# several nodes can share one build and run at the same time.
+if [ "${SKIP_BUILD:-0}" = 1 ]; then
+	for b in harness nats-server-stock nats-server-parta; do
+		[ -x "eval/bin/$b" ] || { echo "SKIP_BUILD=1 but eval/bin/$b is missing: run eval/build.sh" >&2; exit 1; }
+	done
+else
+	eval/build.sh
+	eval/probe_check.sh
+fi
 for p in $PLANS; do
 	echo "=== $p ($(date '+%H:%M'))" >&2
 	eval/matrix.sh "$p"
@@ -29,7 +37,7 @@ done
 # Results only: not the profiling passes or the calibration records.
 files=()
 while IFS= read -r f; do
-	case $f in *_pprof.jsonl | *_calibration.jsonl) ;; *) files+=("$f") ;; esac
+	case $f in *_pprof.jsonl | *_calibration.jsonl | *_reuse.jsonl) ;; *) files+=("$f") ;; esac
 done < <(find results/part-c -maxdepth 1 -name '*.jsonl' -newer "$start" | sort)
 eval/plot.sh "${files[@]}"
 echo "done $(date '+%H:%M')" >&2

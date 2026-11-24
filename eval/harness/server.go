@@ -126,6 +126,11 @@ func serverConf(dir string) string {
 	if *traffic == "mqtt" {
 		fmt.Fprintf(&b, "mqtt { listen: \"127.0.0.1:%d\" }\n", *mqttPort)
 	}
+	if *accounts {
+		// Connections without credentials (the main workload, churn, the
+		// probe's raw protocol) land in A; account B's connect as b.
+		b.WriteString("accounts {\n  A: { users: [ { user: a, password: a } ] }\n  B: { users: [ { user: b, password: b } ] }\n}\nno_auth_user: a\n")
+	}
 	return b.String()
 }
 
@@ -225,6 +230,45 @@ func (s *server) varz() (v varz) {
 func (s *server) subsz() (z subsz) {
 	s.get("/subsz", &z)
 	return
+}
+
+// accStat is one account's message counts from /accstatz: Received are the
+// messages the server took in from the account's clients.
+type accStat struct {
+	Account  string `json:"acc"`
+	Received struct {
+		Msgs int64 `json:"msgs"`
+	} `json:"received"`
+	Sent struct {
+		Msgs int64 `json:"msgs"`
+	} `json:"sent"`
+}
+
+func (s *server) accstatz() map[string]accStat {
+	var v struct {
+		Accounts []accStat `json:"account_statz"`
+	}
+	s.get("/accstatz?unused=1", &v)
+	out := map[string]accStat{}
+	for _, a := range v.Accounts {
+		out[a.Account] = a
+	}
+	return out
+}
+
+// accountSublist is one account's sublist statistics from /accountz, with
+// Part A's counters for Part A binaries.
+func (s *server) accountSublist(acc string) subsz {
+	var v struct {
+		Account struct {
+			Sublist *subsz `json:"sublist_stats"`
+		} `json:"account_detail"`
+	}
+	s.get("/accountz?acc="+acc, &v)
+	if v.Account.Sublist == nil {
+		fatalf("monitor /accountz?acc=%s: no sublist_stats", acc)
+	}
+	return *v.Account.Sublist
 }
 
 func (s *server) memstats() memstats {

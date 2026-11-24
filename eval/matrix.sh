@@ -18,6 +18,12 @@
 #     since Part A's struct layout alone changes throughput (docs/part-a.md);
 #   - stock-noprobe, stock without the correctness probe, a control for the
 #     probe's cost (PROBE_CONTROL=0 to skip);
+#   - parta-nocache, Part A's binary with the shared cache off (Part A's Off
+#     mode), next to nocache wherever a plan has it, so Off and the caching
+#     modes come from the same binary (SAME_BINARY_OFF=0 to skip);
+#   - with PROBE_TWINS=rr (the default), a probe-off twin <config>-noprobe of
+#     every configuration for request/reply and mixed workloads; all for
+#     every workload, 0 for none;
 #   - policy, Part B's adaptive policy, if eval/bin/nats-server-policy exists
 #     (POLICY=0 to skip). POLICY_ENV=<switches> instead runs the policy as
 #     switches of nats-server-parta, as before.
@@ -32,7 +38,7 @@ set -euo pipefail
 if [ "$(uname)" = Darwin ] && [ -z "${MATRIX_CAFFEINATED:-}" ] && command -v caffeinate > /dev/null; then
 	MATRIX_CAFFEINATED=1 exec caffeinate -i "$0" "$@"
 fi
-plan=${1:?usage: matrix.sh smoke|headline|lockfree|jsmqtt|full|partA|churn|cores|onetime|phase}
+plan=${1:?usage: matrix.sh smoke|headline|lockfree|jsmqtt|full|partA|churn|cores|onetime|phase|matched|conns|accounts|zipf|mixed|rrcontrols}
 REPS=${REPS:-10}
 DUR=${DUR:-10s}
 WARMUP=${WARMUP:-2s}
@@ -51,6 +57,7 @@ C_STOCK_NOPROBE="stock-noprobe|$B/nats-server-stock||-probe 0"
 C_LOCKFREE_NOPROBE="lockfree-noprobe|$B/nats-server-parta|NATS_SLC_LOCKFREE=1|-probe 0"
 C_PARTA_OFF="parta-off|$B/nats-server-parta||"
 C_NOCACHE="nocache|$B/nats-server-stock||-nocache"
+C_PARTA_NOCACHE="parta-nocache|$B/nats-server-parta||-nocache"
 C_LOCKFREE="lockfree|$B/nats-server-parta|NATS_SLC_LOCKFREE=1|"
 C_ADMIT="admit|$B/nats-server-parta|NATS_SLC_ADMIT=1|"
 C_DENSE="dense|$B/nats-server-parta|NATS_SLC_INDEX=dense|"
@@ -115,12 +122,16 @@ partA)
 		workloads+=("partA-sub$s@$c|-traffic pub -subs $s -lchurn $c -procs 0")
 	done; done ;;
 churn)
+	# CHURN_CONNS connections share each churn rate, so the 10k and 20k
+	# targets are not capped by one connection (1 = as recorded 2026-11-23).
+	# Compare configurations at the applied rate (sub_changes_per_s).
 	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_TRIE" "$C_TRIE_SELRB" "$C_ALL")
 	workloads=()
+	cc="-churnconns ${CHURN_CONNS:-4}"
 	for c in 0 100 1000 5000 10000 20000; do
-		workloads+=("rr-wchurn@$c|-traffic reqrep -inflight 32 -wchurn $c")
-		workloads+=("pub8-wchurnmatch@$c|-traffic pub -subs 8 -wchurn $c -wchurnmatch")
-		workloads+=("pub8-lchurn@$c|-traffic pub -subs 8 -lchurn $c")
+		workloads+=("rr-wchurn@$c|-traffic reqrep -inflight 32 -wchurn $c $cc")
+		workloads+=("pub8-wchurnmatch@$c|-traffic pub -subs 8 -wchurn $c -wchurnmatch $cc")
+		workloads+=("pub8-lchurn@$c|-traffic pub -subs 8 -lchurn $c $cc")
 	done
 	for c in 0 50 200 500 1000; do
 		workloads+=("rr-cchurn@$c|-traffic reqrep -inflight 32 -cchurn $c")
@@ -146,6 +157,89 @@ phase)
 	configs=("$C_STOCK" "$C_NOCACHE" "$C_TRIE_SELRB" "$C_ALL")
 	workloads=("phase-pub|-traffic pub -subs 4 -wchurn 5000 -cchurn 200 -phase 5s -interval 500ms -dur 40s"
 		"phase-rr|-traffic reqrep -inflight 32 -wchurn 5000 -cchurn 200 -phase 5s -interval 500ms -dur 40s") ;;
+matched)
+	# Efficiency at matched offered load: each base workload at saturation
+	# (<base>-sat) and open loop at 50% and 80% of stock's saturation
+	# (<base>-load@0.5, @0.8), split over the workload's 4 connections.
+	# Compare CPU ns/op only where every configuration carried the offered
+	# load (the .md's "Matched offered load" table). Stock's saturation comes
+	# from MATCHED_FROM, a result file of the same workloads on the same
+	# machine type (default: the newest *_full.jsonl in OUTDIR).
+	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_ADMIT_LOCKFREE" "$C_ALL")
+	if [ -z "${MATCHED_FROM:-}" ]; then
+		MATCHED_FROM=$(ls -t "${OUTDIR:-results/part-c}"/*_full.jsonl 2> /dev/null | grep -v _pprof | head -1 || true)
+	fi
+	[ -f "${MATCHED_FROM:-}" ] || { echo "matched: set MATCHED_FROM to a result file with stock runs of rr, rr-wchurn1k, pub-nosub, pub-onetime50 and pub-8sub-lchurn10k" >&2; exit 1; }
+	echo "matched: stock saturation from $MATCHED_FROM" >&2
+	workloads=()
+	for base in "$W_RR" "$W_RR_W1K" "$W_PUB0" "$W_PUB_OT" "$W_PUB8_L10K"; do
+		IFS='|' read -r label wflags <<< "$base"
+		if [ -x "$B/harness" ]; then
+			sat=$("$B/harness" median -label "$label" -config "${MATCHED_REF:-stock}" "$MATCHED_FROM")
+		else
+			sat=100000 # DRYRUN before eval/build.sh: the estimate only
+		fi
+		workloads+=("$label-sat|$wflags")
+		for f in 0.5 0.8; do
+			workloads+=("$label-load@$f|$wflags -rate $(awk -v s="$sat" -v f="$f" 'BEGIN { printf "%d", s * f / 4 + 0.5 }')")
+		done
+	done ;;
+conns)
+	# More publisher and requester connections with every server core, so
+	# the 8-core points are not limited by 4 client connections. Placement
+	# is the job's: run once with PLACEMENT=same and once with
+	# PLACEMENT=cross (eval/pace/cpus.py), with TAG=same / TAG=cross.
+	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE")
+	workloads=()
+	p=${CONNS_PROCS:-8}
+	for n in 4 8 16; do
+		workloads+=("pub0-conns@$n|-traffic pub -subs 0 -conns $n -procs $p")
+		workloads+=("pub8-lchurn10k-conns@$n|-traffic pub -subs 8 -lchurn 10000 -churnconns 4 -conns $n -procs $p")
+		workloads+=("rr-conns@$n|-traffic reqrep -inflight 32 -conns $n -procs $p")
+	done ;;
+accounts)
+	# Two accounts at once: A reuse-heavy (pool subjects, 8 subscribers),
+	# B request/reply or one-time heavy, against each alone. Churn and the
+	# probe run in A. The .md has a per-account table.
+	configs=("$C_STOCK" "$C_PARTA_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_ADMIT_LOCKFREE")
+	workloads=("acct-reuse+rr|-traffic pub -subs 8 -acctb traffic=reqrep,inflight=32"
+		"acct-reuse+onetime90|-traffic pub -subs 8 -acctb traffic=pub,subs=0,onetime=0.9"
+		"acct-reuse+rr-ratelimited|-traffic pub -subs 8 -rate 250000 -acctb traffic=reqrep,inflight=32"
+		"acct-reuse-alone|-traffic pub -subs 8 -accounts"
+		"acct-reuse-alone-ratelimited|-traffic pub -subs 8 -rate 250000 -accounts"
+		"acct-rr-alone|-traffic reqrep -inflight 32 -accounts"
+		"acct-onetime90-alone|-traffic pub -subs 0 -onetime 0.9 -accounts") ;;
+zipf)
+	# Zipf subject popularity (exponent 0 = uniform, 1.1, 1.5) over a pool
+	# that fits the 1024-entry cache (512) and one that does not (16384).
+	# Reuse distances are recorded in a separate pass (REUSE).
+	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_LFU" "$C_ADMIT_LOCKFREE")
+	workloads=()
+	for n in 512 16384; do for z in 0 1.1 1.5; do
+		workloads+=("pub0-zipf-pool$n@$z|-traffic pub -subs 0 -pool $n -zipf $z")
+		workloads+=("pub8-zipf-pool$n@$z|-traffic pub -subs 8 -pool $n -zipf $z")
+		workloads+=("rr-zipf-svc$n@$z|-traffic reqrep -inflight 32 -services $n -zipf $z")
+	done; done ;;
+rrcontrols)
+	# Every request/reply workload of the lockfree, full and churn plans,
+	# each configuration next to its probe-off twin (PROBE_TWINS=rr), and
+	# churn shared by CHURN_CONNS connections so high targets are reached.
+	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_TRIE_SELRB" "$C_ALL")
+	cc="-churnconns ${CHURN_CONNS:-4}"
+	workloads=("$W_RR" "$W_RR_W1K $cc" "$W_RR_W10K $cc" "$W_RR_L10K $cc" "$W_RR_C500" "$W_RR_OLD")
+	for c in 0 100 1000 5000 10000 20000; do
+		workloads+=("rr-wchurn@$c|-traffic reqrep -inflight 32 -wchurn $c $cc")
+	done
+	for c in 0 50 200 500 1000; do
+		workloads+=("rr-cchurn@$c|-traffic reqrep -inflight 32 -cchurn $c")
+	done ;;
+mixed)
+	# A microservice account: request/reply on 512 services with Zipf 1.1
+	# popularity, plus 40k events/s fanned out to 4 subscribers, with and
+	# without client and wildcard churn.
+	configs=("$C_STOCK" "$C_NOCACHE" "$C_LOCKFREE" "$C_ADMIT" "$C_ADMIT_LOCKFREE" "$C_TRIE_SELRB" "$C_ALL")
+	m="-traffic mixed -inflight 32 -zipf 1.1 -subs 4 -evconns 2 -evrate 20000"
+	workloads=("mixed|$m" "mixed-cchurn200|$m -cchurn 200" "mixed-wchurn1k|$m -wchurn 1000 -churnconns 2" "mixed-oldreq|$m -oldreq") ;;
 *)
 	echo "unknown plan $plan" >&2; exit 1 ;;
 esac
@@ -164,6 +258,11 @@ if [ "$plan" != smoke ]; then
 	add_config "$C_PARTA_OFF"
 	for c in "${rest[@]}"; do add_config "$c"; done
 	[ "${PROBE_CONTROL:-1}" = 0 ] || add_config "$C_STOCK_NOPROBE"
+	if [ "${SAME_BINARY_OFF:-1}" != 0 ]; then
+		for c in "${configs[@]}"; do
+			[ "${c%%|*}" = nocache ] && { add_config "$C_PARTA_NOCACHE"; break; }
+		done
+	fi
 fi
 if [ -n "${POLICY_ENV:-}" ]; then
 	add_config "policy|$B/nats-server-parta|$POLICY_ENV|"
@@ -172,19 +271,53 @@ elif [ "${POLICY:-1}" != 0 ] && [ "$plan" != smoke ] && [ -x "$B/nats-server-pol
 fi
 PPROF=${PPROF:-1}
 CALIBRATE=${CALIBRATE:-1}
+# Reuse distances of the generated subject streams, in a separate pass
+# (default on for the plans with skewed or multi-account subject streams).
+case $plan in zipf | mixed | accounts) REUSE=${REUSE:-1} ;; *) REUSE=${REUSE:-0} ;; esac
+
+# Probe-off twins: <config>-noprobe for workloads that PROBE_TWINS selects.
+PROBE_TWINS=${PROBE_TWINS:-rr}
+[ "$plan" != smoke ] || PROBE_TWINS=0
+twins_for() { # workload flags -> 0/1
+	case $PROBE_TWINS in
+	all) return 0 ;;
+	rr) [[ " $1 " =~ (-traffic\ (reqrep|mixed)|traffic=(reqrep|mixed)) ]] ;;
+	*) return 1 ;;
+	esac
+}
+# wconfigs <workload flags>: the configurations a workload runs, in plan
+# order, each probed configuration followed by its twin when selected.
+wconfigs() {
+	local c name bin env extra seen=" "
+	wc=()
+	for c in "${configs[@]}"; do
+		seen+="${c%%|*} "
+	done
+	for c in "${configs[@]}"; do
+		wc+=("$c")
+		IFS='|' read -r name bin env extra <<< "$c"
+		if twins_for "$1" && [[ $name != *-noprobe && $extra != *"-probe 0"* && $seen != *" $name-noprobe "* ]]; then
+			wc+=("$name-noprobe|$bin|$env|$extra -probe 0")
+		fi
+	done
+}
 
 if [ -n "${DRYRUN:-}" ]; then
 	# Estimate: warm-up + window + about 1.5 s of setup per run (windows
 	# overridden in workload flags, e.g. the phase plan's -dur 40s, counted).
-	secs=0
+	secs=0 runs=0 twins=0
 	for w in "${workloads[@]}"; do
 		d=$(sed -n 's/.*-dur \([0-9]*\)s.*/\1/p' <<< "${w#*|}")
-		secs=$(( secs + ${d:-${DUR%s}} + ${WARMUP%s} ))
+		wconfigs "${w#*|}"
+		runs=$(( runs + ${#wc[@]} ))
+		twins=$(( twins + ${#wc[@]} - ${#configs[@]} ))
+		secs=$(( secs + (2 * (${d:-${DUR%s}} + ${WARMUP%s}) + 3) * ${#wc[@]} ))
 	done
 	passes=$REPS
 	[ "$PPROF" = 0 ] || passes=$((REPS + 1))
-	secs=$(( (secs * 2 + 3 * ${#workloads[@]}) / 2 * ${#configs[@]} * passes ))
-	echo "$plan: ${#configs[@]} configs x ${#workloads[@]} workloads x $REPS reps = $(( ${#configs[@]} * ${#workloads[@]} * REPS )) runs (+1 profiling pass: $([ "$PPROF" = 0 ] && echo no || echo yes)), about $(( secs / 60 )) min"
+	[ "$REUSE" = 0 ] || secs=$(( secs + secs / ${#configs[@]} / 2 ))
+	secs=$(( secs / 2 * passes ))
+	echo "$plan: ${#configs[@]} configs x ${#workloads[@]} workloads + $twins probe-off twins = $runs per rep x $REPS reps = $(( runs * REPS )) runs (+1 profiling pass: $([ "$PPROF" = 0 ] && echo no || echo yes); reuse pass: $([ "$REUSE" = 0 ] && echo no || echo yes)), about $(( secs / 60 )) min"
 	echo "  configs: $(for c in "${configs[@]}"; do printf '%s ' "${c%%|*}"; done)"
 	exit 0
 fi
@@ -234,7 +367,9 @@ else
 	machine="$cpu_model, $ncpu CPUs ($(lscpu | sed -n 's/^Socket(s): *//p') sockets, $(lscpu | sed -n 's/^Core(s) per socket: *//p') cores per socket, $(lscpu | sed -n 's/^Thread(s) per core: *//p') threads per core), $(awk '/MemTotal/ {printf "%.0f", $2/2^20}' /proc/meminfo) GiB, $(. /etc/os-release && echo "$PRETTY_NAME"), kernel $(uname -r), host $(hostname -s)${SLURM_JOB_ID:+, Slurm job $SLURM_JOB_ID}"
 fi
 host=$(tr -d ' ()@' <<< "$cpu_model" | cut -c1-40)-${ncpu}c
-stem=$outdir/$(date +%Y-%m-%d)_${host}_${plan}
+# TAG distinguishes runs of one plan under different job settings, e.g.
+# TAG=same and TAG=cross for the conns plan's two placements.
+stem=$outdir/$(date +%Y-%m-%d)_${host}_${plan}${TAG:+-$TAG}
 # Never overwrite an earlier result of the same plan from the same day.
 [ -e "$stem.jsonl" ] && stem=${stem}_$(date +%H%M)
 out=$stem.jsonl
@@ -244,7 +379,7 @@ out=$stem.jsonl
 {
 	echo "# $machine"
 	echo "# date: $(date '+%Y-%m-%d %H:%M %Z')"
-	echo "# SERVER_CPUS=${SERVER_CPUS:-} CLIENT_CPUS=${CLIENT_CPUS:-}"
+	echo "# SERVER_CPUS=${SERVER_CPUS:-} CLIENT_CPUS=${CLIENT_CPUS:-} PLACEMENT=${PLACEMENT:-auto}"
 	if [ "$(uname)" = Darwin ]; then
 		sysctl hw machdep.cpu 2> /dev/null
 	else
@@ -277,17 +412,29 @@ if [ "$CALIBRATE" != 0 ] && [ -x "$B/server.test" ]; then
 		printf '{"config":"%s","env":"%s","costs_ns":%s}\n' "$name" "$env" "$costs" >> "${stem}_calibration.jsonl"
 	done
 fi
-total=$(( REPS * ${#configs[@]} * ${#workloads[@]} ))
-i=0
-nc=${#configs[@]}
-for rep in $(seq 1 "$REPS"); do
-	# This repetition's configuration order: rotated by rep - 1.
-	order=()
-	for k in $(seq 0 $((nc - 1))); do
-		order+=("${configs[$(( (k + rep - 1) % nc ))]}")
+# The expected trials, for eval/pace/check_results.py: one line per workload
+# and configuration.
+{
+	echo "# reps=$REPS plan=$plan"
+	for w in "${workloads[@]}"; do
+		wconfigs "${w#*|}"
+		for c in "${wc[@]}"; do
+			printf '%s\t%s\n' "${w%%|*}" "${c%%|*}"
+		done
 	done
+} > "${stem}_expected.tsv"
+total=$(( REPS * ($(wc -l < "${stem}_expected.tsv") - 1) ))
+i=0
+for rep in $(seq 1 "$REPS"); do
 	for w in "${workloads[@]}"; do
 		IFS='|' read -r label wflags <<< "$w"
+		# This repetition's configuration order: rotated by rep - 1.
+		wconfigs "$wflags"
+		nc=${#wc[@]}
+		order=()
+		for k in $(seq 0 $((nc - 1))); do
+			order+=("${wc[$(( (k + rep - 1) % nc ))]}")
+		done
 		for c in "${order[@]}"; do
 			IFS='|' read -r name bin env extra <<< "$c"
 			i=$((i + 1))
@@ -307,7 +454,8 @@ if [ "$PPROF" != 0 ]; then
 	: > "${stem}_pprof.jsonl"
 	for w in "${workloads[@]}"; do
 		IFS='|' read -r label wflags <<< "$w"
-		for c in "${configs[@]}"; do
+		wconfigs "$wflags"
+		for c in "${wc[@]}"; do
 			IFS='|' read -r name bin env extra <<< "$c"
 			echo "[profile] $label $name" >&2
 			# shellcheck disable=SC2086
@@ -318,13 +466,29 @@ if [ "$PPROF" != 0 ]; then
 	done
 fi
 
+# Reuse pass: one run of each workload with -reusedist, outside the results
+# since tracking slows the load generator. The subject stream does not
+# depend on the server, so the first configuration stands for all.
+if [ "$REUSE" != 0 ]; then
+	: > "${stem}_reuse.jsonl"
+	IFS='|' read -r name bin env extra <<< "${configs[0]}"
+	for w in "${workloads[@]}"; do
+		IFS='|' read -r label wflags <<< "$w"
+		echo "[reuse] $label" >&2
+		# shellcheck disable=SC2086
+		"${RUN[@]}" -bin "$bin" -env "$env" -config "$name" -label "$label" -rep 0 \
+			-procs "$PROCS" -warmup "$WARMUP" -dur "$DUR" -reusedist ${PIN[@]+"${PIN[@]}"} $wflags $extra >> "${stem}_reuse.jsonl" \
+			|| echo "reuse run failed: $label" >&2
+	done
+fi
+
 {
-	echo "# Part C: $plan"
+	echo "# Part C: $plan${TAG:+ ($TAG)}"
 	echo
 	echo "- Date: $(date '+%Y-%m-%d %H:%M %Z')"
 	echo "- Machine: $machine (full record: \`${stem}_machine.txt\`)"
 	echo "- Binaries: stock $(cat $B/nats-server-stock.commit), parta $(cat $B/nats-server-parta.commit), policy $(cat $B/nats-server-policy.commit 2> /dev/null || echo none), $(GOTOOLCHAIN=${GOTOOLCHAIN:-go1.26.9} go version | cut -d' ' -f3)"
-	echo "- Command: \`REPS=$REPS DUR=$DUR WARMUP=$WARMUP PROCS=$PROCS BURNIN=$BURNIN eval/matrix.sh $plan\` (harness commit $(git rev-parse --short HEAD))"
+	echo "- Command: \`REPS=$REPS DUR=$DUR WARMUP=$WARMUP PROCS=$PROCS BURNIN=$BURNIN PROBE_TWINS=$PROBE_TWINS${TAG:+ TAG=$TAG}${CHURN_CONNS:+ CHURN_CONNS=$CHURN_CONNS}${MATCHED_FROM:+ MATCHED_FROM=$MATCHED_FROM} eval/matrix.sh $plan\` (harness commit $(git rev-parse --short HEAD))"
 	if [ -n "${SERVER_CPUS:-}" ]; then
 		echo "- Pinned: server on the first -procs CPUs of $SERVER_CPUS (all of them for -procs 0), harness on $CLIENT_CPUS; GOMAXPROCS = the server's CPU count. Server GOMAXPROCS=$PROCS unless a workload sets -procs. Each run records the CPUs both processes were allowed (\`server_cpus_allowed\`, \`harness_cpus_allowed\`)."
 	else
@@ -334,6 +498,8 @@ fi
 	echo "- $REPS repetitions; configuration order rotated by one each repetition. Violations = stale-result probe failures + undelivered messages; must be 0."
 	[ "$PPROF" = 0 ] || echo "- Profiles (CPU over the window, heap, allocs) from a separate unmeasured pass: \`${stem}_pprof/\`."
 	[ ! -s "${stem}_calibration.jsonl" ] || echo "- calibrateMatchCache costs (ns) per configuration: \`${stem}_calibration.jsonl\`."
+	[ ! -s "${stem}_reuse.jsonl" ] || echo "- Subject reuse distances from a separate unmeasured pass (\`reuse\` field): \`${stem}_reuse.jsonl\`."
+	echo "- Expected trials: \`${stem}_expected.tsv\`."
 	"$B/harness" summarize "$out"
 } > "$stem.md"
 "$B/harness" csv "$out" > "$stem.csv"

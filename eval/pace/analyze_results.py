@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-from check_results import PLANS
+from check_results import ANCILLARY, headline, plan_of
 
 
 def read_jsonl(path):
@@ -20,10 +20,7 @@ def read_jsonl(path):
 
 
 def throughput(row):
-    args = row["args"]
-    acked = args["traffic"] in ("reqrep", "js") or (
-        args["traffic"] == "mqtt" and args["mqttqos"] == "1")
-    return row["reqs_per_s" if acked else "in_msgs_per_s"]
+    return headline(row)[1]
 
 
 def write_csv(path, rows):
@@ -38,10 +35,14 @@ def write_csv(path, rows):
 def derive(files, part_b, bench, out):
     groups = defaultdict(list)
     plans = set()
+    reuse_files = []
     for path in files:
-        if path.name.endswith(("_pprof.jsonl", "_calibration.jsonl")):
+        if path.name.endswith("_reuse.jsonl"):
+            reuse_files.append(path)
             continue
-        found = re.search(r"_(" + "|".join(PLANS) + r")(?:_\d{4})?\.jsonl$", path.name)
+        if path.name.endswith(ANCILLARY):
+            continue
+        found = plan_of(path)
         if not found:
             raise ValueError(f"unrecognized matrix filename: {path}")
         plan = found[1]
@@ -54,36 +55,96 @@ def derive(files, part_b, bench, out):
     for (plan, label, config), rows in sorted(groups.items()):
         item = dict(plan=plan, label=label, config=config, n=len(rows),
                     throughput=median(throughput(r) for r in rows))
-        for field in ("lat_p99_us", "server_cpu_ns_per_op", "alloc_bytes_per_op",
-                      "server_cpu_pct", "harness_cpu_pct", "wchurn_per_s",
+        for field in ("lat_p99_us", "server_cpu_ns_per_op", "server_cpu_ns_per_in_msg",
+                      "alloc_bytes_per_op", "server_cpu_pct", "harness_cpu_pct", "wchurn_per_s",
                       "lchurn_per_s", "cchurn_per_s", "sub_changes_per_s"):
             item[field] = median(r[field] for r in rows)
+        item["offered_per_s"] = rows[0].get("offered_per_s") or 0
         summaries.append(item)
     write_csv(out / "matrix_medians.csv", summaries)
     by_key = {(r["plan"], r["label"], r["config"]): r for r in summaries}
-    probes = []
+    # Every configuration with a probe-off twin. The stock pair keeps its
+    # original columns, so probe_controls.csv reads as before.
+    probes, twins = [], []
     for (plan, label, config), row in sorted(by_key.items()):
-        if config != "stock" or (plan, label, "stock-noprobe") not in by_key:
+        if config.endswith("-noprobe") or (plan, label, config + "-noprobe") not in by_key:
             continue
-        control = by_key[plan, label, "stock-noprobe"]
-        probes.append(dict(plan=plan, label=label, stock_probe=row["throughput"],
-                           stock_no_probe=control["throughput"],
-                           no_probe_over_probe=control["throughput"] / row["throughput"],
-                           probe_p99_us=row["lat_p99_us"],
-                           no_probe_p99_us=control["lat_p99_us"]))
+        control = by_key[plan, label, config + "-noprobe"]
+        ratio = control["throughput"] / row["throughput"] if row["throughput"] else float("nan")
+        twins.append(dict(plan=plan, label=label, config=config, probe=row["throughput"],
+                          no_probe=control["throughput"], no_probe_over_probe=ratio,
+                          probe_p99_us=row["lat_p99_us"], no_probe_p99_us=control["lat_p99_us"],
+                          probe_cpu_ns_per_op=row["server_cpu_ns_per_op"],
+                          no_probe_cpu_ns_per_op=control["server_cpu_ns_per_op"],
+                          probe_sub_changes_per_s=row["sub_changes_per_s"],
+                          no_probe_sub_changes_per_s=control["sub_changes_per_s"]))
+        if config == "stock":
+            probes.append(dict(plan=plan, label=label, stock_probe=row["throughput"],
+                               stock_no_probe=control["throughput"],
+                               no_probe_over_probe=ratio,
+                               probe_p99_us=row["lat_p99_us"],
+                               no_probe_p99_us=control["lat_p99_us"]))
     write_csv(out / "probe_controls.csv", probes)
+    write_csv(out / "probe_twins.csv", twins)
+    # Matched offered load: achieved against offered, and CPU per operation.
+    matched = []
+    for (plan, label, config), rows in sorted(groups.items()):
+        offered = rows[0].get("offered_per_s") or 0
+        if not offered:
+            continue
+        fractions = [throughput(r) / offered for r in rows]
+        matched.append(dict(plan=plan, label=label, config=config, n=len(rows), offered_per_s=offered,
+                            achieved=median(throughput(r) for r in rows),
+                            min_achieved_over_offered=min(fractions),
+                            carried_offered_load=min(fractions) >= 0.98,
+                            server_cpu_ns_per_op=median(r["server_cpu_ns_per_op"] for r in rows),
+                            server_cpu_ns_per_in_msg=median(r["server_cpu_ns_per_in_msg"] for r in rows),
+                            server_cpu_pct=median(r["server_cpu_pct"] for r in rows),
+                            lat_p99_us=median(r["lat_p99_us"] for r in rows)))
+    write_csv(out / "matched_load.csv", matched)
+    # Two-account runs: one row per account.
+    accounts = []
+    for (plan, label, config), rows in sorted(groups.items()):
+        if not rows[0].get("accounts"):
+            continue
+        for i, first in enumerate(rows[0]["accounts"]):
+            per = [r["accounts"][i] for r in rows if len(r.get("accounts") or []) > i]
+            accounts.append(dict(plan=plan, label=label, config=config, account=first["account"],
+                                 traffic=first["traffic"], flags=first.get("flags", ""), n=len(per),
+                                 **{f: median(a[f] for a in per) for f in (
+                                     "throughput", "lat_p99_us", "hit_rate", "lookups_per_s",
+                                     "stores_per_s", "sub_changes_per_s", "cache_entries_end")},
+                                 hit_rate_src=first["hit_rate_src"],
+                                 server_cpu_ns_per_op=median(r["server_cpu_ns_per_op"] for r in rows)))
+    write_csv(out / "accounts.csv", accounts)
+    # Reuse distances from the unmeasured -reusedist passes.
+    reuse = []
+    for path in reuse_files:
+        for row in read_jsonl(path):
+            for stream, st in sorted((row.get("reuse") or {}).items()):
+                for scope in ("account", "per_publisher"):
+                    d = st[scope]
+                    reuse.append(dict(file=path.name, label=row["label"], stream=stream, scope=scope,
+                                      subjects=st["subjects"], zipf=st["zipf"], publishers=st["publishers"],
+                                      msgs=d["msgs"], distinct_subjects=d["distinct_subjects"],
+                                      first_uses=d["first_uses"], unique_subject_msgs=d["unique_subject_msgs"],
+                                      reuses=d["reuses"], p50_le=d["p50_le"], p90_le=d["p90_le"],
+                                      p99_le=d["p99_le"], log2_hist=" ".join(map(str, d["log2_hist"]))))
+    write_csv(out / "reuse_distances.csv", reuse)
     churn = []
     for (plan, label, config), rows in sorted(groups.items()):
-        if plan != "churn":
+        if plan not in ("churn", "rrcontrols") or "@" not in label:
             continue
         field = "cchurn" if label.startswith("rr-cchurn") else (
             "lchurn" if label.startswith("pub8-lchurn") else "wchurn")
         requested = float(rows[0]["args"][field])
-        churn.append(dict(label=label, config=config, family=label.split("@")[0],
+        churn.append(dict(plan=plan, label=label, config=config, family=label.split("@")[0],
                           requested_pairs_or_disconnects_per_s=requested,
                           issued_pairs_or_disconnects_per_s=median(r[field + "_per_s"] for r in rows),
                           applied_sub_inserts_plus_removes_per_s=median(r["sub_changes_per_s"] for r in rows)))
     write_csv(out / "churn_rates.csv", churn)
+    if part_b is None or bench is None:
+        return probes, churn
     pb_groups = defaultdict(list)
     for row in read_jsonl(part_b / "runs.jsonl"):
         pb_groups[row["label"], row["config"]].append(row)
@@ -152,8 +213,8 @@ def plot(probes, churn, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", nargs="+", type=Path, required=True)
-    parser.add_argument("--part-b", type=Path, required=True)
-    parser.add_argument("--bench", type=Path, required=True)
+    parser.add_argument("--part-b", type=Path, help="Part B output directory (with --bench)")
+    parser.add_argument("--bench", type=Path, help="benchmark raw result file (with --part-b)")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--plots", action="store_true", help="requires matplotlib")
     args = parser.parse_args()

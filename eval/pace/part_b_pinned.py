@@ -11,6 +11,11 @@ is replaced by a wrapper that execs the server under `taskset -c` on the first
 and stops the server itself). <output dir>/pinning.json records the CPU model,
 the node and the core lists.
 
+PARTB_RATE replaces run.py's -rate (200000 messages/s per connection over 4
+connections, an 800k messages/s offered-load ceiling): 0 removes the cap, so
+the modes run flat out and throughput measures capacity. Unset keeps run.py's
+rate. The value used is recorded in pinning.json.
+
 run.py builds its harness from HARNESS = 0d603e6a, the tip of the deleted
 part-c-eval branch, which a fresh clone does not have. 9b874273 on
 part-c-results has the same eval/harness tree (88e979f4), and
@@ -61,6 +66,9 @@ def main():
     spec.loader.exec_module(mod)
     mod.HARNESS = os.environ.get("PARTB_HARNESS", SAME_HARNESS)
 
+    rate = os.environ.get("PARTB_RATE")
+    if rate is not None and not rate.isdigit():
+        sys.exit("PARTB_RATE must be a non-negative integer, got %r" % rate)
     wrappers = Path(tempfile.mkdtemp(prefix="partb-pin-"))
     original_run = mod.run
 
@@ -80,6 +88,8 @@ def main():
                 procs = len(server_pool)
             i = args.index("-bin")
             args[i + 1] = server_wrapper(args[i + 1], procs)
+            if rate is not None and "-rate" in args:
+                args[args.index("-rate") + 1] = rate
             args = ["taskset", "-c", client_cpus] + args
         return original_run(args, **kwargs)
 
@@ -96,7 +106,8 @@ def main():
         "cpu_model": cpu_model(), "node": platform.node(),
         "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "server_cpus_pool": os.environ["SERVER_CPUS"], "client_cpus": client_cpus,
-        "harness_commit": mod.HARNESS, "lscpu": lscpu,
+        "harness_commit": mod.HARNESS, "rate_per_conn": rate if rate is not None else "run.py default",
+        "lscpu": lscpu,
     }, indent=2) + "\n")
 
 

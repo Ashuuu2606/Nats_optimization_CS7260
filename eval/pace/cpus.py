@@ -10,8 +10,13 @@ Rules:
     share a core through SMT siblings, and the unused siblings stay idle;
   - the server gets the first SERVER_N cores (default 8, the most any plan
     asks for: the cores plan goes up to 8) of one NUMA node, and the harness
-    the next CLIENT_N cores (default 8) of the same node if it has enough,
-    else of the nearest other node.
+    CLIENT_N cores (default 8) placed by PLACEMENT:
+      auto  (default) the next cores of the same node if it has enough,
+            else the nearest other node;
+      same  the same node, or fail;
+      cross another node, even if the server's node has room.
+    Comparing PLACEMENT=same and cross at equal SERVER_N and CLIENT_N (e.g.
+    4 and 8 on a 12-core node) isolates the effect of NUMA placement.
 
 With --show, it also prints the node's layout as comments.
 """
@@ -71,14 +76,21 @@ def main():
     home = next((n for n in nodes if len(by_node[n]) >= server_n), None)
     if home is None:
         sys.exit("no NUMA node has %d allowed physical cores for the server" % server_n)
+    placement = os.environ.get("PLACEMENT", "auto")
+    if placement not in ("auto", "same", "cross"):
+        sys.exit("PLACEMENT must be auto, same or cross, got %r" % placement)
+    if placement == "same":
+        home = next((n for n in nodes if len(by_node[n]) >= server_n + client_n), None)
+        if home is None:
+            sys.exit("PLACEMENT=same: no NUMA node has %d allowed physical cores" % (server_n + client_n))
     server = by_node[home][:server_n]
     rest = by_node[home][server_n:]
-    if len(rest) >= client_n:
+    if placement != "cross" and len(rest) >= client_n:
         client = rest[:client_n]
     else:
         other = next((n for n in nodes if n != home and len(by_node[n]) >= client_n), None)
         if other is None:
-            sys.exit("not enough allowed physical cores for a %d-core harness" % client_n)
+            sys.exit("not enough allowed physical cores for a %d-core harness on another NUMA node" % client_n)
         client = by_node[other][:client_n]
     print("SERVER_CPUS=%s" % compact(server))
     print("CLIENT_CPUS=%s" % compact(client))

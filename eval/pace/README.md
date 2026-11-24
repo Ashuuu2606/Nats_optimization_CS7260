@@ -36,9 +36,11 @@ Each launch saves `setup.log`, `run.json` (source commit, resolved source refs, 
 
 Source defaults are upstream `64dda80` for stock, `origin/part-b-policy` for policy and Part B, and `origin/part-a-mechanisms` for the policy merge. They are resolved once to commit hashes and passed to the jobs. To reproduce an earlier code snapshot, check out that Part C commit and set `STOCK_REF`, `POLICY_REF`, `POLICY_MERGE`, and `PARTB_REF` to its recorded commits. Numerical results also depend on the node's CPU model, which is recorded with the results.
 
-For the recorded 2026-11-23 experiment, use this committed reproduction tooling with
-the following fixed refs instead of the moving branch defaults. Server and harness
-source in this commit is unchanged from the measured `6ef0cf05` revision:
+For the recorded 2026-11-23 experiment, check out `1d02434a` (the last commit whose
+server and harness source is unchanged from the measured `6ef0cf05` revision; later
+commits add workloads and change `matrix.sh` defaults such as probe-off twins and
+`parta-nocache`), then use its reproduction tooling with the following fixed refs
+instead of the moving branch defaults:
 
 ```sh
 PARTITION=coc-cpu ACCOUNT=coc \
@@ -55,6 +57,41 @@ Use the teammate's allocation settings where necessary. The recorded nodes used 
 Gold 6226, with server CPUs `0-7` and clients `12-19` on separate NUMA nodes; another CPU
 or placement can produce different numbers. The [recorded-run index](../../results/pace-2026-11-23/README.md)
 links all result sets, logs, checksums and analysis commands.
+
+## Follow-up experiments
+
+`eval/pace/followup.sh` builds once on the login node (with the recorded 2026-11-23
+source refs by default) and submits independent exclusive jobs that share that build
+(`SKIP_BUILD=1`), so they can run at the same time:
+
+```sh
+eval/pace/followup.sh --dry-run                 # commands only
+PARTITION=coc-cpu ACCOUNT=coc eval/pace/followup.sh            # all jobs
+eval/pace/followup.sh matched partb             # a subset
+```
+
+| Job | What | Plans / settings | Default limit |
+| --- | --- | --- | --- |
+| `matched` | CPU per operation at 50% and 80% of stock's saturation, next to saturation runs | `matched`, stock saturation from `MATCHED_FROM` (default the recorded `full` plan) | 8 h |
+| `zipf` | Zipf popularity with reuse distances | `zipf` | 10 h |
+| `accmix` | Two accounts at once; mixed microservice traffic | `accounts mixed` | 7 h |
+| `conns8` | 4, 8 and 16 connections at 8 server cores | `conns`, `CONNS_PROCS=8` | 4 h |
+| `numa` | Same vs cross NUMA node at 4 server and 8 harness cores | `conns` twice, `PLACEMENT=same TAG=same4` and `PLACEMENT=cross TAG=cross4` | 7 h |
+| `rrcontrols` | Every request/reply workload with a probe-off twin, churn over 4 connections | `rrcontrols` | 11 h |
+| `partb` | Part B's study at 10 repeats without the 800k cap | `REPEATS=10 PARTB_RATE=0` | 4 h |
+
+Every matrix plan also runs `parta-nocache`, Off from Part A's binary, where it has
+`nocache`, and probe-off twins for request/reply and mixed workloads. Validate with
+the new plans named, e.g.
+`python3 eval/pace/check_results.py --matrix results/part-c/<date>_*.jsonl --plans matched zipf accounts mixed conns conns-same4 conns-cross4 rrcontrols`
+(the checker reads each run's `_expected.tsv`), and
+`--part-b results/part-b-pace/<date>-<job>-rate0 --part-b-reps 10` (its expected-trial
+check is unchanged). `analyze_results.py` (`--part-b`/`--bench` now optional) adds
+`probe_twins.csv`, `matched_load.csv`, `accounts.csv` and `reuse_distances.csv`.
+
+`PLACEMENT=same` needs SERVER_N + CLIENT_N physical cores on one NUMA node (12 on the
+Xeon Gold 6226). The `matched` plan's rates come from stock's medians in
+`MATCHED_FROM`; use a file from the same CPU model.
 
 The remaining sections describe the individual setup and submission steps.
 
@@ -125,6 +162,7 @@ Every `# cache-bench` line must show the selected server and client CPU lists on
 
 ## Known limits
 
+- `PARTB_RATE` (see `part_b_pinned.py`) replaces `run.py`'s `-rate 200000` per connection; `0` removes the 800k msgs/s offered-load ceiling.
 - `run.py`'s harness predates the `/proc` reading, so on Linux it measures server CPU with `ps`, in whole seconds. Over its 15 to 60 s windows that is a 2 to 7% error in `server_cpu_pct` and in `cpu_us_per_publish`. Pointing `HARNESS` at a newer Part C commit fixes it, if `phase-harness.patch` is updated to apply there.
 - The cluster's frequency governor and turbo settings are recorded, not changed.
 
