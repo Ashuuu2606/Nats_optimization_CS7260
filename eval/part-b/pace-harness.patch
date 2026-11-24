@@ -1,0 +1,76 @@
+--- a/eval/harness/server.go
++++ b/eval/harness/server.go
+@@ -175,0 +176,3 @@
++ NumWildcardMatches uint64 `json:"num_wildcard_matches"`
++ NumStores uint64 `json:"num_stores"`
++ NumEvictions uint64 `json:"num_evictions"`
+@@ -203,2 +206,32 @@
+-// cpuSeconds is the server's user plus system CPU time so far, from ps
+-// (formats [[DD-]HH:]MM:SS.ss).
++// procCPUClock is Linux USER_HZ, obtained once per harness process.
++var procCPUClock = sync.OnceValue(func() float64 {
++	out, err := exec.Command("getconf", "CLK_TCK").Output()
++	if err != nil {
++		fatalf("getconf CLK_TCK: %v", err)
++	}
++	hz, err := strconv.ParseUint(strings.TrimSpace(string(out)), 10, 64)
++	if err != nil || hz == 0 {
++		fatalf("invalid CLK_TCK: %q", out)
++	}
++	return float64(hz)
++})
++
++func procCPUTicks(data string) (uint64, error) {
++	// comm may contain spaces and parentheses, so split after its final ')'.
++	end := strings.LastIndexByte(data, ')')
++	fields := strings.Fields(data[end+1:])
++	if end < 0 || len(fields) < 13 {
++		return 0, fmt.Errorf("malformed proc stat")
++	}
++	// fields starts at field 3 (state). Fields 14 and 15 are utime and stime.
++	user, err := strconv.ParseUint(fields[11], 10, 64)
++	if err != nil {
++		return 0, err
++	}
++	system, err := strconv.ParseUint(fields[12], 10, 64)
++	if err != nil {
++		return 0, err
++	}
++	return user + system, nil
++}
++
+@@ -206,19 +239,10 @@
+-	out, err := exec.Command("ps", "-o", "time=", "-p", strconv.Itoa(s.cmd.Process.Pid)).Output()
+-	if err != nil {
+-		fatalf("ps: %v", err)
+-	}
+-	f := strings.TrimSpace(string(out))
+-	days := 0.0
+-	if i := strings.Index(f, "-"); i >= 0 {
+-		days, _ = strconv.ParseFloat(f[:i], 64)
+-		f = f[i+1:]
+-	}
+-	secs, mult := 0.0, 1.0
+-	parts := strings.Split(f, ":")
+-	for i := len(parts) - 1; i >= 0; i-- {
+-		v, _ := strconv.ParseFloat(parts[i], 64)
+-		secs += v * mult
+-		mult *= 60
+-	}
+-	return secs + days*86400
+-}
++	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", s.cmd.Process.Pid))
++	if err != nil {
++		fatalf("read server CPU ticks: %v", err)
++	}
++	ticks, err := procCPUTicks(string(data))
++	if err != nil {
++		fatalf("parse server CPU ticks: %v", err)
++	}
++	return float64(ticks) / procCPUClock()
++}
+--- a/eval/harness/main.go
++++ b/eval/harness/main.go
+@@ -420 +420 @@
+-	raw, _ := json.Marshal(map[string]any{"time": s.wall, "inbound": s.inMsgs, "cpu_seconds": s.srvCPU, "lookups": z.NumLookups, "hits": z.NumHits, "candidates": z.NumCandidates, "wildcard_changes": z.NumWildcardUpdates, "sub_changes": s.subChanges, "phase": phaseName(), "wchurn_pairs": s.wchurn, "lchurn_pairs": s.lchurn})
++	raw, _ := json.Marshal(map[string]any{"time": s.wall, "inbound": s.inMsgs, "cpu_seconds": s.srvCPU, "lookups": z.NumLookups, "hits": z.NumHits, "candidates": z.NumCandidates, "wildcard_matches": z.NumWildcardMatches, "stores": z.NumStores, "evictions": z.NumEvictions, "occupancy": z.NumCache, "wildcard_changes": z.NumWildcardUpdates, "sub_changes": s.subChanges, "phase": phaseName(), "wchurn_pairs": s.wchurn, "lchurn_pairs": s.lchurn})
