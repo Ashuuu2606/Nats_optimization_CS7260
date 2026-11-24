@@ -24,6 +24,7 @@ FIRST = [(f"pool512-subs{subs}-once{once}", BASE | {"subs": subs, "onetime": onc
          for subs in (0, 1) for once in (0, 0.1, 0.5)]
 FIRST.append(("pool768-delivery", BASE | {"pool": 768, "subs": 1}))
 FALLBACK = ("pool512-literal", BASE | {"subs": 1, "lchurn": 500})
+QUICK_REUSE = {"pool512-subs0-once0.1", "pool512-subs1-once0.5", "pool768-delivery"}
 ERRORS = ("probe_missed", "probe_stale", "probe_errors", "delivery_missing", "slow_consumers")
 
 
@@ -50,9 +51,14 @@ def main():
     parser.add_argument("--study", choices=("reuse", "wildcard"), default="reuse")
     parser.add_argument("--wildcard-pairs", type=int, default=500,
                         help="initial wildcard pilot target (pairs/s)")
-    parser.add_argument("--duration", type=int, default=8)
+    parser.add_argument("--duration", type=int, help="measurement seconds (default: 8, or 4 for quick)")
+    parser.add_argument("--quick", action="store_true",
+                        help="screen three reuse cases and skip confirmation")
     args = parser.parse_args()
-    if args.duration < 3 or args.wildcard_pairs <= 0:
+    if args.quick and args.study != "reuse":
+        parser.error("--quick is only available for the reuse study")
+    duration = args.duration if args.duration is not None else (4 if args.quick else 8)
+    if duration < 3 or args.wildcard_pairs <= 0:
         parser.error("require a measurement window of at least three seconds and a positive wildcard rate")
     if platform.system() != "Linux":
         parser.error("Linux is required for /proc CPU accounting and taskset")
@@ -76,6 +82,7 @@ def main():
                   "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
                   "linux_clk_tck": int(subprocess.check_output(["getconf", "CLK_TCK"])),
                   "slurm_job": os.environ.get("SLURM_JOB_ID"), "topology": topology,
+                  "quick": args.quick, "measurement_seconds": duration,
                   "source_diff": subprocess.check_output(["git", "diff", "HEAD", "--", "server", "go.mod", "go.sum"],
                                                          cwd=REPO, text=True)}
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
@@ -151,7 +158,6 @@ def main():
                 raise RuntimeError(f"delivery fan-out differs for {label}; CPU comparison is descriptive")
         return rows
 
-    duration = args.duration
     studies = [*FIRST] if args.study == "reuse" else [
         (f"wild-{kind}-once{once}", BASE | {"subs": 1, "onetime": once} | flags)
         for once in (0, 0.5)
@@ -159,19 +165,27 @@ def main():
                             ("matched", {"wchurn": args.wildcard_pairs, "wchurnmatch": True}))
     ]
     modes = ["off", "scan", "admission"] if args.study == "reuse" else ["off", "scan", "dense", "trie"]
+    if args.quick:
+        studies = [case for case in studies if case[0] in QUICK_REUSE]
     screened = []
+    screen_differences = {}
     while studies:
         label, workload = studies.pop(0)
-        saturated = rounds(label, "saturation", 3, modes, workload, 0)
+        saturated = rounds(label, "saturation", 1 if args.quick else 3, modes, workload, 0)
         rate = int(.70 * min(statistics.median(r["inbound"] for r in rs)
                             for rs in saturated.values()) / 4)
         rows = rounds(label, "screen", 3, modes, workload, rate)
         screened.append((label, workload, rate, rows))
-        if label == "pool768-delivery" and not any(
+        screen_differences[label] = {f"{m}-vs-{b}": summary(rows[m], rows[b])
+                                     for i, m in enumerate(modes) for b in modes[:i]}
+        (out / "screen-paired.json").write_text(json.dumps(screen_differences, indent=2) + "\n")
+        if not args.quick and label == "pool768-delivery" and not any(
             all(x > 0 for x in summary(rs["scan"], rs["off"])["paired_percent"])
             for _, _, _, rs in screened
         ):
             studies.append(FALLBACK)
+    if args.quick:
+        return
 
     chosen = {}
     for mode in modes[1:]:

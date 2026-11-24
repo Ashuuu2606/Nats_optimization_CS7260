@@ -15,5 +15,9 @@ selector=$(mktemp)
 trap 'rm -f "$selector"' EXIT
 git show 1d02434a471334baded92726539fe59829581c3b:eval/pace/cpus.py > "$selector"
 eval "$(python3 "$selector")"
+flags=()
+if [[ "${QUICK:-0}" == 1 ]]; then
+    flags+=(--quick)
+fi
 python3 -B eval/part-b/pace_followup.py "$output" --study "$study" \
-    --wildcard-pairs "${WILDCARD_PAIRS:-500}"
+    --wildcard-pairs "${WILDCARD_PAIRS:-500}" "${flags[@]}"

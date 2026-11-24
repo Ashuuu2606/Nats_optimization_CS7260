@@ -14,6 +14,8 @@ sbatch eval/part-b/pace-followup.sbatch
 
 The default result directory is `pace-reuse-<job ID>`. Return `runs.jsonl`, `paired.json` when present, `provenance.json`, and `commands.sh` with the Slurm log. The next workload selection uses the confirmed paired results.
 
+For initial feedback, submit `sbatch --export=ALL,QUICK=1 eval/part-b/pace-followup.sbatch`. Quick mode runs 36 trials across three workloads: 10% one-time subjects without delivery, 50% with delivery, and the 768-subject delivery case. It uses one saturation pilot and three paced repeats per mode, with a three-second warm-up and four-second measurement window. The timed portion is about four minutes, plus build, startup, and queue time. Use `screen-paired.json` to select follow-ups. The full targeted job retains ten-pair confirmation and separate delivery probes.
+
 ## Run the reuse screen inside an allocation
 
 Use an exclusive Linux compute allocation with Go 1.26.9, Python 3, and both Part B and the pinned Part C harness objects available locally. Select disjoint physical cores with Part C’s selector. No throughput matrix or controller build is involved.
