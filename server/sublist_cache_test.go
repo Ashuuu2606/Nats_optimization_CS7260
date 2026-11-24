@@ -193,15 +193,18 @@ func TestCacheCounters(t *testing.T) {
 	var want matchCacheCounters
 	check := func() {
 		t.Helper()
-		if got := s.snapshotMatchCache().Counters; got != want {
+		got := s.snapshotMatchCache().Counters
+		got.WriteLockWait, got.WriteLockHeld = 0, 0
+		if got != want {
 			t.Fatalf("counters = %+v, want %+v", got, want)
 		}
 	}
 
+	// Each stored miss takes the write lock; the hit does not.
 	for _, subj := range []string{"foo.bar", "foo.baz", "bar.baz", "foo.bar"} {
 		s.Match(subj)
 	}
-	want.Lookups, want.Hits, want.Stores = 4, 1, 3
+	want.Lookups, want.Hits, want.Stores, want.WriteLocks = 4, 1, 3, 3
 	check()
 
 	// Interest checks are not lookups, even when answered from the cache.
@@ -215,12 +218,14 @@ func TestCacheCounters(t *testing.T) {
 	s.Insert(wc)
 	s.Remove(wc)
 	want.WildcardUpdates, want.CandidatesChecked, want.WildcardMatches = 2, 6, 4
+	want.WriteLocks += 2
 	check()
 
 	// Literal changes go straight to their own entry.
 	lit := newSub("bar.baz")
 	s.Insert(lit)
 	s.Remove(lit)
+	want.WriteLocks += 2
 	check()
 
 	// The literal remove emptied the cache, so this overflows it by one entry
@@ -238,6 +243,7 @@ func TestCacheCounters(t *testing.T) {
 	want.Lookups += fill
 	want.Stores += fill
 	want.Evictions = fill - uint64(s.CacheCount())
+	want.WriteLocks += fill + 1
 	check()
 
 	// Wildcard changes are counted with the cache off; nothing is scanned.
@@ -249,6 +255,7 @@ func TestCacheCounters(t *testing.T) {
 	s.Remove(wc)
 	want.Lookups++
 	want.WildcardUpdates += 2
+	want.WriteLocks += 3
 	check()
 
 	// Lookups made internally under the lock, here by interest notification,
@@ -261,7 +268,39 @@ func TestCacheCounters(t *testing.T) {
 		s.RegisterNotification("foo.qux", ch)
 		s.ClearNotification("foo.qux", ch)
 	}
+	want.WriteLocks++
 	check()
+}
+
+// TestCacheWriteLockTimes checks that a write lock blocked by a reader counts
+// its wait, and that a timed write lock counts the time it was held, scaled
+// by the sampling rate.
+func TestCacheWriteLockTimes(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	const blocked = 20 * time.Millisecond
+
+	s.RLock()
+	done := make(chan struct{})
+	go func() {
+		s.Insert(newSub("foo.bar"))
+		close(done)
+	}()
+	time.Sleep(blocked)
+	s.RUnlock()
+	<-done
+	if c := s.snapshotMatchCache().Counters; c.WriteLocks != 1 || c.WriteLockWait < uint64(blocked/2) || c.WriteLockHeld >= c.WriteLockWait {
+		t.Fatalf("after a blocked insert: %+v", c)
+	}
+
+	before := s.snapshotMatchCache().Counters.WriteLockHeld
+	s.cstats.writeLocks = writeLockSample - 1
+	locked := s.wlock()
+	time.Sleep(blocked)
+	s.wunlock(locked)
+	if held := s.snapshotMatchCache().Counters.WriteLockHeld - before; held < writeLockSample*uint64(blocked) {
+		t.Fatalf("held %v, want at least %v", time.Duration(held), writeLockSample*blocked)
+	}
 }
 
 // TestCacheDifferential applies the same random operations to a cached sublist
@@ -710,6 +749,7 @@ func TestCacheStatsCounters(t *testing.T) {
 		Lookups: st.NumLookups, Hits: st.NumHits, Stores: st.NumStores,
 		WildcardUpdates: st.NumWildcardUpdates, CandidatesChecked: st.NumCandidatesChecked,
 		WildcardMatches: st.NumWildcardMatches, Evictions: st.NumEvictions,
+		WriteLocks: st.NumWriteLocks, WriteLockWait: st.WriteLockWaitNanos, WriteLockHeld: st.WriteLockHeldNanos,
 	}
 	if got != c || c.Lookups != 3 || c.Hits != 1 {
 		t.Fatalf("stats counters %+v, snapshot %+v", got, c)
@@ -815,12 +855,16 @@ func TestCacheModeSwitch(t *testing.T) {
 		}
 	}
 
-	// A rejected request leaves the state intact.
+	// A rejected request leaves the state intact, apart from the write lock
+	// it took.
 	before := s.snapshotMatchCache()
 	if err := s.applyMatchCacheMode(matchCacheOnTrie + 1); err != errMatchCacheMode {
 		t.Fatalf("unknown mode: error %v, want %v", err, errMatchCacheMode)
 	}
-	if after := s.snapshotMatchCache(); after != before {
+	after := s.snapshotMatchCache()
+	before.Counters.WriteLocks++
+	before.Counters.WriteLockWait, before.Counters.WriteLockHeld = after.Counters.WriteLockWait, after.Counters.WriteLockHeld
+	if after != before {
 		t.Fatalf("snapshot %+v after rejected switch, want %+v", after, before)
 	}
 

@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"sync/atomic"
+	"time"
 )
 
 var _ matchCachePolicyTarget = (*Sublist)(nil)
@@ -64,6 +65,9 @@ type cacheCounters struct {
 	wildcardUpdates   uint64 // wildcard subscriptions inserted or removed
 	candidatesChecked uint64 // cached entries a full scan examines per wildcard update, even with an index
 	wildcardMatches   uint64 // cached entries wildcard updates updated or invalidated
+	writeLocks        uint64 // write locks taken through wlock
+	writeLockWait     uint64 // nanoseconds those waited for the lock
+	writeLockHeld     uint64 // nanoseconds the timed ones held it
 	lockedMatches     uint64 // matchNoLock calls
 	lockedHits        uint64 // matchNoLock calls answered from the cache
 }
@@ -117,8 +121,45 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 			CandidatesChecked: c.candidatesChecked,
 			WildcardMatches:   c.wildcardMatches,
 			Evictions:         c.evictions,
+			WriteLocks:        c.writeLocks,
+			WriteLockWait:     c.writeLockWait,
+			WriteLockHeld:     c.writeLockHeld * writeLockSample,
 		},
 	}
+}
+
+// Reading the clock costs about as much as storing a miss, so only one write
+// lock in writeLockSample is timed while held, and the snapshot scales up the
+// total. Waiting is timed only when the lock is contended, and then always.
+const writeLockSample = 64
+
+// wlock takes the write lock and, if this lock is timed, returns when it did,
+// for wunlock.
+func (s *Sublist) wlock() time.Time {
+	var start time.Time
+	if !s.TryLock() {
+		start = time.Now()
+		s.Lock()
+	}
+	s.cstats.writeLocks++
+	timed := s.cstats.writeLocks%writeLockSample == 0
+	if !start.IsZero() || timed {
+		now := time.Now()
+		if !start.IsZero() {
+			s.cstats.writeLockWait += uint64(now.Sub(start))
+		}
+		if timed {
+			return now
+		}
+	}
+	return time.Time{}
+}
+
+func (s *Sublist) wunlock(locked time.Time) {
+	if !locked.IsZero() {
+		s.cstats.writeLockHeld += uint64(time.Since(locked))
+	}
+	s.Unlock()
 }
 
 // applyMatchCacheMode switches the cache mode. Switching off drops the cache
@@ -127,8 +168,7 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 // unchanged, so genid is not advanced; a lookup or sweep that spans the switch
 // is discarded by its mode version check.
 func (s *Sublist) applyMatchCacheMode(next matchCacheMode) error {
-	s.Lock()
-	defer s.Unlock()
+	defer s.wunlock(s.wlock())
 	switch cur := s.cacheMode(); {
 	case next == cur:
 		return nil

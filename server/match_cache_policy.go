@@ -21,6 +21,10 @@ type matchCacheCounters struct {
 	CandidatesChecked     uint64
 	WildcardMatches       uint64
 	Evictions             uint64
+
+	// Write locks taken by subscription changes, stored misses, sweeps and
+	// mode switches, and the nanoseconds they waited for the lock and held it.
+	WriteLocks, WriteLockWait, WriteLockHeld uint64
 }
 
 // matchCacheSnapshot is the state of one account matcher at a point in time.

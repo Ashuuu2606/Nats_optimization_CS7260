@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 	"unicode/utf8"
 )
 
@@ -390,7 +391,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	// copy the subject since we hold this and this might be part of a large byte slice.
 	subject := string(sub.subject)
 
-	s.Lock()
+	locked := s.wlock()
 
 	var sfwc, haswc, isnew bool
 	var n *node
@@ -476,7 +477,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	if s.notify != nil && isnew && !haswc && len(s.notify.insert) > 0 {
 		s.chkForInsertNotification(subject, string(sub.queue))
 	}
-	s.Unlock()
+	s.wunlock(locked)
 
 	return nil
 }
@@ -662,10 +663,11 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// Get result from the main structure and place into the shared cache.
 	// Hold the read lock to avoid race between match and store.
 	var n int
+	var locked time.Time
 
 	if doLock {
 		if willCache {
-			s.Lock()
+			locked = s.wlock()
 		} else {
 			s.RLock()
 		}
@@ -696,7 +698,7 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	}
 	if doLock {
 		if willCache {
-			s.Unlock()
+			s.wunlock(locked)
 		} else {
 			s.RUnlock()
 		}
@@ -769,9 +771,9 @@ func (s *Sublist) hasInterest(subject string, doLock bool, np, nq *int) bool {
 func (s *Sublist) reduceCacheCount(ver uint64) {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
 	// If we are over the cache limit drop entries until under the limit.
-	s.Lock()
+	locked := s.wlock()
 	if s.modeVersion != ver && len(s.cache) <= slCacheMax {
-		s.Unlock()
+		s.wunlock(locked)
 		return
 	}
 	n := len(s.cache)
@@ -801,7 +803,7 @@ func (s *Sublist) reduceCacheCount(ver uint64) {
 	if s.rebuild {
 		s.cache = rebuiltCache(s.cache)
 	}
-	s.Unlock()
+	s.wunlock(locked)
 }
 
 // Helper function for auto-expanding remote qsubs.
@@ -815,10 +817,10 @@ func (s *Sublist) UpdateRemoteQSub(sub *subscription) {
 	// We could search to make sure we find it, but probably not worth
 	// it unless we are thrashing the cache. Just remove from our L2 and update
 	// the genid so L1 will be flushed.
-	s.Lock()
+	locked := s.wlock()
 	s.removeFromCache(string(sub.subject))
 	atomic.AddUint64(&s.genid, 1)
-	s.Unlock()
+	s.wunlock(locked)
 }
 
 // This will add in a node's results to the total results.
@@ -963,8 +965,7 @@ func (s *Sublist) remove(sub *subscription, shouldLock bool, doCacheUpdates bool
 	subject := string(sub.subject)
 
 	if shouldLock {
-		s.Lock()
-		defer s.Unlock()
+		defer s.wunlock(s.wlock())
 	}
 
 	var sfwc, haswc bool
@@ -1044,8 +1045,7 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 		return nil
 	}
 
-	s.Lock()
-	defer s.Unlock()
+	defer s.wunlock(s.wlock())
 
 	// TODO(dlc) - We could try to be smarter here for a client going away but the account
 	// has a large number of subscriptions compared to this client. Quick and dirty testing
@@ -1187,6 +1187,9 @@ type SublistStats struct {
 	NumCandidatesChecked uint64 `json:"num_candidates_checked"`
 	NumWildcardMatches   uint64 `json:"num_wildcard_matches"`
 	NumEvictions         uint64 `json:"num_evictions"`
+	NumWriteLocks        uint64 `json:"num_write_locks"`
+	WriteLockWaitNanos   uint64 `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos   uint64 `json:"write_lock_held_ns"`
 }
 
 func (s *SublistStats) add(stat *SublistStats) {
@@ -1203,6 +1206,9 @@ func (s *SublistStats) add(stat *SublistStats) {
 	s.NumCandidatesChecked += stat.NumCandidatesChecked
 	s.NumWildcardMatches += stat.NumWildcardMatches
 	s.NumEvictions += stat.NumEvictions
+	s.NumWriteLocks += stat.NumWriteLocks
+	s.WriteLockWaitNanos += stat.WriteLockWaitNanos
+	s.WriteLockHeldNanos += stat.WriteLockHeldNanos
 	if s.MaxFanout < stat.MaxFanout {
 		s.MaxFanout = stat.MaxFanout
 	}
@@ -1246,6 +1252,7 @@ func (s *Sublist) Stats() *SublistStats {
 	st.NumLookups, st.NumHits, st.NumStores = c.Lookups, c.Hits, c.Stores
 	st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions = c.WildcardUpdates, c.CandidatesChecked, c.Evictions
 	st.NumWildcardMatches = c.WildcardMatches
+	st.NumWriteLocks, st.WriteLockWaitNanos, st.WriteLockHeldNanos = c.WriteLocks, c.WriteLockWait, c.WriteLockHeld
 
 	// whip through cache for fanout stats, this can be off if cache is full and doing evictions.
 	// If this is called frequently, which it should not be, this could hurt performance.
