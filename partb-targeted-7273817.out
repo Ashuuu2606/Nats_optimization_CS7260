@@ -1,0 +1,62 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-24-2026 01:59:10
+Job ID:    7273817
+User ID:   mkapoor35
+Account:   coc
+Job name:  partb-targeted
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+patching file eval/harness/main.go
+patching file eval/harness/server.go
+patching file eval/harness/workload.go
+patching file eval/harness/server.go
+patching file eval/harness/main.go
+pool512-subs0-once0.1 saturation 0 off 3314958
+pool512-subs0-once0.1 saturation 0 scan 2296154
+pool512-subs0-once0.1 saturation 0 admission 4576059
+pool512-subs0-once0.1 screen 0 off 1607196
+pool512-subs0-once0.1 screen 0 scan 1606797
+pool512-subs0-once0.1 screen 0 admission 1607418
+pool512-subs0-once0.1 screen 1 scan 1607348
+pool512-subs0-once0.1 screen 1 admission 1607281
+pool512-subs0-once0.1 screen 1 off 1607427
+pool512-subs0-once0.1 screen 2 admission 1607150
+pool512-subs0-once0.1 screen 2 off 1607255
+pool512-subs0-once0.1 screen 2 scan 1606927
+pool512-subs1-once0.5 saturation 0 off 1228020
+pool512-subs1-once0.5 saturation 0 scan 665589
+pool512-subs1-once0.5 saturation 0 admission 1164810
+pool512-subs1-once0.5 screen 0 off 465893
+pool512-subs1-once0.5 screen 0 scan 466022
+pool512-subs1-once0.5 screen 0 admission 465877
+pool512-subs1-once0.5 screen 1 scan 465898
+pool512-subs1-once0.5 screen 1 admission 465912
+pool512-subs1-once0.5 screen 1 off 465854
+pool512-subs1-once0.5 screen 2 admission 465757
+pool512-subs1-once0.5 screen 2 off 465917
+pool512-subs1-once0.5 screen 2 scan 465896
+pool768-delivery saturation 0 off 1431519
+pool768-delivery saturation 0 scan 1498495
+pool768-delivery saturation 0 admission 1486676
+pool768-delivery screen 0 off 1002048
+pool768-delivery screen 0 scan 1001743
+pool768-delivery screen 0 admission 1002038
+pool768-delivery screen 1 scan 1002305
+pool768-delivery screen 1 admission 1002031
+pool768-delivery screen 1 off 1001999
+pool768-delivery screen 2 admission 1002070
+pool768-delivery screen 2 off 1002005
+pool768-delivery screen 2 scan 1001993
+---------------------------------------
+Begin Slurm Epilog: Nov-24-2026 02:03:53
+Job ID:        7273817
+User ID:       mkapoor35
+Account:       coc
+Job name:      partb-targeted
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=01:54:00,vmem=0,walltime=00:04:45,mem=1673864K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-7-2
+---------------------------------------
