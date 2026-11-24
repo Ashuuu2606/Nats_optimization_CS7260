@@ -617,7 +617,8 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		s.cstats.lockedMatches++
 	}
 
-	// Check cache first. With optStore a miss keeps the read lock to match.
+	// Check cache first. With optStore and the cache on, a miss keeps the
+	// read lock to match.
 	if doLock {
 		s.RLock()
 	}
@@ -665,8 +666,8 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// FIXME(dlc) - Make shared pool between sublist and client readLoop?
 	result := &SublistResult{}
 
-	// Decide admission before locking, so a miss that will not be stored
-	// only needs the read lock.
+	// Decide admission before taking the write lock, so a miss that will not
+	// be stored only needs the read lock.
 	willCache := cacheEnabled
 	if willCache && s.admit != nil && !s.admit.admit(subject) {
 		willCache = false
