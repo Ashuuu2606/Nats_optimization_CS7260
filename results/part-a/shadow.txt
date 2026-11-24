@@ -41,11 +41,17 @@
 #   cache on (scan)      no significant change at 1, 4 or 8 cores
 #
 # Summary:
-# - Away from the cache's limit the estimate is within 4 points in the median
-#   and 13 at worst over ten samples, and within 3.5 under Zipf.
+# - Away from the cache's limit the median error is about 4 points or less,
+#   and the worst of ten samples 3.5 points under Zipf and 12.5 elsewhere.
+#   Ten samples understate the tail: a separate run of the committed test's
+#   workloads over 100 samples found worst errors of 6 (Zipf), 11 and 13
+#   points. The estimate can fall below zero and should be clamped.
+# - The shadow models neither admission nor frequency-based eviction, nor
+#   invalidation by unsubscribes, so it overstates the hit rate under
+#   unsubscribe churn.
 # - Near the limit it can be far off: 900 uniformly used subjects fit the real
 #   cache, but in one sample of ten more than 128 of them fell in the sample
 #   and the shadow thrashed. The estimate errs towards a lower hit rate there.
 # - It costs a hash per lookup, and a lock on one lookup in 8, only while the
-#   cache is off: 13% on one core, nothing measurable with contention on 4
-#   or 8 cores, where lookups are bound by the sublist's read lock.
+#   cache is off: 13% on one core and no slowdown with contention on 4 or 8
+#   cores (-0.6%, -1.8%), where lookups are bound by the sublist's read lock.

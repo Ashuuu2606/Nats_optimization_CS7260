@@ -351,11 +351,11 @@ func TestCacheOptimisticStore(t *testing.T) {
 	}
 }
 
-// TestCacheShadow feeds the same lookups to a sublist with the cache off and
-// the shadow cache on, and to one with the cache on, and compares the
-// estimated hit rate with the real one. The workloads stay away from the
-// cache's limit, where the size of the sample decides whether its subjects
-// fit.
+// TestCacheShadow feeds the same lookups to sublists with the cache off and
+// the shadow cache on, and to one with the cache on, and compares the mean
+// estimated hit rate of four independent samples with the real one. The
+// workloads stay away from the cache's limit, where the size of the sample
+// decides whether its subjects fit.
 func TestCacheShadow(t *testing.T) {
 	setCacheConfig(t, map[string]string{"NATS_SLC_SHADOW": "1"})
 	r := rand.New(rand.NewPCG(7260, 5))
@@ -376,29 +376,42 @@ func TestCacheShadow(t *testing.T) {
 			return "svc.s" + strconv.Itoa(r.IntN(512))
 		}},
 	} {
-		off, on := NewSublistWithCache(), NewSublistWithCache()
-		if err := off.applyMatchCacheMode(matchCacheOff); err != nil {
-			t.Fatal(err)
-		}
-		for _, s := range []*Sublist{off, on} {
-			s.Insert(newSub("svc.>"))
+		on := NewSublistWithCache()
+		on.Insert(newSub("svc.>"))
+		off := make([]*Sublist, 4)
+		for i := range off {
+			off[i] = NewSublistWithCache()
+			if err := off[i].applyMatchCacheMode(matchCacheOff); err != nil {
+				t.Fatal(err)
+			}
+			off[i].Insert(newSub("svc.>"))
 		}
 		match := func() {
 			subj := tc.next()
-			off.Match(subj)
 			on.Match(subj)
+			for _, s := range off {
+				s.Match(subj)
+			}
 		}
 		for range 100_000 {
 			match()
 		}
-		a, ra := off.snapshotMatchCache().Counters, on.snapshotMatchCache().Counters
+		ra := on.snapshotMatchCache().Counters
+		before := make([]matchCacheCounters, len(off))
+		for i, s := range off {
+			before[i] = s.snapshotMatchCache().Counters
+		}
 		for range 400_000 {
 			match()
 		}
-		b, rb := off.snapshotMatchCache().Counters, on.snapshotMatchCache().Counters
+		rb := on.snapshotMatchCache().Counters
 		real := float64(rb.Hits-ra.Hits) / float64(rb.Lookups-ra.Lookups)
-		misses := (b.ShadowLookups - a.ShadowLookups) - (b.ShadowHits - a.ShadowHits)
-		est := 1 - shadowRate*float64(misses)/float64(b.Lookups-a.Lookups)
+		var est float64
+		for i, s := range off {
+			a, b := before[i], s.snapshotMatchCache().Counters
+			misses := (b.ShadowLookups - a.ShadowLookups) - (b.ShadowHits - a.ShadowHits)
+			est += (1 - shadowRate*float64(misses)/float64(b.Lookups-a.Lookups)) / float64(len(off))
+		}
 		if math.Abs(est-real) > 0.1 {
 			t.Errorf("%s: estimated hit rate %.3f, cache %.3f", tc.name, est, real)
 		}

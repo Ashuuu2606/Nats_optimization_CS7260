@@ -91,10 +91,10 @@ type Sublist struct {
 	adaptive    bool
 
 	selectiveRemove bool
-	optStore        bool     // match stored misses under the read lock
-	sweepTo         int      // entries a sweep leaves, slCacheSweep unless set
-	lfc             *lfCache // lock-free mirror of cache, if enabled
-	shadow          *shadowCache
+	optStore        bool         // match stored misses under the read lock
+	sweepTo         int          // entries a sweep leaves, slCacheSweep unless set
+	lfc             *lfCache     // lock-free mirror of cache, if enabled
+	shadow          *shadowCache // samples lookups while the cache is off
 }
 
 // notifyMaps holds maps of arrays of channels for notifications

@@ -28,9 +28,9 @@ type matchCacheCounters struct {
 
 	// Lookups and hits of the shadow cache, which follows one subject in 8
 	// through a scaled-down cache while the cache is off; zero unless
-	// NATS_SLC_SHADOW is set. Over an interval with the cache off, the
-	// estimated hit rate of the default cache is
-	// 1 - 8 * (ShadowLookups - ShadowHits) / Lookups.
+	// NATS_SLC_SHADOW is set. Over an interval spent entirely with the cache
+	// off, the estimated hit rate of the cache is
+	// max(0, 1 - 8 * (ShadowLookups - ShadowHits) / Lookups).
 	ShadowLookups, ShadowHits uint64
 }
 
