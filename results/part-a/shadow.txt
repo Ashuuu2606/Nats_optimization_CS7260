@@ -1,0 +1,51 @@
+# Shadow cache (NATS_SLC_SHADOW=1): estimating the hit rate while the cache is off
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Commit:   this commit
+#
+# While the cache is off, the shadow cache follows the subjects whose hash
+# falls in one in 8 through a cache of 128 entries that sweeps to 32, the
+# real limit and sweep target scaled by the same rate. The estimate is
+# 1 - 8 * (shadow misses) / lookups: scaling misses rather than taking the
+# sample's own hit rate removes the error from whether the few hottest
+# subjects fall in the sample (as in SHARDS), which was 20 to 34 points under
+# Zipf at one in 16.
+#
+# Accuracy: the same lookups go to a sublist with the cache off and the
+# shadow on, and to one with the cache on, which sweeps in line as soon as it
+# passes its limit; 200,000 lookups of warm-up, then
+# 1,000,000 measured; ten seeds per workload, each with its own sample.
+# Absolute error of the estimated hit rate, in hit-rate units:
+#
+#   zipf 1.05, 4,096   real 0.732  median |err| 0.012  worst |err| 0.032
+#   zipf 1.1, 4,096    real 0.777  median |err| 0.014  worst |err| 0.035
+#   zipf 1.3, 4,096    real 0.908  median |err| 0.008  worst |err| 0.023
+#   zipf 1.1, 65,536   real 0.614  median |err| 0.011  worst |err| 0.025
+#   uniform 512        real 1.000  median |err| 0.000  worst |err| 0.000
+#   uniform 900        real 1.000  median |err| 0.000  worst |err| 0.368
+#   uniform 1,500      real 0.459  median |err| 0.028  worst |err| 0.125
+#   uniform 2,048      real 0.324  median |err| 0.042  worst |err| 0.087
+#   uniform 8,192      real 0.077  median |err| 0.019  worst |err| 0.049
+#   one-time 10%       real 0.800  median |err| 0.022  worst |err| 0.076
+#   one-time 50%       real 0.234  median |err| 0.030  worst |err| 0.063
+#   one-time 90%       real 0.011  median |err| 0.007  worst |err| 0.042
+#
+# Cost: BenchmarkCacheShadow, parallel lookups of 4,096 subjects, ten runs;
+# raw output in shadow_raw.txt (configurations without and with +shadow).
+#
+#   cache off, 1 core     86.7 -> 97.8 ns   +12.8%
+#   cache off, 4 cores   136.4 -> 135.6 ns   -0.6%
+#   cache off, 8 cores   254.1 -> 249.5 ns   -1.8%
+#   cache on (scan)      no significant change at 1, 4 or 8 cores
+#
+# Summary:
+# - Away from the cache's limit the estimate is within 4 points in the median
+#   and 13 at worst over ten samples, and within 3.5 under Zipf.
+# - Near the limit it can be far off: 900 uniformly used subjects fit the real
+#   cache, but in one sample of ten more than 128 of them fell in the sample
+#   and the shadow thrashed. The estimate errs towards a lower hit rate there.
+# - It costs a hash per lookup, and a lock on one lookup in 8, only while the
+#   cache is off: 13% on one core, nothing measurable with contention on 4
+#   or 8 cores, where lookups are bound by the sublist's read lock.

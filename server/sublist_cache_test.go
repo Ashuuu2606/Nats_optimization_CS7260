@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hash/maphash"
 	"maps"
+	"math"
 	"math/rand/v2"
 	"reflect"
 	"runtime"
@@ -29,6 +30,7 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
 	{"NATS_SLC_EVICT", []string{"", "lfu"}},
 	{"NATS_SLC_OPTSTORE", []string{"", "1"}},
+	{"NATS_SLC_SHADOW", []string{"", "1"}},
 }
 
 // cacheSettings are environment variables that tune a mechanism rather than
@@ -346,6 +348,69 @@ func TestCacheOptimisticStore(t *testing.T) {
 		}
 		s.RUnlock()
 		s.Remove(wc)
+	}
+}
+
+// TestCacheShadow feeds the same lookups to a sublist with the cache off and
+// the shadow cache on, and to one with the cache on, and compares the
+// estimated hit rate with the real one. The workloads stay away from the
+// cache's limit, where the size of the sample decides whether its subjects
+// fit.
+func TestCacheShadow(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_SHADOW": "1"})
+	r := rand.New(rand.NewPCG(7260, 5))
+	z := rand.NewZipf(rand.New(rand.NewPCG(7260, 6)), 1.1, 1, 4095)
+	oneTime := 0
+	for _, tc := range []struct {
+		name string
+		next func() string
+	}{
+		{"zipf", func() string { return "svc.s" + strconv.FormatUint(z.Uint64(), 10) }},
+		{"fits", func() string { return "svc.s" + strconv.Itoa(r.IntN(512)) }},
+		{"thrashes", func() string { return "svc.s" + strconv.Itoa(r.IntN(8192)) }},
+		{"one-time", func() string {
+			if r.IntN(2) == 0 {
+				oneTime++
+				return "_INBOX.x." + strconv.Itoa(oneTime)
+			}
+			return "svc.s" + strconv.Itoa(r.IntN(512))
+		}},
+	} {
+		off, on := NewSublistWithCache(), NewSublistWithCache()
+		if err := off.applyMatchCacheMode(matchCacheOff); err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range []*Sublist{off, on} {
+			s.Insert(newSub("svc.>"))
+		}
+		match := func() {
+			subj := tc.next()
+			off.Match(subj)
+			on.Match(subj)
+		}
+		for range 100_000 {
+			match()
+		}
+		a, ra := off.snapshotMatchCache().Counters, on.snapshotMatchCache().Counters
+		for range 400_000 {
+			match()
+		}
+		b, rb := off.snapshotMatchCache().Counters, on.snapshotMatchCache().Counters
+		real := float64(rb.Hits-ra.Hits) / float64(rb.Lookups-ra.Lookups)
+		misses := (b.ShadowLookups - a.ShadowLookups) - (b.ShadowHits - a.ShadowHits)
+		est := 1 - shadowRate*float64(misses)/float64(b.Lookups-a.Lookups)
+		if math.Abs(est-real) > 0.1 {
+			t.Errorf("%s: estimated hit rate %.3f, cache %.3f", tc.name, est, real)
+		}
+	}
+
+	// The shadow cache only runs while the cache is off.
+	s := NewSublistWithCache()
+	for i := range 1000 {
+		s.Match("svc.s" + strconv.Itoa(i))
+	}
+	if c := s.snapshotMatchCache().Counters; c.ShadowLookups != 0 {
+		t.Fatalf("shadow cache counted %d lookups with the cache on", c.ShadowLookups)
 	}
 }
 
@@ -1543,6 +1608,37 @@ func BenchmarkCacheSweepTarget(b *testing.B) {
 			c := s.snapshotMatchCache().Counters
 			b.ReportMetric(float64(c.Hits-start.Hits)/float64(c.Lookups-start.Lookups), "hit-rate")
 		})
+	}
+}
+
+// BenchmarkCacheShadow measures parallel lookups of 4,096 subjects with the
+// cache off or on, without and with the shadow cache, which matters most
+// while the cache is off. Run it with -cpu.
+func BenchmarkCacheShadow(b *testing.B) {
+	subjects := make([]string, 4096)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	for _, mode := range []matchCacheMode{matchCacheOff, matchCacheOnScan} {
+		for _, shadow := range []string{"", "1"} {
+			name := map[matchCacheMode]string{matchCacheOff: "off", matchCacheOnScan: "scan"}[mode]
+			if shadow != "" {
+				name += "+shadow"
+			}
+			b.Run("config="+name, func(b *testing.B) {
+				setCacheConfig(b, map[string]string{"NATS_SLC_SHADOW": shadow})
+				s := NewSublistWithCache()
+				s.applyMatchCacheMode(mode)
+				s.Insert(newSub("svc.>"))
+				var seed atomic.Uint64
+				b.RunParallel(func(pb *testing.PB) {
+					r := rand.New(rand.NewPCG(seed.Add(1), 0))
+					for pb.Next() {
+						s.Match(subjects[r.IntN(len(subjects))])
+					}
+				})
+			})
+		}
 	}
 }
 

@@ -17,6 +17,7 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
 | `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
 | `NATS_SLC_OPTSTORE=1` | Stored misses are matched under the read lock and only stored under the write lock | One more read-lock round per stored miss |
+| `NATS_SLC_SHADOW=1` | While the cache is off, estimate the hit rate it would have | A hash per lookup while off, 13% on one core |
 
 ### Admission control
 
@@ -98,6 +99,8 @@ For a cost model, `calibrateMatchCache` measures on the running host, for each m
 
 Those costs miss contention between cores. `WriteLocks`, `WriteLockWait` and `WriteLockHeld` count the sublist write locks taken by subscription changes, stored misses, sweeps and mode switches, the nanoseconds contended ones waited, and an estimate of the nanoseconds all were held: one lock in 64 on average, at random gaps, is timed while held and the total scaled up, which keeps the overhead below measurement noise. Across ten workloads through Part C's harness, comparing the same binary with and without the cache, the share of time the write lock is held ranks the workloads by the cache's gain or loss (Spearman -0.96); the hit rate ranks them weakly (+0.57). With matching wildcard churn the cache answers 84% of lookups and is 3.6x slower than no cache, holding the lock 29% of the time; in request/reply without the probe it answers none and loses 6%. With the cache off the counters only see subscription changes, so they cannot tell a policy when to switch it back on. ([locks.txt](../results/part-a/locks.txt))
 
+For that, `NATS_SLC_SHADOW=1` follows one subject in 8, chosen by hash, through a cache scaled down by the same rate while the real cache is off, and reports `ShadowLookups` and `ShadowHits`. The estimated hit rate of the real cache is 1 - 8 × (shadow misses) / lookups: scaling the sample's misses, rather than taking its own hit rate, removes the error from whether the hottest subjects fall in the sample, as in SHARDS. Over twelve workloads and ten samples each, the estimate is within 4 points in the median and within 3.5 at worst under Zipf; just under the cache's limit a sample can hold too many subjects and read far too low. It costs 13% per lookup on one core while the cache is off and nothing measurable on four or eight. ([shadow.txt](../results/part-a/shadow.txt))
+
 The same counters appear in `/subsz`, summed over accounts, and per account in `/accountz`, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked`, `num_wildcard_matches`, `num_evictions`, `num_write_locks`, `write_lock_wait_ns` and `write_lock_held_ns`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
 
 ## Baseline
@@ -114,7 +117,7 @@ Part A enlarges the `Sublist` struct, which moves it to a different allocation s
 
 `server/sublist_cache_test.go` and `server/sublist_cache_server_test.go`:
 
-Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (11 configurations instead of 192 combinations).
+Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (12 configurations instead of 384 combinations).
 
 - **Differential:** 200,000 random operations, checking every match against an uncached sublist, and the index and the lock-free mirror against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.

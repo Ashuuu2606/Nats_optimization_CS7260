@@ -111,6 +111,10 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 		hits += h
 		lookups += h
 	}
+	var shadowLookups, shadowHits uint64
+	if s.shadow != nil {
+		shadowLookups, shadowHits = s.shadow.counts()
+	}
 	return matchCacheSnapshot{
 		Mode:        s.cacheMode(),
 		ModeVersion: s.modeVersion,
@@ -126,6 +130,8 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 			WriteLocks:        c.writeLocks,
 			WriteLockWait:     c.writeLockWait,
 			WriteLockHeld:     c.writeLockHeld * writeLockSample,
+			ShadowLookups:     shadowLookups,
+			ShadowHits:        shadowHits,
 		},
 	}
 }
@@ -216,6 +222,9 @@ func (s *Sublist) initCacheMechanisms() {
 	s.rebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
 	s.selectiveRemove = os.Getenv("NATS_SLC_SELRB") == "1"
 	s.optStore = os.Getenv("NATS_SLC_OPTSTORE") == "1"
+	if os.Getenv("NATS_SLC_SHADOW") == "1" {
+		s.shadow = newShadowCache()
+	}
 	// Frequency-based eviction keeps its counts in the lock-free mirror.
 	lfu := os.Getenv("NATS_SLC_EVICT") == "lfu"
 	if os.Getenv("NATS_SLC_LOCKFREE") == "1" || lfu {
