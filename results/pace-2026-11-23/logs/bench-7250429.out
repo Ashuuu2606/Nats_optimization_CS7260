@@ -1,0 +1,758 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-23-2026 03:40:49
+Job ID:    7250429
+User ID:   mkapoor35
+Account:   coc
+Job name:  parta-bench
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+go: downloading go1.26.9 (linux/amd64)
+go: downloading github.com/antithesishq/antithesis-sdk-go v0.8.0-default-no-op
+go: downloading github.com/minio/highwayhash v1.0.4
+go: downloading github.com/nats-io/jwt/v2 v2.8.2
+go: downloading github.com/klauspost/compress v1.20.1
+go: downloading github.com/nats-io/nkeys v0.4.16
+go: downloading github.com/nats-io/nuid v1.0.1
+go: downloading golang.org/x/crypto v0.57.0
+go: downloading golang.org/x/time v0.16.0
+go: downloading github.com/nats-io/nats.go v1.53.1
+go: downloading golang.org/x/sys v0.48.0
+goos: linux
+goarch: amd64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       170.8 ns/op	         5.854 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40403","server_pid":1024673,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43657","server_pid":1024682,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       172.2 ns/op	         5.808 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35093","server_pid":1024694,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33767","server_pid":1024703,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       166.3 ns/op	         6.012 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44725","server_pid":1024719,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35781","server_pid":1024727,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       162.7 ns/op	         6.146 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43795","server_pid":1024740,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33439","server_pid":1024748,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       171.3 ns/op	         5.838 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41815","server_pid":1024763,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37771","server_pid":1024771,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       163.5 ns/op	         6.115 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42373","server_pid":1024783,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45661","server_pid":1024794,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       166.8 ns/op	         5.996 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37429","server_pid":1024806,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34963","server_pid":1024815,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       166.4 ns/op	         6.011 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36931","server_pid":1024830,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45569","server_pid":1024839,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       167.3 ns/op	         5.977 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44903","server_pid":1024851,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42755","server_pid":1024859,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8         	 2000000	       160.0 ns/op	         6.249 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41739","server_pid":1024874,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45263","server_pid":1024883,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        80.79 ns/op	        12.38 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41693","server_pid":1024895,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42031","server_pid":1024903,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        75.80 ns/op	        13.19 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40055","server_pid":1024915,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40233","server_pid":1024928,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        81.62 ns/op	        12.25 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32865","server_pid":1024940,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36841","server_pid":1024948,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        78.16 ns/op	        12.79 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34139","server_pid":1024961,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42425","server_pid":1024970,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        82.01 ns/op	        12.19 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40631","server_pid":1024982,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46621","server_pid":1024990,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        80.54 ns/op	        12.42 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35101","server_pid":1025006,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37057","server_pid":1025014,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        80.45 ns/op	        12.43 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44637","server_pid":1025026,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41323","server_pid":1025035,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        75.17 ns/op	        13.30 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43341","server_pid":1025047,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40357","server_pid":1025056,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        73.58 ns/op	        13.59 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44599","server_pid":1025072,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45779","server_pid":1025081,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8      	 2000000	        74.70 ns/op	        13.39 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41991","server_pid":1025093,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38173","server_pid":1025102,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       173.6 ns/op	         5.761 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42615","server_pid":1025114,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35873","server_pid":1025123,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       179.5 ns/op	         5.570 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45453","server_pid":1025140,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36047","server_pid":1025148,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       178.4 ns/op	         5.607 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45003","server_pid":1025161,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35129","server_pid":1025178,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       170.0 ns/op	         5.881 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44551","server_pid":1025190,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41665","server_pid":1025199,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       167.4 ns/op	         5.975 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35413","server_pid":1025211,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44343","server_pid":1025219,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       177.3 ns/op	         5.639 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32983","server_pid":1025232,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40391","server_pid":1025240,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       167.0 ns/op	         5.989 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36543","server_pid":1025252,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37393","server_pid":1025261,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       176.5 ns/op	         5.665 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37455","server_pid":1025280,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35845","server_pid":1025289,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       170.6 ns/op	         5.862 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40801","server_pid":1025302,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46359","server_pid":1025311,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8      	 2000000	       164.1 ns/op	         6.094 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40119","server_pid":1025329,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34545","server_pid":1025338,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        78.81 ns/op	        12.69 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40367","server_pid":1025350,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35699","server_pid":1025359,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        73.90 ns/op	        13.53 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42717","server_pid":1025371,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35317","server_pid":1025380,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        71.05 ns/op	        14.07 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43993","server_pid":1025392,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39693","server_pid":1025401,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        77.71 ns/op	        12.87 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45171","server_pid":1025413,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34465","server_pid":1025427,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        78.02 ns/op	        12.82 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35115","server_pid":1025439,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39017","server_pid":1025447,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        77.61 ns/op	        12.89 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44355","server_pid":1025459,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35853","server_pid":1025468,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        79.36 ns/op	        12.60 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34055","server_pid":1025481,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34391","server_pid":1025489,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        77.74 ns/op	        12.86 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34479","server_pid":1025501,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38313","server_pid":1025510,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        77.57 ns/op	        12.89 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43629","server_pid":1025523,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44987","server_pid":1025534,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8   	 2000000	        77.12 ns/op	        12.97 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46239","server_pid":1025573,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44541","server_pid":1025581,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       213.7 ns/op	         4.680 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38435","server_pid":1025593,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36159","server_pid":1025602,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       198.6 ns/op	         5.036 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35737","server_pid":1025622,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44321","server_pid":1025630,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       208.6 ns/op	         4.795 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38693","server_pid":1025642,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33073","server_pid":1025651,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       211.9 ns/op	         4.720 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34637","server_pid":1025663,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32981","server_pid":1025672,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       207.6 ns/op	         4.818 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37557","server_pid":1025685,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39109","server_pid":1025694,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       205.4 ns/op	         4.869 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35613","server_pid":1025706,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39133","server_pid":1025715,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       212.3 ns/op	         4.711 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42029","server_pid":1025734,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35979","server_pid":1025743,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       201.5 ns/op	         4.963 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38127","server_pid":1025756,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36721","server_pid":1025765,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       207.7 ns/op	         4.815 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40121","server_pid":1025778,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34553","server_pid":1025786,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8     	 2000000	       214.6 ns/op	         4.660 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38253","server_pid":1025799,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36547","server_pid":1025809,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        67.88 ns/op	        14.73 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44587","server_pid":1025827,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42773","server_pid":1025836,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        68.75 ns/op	        14.55 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38101","server_pid":1025848,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43641","server_pid":1025857,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        81.00 ns/op	        12.35 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44093","server_pid":1025869,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36713","server_pid":1025878,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        64.65 ns/op	        15.47 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42429","server_pid":1025890,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43195","server_pid":1025899,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        69.94 ns/op	        14.30 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36567","server_pid":1025912,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37497","server_pid":1025921,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        73.13 ns/op	        13.67 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38229","server_pid":1025933,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34109","server_pid":1025941,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        65.03 ns/op	        15.38 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38565","server_pid":1025953,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43609","server_pid":1025962,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        76.01 ns/op	        13.16 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40861","server_pid":1025981,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45897","server_pid":1025990,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        71.56 ns/op	        13.97 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46029","server_pid":1026003,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38771","server_pid":1026011,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8  	 2000000	        65.40 ns/op	        15.29 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37591","server_pid":1026023,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34969","server_pid":1026032,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=0/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       587.0 ns/op	         1.704 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41219","server_pid":1026044,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36821","server_pid":1026053,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       594.4 ns/op	         1.682 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42481","server_pid":1026073,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43569","server_pid":1026082,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       582.2 ns/op	         1.718 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44341","server_pid":1026094,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39183","server_pid":1026103,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       583.1 ns/op	         1.715 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40271","server_pid":1026124,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45917","server_pid":1026133,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       586.3 ns/op	         1.706 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33399","server_pid":1026150,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35353","server_pid":1026170,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       587.5 ns/op	         1.702 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41501","server_pid":1026182,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44461","server_pid":1026190,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       578.4 ns/op	         1.729 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35267","server_pid":1026211,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42093","server_pid":1026225,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       595.6 ns/op	         1.679 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40977","server_pid":1026243,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46507","server_pid":1026252,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       599.3 ns/op	         1.669 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39373","server_pid":1026279,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40861","server_pid":1026288,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8         	 2000000	       586.8 ns/op	         1.704 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40669","server_pid":1026307,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39453","server_pid":1026317,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       575.3 ns/op	         1.738 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41699","server_pid":1026354,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44203","server_pid":1026364,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       593.6 ns/op	         1.685 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34667","server_pid":1026377,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46379","server_pid":1026385,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       586.5 ns/op	         1.705 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42497","server_pid":1026404,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37355","server_pid":1026412,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       588.0 ns/op	         1.701 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40365","server_pid":1026431,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33231","server_pid":1026440,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       585.8 ns/op	         1.707 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40897","server_pid":1026458,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37319","server_pid":1026468,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       588.7 ns/op	         1.699 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38231","server_pid":1026494,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41453","server_pid":1026503,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       585.9 ns/op	         1.707 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43607","server_pid":1026520,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37409","server_pid":1026529,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       577.6 ns/op	         1.731 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43781","server_pid":1026551,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39571","server_pid":1026561,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       593.9 ns/op	         1.684 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37953","server_pid":1026577,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39049","server_pid":1026586,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8      	 2000000	       592.2 ns/op	         1.689 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40929","server_pid":1026603,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45743","server_pid":1026612,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       670.2 ns/op	         1.492 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33499","server_pid":1026628,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39437","server_pid":1026636,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       676.1 ns/op	         1.479 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32869","server_pid":1026658,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34159","server_pid":1026668,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       665.0 ns/op	         1.504 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44039","server_pid":1026687,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38727","server_pid":1026696,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       677.4 ns/op	         1.476 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34227","server_pid":1026721,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44129","server_pid":1026730,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       662.4 ns/op	         1.510 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33801","server_pid":1026749,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43383","server_pid":1026758,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       666.1 ns/op	         1.501 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41381","server_pid":1026779,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39513","server_pid":1026788,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       668.2 ns/op	         1.497 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43083","server_pid":1026809,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35575","server_pid":1026818,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       666.5 ns/op	         1.500 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38037","server_pid":1026839,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38009","server_pid":1026848,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       671.3 ns/op	         1.490 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33231","server_pid":1026869,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46325","server_pid":1026878,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8      	 2000000	       661.1 ns/op	         1.513 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44013","server_pid":1026900,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40315","server_pid":1026908,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       596.0 ns/op	         1.678 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39079","server_pid":1026933,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44367","server_pid":1026941,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       616.7 ns/op	         1.622 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42713","server_pid":1026960,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36315","server_pid":1026969,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       619.1 ns/op	         1.615 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33623","server_pid":1026990,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40061","server_pid":1026999,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       612.8 ns/op	         1.632 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46553","server_pid":1027021,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36905","server_pid":1027030,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       593.7 ns/op	         1.684 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37433","server_pid":1027047,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41429","server_pid":1027056,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       611.4 ns/op	         1.636 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40721","server_pid":1027077,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42153","server_pid":1027085,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       605.6 ns/op	         1.651 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36201","server_pid":1027106,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38859","server_pid":1027115,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       596.3 ns/op	         1.677 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45761","server_pid":1027133,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45837","server_pid":1027143,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       611.1 ns/op	         1.636 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32847","server_pid":1027165,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43775","server_pid":1027174,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8   	 2000000	       612.9 ns/op	         1.632 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39183","server_pid":1027196,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41351","server_pid":1027205,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       827.1 ns/op	         1.209 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35137","server_pid":1027223,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45017","server_pid":1027232,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       821.2 ns/op	         1.218 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39859","server_pid":1027255,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42553","server_pid":1027268,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       815.5 ns/op	         1.226 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40041","server_pid":1027318,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43971","server_pid":1027327,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       814.2 ns/op	         1.228 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41863","server_pid":1027345,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43317","server_pid":1027354,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       817.7 ns/op	         1.223 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44169","server_pid":1027371,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43985","server_pid":1027380,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       809.5 ns/op	         1.235 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36795","server_pid":1027395,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45967","server_pid":1027405,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       815.2 ns/op	         1.227 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39281","server_pid":1027420,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38537","server_pid":1027428,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       802.7 ns/op	         1.246 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44905","server_pid":1027443,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32851","server_pid":1027452,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       820.6 ns/op	         1.219 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39281","server_pid":1027468,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35549","server_pid":1027477,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8     	 2000000	       800.6 ns/op	         1.249 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33427","server_pid":1027492,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38499","server_pid":1027500,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       627.7 ns/op	         1.593 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44967","server_pid":1027515,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32855","server_pid":1027523,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       622.5 ns/op	         1.606 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39485","server_pid":1027537,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41017","server_pid":1027546,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       618.5 ns/op	         1.617 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41771","server_pid":1027559,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44913","server_pid":1027569,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       618.4 ns/op	         1.617 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34711","server_pid":1027583,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46791","server_pid":1027593,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       638.8 ns/op	         1.566 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45405","server_pid":1027608,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36547","server_pid":1027617,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       626.6 ns/op	         1.596 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44027","server_pid":1027630,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38711","server_pid":1027640,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       622.2 ns/op	         1.607 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41627","server_pid":1027655,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35621","server_pid":1027664,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       619.6 ns/op	         1.614 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35691","server_pid":1027678,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43567","server_pid":1027688,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       624.5 ns/op	         1.601 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39223","server_pid":1027702,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43221","server_pid":1027711,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8  	 2000000	       617.2 ns/op	         1.620 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39901","server_pid":1027725,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45061","server_pid":1027734,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=1/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       328.4 ns/op	         3.045 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42683","server_pid":1027749,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39615","server_pid":1027759,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       324.9 ns/op	         3.078 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37557","server_pid":1027773,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46521","server_pid":1027783,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       327.3 ns/op	         3.055 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38915","server_pid":1027798,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37785","server_pid":1027808,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       327.9 ns/op	         3.050 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34775","server_pid":1027822,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39487","server_pid":1027832,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       325.8 ns/op	         3.070 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33191","server_pid":1027846,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46247","server_pid":1027856,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       330.3 ns/op	         3.028 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46403","server_pid":1027871,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41783","server_pid":1027881,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       333.3 ns/op	         3.000 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41497","server_pid":1027895,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40345","server_pid":1027905,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       332.6 ns/op	         3.007 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42121","server_pid":1027919,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40533","server_pid":1027930,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       335.9 ns/op	         2.978 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41205","server_pid":1027944,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36705","server_pid":1027954,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8         	 2000000	       321.2 ns/op	         3.113 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33061","server_pid":1027967,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46653","server_pid":1027977,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       325.9 ns/op	         3.068 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35587","server_pid":1027991,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37425","server_pid":1028003,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       333.0 ns/op	         3.003 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46607","server_pid":1028017,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36617","server_pid":1028026,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       325.9 ns/op	         3.068 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34377","server_pid":1028040,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38767","server_pid":1028050,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       328.4 ns/op	         3.045 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45025","server_pid":1028064,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41333","server_pid":1028074,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       326.4 ns/op	         3.064 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41725","server_pid":1028088,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39683","server_pid":1028098,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       329.3 ns/op	         3.037 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34577","server_pid":1028112,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37455","server_pid":1028123,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       328.8 ns/op	         3.042 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44671","server_pid":1028137,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34959","server_pid":1028147,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       321.6 ns/op	         3.109 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40739","server_pid":1028161,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36863","server_pid":1028171,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       324.7 ns/op	         3.080 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35691","server_pid":1028186,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35551","server_pid":1028196,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8      	 2000000	       337.5 ns/op	         2.963 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43947","server_pid":1028210,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34657","server_pid":1028220,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=0/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       372.0 ns/op	         2.688 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:32905","server_pid":1028234,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45737","server_pid":1028243,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       373.0 ns/op	         2.681 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45561","server_pid":1028258,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44201","server_pid":1028267,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       369.4 ns/op	         2.707 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35397","server_pid":1028281,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35719","server_pid":1028291,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       363.6 ns/op	         2.750 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35421","server_pid":1028305,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44875","server_pid":1028314,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       373.5 ns/op	         2.678 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38605","server_pid":1028328,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41369","server_pid":1028338,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       373.4 ns/op	         2.678 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33981","server_pid":1028352,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42729","server_pid":1028362,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       358.8 ns/op	         2.787 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40629","server_pid":1028376,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44863","server_pid":1028386,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       368.4 ns/op	         2.714 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39933","server_pid":1028400,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45651","server_pid":1028411,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       379.1 ns/op	         2.638 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38497","server_pid":1028425,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45139","server_pid":1028435,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8      	 2000000	       367.5 ns/op	         2.721 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35299","server_pid":1028449,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38947","server_pid":1028458,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       339.8 ns/op	         2.943 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39511","server_pid":1028472,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37757","server_pid":1028480,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       344.9 ns/op	         2.900 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46009","server_pid":1028494,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38953","server_pid":1028504,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       336.4 ns/op	         2.973 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37999","server_pid":1028518,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40267","server_pid":1028527,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       338.3 ns/op	         2.956 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39037","server_pid":1028541,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37645","server_pid":1028550,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       340.4 ns/op	         2.938 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34519","server_pid":1028564,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40221","server_pid":1028574,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       338.9 ns/op	         2.951 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45813","server_pid":1028588,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36875","server_pid":1028598,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       345.5 ns/op	         2.895 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35479","server_pid":1028623,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46755","server_pid":1028666,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       343.3 ns/op	         2.913 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40683","server_pid":1028689,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45415","server_pid":1028699,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       337.4 ns/op	         2.964 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34169","server_pid":1028720,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36631","server_pid":1028731,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8   	 2000000	       333.3 ns/op	         3.000 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44421","server_pid":1028748,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46241","server_pid":1028759,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=1000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       497.7 ns/op	         2.009 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40197","server_pid":1028777,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33891","server_pid":1028787,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       495.6 ns/op	         2.018 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:46003","server_pid":1028805,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43641","server_pid":1028814,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       490.9 ns/op	         2.037 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45513","server_pid":1028835,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33823","server_pid":1028845,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       501.7 ns/op	         1.993 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34491","server_pid":1028862,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35753","server_pid":1028873,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       500.6 ns/op	         1.998 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43009","server_pid":1028890,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40045","server_pid":1028900,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       502.4 ns/op	         1.990 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:37385","server_pid":1028921,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39317","server_pid":1028931,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       500.6 ns/op	         1.998 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39221","server_pid":1028948,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43873","server_pid":1028958,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       505.4 ns/op	         1.979 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38029","server_pid":1028975,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:45077","server_pid":1028985,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       490.6 ns/op	         2.038 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44265","server_pid":1029023,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35117","server_pid":1029034,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8     	 2000000	       492.4 ns/op	         2.031 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42183","server_pid":1029052,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36707","server_pid":1029062,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=stock","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       345.4 ns/op	         2.895 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42511","server_pid":1029079,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35209","server_pid":1029093,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       342.0 ns/op	         2.924 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36333","server_pid":1029109,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:44157","server_pid":1029119,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       349.9 ns/op	         2.858 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39579","server_pid":1029136,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36955","server_pid":1029146,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       343.0 ns/op	         2.915 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41111","server_pid":1029163,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40289","server_pid":1029173,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       338.9 ns/op	         2.951 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:43959","server_pid":1029190,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:38855","server_pid":1029200,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       342.8 ns/op	         2.917 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35361","server_pid":1029216,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39585","server_pid":1029227,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       343.1 ns/op	         2.915 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:36697","server_pid":1029244,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:33573","server_pid":1029255,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       347.2 ns/op	         2.880 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:42323","server_pid":1029269,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:39653","server_pid":1029280,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       350.5 ns/op	         2.853 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:40117","server_pid":1029302,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:41601","server_pid":1029343,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8  	 2000000	       345.1 ns/op	         2.898 Mmsgs/s
+--- BENCH: BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree-8
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:35169","server_pid":1029368,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+    sublist_cache_server_test.go:142: # cache-bench {"url":"nats://127.0.0.1:34769","server_pid":1029378,"server_cpus_allowed":"0-7","server_gomaxprocs":8,"benchmark":"BenchmarkCacheServerChurn/subscribers=8/churn=10000/config=lockfree","client_cpus_allowed":"12-19","client_gomaxprocs":8}
+PASS
+wrote results/part-a/server_churn_pace-7250429_raw.txt (summarize with: benchstat -col /config results/part-a/server_churn_pace-7250429_raw.txt)
+---------------------------------------
+Begin Slurm Epilog: Nov-23-2026 03:46:25
+Job ID:        7250429
+User ID:       mkapoor35
+Account:       coc
+Job name:      parta-bench
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=02:14:24,vmem=0,walltime=00:05:36,mem=4280952K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-1-2
+---------------------------------------

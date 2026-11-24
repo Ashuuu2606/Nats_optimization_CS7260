@@ -1,6 +1,6 @@
 # Part C to-do
 
-Combined list of the remaining Part C work and the review feedback (merge the latest Part A, harness fixes, `parta-off` baseline). Status as of 2026-11-22, branch `part-c-results`.
+Combined list of the remaining Part C work and the review feedback (merge the latest Part A, harness fixes, `parta-off` baseline). Status as of 2026-11-23, branch `part-c-results`.
 
 ✅ done · 🔶 started · ⬜ not started
 
@@ -35,7 +35,7 @@ Combined list of the remaining Part C work and the review feedback (merge the la
 ## 5. Check before the long run
 
 - ✅ Smoke runs of `headline` (2 reps, 2 s) and `smoke` (3 reps): new fields, tables, CSV, profiles, calibration and rotation all work. Lockfree reached 40.5M msgs/s without subscribers.
-- 🔶 Time estimates (`DRYRUN=1 eval/run_all.sh`) at 10 reps and 5 s windows, about 20 hours in total: headline 18 min, partA 69, lockfree 83, onetime 84, cores 112, churn 357, phase 111, jsmqtt 74, full 302. Still to decide: all of it at 10 reps, or fewer reps (`REPS=`) for some plans.
+- ✅ Time estimates (`DRYRUN=1 eval/run_all.sh`) at 10 reps and 5 s windows, about 20 hours in total: headline 18 min, partA 69, lockfree 83, onetime 84, cores 112, churn 357, phase 111, jsmqtt 74, full 302. All nine plans have now completed on PACE at 10 repetitions.
 
 ## 6. Full rerun
 
@@ -43,31 +43,39 @@ On PACE, on an exclusive node with the server and harness pinned to separate cor
 
 - ✅ Scripts: availability check, login-node setup, Slurm jobs for the matrix, Krteyu's `eval/part-b/run.py` (pinned, without changing it) and `BenchmarkCacheServerChurn`. Harness pinning, Linux CPU time from `/proc`, CPU model and allowed-CPU records.
 - ✅ `BenchmarkCacheServerChurn` has a separate-process server mode for PACE; the benchmark job pins server and clients to disjoint CPU lists and records their verified affinity. The original in-process mode remains available.
-- ⬜ Run `eval/pace/check.sh` on PACE: partitions, time limits, whether `--exclusive` is granted, the node's CPU, whether pinning works.
-- ⬜ `eval/pace/setup.sh`, then submit the jobs.
+- ✅ Completed all nine matrix plans on PACE: jobs 7250477 and 7250478, 7,240/7,240 measured trials. Recorded metadata confirms exclusivity, physical cores, CPU model and actual pinning. The standalone `check.sh` was not needed to establish these recorded properties.
+- ✅ Completed separate-process `BenchmarkCacheServerChurn`: job 7250429, 180 timed results, verified disjoint masks, PASS.
+- ✅ Completed Krteyu's runner: replacement job 7250619, 57/57 attribution trials. First job 7250480 failed because the sibling checkout was missing; it produced no measurements.
+- ✅ Audited exact trial coverage, zero reported correctness/error counters, metadata and CPU masks using `eval/pace/check_results.py`.
+- ✅ Added a setup-and-submit launcher, `eval/pace/replicate.sh`, including the sibling Part B checkout and four job submissions.
 
-- ⬜ Rebuild the binaries (`eval/build.sh`).
-- ⬜ Rerun the six earlier plans (`lockfree`, `partA`, `onetime`, `phase`, `jsmqtt`, `cores`); they measured old Part A code (`17eb5302`).
-- ⬜ Run the plans never run: `churn`, `full`.
-- ⬜ Run the new `headline` plan.
-- ⬜ Run everything under `nohup`, Mac otherwise idle.
 
 ## 7. Part B policy evaluation
 
 - ✅ `eval/build.sh` builds `nats-server-policy` from `part-b-policy` with the latest Part A merged in (temporary worktree; the merge is clean).
 - ✅ Configuration `policy` (`NATS_SLC_POLICY=1`) in every plan; it runs with the full rerun.
-- ⬜ Check Part B's cost model against measured CPU per op, using the calibration costs and the new counters (after the rerun).
+- ✅ Reviewed matrix policy results and Part B attribution results. The recorded live controller is Off/OnScan with hit-rate hysteresis; it does not consume calibrated costs or select indexes online.
+- ⬜ Validate the separate Part B cost model using its model-validation study. The supplied archive contains attribution results and matrix calibration records, which do not establish model accuracy.
 
 ## 8. Write-up
 
-- ⬜ Rewrite `docs/part-c-results.md` from the new results, with intervals and the `parta-off` baseline.
+- ✅ Rewrote `docs/part-c-results.md` from the PACE results, with intervals, `parta-off`, provenance and measurement limits; preserved the older laptop write-up separately.
 - ✅ Update `docs/part-c.md`: date, branch, Part B status, Part A issues #2 and #5 done and #3 and #4 resolved, "Left to do" points here.
 - ✅ Update `eval/README.md`: new flags, metrics, plans, reps, controls and the baseline.
-- ⬜ Regenerate the plots (`eval/run_all.sh` does this at the end).
+- ✅ Matrix jobs generated the sweep, phase and heatmap plots. Added reproducible probe-effect and achieved-churn diagnostics.
+
+## 8a. Follow-ups required for broader claims
+
+- ⬜ Paired probe-off baseline/mechanism measurements for quiet request/reply, JetStream and MQTT; the existing probe materially changes these workloads.
+- ⬜ Reach and verify high requested churn before claiming 10k/20k pair/s scaling, or report the recorded actual rates.
+- ⬜ Investigate one-subscriber/high-churn benchmark versus matrix disagreement under matched conditions.
+- 🔶 Retrieved all 2,172 raw pprof files from `f448146a` and verified gzip integrity. Inspect them before making profile-based causal claims.
+
+These do not require a blanket rerun of the completed matrix. See the results review for the claims the existing data support.
 
 ## 9. Wrap up
 
-- ⬜ Commit.
+- ✅ Commit reproduction scripts, raw data, profiles, logs, checksums and the results review.
 - ⬜ Pull request from `part-c-results` to `main`, reviewed by a teammate. Part A merges to `main` first, or Part C is rebased onto `main`.
 - ⬜ Delete the local backup branch `part-c-eval`.
 

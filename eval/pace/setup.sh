@@ -21,28 +21,40 @@ command -v go > /dev/null || {
 }
 echo "go: $(go version)"   # downloads the 1.26.9 toolchain on first use
 
-git fetch -q origin
+[ "${PACE_SKIP_FETCH:-0}" = 1 ] || git fetch -q origin
 go mod download
 mkdir -p eval/pace/logs results/part-c
+
+# Part B: a separate checkout of part-b-policy, since run.py builds the
+# integrated server from the checkout it lives in.
+partb=${PARTB_DIR:-$root/../nats-part-b}
+partb_ref=${PARTB_REF:-origin/part-b-policy}
+if [ ! -e "$partb" ]; then
+	git worktree add -q --detach "$partb" "$partb_ref"
+else
+	if { [ ! -f "$partb/.git" ] && [ ! -d "$partb/.git" ]; } ||
+		[ -n "$(git -C "$partb" status --porcelain)" ]; then
+		echo "Part B destination is not a clean checkout: $partb; use a different PARTB_DIR" >&2
+		exit 1
+	fi
+	git -C "$partb" checkout -q --detach "$partb_ref"
+fi
+[ -f "$partb/eval/part-b/run.py" ] && [ -f "$partb/eval/part-b/phase-harness.patch" ] || {
+	echo "Part B checkout at $partb_ref lacks run.py or phase-harness.patch" >&2
+	exit 1
+}
+(cd "$partb" && go mod download)
+echo "Part B checkout: $partb at $(git -C "$partb" rev-parse --short HEAD)"
 
 eval/build.sh
 
 # Plot environment (eval/plot.sh creates it on first use; do it now, online).
 if [ ! -x eval/.venv/bin/python ]; then
 	python3 -m venv eval/.venv
+fi
+if ! eval/.venv/bin/python -c 'import matplotlib' 2> /dev/null; then
 	eval/.venv/bin/pip install -q matplotlib
 fi
-
-# Part B: a separate checkout of part-b-policy, since run.py builds the
-# integrated server from the checkout it lives in.
-partb=${PARTB_DIR:-$root/../nats-part-b}
-if [ ! -d "$partb" ]; then
-	git worktree add -q --detach "$partb" origin/part-b-policy
-else
-	git -C "$partb" checkout -q --detach origin/part-b-policy
-fi
-(cd "$partb" && go mod download)
-echo "Part B checkout: $partb at $(git -C "$partb" rev-parse --short HEAD)"
 
 echo
 echo "Next: eval/pace/check.sh (if not done), then submit the runs; see eval/pace/README.md."

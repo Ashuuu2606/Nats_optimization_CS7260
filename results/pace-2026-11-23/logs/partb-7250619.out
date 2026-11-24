@@ -1,0 +1,84 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-23-2026 04:35:30
+Job ID:    7250619
+User ID:   mkapoor35
+Account:   coc
+Job name:  partb-run
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-03-007-19-2, job 7250619, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+server CPUs: 0-7  harness CPUs: 12-19
+patching file eval/harness/main.go
+patching file eval/harness/server.go
+patching file eval/harness/workload.go
+phase-5 0 stock 763076
+phase-5 0 part-a-scan 762213
+phase-5 0 integrated-scan 762039
+phase-5 0 adaptive 777569
+phase-5 0 off 800088
+phase-5 1 part-a-scan 762874
+phase-5 1 integrated-scan 763587
+phase-5 1 adaptive 770608
+phase-5 1 off 800046
+phase-5 1 stock 762312
+phase-5 2 integrated-scan 762475
+phase-5 2 adaptive 778055
+phase-5 2 off 800063
+phase-5 2 stock 761759
+phase-5 2 part-a-scan 762893
+phase-15 0 stock 741910
+phase-15 0 part-a-scan 744285
+phase-15 0 integrated-scan 743773
+phase-15 0 adaptive 780960
+phase-15 0 off 800058
+phase-15 1 part-a-scan 743328
+phase-15 1 integrated-scan 742658
+phase-15 1 adaptive 778233
+phase-15 1 off 800060
+phase-15 1 stock 743400
+phase-15 2 integrated-scan 743111
+phase-15 2 adaptive 782102
+phase-15 2 off 800072
+phase-15 2 stock 743236
+phase-15 2 part-a-scan 744995
+phase-8 0 stock 742900
+phase-8 0 part-a-scan 744324
+phase-8 0 integrated-scan 746140
+phase-8 0 adaptive 800053
+phase-8 0 off 800052
+phase-8 1 part-a-scan 744332
+phase-8 1 integrated-scan 745845
+phase-8 1 adaptive 800055
+phase-8 1 off 800056
+phase-8 1 stock 743419
+phase-8 2 integrated-scan 744138
+phase-8 2 adaptive 800075
+phase-8 2 off 800051
+phase-8 2 stock 743337
+phase-8 2 part-a-scan 743953
+indexed-churn 0 off 800048
+indexed-churn 0 integrated-scan 800083
+indexed-churn 0 dense 800049
+indexed-churn 0 trie 800074
+indexed-churn 1 integrated-scan 800085
+indexed-churn 1 dense 800002
+indexed-churn 1 trie 800048
+indexed-churn 1 off 800060
+indexed-churn 2 dense 800079
+indexed-churn 2 trie 800027
+indexed-churn 2 off 800044
+indexed-churn 2 integrated-scan 800132
+wrote results/part-b-pace/2026-11-23-7250619
+---------------------------------------
+Begin Slurm Epilog: Nov-23-2026 05:17:02
+Job ID:        7250619
+User ID:       mkapoor35
+Account:       coc
+Job name:      partb-run
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=16:36:48,vmem=0,walltime=00:41:32,mem=1892564K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-007-19-2
+---------------------------------------
