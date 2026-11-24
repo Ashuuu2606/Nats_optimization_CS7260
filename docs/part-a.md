@@ -23,7 +23,7 @@ A subject is stored in the cache only on its second miss within a window of 8,19
 
 With 30 to 50% one-time subjects, as from reply inboxes and JetStream acks, admission cuts time per match by 28 to 36% on one goroutine and by 56 to 67% on two or four, i.e. 2.3x to 3.0x throughput. With no one-time subjects every match is a hit and the filter is never consulted. ([admission.txt](../results/part-a/admission.txt))
 
-Admission also explains why caching halves request/reply on PACE's Xeon (Part C: 153k vs 294k requests/s without a cache). Requesters answer requests from their private caches, which every subscription change in the account discards; the correctness probe alone makes 200 changes/s. Requests then fall through to the shared cache, where the unique reply subjects have displaced the service subjects, so only 12.5% of lookups hit and each miss takes the write lock to be stored. Without the probe, or with admission, which cuts stores from 347k to 12k/s, the cache matches no cache. Keeping private caches across unrelated changes would gain 23% when publishing to subscribers under churn, but the lock-free path already gains 24% there, so finer-grained invalidation of private caches adds nothing measurable. ([reqrep.txt](../results/part-a/reqrep.txt))
+Reply subjects explain why caching halves request/reply on PACE's Xeon (Part C: 153k vs 294k requests/s without a cache), and admission removes the loss. Requesters answer requests from their private caches, which every subscription change in the account discards; Part C's correctness probe alone makes 200 changes/s. Requests then fall through to the shared cache, where unique reply subjects and the sweeps they trigger have displaced the service subjects. On the M4, only 12.5% of lookups hit and each miss is matched and stored under the write lock; the probe costs the cached builds 16 to 19% and no cache 2%, and a build that never discards private caches loses nothing to it. With admission, stores fall from 347k to 12k/s and the cache matches no cache. The loss grows with cores on PACE, to 0.52x at eight. ([reqrep.txt](../results/part-a/reqrep.txt))
 
 With admission on, three upstream tests fail on cache statistics, not on match results, because they expect the first match to fill the cache: `TestSublistAddCacheHitRate`, `TestSublistHasInterest`, `TestSublistNumInterest`.
 
@@ -77,7 +77,7 @@ Each client also keeps a private result cache that is discarded whenever any sub
 | 8 | 0 | 6.10 | 6.04 |
 | 8 | 10,000 | 4.41 | 5.71 |
 
-Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt))
+Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt)) Under churn that gain matches what discarding private caches costs: through Part C's harness, with 8 subscribers and unrelated churn, a build that never discards them is 23% faster and the lock-free path 24%. In request/reply the lock-free path does not help, because the mirror misses for the reasons given under admission control. ([reqrep.txt](../results/part-a/reqrep.txt))
 
 ### Frequency-based eviction
 
