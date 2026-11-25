@@ -1,8 +1,8 @@
 # Part A: cache mechanisms
 
-Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server (its throughput can differ through the struct layout; see Baseline). The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
+Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, `server/sublist_cache_shadow.go`, `server/sublist_cache_calibrate.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server (its throughput can differ through the struct layout; see Baseline). The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
 
-All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. Most are microbenchmarks of the sublist alone; the lock-free results also include a running server with real client connections. Full end-to-end numbers come from the Part C harness.
+All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9. Microbenchmarks of the sublist alone use ten runs each. The request/reply, write-lock, optimistic store, combined and ablation results run a server through Part C's harness, with three to nine interleaved repetitions as each file states. PACE's Xeon results are Part C's.
 
 ## Mechanisms
 
@@ -127,7 +127,9 @@ Tests run under a set of switch configurations that covers stock, every switch o
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.
 - **Concurrency:** stale results under concurrent subscription changes and batch removals, stability under wildcard churn, and mode switches during sweeps with counters that must never decrease.
 - **Server:** deliveries through a running server follow subscription changes while clients skip and after they rebuild their private caches.
-- **Unit tests** for counters, mode switches, pending sweeps, admission, rebuild, selective removal, the sweep target and eviction order, including victims chosen during concurrent hits.
+- **Optimistic store:** cached results must include a covering wildcard exactly while it is subscribed, under concurrent stores, alone and with the trie, the lock-free mirror and admission; invalid subjects must release the lock.
+- **Shadow cache:** the mean estimate of four samples against a running cache on four workloads, and starting and stopping it while lookups run.
+- **Unit tests** for counters, write-lock counts and the timing of blocked and held locks, mode switches, pending sweeps, admission, rebuild, selective removal, the sweep target and eviction order, including victims chosen during concurrent hits.
 
 ```sh
 go test ./server/ -race -run 'TestSublist|TestCache' -count=1
