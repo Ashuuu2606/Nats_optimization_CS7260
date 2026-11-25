@@ -64,6 +64,8 @@ The calibrated model excludes contention and case-specific matching costs. [Comp
 
 ## Reproduction
 
+The later Mac static-split and observation-cost experiments use a newer integrated server and the two-account harness. Their [results and reproduction commands](../eval/part-b/observation/README.md) include the merged-revision race tests and separate delivery checks.
+
 Run with Python 3 and Go 1.26.9. The current runner exports Part C’s harness at `9b874273bc50b781496b408564607a3235c8f752` from `part-c-results` and applies the harness patches stored with the runner. The packaged measurements record their original harness revision, `0d603e6aa7860b2105ad35ba2d2b9989c0699d38`. The `eval/harness` source is identical at both revisions. The driver saves the exact serial invocations in `commands.sh` and raw output in the requested directory.
 
 ```sh

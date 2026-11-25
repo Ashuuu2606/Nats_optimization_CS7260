@@ -1,0 +1,23 @@
+// verifyBenchmarkMatchCacheModes is only in the temporary experiment binary.
+func (s *Server) verifyBenchmarkMatchCacheModes() {
+    setting := os.Getenv("NATS_SLC_BENCH_MODES")
+    if setting == "" { return }
+    for _, entry := range strings.Split(setting, ";") {
+        name, target, ok := strings.Cut(entry, ":")
+        if !ok { panic("invalid benchmark mode: " + entry) }
+        var acc *Account
+        if name == "$G" {
+            acc = s.GlobalAccount()
+        } else if v, ok := s.accounts.Load(name); ok {
+            acc = v.(*Account)
+        }
+        if acc == nil { panic("missing benchmark account " + name) }
+        mode := map[string]matchCacheMode{"off":matchCacheOff, "scan":matchCacheOnScan, "trie":matchCacheOnTrie}[target]
+        if target == "off" && acc.sl.snapshotMatchCache().Mode != mode {
+            if err := acc.sl.applyMatchCacheMode(mode); err != nil { panic(err) }
+        }
+        snap := acc.sl.snapshotMatchCache()
+        if snap.Mode != mode { panic(fmt.Sprintf("account %s mode %d want %d",name,snap.Mode,mode)) }
+        fmt.Fprintf(os.Stderr, "bench-mode %s %s version=%d\n", name, target, snap.ModeVersion)
+    }
+}

@@ -1,0 +1,31 @@
+package main
+
+/*
+#include <libproc.h>
+#include <mach/mach_time.h>
+#include <sys/resource.h>
+static int usage(int pid, struct rusage_info_v2 *out) {
+    return proc_pid_rusage(pid, RUSAGE_INFO_V2, (rusage_info_t *)out);
+}
+static double nanos_per_tick(void) {
+    mach_timebase_info_data_t info;
+    if (mach_timebase_info(&info) != KERN_SUCCESS || info.denom == 0) {
+        return 0;
+    }
+    return (double)info.numer / info.denom;
+}
+*/
+import "C"
+
+var secondsPerCPUTick = float64(C.nanos_per_tick()) / 1e9
+
+func darwinCPUSeconds(pid int) float64 {
+    var info C.struct_rusage_info_v2
+    if C.usage(C.int(pid), &info) != 0 {
+        fatalf("proc_pid_rusage failed for server pid %d", pid)
+    }
+    if secondsPerCPUTick <= 0 {
+        fatalf("could not determine the Darwin CPU timebase")
+    }
+    return (float64(info.ri_user_time) + float64(info.ri_system_time)) * secondsPerCPUTick
+}
