@@ -21,6 +21,17 @@ type matchCacheCounters struct {
 	CandidatesChecked     uint64
 	WildcardMatches       uint64
 	Evictions             uint64
+
+	// Write locks taken by subscription changes, stored misses, sweeps and
+	// mode switches, and the nanoseconds they waited for the lock and held it.
+	WriteLocks, WriteLockWait, WriteLockHeld uint64
+
+	// Lookups and hits of the shadow cache, which follows one subject in 8
+	// through a scaled-down cache while the cache is off; zero unless
+	// NATS_SLC_SHADOW is set. Over an interval spent entirely with the cache
+	// off, the estimated hit rate of the cache is
+	// max(0, 1 - 8 * (ShadowLookups - ShadowHits) / Lookups).
+	ShadowLookups, ShadowHits uint64
 }
 
 // matchCacheSnapshot is the state of one account matcher at a point in time.

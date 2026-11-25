@@ -1,0 +1,40 @@
+# All mechanisms together, with and without optimistic store
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Server:   Part A at 089311ce, one binary for every configuration:
+#             combined           NATS_SLC_ADMIT=1, NATS_SLC_INDEX=trie,
+#                                NATS_SLC_SELRB=1, NATS_SLC_LOCKFREE=1
+#             combined+optstore  the same plus NATS_SLC_OPTSTORE=1
+#             nocache            no_sublist_cache
+# Harness:  Part C's eval/harness at 1d02434a, -warmup 2s -dur 5s -procs 4,
+#           probe on, plus per workload:
+#             rr-probe        -traffic reqrep -inflight 32
+#             pub8-wmatch5k   -traffic pub -subs 8 -wchurn 5000 -wchurnmatch
+#             pub-onetime50   -traffic pub -subs 0 -onetime 0.5
+#             pub0            -traffic pub -subs 0
+#             pub8-lchurn5k   -traffic pub -subs 8 -lchurn 5000
+#           Five repetitions, the configuration order rotated each one.
+#           Raw rows: combined_raw.txt.
+#
+# Medians in thousands of inbound messages/s, and medians of the
+# per-repetition ratios with their ranges.
+#
+#   workload        nocache  combined  +optstore   combined/nocache    optstore/combined
+#   pub0              8,081    30,667     31,205    3.79 (3.49-4.01)    1.01 (1.00-1.03)
+#   pub8-lchurn5k     2,033     2,997      3,013    1.49 (1.45-1.54)    1.01 (0.96-1.03)
+#   pub8-wmatch5k     2,148     2,513      2,525    1.19 (1.15-1.21)    1.01 (0.98-1.02)
+#   rr-probe            664       641        641    0.99 (0.96-1.00)    1.00 (0.97-1.03)
+#   pub-onetime50     7,855     7,048      7,267    0.91 (0.88-0.92)    1.04 (1.03-1.06)
+#
+# Summary:
+# - With every mechanism on, the cache is 3.8x faster than no cache without
+#   subscribers, 1.5x with subscribers under literal churn and 1.2x under
+#   matching wildcard churn, matches no cache in request/reply, and is 9%
+#   slower (5% with optimistic store) with half the subjects used once.
+# - Optimistic store adds 0 to 4% on top: lookups answered by the lock-free
+#   mirror do not wait for the write lock, so there is little left for it to
+#   remove. Its larger gains (optstore.txt) are without the lock-free path.
+# - One-time-heavy traffic is the one workload here where switching the
+#   cache off still pays.

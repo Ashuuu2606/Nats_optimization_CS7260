@@ -37,6 +37,10 @@ type matchCacheCounters struct {
     CandidatesChecked    uint64
     WildcardMatches      uint64
     Evictions            uint64
+
+    WriteLocks, WriteLockWait, WriteLockHeld uint64
+
+    ShadowLookups, ShadowHits uint64
 }
 
 type matchCacheSnapshot struct {
@@ -66,6 +70,10 @@ The controller calls both methods without holding the sublist lock. It has no di
 | `CandidatesChecked` | Cached subjects examined during wildcard cache maintenance. |
 | `WildcardMatches` | Cached subjects that wildcard cache maintenance updated or invalidated, so a cost model can price work per matched subject. |
 | `Evictions` | Entries removed for capacity or replacement. Excludes subscription invalidation and cache clears during switches. |
+| `WriteLocks` | Sublist write locks taken by subscription changes, stored misses, sweeps and mode switches. |
+| `WriteLockWait` | Nanoseconds those write locks waited to be acquired, behind readers or other writers; only contended locks wait. Readers waiting behind a writer are not counted. |
+| `WriteLockHeld` | Estimated nanoseconds those write locks were held, from one lock in 64 on average timed and scaled up. Lookups outside the lock-free path wait while it is held, so the share of an interval spent held reflects contention that single-threaded costs miss. Reflects only subscription changes while the cache is off. |
+| `ShadowLookups`, `ShadowHits` | While the cache is off and `NATS_SLC_SHADOW=1`, lookups and hits of a cache scaled down to follow one subject in 8. Over an interval spent entirely with the cache off (same `ModeVersion` at both ends), the estimated hit rate of the cache is max(0, 1 - 8 × (`ShadowLookups` - `ShadowHits`) / `Lookups`). It ignores admission, frequency-based eviction and invalidation by unsubscribes, so it is optimistic under unsubscribe churn. Zero otherwise. |
 
 Counters remain cumulative across switches. Part B computes deltas and excludes intervals that span a mode change when estimating steady-state costs. Use dedicated `Lookups` and `Hits` counters: the stock hit counter can include interest-only checks.
 
