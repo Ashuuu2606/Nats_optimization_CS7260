@@ -91,10 +91,10 @@ type Sublist struct {
 	adaptive    bool
 
 	selectiveRemove bool
-	optStore        bool         // match stored misses under the read lock
-	sweepTo         int          // entries a sweep leaves, slCacheSweep unless set
-	lfc             *lfCache     // lock-free mirror of cache, if enabled
-	shadow          *shadowCache // samples lookups while the cache is off
+	optStore        bool                        // match stored misses under the read lock
+	sweepTo         int                         // entries a sweep leaves, slCacheSweep unless set
+	lfc             *lfCache                    // lock-free mirror of cache, if enabled
+	shadow          atomic.Pointer[shadowCache] // samples lookups while the cache is off
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -629,8 +629,10 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	if doLock && !rlocked {
 		s.RUnlock()
 	}
-	if !cacheEnabled && doLock && s.shadow != nil {
-		s.shadow.lookup(subject)
+	if !cacheEnabled && doLock {
+		if sh := s.shadow.Load(); sh != nil && sh.on.Load() {
+			sh.lookup(subject)
+		}
 	}
 	if ok {
 		atomic.AddUint64(&s.matchHits, 1)

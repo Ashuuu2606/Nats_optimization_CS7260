@@ -1,0 +1,51 @@
+# Leave-one-out ablation of the combined configuration
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Server:   Part A at 4a7a77c6, one binary for every configuration:
+#             all          NATS_SLC_ADMIT=1, NATS_SLC_INDEX=trie,
+#                          NATS_SLC_SELRB=1, NATS_SLC_LOCKFREE=1,
+#                          NATS_SLC_OPTSTORE=1
+#             no-<switch>  all without that switch
+#             nocache      no_sublist_cache
+# Harness:  Part C's eval/harness at 1d02434a, -warmup 2s -dur 5s -procs 4,
+#           probe on, plus per workload:
+#             rr-probe        -traffic reqrep -inflight 32
+#             pub8-wmatch5k   -traffic pub -subs 8 -wchurn 5000 -wchurnmatch
+#             pub-onetime50   -traffic pub -subs 0 -onetime 0.5
+#             pub0            -traffic pub -subs 0
+#             pub8-lchurn5k   -traffic pub -subs 8 -lchurn 5000
+#           Five repetitions, the configuration order rotated each one.
+#           Raw rows: ablation_raw.txt. Absolute rates ran lower than in
+#           combined.txt (machine state); compare ratios, not rates, across
+#           the two files.
+#
+# Throughput of each configuration relative to "all": medians of the
+# per-repetition ratios, with ranges. Below 1 means removing the mechanism
+# costs throughput.
+#
+#   workload        all (k/s)  no-admit          no-trie           no-selrb          no-lockfree       no-optstore       nocache
+#   rr-probe            558    0.72 (0.64-0.75)  1.01 (0.98-1.09)  0.99 (0.98-1.06)  1.02 (0.98-1.07)  1.02 (1.00-1.05)  1.04 (1.01-1.05)
+#   pub8-wmatch5k     2,313    0.99 (0.99-1.01)  0.87 (0.84-0.88)  0.98 (0.96-1.05)  0.29 (0.27-0.31)  0.97 (0.90-1.00)  0.81 (0.76-0.82)
+#   pub-onetime50     6,673    0.33 (0.29-0.37)  1.02 (1.00-1.06)  1.00 (0.98-1.02)  0.91 (0.90-0.92)  0.95 (0.92-0.97)  1.04 (1.04-1.05)
+#   pub0             26,403    1.00 (0.97-1.07)  1.00 (0.97-1.08)  1.02 (0.97-1.04)  0.43 (0.42-0.46)  0.99 (0.97-0.99)  0.28 (0.27-0.30)
+#   pub8-lchurn5k     2,898    1.00 (0.99-1.06)  1.00 (0.97-1.12)  0.98 (0.98-1.13)  0.76 (0.75-0.85)  0.99 (0.95-1.06)  0.68 (0.66-0.69)
+#
+# Summary:
+# - The lock-free path is the largest single contributor: without it the
+#   combination loses 57% without subscribers, 71% under matching wildcard
+#   churn (falling far below no cache), 24% under literal churn and 9% with
+#   one-time subjects.
+# - Admission limits the harm from unique subjects: without it the
+#   combination loses 28% in request/reply and 67% with half the subjects
+#   used once; with it, both are within 4% of no cache.
+# - The trie index matters only under matching wildcard churn (13%).
+# - Optimistic store adds about 5% with one-time subjects (4% in
+#   combined.txt) and is within noise elsewhere.
+# - Selective invalidation acts only when a client disconnects, which none of
+#   these workloads does; its effect is in disconnect.txt.
+# - The combination beats no cache by 3.5x without subscribers, 1.47x under
+#   literal churn and 1.24x under matching wildcard churn, and is 4% slower in
+#   request/reply (equal in combined.txt) and with half the subjects used
+#   once.

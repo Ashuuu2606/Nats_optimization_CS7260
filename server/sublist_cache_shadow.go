@@ -3,6 +3,7 @@ package server
 import (
 	"hash/maphash"
 	"sync"
+	"sync/atomic"
 )
 
 // shadowRate is the share of subjects, one in shadowRate chosen by hash, that
@@ -26,6 +27,7 @@ const shadowRate = 8
 type shadowCache struct {
 	seed maphash.Seed
 	keep int // entries a sweep leaves
+	on   atomic.Bool
 
 	mu            sync.Mutex
 	subjects      map[uint64]struct{}
@@ -57,6 +59,38 @@ func (c *shadowCache) lookup(subject string) {
 		}
 	}
 	c.mu.Unlock()
+}
+
+// setMatchCacheShadow starts or stops the shadow cache, so that a policy can
+// run it only part of the time. Its counts stay cumulative and stop moving
+// once lookups in flight at a stop finish, so an estimate needs an interval
+// during which it ran throughout. Starting it empties it, so lookups right
+// after a start miss until it has refilled; a policy should skip the first
+// interval after starting it, and restart it when it switches the cache off,
+// so that the sample does not hold subjects from an earlier time off. It
+// needs neither the sublist lock nor its absence, and does nothing on a
+// sublist created without a cache, which cannot switch modes.
+func (s *Sublist) setMatchCacheShadow(on bool) {
+	if !s.adaptive {
+		return
+	}
+	sh := s.shadow.Load()
+	if !on {
+		if sh != nil {
+			sh.on.Store(false)
+		}
+		return
+	}
+	if sh == nil {
+		sh = newShadowCache(s.sweepTo)
+		if !s.shadow.CompareAndSwap(nil, sh) {
+			sh = s.shadow.Load()
+		}
+	}
+	sh.mu.Lock()
+	clear(sh.subjects)
+	sh.mu.Unlock()
+	sh.on.Store(true)
 }
 
 func (c *shadowCache) counts() (lookups, hits uint64) {

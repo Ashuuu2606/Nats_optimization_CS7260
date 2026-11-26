@@ -452,6 +452,75 @@ func TestCacheShadow(t *testing.T) {
 	}
 }
 
+// TestCacheShadowSwitch starts and stops the shadow cache at runtime, while
+// lookups run, and checks that it counts only while started and starts empty.
+func TestCacheShadowSwitch(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	if err := s.applyMatchCacheMode(matchCacheOff); err != nil {
+		t.Fatal(err)
+	}
+	s.Insert(newSub("svc.>"))
+	subjects := make([]string, 256)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	lookups := func() (uint64, uint64) {
+		for _, subj := range subjects {
+			s.Match(subj)
+		}
+		c := s.snapshotMatchCache().Counters
+		return c.ShadowLookups, c.ShadowHits
+	}
+	if n, _ := lookups(); n != 0 {
+		t.Fatalf("shadow counted %d lookups before it was started", n)
+	}
+
+	var _ matchCacheShadowTarget = s
+	s.setMatchCacheShadow(true)
+	n1, h1 := lookups()
+	n2, h2 := lookups()
+	if n1 == 0 || h1 != 0 || n2-n1 != n1 || h2-h1 != n1 {
+		t.Fatalf("started: %d lookups and %d hits, then %d and %d; want misses, then hits", n1, h1, n2, h2)
+	}
+
+	s.setMatchCacheShadow(false)
+	if n3, _ := lookups(); n3 != n2 {
+		t.Fatalf("stopped shadow counted %d more lookups", n3-n2)
+	}
+
+	// Restarting empties it, so the same subjects miss again.
+	s.setMatchCacheShadow(true)
+	if n4, h4 := lookups(); n4-n2 != n1 || h4 != h2 {
+		t.Fatalf("restarted: %d lookups, %d hits, want %d misses", n4-n2, h4-h2, n1)
+	}
+
+	// A sublist without a cache cannot switch modes and has no shadow.
+	nc := NewSublistNoCache()
+	nc.setMatchCacheShadow(true)
+	if nc.shadow.Load() != nil {
+		t.Fatal("shadow started on a sublist without a cache")
+	}
+
+	// Switching it while lookups run is safe.
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !done.Load(); i++ {
+				s.Match(subjects[i%len(subjects)])
+			}
+		}()
+	}
+	for i := range 1000 {
+		s.setMatchCacheShadow(i%2 == 0)
+	}
+	done.Store(true)
+	wg.Wait()
+}
+
 // TestCacheDifferential applies the same random operations to a cached sublist
 // and to an uncached reference, and requires every match to agree.
 func TestCacheDifferential(t *testing.T) {

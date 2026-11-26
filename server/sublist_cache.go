@@ -112,8 +112,8 @@ func (s *Sublist) snapshotMatchCache() matchCacheSnapshot {
 		lookups += h
 	}
 	var shadowLookups, shadowHits uint64
-	if s.shadow != nil {
-		shadowLookups, shadowHits = s.shadow.counts()
+	if sh := s.shadow.Load(); sh != nil {
+		shadowLookups, shadowHits = sh.counts()
 	}
 	return matchCacheSnapshot{
 		Mode:        s.cacheMode(),
@@ -233,7 +233,7 @@ func (s *Sublist) initCacheMechanisms() {
 		s.sweepTo = n
 	}
 	if os.Getenv("NATS_SLC_SHADOW") == "1" {
-		s.shadow = newShadowCache(s.sweepTo)
+		s.setMatchCacheShadow(true)
 	}
 	switch os.Getenv("NATS_SLC_INDEX") {
 	case "dense":
