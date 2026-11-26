@@ -93,3 +93,68 @@ The driver rotates modes for three serial repetitions, offers 800,000 publishes/
 On the merged revision, all 22 focused top-level race tests passed with Go 1.26.9, along with the Part A calibration test.
 
 The clean-copy packaging smoke used `run.py "$out" --study calibration --smoke` with dependencies cached and network module downloads disabled. It ran the three calibration samples and a four-second OnScan trial at about 80,000 publishes/s. All 50 delivery probes completed without errors, and both summary scripts reproduced the tables from the packaged data.
+
+## Mac global optimization versus per-account selection
+
+This study used merged server `cb1a996cc5238b3a00aa13287e4b4e569ea8476a`, Part A `df9044811529b4f5987ca37062bb095d5d2cfe44`, and Part C harness `be931f0533e60b220f1bd0617b8c3e1e272c9137`. The original Mac static-split and continuous observation studies used `b2e18923`. Their tables were regenerated from packaged data.
+
+All arms used one experiment binary, four server procs, 3 s warm-up, an 8 s measurement window, and no probe during timing. Across ten interleaved blocks, both accounts sustained about 400,000 publishes/s with one delivery per publish. Combined enabled admission, Trie, selective invalidation, and LOCKFREE. Optimized enabled admission, LOCKFREE, and OPTSTORE with OnScan. The hook verified account modes and effective flags before traffic. Adaptation and shadow were disabled.
+
+| Arm | Reuse / one-time account | Median CPU ns/publish | Reuse write locks/s / sampled hold | One-time write locks/s / sampled hold |
+|---|---|---:|---:|---:|
+| A | Off / Off | 1,450.1 | 0 / 0.000% | 0 / 0.000% |
+| B | Combined / Off | 1,441.9 | 0 / 0.000% | 0 / 0.000% |
+| C | Optimized / Optimized | 1,461.4 | 0 / 0.000% | 7,100 / 0.196% |
+| D | Optimized / Off | 1,431.3 | 0 / 0.000% | 0 / 0.000% |
+
+Write-lock hold time is already scaled by Part A. A zero estimate means the sampler recorded no held time in that window.
+
+| Comparison | Median paired CPU difference, ns/publish (95% paired interval) | Median paired savings for second arm | Positive / negative pairs |
+|---|---:|---:|---:|
+| C − D | +24.7 [+14.4, +33.8] | +1.69% | 9 / 1 |
+| B − C | −17.5 [−22.0, −11.9] | −1.21% | 1 / 9 |
+| A − D | +22.3 [+14.2, +32.3] | +1.54% | 9 / 1 |
+
+The global optimized setting did not close the old static split's advantage on this workload. The optimized static split beat both global fixed settings. All paired results are retained, including the large outliers. Separate correctness replays probed both workload roles and reported zero errors across 440 probes. On the merged revision, 21 focused race tests and 96 cache, sublist, and controller tests passed.
+
+The earlier +22 ns/publish observation result includes shadow sampling and the periodic observer hook. Part A's always-on write-lock instrumentation was present in both of those arms.
+
+```sh
+out="$(mktemp -d)/four-arm"
+GOTOOLCHAIN=go1.26.9 python3 -B eval/part-b/observation/run.py "$out" --four-arm
+python3 -B eval/part-b/observation/summarize.py "$out/runs.jsonl"
+```
+
+[Per-run data](../eval/part-b/observation/four-arm-results.jsonl) · [Provenance](../eval/part-b/observation/four-arm-provenance.json)
+
+### Duty-cycled observation on the optimized split
+
+The same merged server and pinned harness ran five fresh paired blocks, with four server procs, 3 s warm-up, 65 s measurement, and about 400,000 delivered publishes/s per account. Global Off was the better global fixed arm in the four-arm study. The three split arms kept the assignments fixed while comparing no observer (D), the one-second observer hook with shadow disabled (H), and the same hook with duty-cycled shadow (S).
+
+The shadow sampled two one-second intervals and then stayed off for 18. It reset its delta baseline at enable, discarded the first interval, and kept only the second complete interval inside the timing window with an unchanged Off mode version and enough lookups. There were 15 valid bursts across five S runs. The median shadow reuse estimate was 14.4%, with a range of 5.0–17.7%.
+
+| Arm | Median CPU ns/publish |
+|---|---:|
+| Global Off (A) | 1,431.6 |
+| Optimized split without observer (D) | 1,404.0 |
+| Optimized split with hook only (H) | 1,402.7 |
+| Optimized split with duty-cycled shadow (S) | 1,403.2 |
+
+| Paired difference | Median ns/publish (95% paired bootstrap interval) |
+|---|---:|
+| Observer hook cost, H − D | −1.3 [−26.1, +1.6] |
+| Incremental shadow cost, S − H | +1.1 [−0.6, +2.2] |
+| Total observation cost, S − D | −1.2 [−25.0, +1.7] |
+| Savings remaining against global Off, A − S | +30.0 [+25.3, +30.7] |
+
+The observation-cost intervals include zero, so there was no demonstrated CPU overhead at this resolution. The observed split still saved CPU against Off in all five pairs, with a median paired saving of 2.08%. Both accounts had median write-lock rates and sampled hold fractions of zero across these quiet timed runs. A separate account-A replay recorded 220 probes with zero errors, and the harness checked delivery counts for both accounts.
+
+Duty-cycled observation fits within the observed static-split margin on this workload. The experiment never switched cache modes. It supports testing how the signals behave when accounts exchange workloads, with the live hit-rate policy retained as the baseline.
+
+```sh
+out="$(mktemp -d)/duty"
+GOTOOLCHAIN=go1.26.9 python3 -B eval/part-b/observation/run.py "$out" --duty --repeats 5
+python3 -B eval/part-b/observation/summarize.py "$out/runs.jsonl"
+```
+
+[Duty-cycle per-run data](../eval/part-b/observation/duty-results.jsonl) · [Duty-cycle provenance](../eval/part-b/observation/duty-provenance.json)

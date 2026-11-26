@@ -71,12 +71,61 @@ def summarize_static(rows):
     return result
 
 
+def summarize_four_arm(rows):
+    arms = defaultdict(dict)
+    for row in rows:
+        if row["stage"] == "timed":
+            arms[row["config"]][row["rep"]] = row
+    report = {}
+    for arm, values in sorted(arms.items()):
+        runs = list(values.values())
+        report[arm] = {"repeats": len(runs), "cpu_ns_per_publish": median(r["ns_per_publish"] for r in runs)}
+        report[arm]["accounts"] = {
+            name: {k: median(a[k] for r in runs for a in r["accounts"] if a["account"] == name)
+                   for k in ("in_msgs_per_s", "out_msgs_per_s", "write_locks_per_s",
+                             "write_lock_held_fraction")}
+            for name in ("A", "B")
+        }
+    comparisons = {}
+    duty = any(row.get("duty") for row in rows)
+    comparisons_to_run = (("H", "D"), ("S", "H"), ("S", "D"), ("A", "S")) if duty else (
+        ("C", "D"), ("B", "C"), ("A", "D"))
+    for left, right in comparisons_to_run:
+        a = {i: r["ns_per_publish"] for i, r in arms[left].items()}
+        b = {i: r["ns_per_publish"] for i, r in arms[right].items()}
+        diff = paired(a, b)
+        if diff:
+            percent = paired({i: 100 for i in a}, {i: 100 * x / a[i] for i, x in b.items() if i in a})
+            comparisons[f"{left}_minus_{right}"] = {
+                **diff, "percent": percent,
+                "positive": sum(x > 0 for x in diff["pairs"]),
+                "negative": sum(x < 0 for x in diff["pairs"]),
+                "ties": sum(x == 0 for x in diff["pairs"]),
+            }
+    result = {"arms": report, "comparisons": comparisons,
+            "probe_iterations": sum(r["probe_iterations"] for r in rows),
+            "errors": sum(r["errors"] for r in rows)}
+    if duty:
+        estimates = [max(0, 1 - 8 * (b["shadow_lookups"] - b["shadow_hits"]) / b["lookups"])
+                     for row in rows if row["stage"] == "timed" and row["config"] == "S"
+                     for b in row["bursts"] if b["shadow_lookups"] > 0]
+        result["valid_shadow_bursts"] = len(estimates)
+        if estimates:
+            result["shadow_reuse"] = [min(estimates), median(estimates), max(estimates)]
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=Path)
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.runs.read_text().splitlines()]
-    result = summarize(rows) if rows and "stage" in rows[0] else summarize_static(rows)
+    if rows and "effective_flags" in rows[0]:
+        result = summarize_four_arm(rows)
+    elif rows and "stage" in rows[0]:
+        result = summarize(rows)
+    else:
+        result = summarize_static(rows)
     print(json.dumps(result, indent=2))
 
 

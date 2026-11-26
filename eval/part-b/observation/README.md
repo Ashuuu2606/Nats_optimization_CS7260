@@ -20,7 +20,7 @@ python3 -B eval/part-b/observation/summarize.py "$out/runs.jsonl"
 
 The runner records each exact invocation in `commands.sh` with raw logs and JSON in the output directory. It reads user and system time from `proc_pid_rusage`, converts the ticks using the Mach timebase, and saves CPU per inbound publish in compact `runs.jsonl` alongside `provenance.json`. The summary resamples the ten within-block differences 10,000 times for a paired percentile interval around the median. Diagnostic intervals must preserve mode version and contain at least 100 shared lookups. The shadow reuse estimate additionally requires a nonempty shadow sample, and lock-held time is already scaled by Part A.
 
-The recorded smoke initially exposed a unit mismatch. The raw harness divided ticks by one billion without applying the hardware timebase. The packaged results apply this Mac's measured factor of 125/3 to the original tick deltas, and the reproducer applies the conversion directly. The converted sampler agreed with an independent `getrusage` check within 0.01%. All three smoke configurations passed their mode and delivery checks. C collected eight timed observations and its Off account accumulated 448,298 shadow lookups.
+The recorded smoke initially exposed a unit mismatch. The raw harness divided ticks by one billion without applying the hardware timebase. The packaged results apply this Mac's measured factor of 125/3 to the original tick deltas, and the reproducer applies the conversion directly. The converted sampler agreed with an independent `getrusage` check within 0.01%. All three smoke configurations passed their mode and delivery checks. C collected eight timed observations and its Off account accumulated 448,298 shadow lookups. The measured +22 ns/publish covers shadow sampling plus the periodic observer hook. Part A's always-on write-lock instrumentation was present in both B and C.
 
 <!-- results:start -->
 ## Findings
@@ -67,4 +67,23 @@ On merge `b2e18923`, the following focused race suite passed 20 top-level tests.
 GOTOOLCHAIN=go1.26.9 go test -race ./server \
   -run '^(TestMatchCacheController|TestCacheWriteLockTimes|TestCacheShadow|TestCacheOptimisticStore|TestCacheModeSwitch|TestCachePendingSweep|TestCacheConcurrentSwitches|TestCacheServerSubsz|TestCacheServerSubscriptionChanges|TestSublistRaceOn)' \
   -count=1 -v
+```
+
+## Reproduce the later four-arm and duty-cycle tests
+
+These two studies used merge `cb1a996cc5238b3a00aa13287e4b4e569ea8476a`, which includes Part A `df9044811529b4f5987ca37062bb095d5d2cfe44`, and the same pinned harness. The runner's experiment-only hook checks modes and mechanism flags. The four-arm run uses ten 8-second paired blocks and two separate correctness replays. The duty run uses five 65-second paired blocks and one separate correctness replay.
+
+```sh
+four="$(mktemp -d)/four-arm"
+duty="$(mktemp -d)/duty"
+GOTOOLCHAIN=go1.26.9 python3 -B eval/part-b/observation/run.py "$four" --four-arm
+GOTOOLCHAIN=go1.26.9 python3 -B eval/part-b/observation/run.py "$duty" --duty --repeats 5
+python3 -B eval/part-b/observation/summarize.py "$four/runs.jsonl"
+python3 -B eval/part-b/observation/summarize.py "$duty/runs.jsonl"
+```
+
+Read the [latest findings](../../../docs/part-b-findings.md) and regenerate the published tables from `four-arm-results.jsonl` and `duty-results.jsonl` with the same summary command. The pinned merged revision passed the focused race command above with 21 top-level tests. The full cache selection passed all 96 tests:
+
+```sh
+GOTOOLCHAIN=go1.26.9 go test ./server -run '^Test(Cache|Sublist|MatchCacheController)' -count=1 -v
 ```
