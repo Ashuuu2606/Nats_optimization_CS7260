@@ -1,0 +1,2851 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 04:52:46
+Job ID:    7376547
+User ID:   mkapoor35
+Account:   coc
+Job name:  partc-matrix
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-02-010-7-1, job 7376547, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+# allowed CPUs: 0-23 (24 hardware threads, 24 physical cores)
+# NUMA node 0: 12 cores, first threads 0-11
+# NUMA node 1: 12 cores, first threads 12-23
+server CPUs: 0-7  harness CPUs: 12-19
+=== zipf (04:52)
+burn-in 60s
+calibrating
+[1/2520] rep=1 pub0-zipf-pool512@0 stock
+[2/2520] rep=1 pub0-zipf-pool512@0 parta-off
+[3/2520] rep=1 pub0-zipf-pool512@0 nocache
+[4/2520] rep=1 pub0-zipf-pool512@0 lockfree
+[5/2520] rep=1 pub0-zipf-pool512@0 admit
+[6/2520] rep=1 pub0-zipf-pool512@0 lfu
+[7/2520] rep=1 pub0-zipf-pool512@0 admit+lockfree
+[8/2520] rep=1 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[9/2520] rep=1 pub0-zipf-pool512@0 stock-noprobe
+[10/2520] rep=1 pub0-zipf-pool512@0 parta-nocache
+[11/2520] rep=1 pub0-zipf-pool512@0 policy
+[12/2520] rep=1 pub8-zipf-pool512@0 stock
+[13/2520] rep=1 pub8-zipf-pool512@0 parta-off
+[14/2520] rep=1 pub8-zipf-pool512@0 nocache
+[15/2520] rep=1 pub8-zipf-pool512@0 lockfree
+[16/2520] rep=1 pub8-zipf-pool512@0 admit
+[17/2520] rep=1 pub8-zipf-pool512@0 lfu
+[18/2520] rep=1 pub8-zipf-pool512@0 admit+lockfree
+[19/2520] rep=1 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[20/2520] rep=1 pub8-zipf-pool512@0 stock-noprobe
+[21/2520] rep=1 pub8-zipf-pool512@0 parta-nocache
+[22/2520] rep=1 pub8-zipf-pool512@0 policy
+[23/2520] rep=1 rr-zipf-svc512@0 stock
+[24/2520] rep=1 rr-zipf-svc512@0 parta-off
+[25/2520] rep=1 rr-zipf-svc512@0 parta-off-noprobe
+[26/2520] rep=1 rr-zipf-svc512@0 nocache
+[27/2520] rep=1 rr-zipf-svc512@0 nocache-noprobe
+[28/2520] rep=1 rr-zipf-svc512@0 lockfree
+[29/2520] rep=1 rr-zipf-svc512@0 lockfree-noprobe
+[30/2520] rep=1 rr-zipf-svc512@0 admit
+[31/2520] rep=1 rr-zipf-svc512@0 admit-noprobe
+[32/2520] rep=1 rr-zipf-svc512@0 lfu
+[33/2520] rep=1 rr-zipf-svc512@0 lfu-noprobe
+[34/2520] rep=1 rr-zipf-svc512@0 admit+lockfree
+[35/2520] rep=1 rr-zipf-svc512@0 admit+lockfree-noprobe
+[36/2520] rep=1 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[37/2520] rep=1 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[38/2520] rep=1 rr-zipf-svc512@0 stock-noprobe
+[39/2520] rep=1 rr-zipf-svc512@0 parta-nocache
+[40/2520] rep=1 rr-zipf-svc512@0 parta-nocache-noprobe
+[41/2520] rep=1 rr-zipf-svc512@0 policy
+[42/2520] rep=1 rr-zipf-svc512@0 policy-noprobe
+[43/2520] rep=1 pub0-zipf-pool512@1.1 stock
+[44/2520] rep=1 pub0-zipf-pool512@1.1 parta-off
+[45/2520] rep=1 pub0-zipf-pool512@1.1 nocache
+[46/2520] rep=1 pub0-zipf-pool512@1.1 lockfree
+[47/2520] rep=1 pub0-zipf-pool512@1.1 admit
+[48/2520] rep=1 pub0-zipf-pool512@1.1 lfu
+[49/2520] rep=1 pub0-zipf-pool512@1.1 admit+lockfree
+[50/2520] rep=1 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[51/2520] rep=1 pub0-zipf-pool512@1.1 stock-noprobe
+[52/2520] rep=1 pub0-zipf-pool512@1.1 parta-nocache
+[53/2520] rep=1 pub0-zipf-pool512@1.1 policy
+[54/2520] rep=1 pub8-zipf-pool512@1.1 stock
+[55/2520] rep=1 pub8-zipf-pool512@1.1 parta-off
+[56/2520] rep=1 pub8-zipf-pool512@1.1 nocache
+[57/2520] rep=1 pub8-zipf-pool512@1.1 lockfree
+[58/2520] rep=1 pub8-zipf-pool512@1.1 admit
+[59/2520] rep=1 pub8-zipf-pool512@1.1 lfu
+[60/2520] rep=1 pub8-zipf-pool512@1.1 admit+lockfree
+[61/2520] rep=1 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[62/2520] rep=1 pub8-zipf-pool512@1.1 stock-noprobe
+[63/2520] rep=1 pub8-zipf-pool512@1.1 parta-nocache
+[64/2520] rep=1 pub8-zipf-pool512@1.1 policy
+[65/2520] rep=1 rr-zipf-svc512@1.1 stock
+[66/2520] rep=1 rr-zipf-svc512@1.1 parta-off
+[67/2520] rep=1 rr-zipf-svc512@1.1 parta-off-noprobe
+[68/2520] rep=1 rr-zipf-svc512@1.1 nocache
+[69/2520] rep=1 rr-zipf-svc512@1.1 nocache-noprobe
+[70/2520] rep=1 rr-zipf-svc512@1.1 lockfree
+[71/2520] rep=1 rr-zipf-svc512@1.1 lockfree-noprobe
+[72/2520] rep=1 rr-zipf-svc512@1.1 admit
+[73/2520] rep=1 rr-zipf-svc512@1.1 admit-noprobe
+[74/2520] rep=1 rr-zipf-svc512@1.1 lfu
+[75/2520] rep=1 rr-zipf-svc512@1.1 lfu-noprobe
+[76/2520] rep=1 rr-zipf-svc512@1.1 admit+lockfree
+[77/2520] rep=1 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[78/2520] rep=1 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[79/2520] rep=1 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[80/2520] rep=1 rr-zipf-svc512@1.1 stock-noprobe
+[81/2520] rep=1 rr-zipf-svc512@1.1 parta-nocache
+[82/2520] rep=1 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[83/2520] rep=1 rr-zipf-svc512@1.1 policy
+[84/2520] rep=1 rr-zipf-svc512@1.1 policy-noprobe
+[85/2520] rep=1 pub0-zipf-pool512@1.5 stock
+[86/2520] rep=1 pub0-zipf-pool512@1.5 parta-off
+[87/2520] rep=1 pub0-zipf-pool512@1.5 nocache
+[88/2520] rep=1 pub0-zipf-pool512@1.5 lockfree
+[89/2520] rep=1 pub0-zipf-pool512@1.5 admit
+[90/2520] rep=1 pub0-zipf-pool512@1.5 lfu
+[91/2520] rep=1 pub0-zipf-pool512@1.5 admit+lockfree
+[92/2520] rep=1 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[93/2520] rep=1 pub0-zipf-pool512@1.5 stock-noprobe
+[94/2520] rep=1 pub0-zipf-pool512@1.5 parta-nocache
+[95/2520] rep=1 pub0-zipf-pool512@1.5 policy
+[96/2520] rep=1 pub8-zipf-pool512@1.5 stock
+[97/2520] rep=1 pub8-zipf-pool512@1.5 parta-off
+[98/2520] rep=1 pub8-zipf-pool512@1.5 nocache
+[99/2520] rep=1 pub8-zipf-pool512@1.5 lockfree
+[100/2520] rep=1 pub8-zipf-pool512@1.5 admit
+[101/2520] rep=1 pub8-zipf-pool512@1.5 lfu
+[102/2520] rep=1 pub8-zipf-pool512@1.5 admit+lockfree
+[103/2520] rep=1 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[104/2520] rep=1 pub8-zipf-pool512@1.5 stock-noprobe
+[105/2520] rep=1 pub8-zipf-pool512@1.5 parta-nocache
+[106/2520] rep=1 pub8-zipf-pool512@1.5 policy
+[107/2520] rep=1 rr-zipf-svc512@1.5 stock
+[108/2520] rep=1 rr-zipf-svc512@1.5 parta-off
+[109/2520] rep=1 rr-zipf-svc512@1.5 parta-off-noprobe
+[110/2520] rep=1 rr-zipf-svc512@1.5 nocache
+[111/2520] rep=1 rr-zipf-svc512@1.5 nocache-noprobe
+[112/2520] rep=1 rr-zipf-svc512@1.5 lockfree
+[113/2520] rep=1 rr-zipf-svc512@1.5 lockfree-noprobe
+[114/2520] rep=1 rr-zipf-svc512@1.5 admit
+[115/2520] rep=1 rr-zipf-svc512@1.5 admit-noprobe
+[116/2520] rep=1 rr-zipf-svc512@1.5 lfu
+[117/2520] rep=1 rr-zipf-svc512@1.5 lfu-noprobe
+[118/2520] rep=1 rr-zipf-svc512@1.5 admit+lockfree
+[119/2520] rep=1 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[120/2520] rep=1 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[121/2520] rep=1 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[122/2520] rep=1 rr-zipf-svc512@1.5 stock-noprobe
+[123/2520] rep=1 rr-zipf-svc512@1.5 parta-nocache
+[124/2520] rep=1 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[125/2520] rep=1 rr-zipf-svc512@1.5 policy
+[126/2520] rep=1 rr-zipf-svc512@1.5 policy-noprobe
+[127/2520] rep=1 pub0-zipf-pool16384@0 stock
+[128/2520] rep=1 pub0-zipf-pool16384@0 parta-off
+[129/2520] rep=1 pub0-zipf-pool16384@0 nocache
+[130/2520] rep=1 pub0-zipf-pool16384@0 lockfree
+[131/2520] rep=1 pub0-zipf-pool16384@0 admit
+[132/2520] rep=1 pub0-zipf-pool16384@0 lfu
+[133/2520] rep=1 pub0-zipf-pool16384@0 admit+lockfree
+[134/2520] rep=1 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[135/2520] rep=1 pub0-zipf-pool16384@0 stock-noprobe
+[136/2520] rep=1 pub0-zipf-pool16384@0 parta-nocache
+[137/2520] rep=1 pub0-zipf-pool16384@0 policy
+[138/2520] rep=1 pub8-zipf-pool16384@0 stock
+[139/2520] rep=1 pub8-zipf-pool16384@0 parta-off
+[140/2520] rep=1 pub8-zipf-pool16384@0 nocache
+[141/2520] rep=1 pub8-zipf-pool16384@0 lockfree
+[142/2520] rep=1 pub8-zipf-pool16384@0 admit
+[143/2520] rep=1 pub8-zipf-pool16384@0 lfu
+[144/2520] rep=1 pub8-zipf-pool16384@0 admit+lockfree
+[145/2520] rep=1 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[146/2520] rep=1 pub8-zipf-pool16384@0 stock-noprobe
+[147/2520] rep=1 pub8-zipf-pool16384@0 parta-nocache
+[148/2520] rep=1 pub8-zipf-pool16384@0 policy
+[149/2520] rep=1 rr-zipf-svc16384@0 stock
+[150/2520] rep=1 rr-zipf-svc16384@0 parta-off
+[151/2520] rep=1 rr-zipf-svc16384@0 parta-off-noprobe
+[152/2520] rep=1 rr-zipf-svc16384@0 nocache
+[153/2520] rep=1 rr-zipf-svc16384@0 nocache-noprobe
+[154/2520] rep=1 rr-zipf-svc16384@0 lockfree
+[155/2520] rep=1 rr-zipf-svc16384@0 lockfree-noprobe
+[156/2520] rep=1 rr-zipf-svc16384@0 admit
+[157/2520] rep=1 rr-zipf-svc16384@0 admit-noprobe
+[158/2520] rep=1 rr-zipf-svc16384@0 lfu
+[159/2520] rep=1 rr-zipf-svc16384@0 lfu-noprobe
+[160/2520] rep=1 rr-zipf-svc16384@0 admit+lockfree
+[161/2520] rep=1 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[162/2520] rep=1 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[163/2520] rep=1 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[164/2520] rep=1 rr-zipf-svc16384@0 stock-noprobe
+[165/2520] rep=1 rr-zipf-svc16384@0 parta-nocache
+[166/2520] rep=1 rr-zipf-svc16384@0 parta-nocache-noprobe
+[167/2520] rep=1 rr-zipf-svc16384@0 policy
+[168/2520] rep=1 rr-zipf-svc16384@0 policy-noprobe
+[169/2520] rep=1 pub0-zipf-pool16384@1.1 stock
+[170/2520] rep=1 pub0-zipf-pool16384@1.1 parta-off
+[171/2520] rep=1 pub0-zipf-pool16384@1.1 nocache
+[172/2520] rep=1 pub0-zipf-pool16384@1.1 lockfree
+[173/2520] rep=1 pub0-zipf-pool16384@1.1 admit
+[174/2520] rep=1 pub0-zipf-pool16384@1.1 lfu
+[175/2520] rep=1 pub0-zipf-pool16384@1.1 admit+lockfree
+[176/2520] rep=1 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[177/2520] rep=1 pub0-zipf-pool16384@1.1 stock-noprobe
+[178/2520] rep=1 pub0-zipf-pool16384@1.1 parta-nocache
+[179/2520] rep=1 pub0-zipf-pool16384@1.1 policy
+[180/2520] rep=1 pub8-zipf-pool16384@1.1 stock
+[181/2520] rep=1 pub8-zipf-pool16384@1.1 parta-off
+[182/2520] rep=1 pub8-zipf-pool16384@1.1 nocache
+[183/2520] rep=1 pub8-zipf-pool16384@1.1 lockfree
+[184/2520] rep=1 pub8-zipf-pool16384@1.1 admit
+[185/2520] rep=1 pub8-zipf-pool16384@1.1 lfu
+[186/2520] rep=1 pub8-zipf-pool16384@1.1 admit+lockfree
+[187/2520] rep=1 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[188/2520] rep=1 pub8-zipf-pool16384@1.1 stock-noprobe
+[189/2520] rep=1 pub8-zipf-pool16384@1.1 parta-nocache
+[190/2520] rep=1 pub8-zipf-pool16384@1.1 policy
+[191/2520] rep=1 rr-zipf-svc16384@1.1 stock
+[192/2520] rep=1 rr-zipf-svc16384@1.1 parta-off
+[193/2520] rep=1 rr-zipf-svc16384@1.1 parta-off-noprobe
+[194/2520] rep=1 rr-zipf-svc16384@1.1 nocache
+[195/2520] rep=1 rr-zipf-svc16384@1.1 nocache-noprobe
+[196/2520] rep=1 rr-zipf-svc16384@1.1 lockfree
+[197/2520] rep=1 rr-zipf-svc16384@1.1 lockfree-noprobe
+[198/2520] rep=1 rr-zipf-svc16384@1.1 admit
+[199/2520] rep=1 rr-zipf-svc16384@1.1 admit-noprobe
+[200/2520] rep=1 rr-zipf-svc16384@1.1 lfu
+[201/2520] rep=1 rr-zipf-svc16384@1.1 lfu-noprobe
+[202/2520] rep=1 rr-zipf-svc16384@1.1 admit+lockfree
+[203/2520] rep=1 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[204/2520] rep=1 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[205/2520] rep=1 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[206/2520] rep=1 rr-zipf-svc16384@1.1 stock-noprobe
+[207/2520] rep=1 rr-zipf-svc16384@1.1 parta-nocache
+[208/2520] rep=1 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[209/2520] rep=1 rr-zipf-svc16384@1.1 policy
+[210/2520] rep=1 rr-zipf-svc16384@1.1 policy-noprobe
+[211/2520] rep=1 pub0-zipf-pool16384@1.5 stock
+[212/2520] rep=1 pub0-zipf-pool16384@1.5 parta-off
+[213/2520] rep=1 pub0-zipf-pool16384@1.5 nocache
+[214/2520] rep=1 pub0-zipf-pool16384@1.5 lockfree
+[215/2520] rep=1 pub0-zipf-pool16384@1.5 admit
+[216/2520] rep=1 pub0-zipf-pool16384@1.5 lfu
+[217/2520] rep=1 pub0-zipf-pool16384@1.5 admit+lockfree
+[218/2520] rep=1 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[219/2520] rep=1 pub0-zipf-pool16384@1.5 stock-noprobe
+[220/2520] rep=1 pub0-zipf-pool16384@1.5 parta-nocache
+[221/2520] rep=1 pub0-zipf-pool16384@1.5 policy
+[222/2520] rep=1 pub8-zipf-pool16384@1.5 stock
+[223/2520] rep=1 pub8-zipf-pool16384@1.5 parta-off
+[224/2520] rep=1 pub8-zipf-pool16384@1.5 nocache
+[225/2520] rep=1 pub8-zipf-pool16384@1.5 lockfree
+[226/2520] rep=1 pub8-zipf-pool16384@1.5 admit
+[227/2520] rep=1 pub8-zipf-pool16384@1.5 lfu
+[228/2520] rep=1 pub8-zipf-pool16384@1.5 admit+lockfree
+[229/2520] rep=1 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[230/2520] rep=1 pub8-zipf-pool16384@1.5 stock-noprobe
+[231/2520] rep=1 pub8-zipf-pool16384@1.5 parta-nocache
+[232/2520] rep=1 pub8-zipf-pool16384@1.5 policy
+[233/2520] rep=1 rr-zipf-svc16384@1.5 stock
+[234/2520] rep=1 rr-zipf-svc16384@1.5 parta-off
+[235/2520] rep=1 rr-zipf-svc16384@1.5 parta-off-noprobe
+[236/2520] rep=1 rr-zipf-svc16384@1.5 nocache
+[237/2520] rep=1 rr-zipf-svc16384@1.5 nocache-noprobe
+[238/2520] rep=1 rr-zipf-svc16384@1.5 lockfree
+[239/2520] rep=1 rr-zipf-svc16384@1.5 lockfree-noprobe
+[240/2520] rep=1 rr-zipf-svc16384@1.5 admit
+[241/2520] rep=1 rr-zipf-svc16384@1.5 admit-noprobe
+[242/2520] rep=1 rr-zipf-svc16384@1.5 lfu
+[243/2520] rep=1 rr-zipf-svc16384@1.5 lfu-noprobe
+[244/2520] rep=1 rr-zipf-svc16384@1.5 admit+lockfree
+[245/2520] rep=1 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[246/2520] rep=1 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[247/2520] rep=1 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[248/2520] rep=1 rr-zipf-svc16384@1.5 stock-noprobe
+[249/2520] rep=1 rr-zipf-svc16384@1.5 parta-nocache
+[250/2520] rep=1 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[251/2520] rep=1 rr-zipf-svc16384@1.5 policy
+[252/2520] rep=1 rr-zipf-svc16384@1.5 policy-noprobe
+[253/2520] rep=2 pub0-zipf-pool512@0 parta-off
+[254/2520] rep=2 pub0-zipf-pool512@0 nocache
+[255/2520] rep=2 pub0-zipf-pool512@0 lockfree
+[256/2520] rep=2 pub0-zipf-pool512@0 admit
+[257/2520] rep=2 pub0-zipf-pool512@0 lfu
+[258/2520] rep=2 pub0-zipf-pool512@0 admit+lockfree
+[259/2520] rep=2 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[260/2520] rep=2 pub0-zipf-pool512@0 stock-noprobe
+[261/2520] rep=2 pub0-zipf-pool512@0 parta-nocache
+[262/2520] rep=2 pub0-zipf-pool512@0 policy
+[263/2520] rep=2 pub0-zipf-pool512@0 stock
+[264/2520] rep=2 pub8-zipf-pool512@0 parta-off
+[265/2520] rep=2 pub8-zipf-pool512@0 nocache
+[266/2520] rep=2 pub8-zipf-pool512@0 lockfree
+[267/2520] rep=2 pub8-zipf-pool512@0 admit
+[268/2520] rep=2 pub8-zipf-pool512@0 lfu
+[269/2520] rep=2 pub8-zipf-pool512@0 admit+lockfree
+[270/2520] rep=2 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[271/2520] rep=2 pub8-zipf-pool512@0 stock-noprobe
+[272/2520] rep=2 pub8-zipf-pool512@0 parta-nocache
+[273/2520] rep=2 pub8-zipf-pool512@0 policy
+[274/2520] rep=2 pub8-zipf-pool512@0 stock
+[275/2520] rep=2 rr-zipf-svc512@0 parta-off
+[276/2520] rep=2 rr-zipf-svc512@0 parta-off-noprobe
+[277/2520] rep=2 rr-zipf-svc512@0 nocache
+[278/2520] rep=2 rr-zipf-svc512@0 nocache-noprobe
+[279/2520] rep=2 rr-zipf-svc512@0 lockfree
+[280/2520] rep=2 rr-zipf-svc512@0 lockfree-noprobe
+[281/2520] rep=2 rr-zipf-svc512@0 admit
+[282/2520] rep=2 rr-zipf-svc512@0 admit-noprobe
+[283/2520] rep=2 rr-zipf-svc512@0 lfu
+[284/2520] rep=2 rr-zipf-svc512@0 lfu-noprobe
+[285/2520] rep=2 rr-zipf-svc512@0 admit+lockfree
+[286/2520] rep=2 rr-zipf-svc512@0 admit+lockfree-noprobe
+[287/2520] rep=2 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[288/2520] rep=2 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[289/2520] rep=2 rr-zipf-svc512@0 stock-noprobe
+[290/2520] rep=2 rr-zipf-svc512@0 parta-nocache
+[291/2520] rep=2 rr-zipf-svc512@0 parta-nocache-noprobe
+[292/2520] rep=2 rr-zipf-svc512@0 policy
+[293/2520] rep=2 rr-zipf-svc512@0 policy-noprobe
+[294/2520] rep=2 rr-zipf-svc512@0 stock
+[295/2520] rep=2 pub0-zipf-pool512@1.1 parta-off
+[296/2520] rep=2 pub0-zipf-pool512@1.1 nocache
+[297/2520] rep=2 pub0-zipf-pool512@1.1 lockfree
+[298/2520] rep=2 pub0-zipf-pool512@1.1 admit
+[299/2520] rep=2 pub0-zipf-pool512@1.1 lfu
+[300/2520] rep=2 pub0-zipf-pool512@1.1 admit+lockfree
+[301/2520] rep=2 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[302/2520] rep=2 pub0-zipf-pool512@1.1 stock-noprobe
+[303/2520] rep=2 pub0-zipf-pool512@1.1 parta-nocache
+[304/2520] rep=2 pub0-zipf-pool512@1.1 policy
+[305/2520] rep=2 pub0-zipf-pool512@1.1 stock
+[306/2520] rep=2 pub8-zipf-pool512@1.1 parta-off
+[307/2520] rep=2 pub8-zipf-pool512@1.1 nocache
+[308/2520] rep=2 pub8-zipf-pool512@1.1 lockfree
+[309/2520] rep=2 pub8-zipf-pool512@1.1 admit
+[310/2520] rep=2 pub8-zipf-pool512@1.1 lfu
+[311/2520] rep=2 pub8-zipf-pool512@1.1 admit+lockfree
+[312/2520] rep=2 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[313/2520] rep=2 pub8-zipf-pool512@1.1 stock-noprobe
+[314/2520] rep=2 pub8-zipf-pool512@1.1 parta-nocache
+[315/2520] rep=2 pub8-zipf-pool512@1.1 policy
+[316/2520] rep=2 pub8-zipf-pool512@1.1 stock
+[317/2520] rep=2 rr-zipf-svc512@1.1 parta-off
+[318/2520] rep=2 rr-zipf-svc512@1.1 parta-off-noprobe
+[319/2520] rep=2 rr-zipf-svc512@1.1 nocache
+[320/2520] rep=2 rr-zipf-svc512@1.1 nocache-noprobe
+[321/2520] rep=2 rr-zipf-svc512@1.1 lockfree
+[322/2520] rep=2 rr-zipf-svc512@1.1 lockfree-noprobe
+[323/2520] rep=2 rr-zipf-svc512@1.1 admit
+[324/2520] rep=2 rr-zipf-svc512@1.1 admit-noprobe
+[325/2520] rep=2 rr-zipf-svc512@1.1 lfu
+[326/2520] rep=2 rr-zipf-svc512@1.1 lfu-noprobe
+[327/2520] rep=2 rr-zipf-svc512@1.1 admit+lockfree
+[328/2520] rep=2 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[329/2520] rep=2 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[330/2520] rep=2 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[331/2520] rep=2 rr-zipf-svc512@1.1 stock-noprobe
+[332/2520] rep=2 rr-zipf-svc512@1.1 parta-nocache
+[333/2520] rep=2 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[334/2520] rep=2 rr-zipf-svc512@1.1 policy
+[335/2520] rep=2 rr-zipf-svc512@1.1 policy-noprobe
+[336/2520] rep=2 rr-zipf-svc512@1.1 stock
+[337/2520] rep=2 pub0-zipf-pool512@1.5 parta-off
+[338/2520] rep=2 pub0-zipf-pool512@1.5 nocache
+[339/2520] rep=2 pub0-zipf-pool512@1.5 lockfree
+[340/2520] rep=2 pub0-zipf-pool512@1.5 admit
+[341/2520] rep=2 pub0-zipf-pool512@1.5 lfu
+[342/2520] rep=2 pub0-zipf-pool512@1.5 admit+lockfree
+[343/2520] rep=2 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[344/2520] rep=2 pub0-zipf-pool512@1.5 stock-noprobe
+[345/2520] rep=2 pub0-zipf-pool512@1.5 parta-nocache
+[346/2520] rep=2 pub0-zipf-pool512@1.5 policy
+[347/2520] rep=2 pub0-zipf-pool512@1.5 stock
+[348/2520] rep=2 pub8-zipf-pool512@1.5 parta-off
+[349/2520] rep=2 pub8-zipf-pool512@1.5 nocache
+[350/2520] rep=2 pub8-zipf-pool512@1.5 lockfree
+[351/2520] rep=2 pub8-zipf-pool512@1.5 admit
+[352/2520] rep=2 pub8-zipf-pool512@1.5 lfu
+[353/2520] rep=2 pub8-zipf-pool512@1.5 admit+lockfree
+[354/2520] rep=2 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[355/2520] rep=2 pub8-zipf-pool512@1.5 stock-noprobe
+[356/2520] rep=2 pub8-zipf-pool512@1.5 parta-nocache
+[357/2520] rep=2 pub8-zipf-pool512@1.5 policy
+[358/2520] rep=2 pub8-zipf-pool512@1.5 stock
+[359/2520] rep=2 rr-zipf-svc512@1.5 parta-off
+[360/2520] rep=2 rr-zipf-svc512@1.5 parta-off-noprobe
+[361/2520] rep=2 rr-zipf-svc512@1.5 nocache
+[362/2520] rep=2 rr-zipf-svc512@1.5 nocache-noprobe
+[363/2520] rep=2 rr-zipf-svc512@1.5 lockfree
+[364/2520] rep=2 rr-zipf-svc512@1.5 lockfree-noprobe
+[365/2520] rep=2 rr-zipf-svc512@1.5 admit
+[366/2520] rep=2 rr-zipf-svc512@1.5 admit-noprobe
+[367/2520] rep=2 rr-zipf-svc512@1.5 lfu
+[368/2520] rep=2 rr-zipf-svc512@1.5 lfu-noprobe
+[369/2520] rep=2 rr-zipf-svc512@1.5 admit+lockfree
+[370/2520] rep=2 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[371/2520] rep=2 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[372/2520] rep=2 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[373/2520] rep=2 rr-zipf-svc512@1.5 stock-noprobe
+[374/2520] rep=2 rr-zipf-svc512@1.5 parta-nocache
+[375/2520] rep=2 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[376/2520] rep=2 rr-zipf-svc512@1.5 policy
+[377/2520] rep=2 rr-zipf-svc512@1.5 policy-noprobe
+[378/2520] rep=2 rr-zipf-svc512@1.5 stock
+[379/2520] rep=2 pub0-zipf-pool16384@0 parta-off
+[380/2520] rep=2 pub0-zipf-pool16384@0 nocache
+[381/2520] rep=2 pub0-zipf-pool16384@0 lockfree
+[382/2520] rep=2 pub0-zipf-pool16384@0 admit
+[383/2520] rep=2 pub0-zipf-pool16384@0 lfu
+[384/2520] rep=2 pub0-zipf-pool16384@0 admit+lockfree
+[385/2520] rep=2 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[386/2520] rep=2 pub0-zipf-pool16384@0 stock-noprobe
+[387/2520] rep=2 pub0-zipf-pool16384@0 parta-nocache
+[388/2520] rep=2 pub0-zipf-pool16384@0 policy
+[389/2520] rep=2 pub0-zipf-pool16384@0 stock
+[390/2520] rep=2 pub8-zipf-pool16384@0 parta-off
+[391/2520] rep=2 pub8-zipf-pool16384@0 nocache
+[392/2520] rep=2 pub8-zipf-pool16384@0 lockfree
+[393/2520] rep=2 pub8-zipf-pool16384@0 admit
+[394/2520] rep=2 pub8-zipf-pool16384@0 lfu
+[395/2520] rep=2 pub8-zipf-pool16384@0 admit+lockfree
+[396/2520] rep=2 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[397/2520] rep=2 pub8-zipf-pool16384@0 stock-noprobe
+[398/2520] rep=2 pub8-zipf-pool16384@0 parta-nocache
+[399/2520] rep=2 pub8-zipf-pool16384@0 policy
+[400/2520] rep=2 pub8-zipf-pool16384@0 stock
+[401/2520] rep=2 rr-zipf-svc16384@0 parta-off
+[402/2520] rep=2 rr-zipf-svc16384@0 parta-off-noprobe
+[403/2520] rep=2 rr-zipf-svc16384@0 nocache
+[404/2520] rep=2 rr-zipf-svc16384@0 nocache-noprobe
+[405/2520] rep=2 rr-zipf-svc16384@0 lockfree
+[406/2520] rep=2 rr-zipf-svc16384@0 lockfree-noprobe
+[407/2520] rep=2 rr-zipf-svc16384@0 admit
+[408/2520] rep=2 rr-zipf-svc16384@0 admit-noprobe
+[409/2520] rep=2 rr-zipf-svc16384@0 lfu
+[410/2520] rep=2 rr-zipf-svc16384@0 lfu-noprobe
+[411/2520] rep=2 rr-zipf-svc16384@0 admit+lockfree
+[412/2520] rep=2 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[413/2520] rep=2 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[414/2520] rep=2 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[415/2520] rep=2 rr-zipf-svc16384@0 stock-noprobe
+[416/2520] rep=2 rr-zipf-svc16384@0 parta-nocache
+[417/2520] rep=2 rr-zipf-svc16384@0 parta-nocache-noprobe
+[418/2520] rep=2 rr-zipf-svc16384@0 policy
+[419/2520] rep=2 rr-zipf-svc16384@0 policy-noprobe
+[420/2520] rep=2 rr-zipf-svc16384@0 stock
+[421/2520] rep=2 pub0-zipf-pool16384@1.1 parta-off
+[422/2520] rep=2 pub0-zipf-pool16384@1.1 nocache
+[423/2520] rep=2 pub0-zipf-pool16384@1.1 lockfree
+[424/2520] rep=2 pub0-zipf-pool16384@1.1 admit
+[425/2520] rep=2 pub0-zipf-pool16384@1.1 lfu
+[426/2520] rep=2 pub0-zipf-pool16384@1.1 admit+lockfree
+[427/2520] rep=2 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[428/2520] rep=2 pub0-zipf-pool16384@1.1 stock-noprobe
+[429/2520] rep=2 pub0-zipf-pool16384@1.1 parta-nocache
+[430/2520] rep=2 pub0-zipf-pool16384@1.1 policy
+[431/2520] rep=2 pub0-zipf-pool16384@1.1 stock
+[432/2520] rep=2 pub8-zipf-pool16384@1.1 parta-off
+[433/2520] rep=2 pub8-zipf-pool16384@1.1 nocache
+[434/2520] rep=2 pub8-zipf-pool16384@1.1 lockfree
+[435/2520] rep=2 pub8-zipf-pool16384@1.1 admit
+[436/2520] rep=2 pub8-zipf-pool16384@1.1 lfu
+[437/2520] rep=2 pub8-zipf-pool16384@1.1 admit+lockfree
+[438/2520] rep=2 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[439/2520] rep=2 pub8-zipf-pool16384@1.1 stock-noprobe
+[440/2520] rep=2 pub8-zipf-pool16384@1.1 parta-nocache
+[441/2520] rep=2 pub8-zipf-pool16384@1.1 policy
+[442/2520] rep=2 pub8-zipf-pool16384@1.1 stock
+[443/2520] rep=2 rr-zipf-svc16384@1.1 parta-off
+[444/2520] rep=2 rr-zipf-svc16384@1.1 parta-off-noprobe
+[445/2520] rep=2 rr-zipf-svc16384@1.1 nocache
+[446/2520] rep=2 rr-zipf-svc16384@1.1 nocache-noprobe
+[447/2520] rep=2 rr-zipf-svc16384@1.1 lockfree
+[448/2520] rep=2 rr-zipf-svc16384@1.1 lockfree-noprobe
+[449/2520] rep=2 rr-zipf-svc16384@1.1 admit
+[450/2520] rep=2 rr-zipf-svc16384@1.1 admit-noprobe
+[451/2520] rep=2 rr-zipf-svc16384@1.1 lfu
+[452/2520] rep=2 rr-zipf-svc16384@1.1 lfu-noprobe
+[453/2520] rep=2 rr-zipf-svc16384@1.1 admit+lockfree
+[454/2520] rep=2 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[455/2520] rep=2 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[456/2520] rep=2 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[457/2520] rep=2 rr-zipf-svc16384@1.1 stock-noprobe
+[458/2520] rep=2 rr-zipf-svc16384@1.1 parta-nocache
+[459/2520] rep=2 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[460/2520] rep=2 rr-zipf-svc16384@1.1 policy
+[461/2520] rep=2 rr-zipf-svc16384@1.1 policy-noprobe
+[462/2520] rep=2 rr-zipf-svc16384@1.1 stock
+[463/2520] rep=2 pub0-zipf-pool16384@1.5 parta-off
+[464/2520] rep=2 pub0-zipf-pool16384@1.5 nocache
+[465/2520] rep=2 pub0-zipf-pool16384@1.5 lockfree
+[466/2520] rep=2 pub0-zipf-pool16384@1.5 admit
+[467/2520] rep=2 pub0-zipf-pool16384@1.5 lfu
+[468/2520] rep=2 pub0-zipf-pool16384@1.5 admit+lockfree
+[469/2520] rep=2 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[470/2520] rep=2 pub0-zipf-pool16384@1.5 stock-noprobe
+[471/2520] rep=2 pub0-zipf-pool16384@1.5 parta-nocache
+[472/2520] rep=2 pub0-zipf-pool16384@1.5 policy
+[473/2520] rep=2 pub0-zipf-pool16384@1.5 stock
+[474/2520] rep=2 pub8-zipf-pool16384@1.5 parta-off
+[475/2520] rep=2 pub8-zipf-pool16384@1.5 nocache
+[476/2520] rep=2 pub8-zipf-pool16384@1.5 lockfree
+[477/2520] rep=2 pub8-zipf-pool16384@1.5 admit
+[478/2520] rep=2 pub8-zipf-pool16384@1.5 lfu
+[479/2520] rep=2 pub8-zipf-pool16384@1.5 admit+lockfree
+[480/2520] rep=2 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[481/2520] rep=2 pub8-zipf-pool16384@1.5 stock-noprobe
+[482/2520] rep=2 pub8-zipf-pool16384@1.5 parta-nocache
+[483/2520] rep=2 pub8-zipf-pool16384@1.5 policy
+[484/2520] rep=2 pub8-zipf-pool16384@1.5 stock
+[485/2520] rep=2 rr-zipf-svc16384@1.5 parta-off
+[486/2520] rep=2 rr-zipf-svc16384@1.5 parta-off-noprobe
+[487/2520] rep=2 rr-zipf-svc16384@1.5 nocache
+[488/2520] rep=2 rr-zipf-svc16384@1.5 nocache-noprobe
+[489/2520] rep=2 rr-zipf-svc16384@1.5 lockfree
+[490/2520] rep=2 rr-zipf-svc16384@1.5 lockfree-noprobe
+[491/2520] rep=2 rr-zipf-svc16384@1.5 admit
+[492/2520] rep=2 rr-zipf-svc16384@1.5 admit-noprobe
+[493/2520] rep=2 rr-zipf-svc16384@1.5 lfu
+[494/2520] rep=2 rr-zipf-svc16384@1.5 lfu-noprobe
+[495/2520] rep=2 rr-zipf-svc16384@1.5 admit+lockfree
+[496/2520] rep=2 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[497/2520] rep=2 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[498/2520] rep=2 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[499/2520] rep=2 rr-zipf-svc16384@1.5 stock-noprobe
+[500/2520] rep=2 rr-zipf-svc16384@1.5 parta-nocache
+[501/2520] rep=2 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[502/2520] rep=2 rr-zipf-svc16384@1.5 policy
+[503/2520] rep=2 rr-zipf-svc16384@1.5 policy-noprobe
+[504/2520] rep=2 rr-zipf-svc16384@1.5 stock
+[505/2520] rep=3 pub0-zipf-pool512@0 nocache
+[506/2520] rep=3 pub0-zipf-pool512@0 lockfree
+[507/2520] rep=3 pub0-zipf-pool512@0 admit
+[508/2520] rep=3 pub0-zipf-pool512@0 lfu
+[509/2520] rep=3 pub0-zipf-pool512@0 admit+lockfree
+[510/2520] rep=3 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[511/2520] rep=3 pub0-zipf-pool512@0 stock-noprobe
+[512/2520] rep=3 pub0-zipf-pool512@0 parta-nocache
+[513/2520] rep=3 pub0-zipf-pool512@0 policy
+[514/2520] rep=3 pub0-zipf-pool512@0 stock
+[515/2520] rep=3 pub0-zipf-pool512@0 parta-off
+[516/2520] rep=3 pub8-zipf-pool512@0 nocache
+[517/2520] rep=3 pub8-zipf-pool512@0 lockfree
+[518/2520] rep=3 pub8-zipf-pool512@0 admit
+[519/2520] rep=3 pub8-zipf-pool512@0 lfu
+[520/2520] rep=3 pub8-zipf-pool512@0 admit+lockfree
+[521/2520] rep=3 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[522/2520] rep=3 pub8-zipf-pool512@0 stock-noprobe
+[523/2520] rep=3 pub8-zipf-pool512@0 parta-nocache
+[524/2520] rep=3 pub8-zipf-pool512@0 policy
+[525/2520] rep=3 pub8-zipf-pool512@0 stock
+[526/2520] rep=3 pub8-zipf-pool512@0 parta-off
+[527/2520] rep=3 rr-zipf-svc512@0 parta-off-noprobe
+[528/2520] rep=3 rr-zipf-svc512@0 nocache
+[529/2520] rep=3 rr-zipf-svc512@0 nocache-noprobe
+[530/2520] rep=3 rr-zipf-svc512@0 lockfree
+[531/2520] rep=3 rr-zipf-svc512@0 lockfree-noprobe
+[532/2520] rep=3 rr-zipf-svc512@0 admit
+[533/2520] rep=3 rr-zipf-svc512@0 admit-noprobe
+[534/2520] rep=3 rr-zipf-svc512@0 lfu
+[535/2520] rep=3 rr-zipf-svc512@0 lfu-noprobe
+[536/2520] rep=3 rr-zipf-svc512@0 admit+lockfree
+[537/2520] rep=3 rr-zipf-svc512@0 admit+lockfree-noprobe
+[538/2520] rep=3 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[539/2520] rep=3 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[540/2520] rep=3 rr-zipf-svc512@0 stock-noprobe
+[541/2520] rep=3 rr-zipf-svc512@0 parta-nocache
+[542/2520] rep=3 rr-zipf-svc512@0 parta-nocache-noprobe
+[543/2520] rep=3 rr-zipf-svc512@0 policy
+[544/2520] rep=3 rr-zipf-svc512@0 policy-noprobe
+[545/2520] rep=3 rr-zipf-svc512@0 stock
+[546/2520] rep=3 rr-zipf-svc512@0 parta-off
+[547/2520] rep=3 pub0-zipf-pool512@1.1 nocache
+[548/2520] rep=3 pub0-zipf-pool512@1.1 lockfree
+[549/2520] rep=3 pub0-zipf-pool512@1.1 admit
+[550/2520] rep=3 pub0-zipf-pool512@1.1 lfu
+[551/2520] rep=3 pub0-zipf-pool512@1.1 admit+lockfree
+[552/2520] rep=3 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[553/2520] rep=3 pub0-zipf-pool512@1.1 stock-noprobe
+[554/2520] rep=3 pub0-zipf-pool512@1.1 parta-nocache
+[555/2520] rep=3 pub0-zipf-pool512@1.1 policy
+[556/2520] rep=3 pub0-zipf-pool512@1.1 stock
+[557/2520] rep=3 pub0-zipf-pool512@1.1 parta-off
+[558/2520] rep=3 pub8-zipf-pool512@1.1 nocache
+[559/2520] rep=3 pub8-zipf-pool512@1.1 lockfree
+[560/2520] rep=3 pub8-zipf-pool512@1.1 admit
+[561/2520] rep=3 pub8-zipf-pool512@1.1 lfu
+[562/2520] rep=3 pub8-zipf-pool512@1.1 admit+lockfree
+[563/2520] rep=3 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[564/2520] rep=3 pub8-zipf-pool512@1.1 stock-noprobe
+[565/2520] rep=3 pub8-zipf-pool512@1.1 parta-nocache
+[566/2520] rep=3 pub8-zipf-pool512@1.1 policy
+[567/2520] rep=3 pub8-zipf-pool512@1.1 stock
+[568/2520] rep=3 pub8-zipf-pool512@1.1 parta-off
+[569/2520] rep=3 rr-zipf-svc512@1.1 parta-off-noprobe
+[570/2520] rep=3 rr-zipf-svc512@1.1 nocache
+[571/2520] rep=3 rr-zipf-svc512@1.1 nocache-noprobe
+[572/2520] rep=3 rr-zipf-svc512@1.1 lockfree
+[573/2520] rep=3 rr-zipf-svc512@1.1 lockfree-noprobe
+[574/2520] rep=3 rr-zipf-svc512@1.1 admit
+[575/2520] rep=3 rr-zipf-svc512@1.1 admit-noprobe
+[576/2520] rep=3 rr-zipf-svc512@1.1 lfu
+[577/2520] rep=3 rr-zipf-svc512@1.1 lfu-noprobe
+[578/2520] rep=3 rr-zipf-svc512@1.1 admit+lockfree
+[579/2520] rep=3 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[580/2520] rep=3 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[581/2520] rep=3 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[582/2520] rep=3 rr-zipf-svc512@1.1 stock-noprobe
+[583/2520] rep=3 rr-zipf-svc512@1.1 parta-nocache
+[584/2520] rep=3 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[585/2520] rep=3 rr-zipf-svc512@1.1 policy
+[586/2520] rep=3 rr-zipf-svc512@1.1 policy-noprobe
+[587/2520] rep=3 rr-zipf-svc512@1.1 stock
+[588/2520] rep=3 rr-zipf-svc512@1.1 parta-off
+[589/2520] rep=3 pub0-zipf-pool512@1.5 nocache
+[590/2520] rep=3 pub0-zipf-pool512@1.5 lockfree
+[591/2520] rep=3 pub0-zipf-pool512@1.5 admit
+[592/2520] rep=3 pub0-zipf-pool512@1.5 lfu
+[593/2520] rep=3 pub0-zipf-pool512@1.5 admit+lockfree
+[594/2520] rep=3 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[595/2520] rep=3 pub0-zipf-pool512@1.5 stock-noprobe
+[596/2520] rep=3 pub0-zipf-pool512@1.5 parta-nocache
+[597/2520] rep=3 pub0-zipf-pool512@1.5 policy
+[598/2520] rep=3 pub0-zipf-pool512@1.5 stock
+[599/2520] rep=3 pub0-zipf-pool512@1.5 parta-off
+[600/2520] rep=3 pub8-zipf-pool512@1.5 nocache
+[601/2520] rep=3 pub8-zipf-pool512@1.5 lockfree
+[602/2520] rep=3 pub8-zipf-pool512@1.5 admit
+[603/2520] rep=3 pub8-zipf-pool512@1.5 lfu
+[604/2520] rep=3 pub8-zipf-pool512@1.5 admit+lockfree
+[605/2520] rep=3 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[606/2520] rep=3 pub8-zipf-pool512@1.5 stock-noprobe
+[607/2520] rep=3 pub8-zipf-pool512@1.5 parta-nocache
+[608/2520] rep=3 pub8-zipf-pool512@1.5 policy
+[609/2520] rep=3 pub8-zipf-pool512@1.5 stock
+[610/2520] rep=3 pub8-zipf-pool512@1.5 parta-off
+[611/2520] rep=3 rr-zipf-svc512@1.5 parta-off-noprobe
+[612/2520] rep=3 rr-zipf-svc512@1.5 nocache
+[613/2520] rep=3 rr-zipf-svc512@1.5 nocache-noprobe
+[614/2520] rep=3 rr-zipf-svc512@1.5 lockfree
+[615/2520] rep=3 rr-zipf-svc512@1.5 lockfree-noprobe
+[616/2520] rep=3 rr-zipf-svc512@1.5 admit
+[617/2520] rep=3 rr-zipf-svc512@1.5 admit-noprobe
+[618/2520] rep=3 rr-zipf-svc512@1.5 lfu
+[619/2520] rep=3 rr-zipf-svc512@1.5 lfu-noprobe
+[620/2520] rep=3 rr-zipf-svc512@1.5 admit+lockfree
+[621/2520] rep=3 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[622/2520] rep=3 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[623/2520] rep=3 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[624/2520] rep=3 rr-zipf-svc512@1.5 stock-noprobe
+[625/2520] rep=3 rr-zipf-svc512@1.5 parta-nocache
+[626/2520] rep=3 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[627/2520] rep=3 rr-zipf-svc512@1.5 policy
+[628/2520] rep=3 rr-zipf-svc512@1.5 policy-noprobe
+[629/2520] rep=3 rr-zipf-svc512@1.5 stock
+[630/2520] rep=3 rr-zipf-svc512@1.5 parta-off
+[631/2520] rep=3 pub0-zipf-pool16384@0 nocache
+[632/2520] rep=3 pub0-zipf-pool16384@0 lockfree
+[633/2520] rep=3 pub0-zipf-pool16384@0 admit
+[634/2520] rep=3 pub0-zipf-pool16384@0 lfu
+[635/2520] rep=3 pub0-zipf-pool16384@0 admit+lockfree
+[636/2520] rep=3 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[637/2520] rep=3 pub0-zipf-pool16384@0 stock-noprobe
+[638/2520] rep=3 pub0-zipf-pool16384@0 parta-nocache
+[639/2520] rep=3 pub0-zipf-pool16384@0 policy
+[640/2520] rep=3 pub0-zipf-pool16384@0 stock
+[641/2520] rep=3 pub0-zipf-pool16384@0 parta-off
+[642/2520] rep=3 pub8-zipf-pool16384@0 nocache
+[643/2520] rep=3 pub8-zipf-pool16384@0 lockfree
+[644/2520] rep=3 pub8-zipf-pool16384@0 admit
+[645/2520] rep=3 pub8-zipf-pool16384@0 lfu
+[646/2520] rep=3 pub8-zipf-pool16384@0 admit+lockfree
+[647/2520] rep=3 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[648/2520] rep=3 pub8-zipf-pool16384@0 stock-noprobe
+[649/2520] rep=3 pub8-zipf-pool16384@0 parta-nocache
+[650/2520] rep=3 pub8-zipf-pool16384@0 policy
+[651/2520] rep=3 pub8-zipf-pool16384@0 stock
+[652/2520] rep=3 pub8-zipf-pool16384@0 parta-off
+[653/2520] rep=3 rr-zipf-svc16384@0 parta-off-noprobe
+[654/2520] rep=3 rr-zipf-svc16384@0 nocache
+[655/2520] rep=3 rr-zipf-svc16384@0 nocache-noprobe
+[656/2520] rep=3 rr-zipf-svc16384@0 lockfree
+[657/2520] rep=3 rr-zipf-svc16384@0 lockfree-noprobe
+[658/2520] rep=3 rr-zipf-svc16384@0 admit
+[659/2520] rep=3 rr-zipf-svc16384@0 admit-noprobe
+[660/2520] rep=3 rr-zipf-svc16384@0 lfu
+[661/2520] rep=3 rr-zipf-svc16384@0 lfu-noprobe
+[662/2520] rep=3 rr-zipf-svc16384@0 admit+lockfree
+[663/2520] rep=3 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[664/2520] rep=3 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[665/2520] rep=3 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[666/2520] rep=3 rr-zipf-svc16384@0 stock-noprobe
+[667/2520] rep=3 rr-zipf-svc16384@0 parta-nocache
+[668/2520] rep=3 rr-zipf-svc16384@0 parta-nocache-noprobe
+[669/2520] rep=3 rr-zipf-svc16384@0 policy
+[670/2520] rep=3 rr-zipf-svc16384@0 policy-noprobe
+[671/2520] rep=3 rr-zipf-svc16384@0 stock
+[672/2520] rep=3 rr-zipf-svc16384@0 parta-off
+[673/2520] rep=3 pub0-zipf-pool16384@1.1 nocache
+[674/2520] rep=3 pub0-zipf-pool16384@1.1 lockfree
+[675/2520] rep=3 pub0-zipf-pool16384@1.1 admit
+[676/2520] rep=3 pub0-zipf-pool16384@1.1 lfu
+[677/2520] rep=3 pub0-zipf-pool16384@1.1 admit+lockfree
+[678/2520] rep=3 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[679/2520] rep=3 pub0-zipf-pool16384@1.1 stock-noprobe
+[680/2520] rep=3 pub0-zipf-pool16384@1.1 parta-nocache
+[681/2520] rep=3 pub0-zipf-pool16384@1.1 policy
+[682/2520] rep=3 pub0-zipf-pool16384@1.1 stock
+[683/2520] rep=3 pub0-zipf-pool16384@1.1 parta-off
+[684/2520] rep=3 pub8-zipf-pool16384@1.1 nocache
+[685/2520] rep=3 pub8-zipf-pool16384@1.1 lockfree
+[686/2520] rep=3 pub8-zipf-pool16384@1.1 admit
+[687/2520] rep=3 pub8-zipf-pool16384@1.1 lfu
+[688/2520] rep=3 pub8-zipf-pool16384@1.1 admit+lockfree
+[689/2520] rep=3 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[690/2520] rep=3 pub8-zipf-pool16384@1.1 stock-noprobe
+[691/2520] rep=3 pub8-zipf-pool16384@1.1 parta-nocache
+[692/2520] rep=3 pub8-zipf-pool16384@1.1 policy
+[693/2520] rep=3 pub8-zipf-pool16384@1.1 stock
+[694/2520] rep=3 pub8-zipf-pool16384@1.1 parta-off
+[695/2520] rep=3 rr-zipf-svc16384@1.1 parta-off-noprobe
+[696/2520] rep=3 rr-zipf-svc16384@1.1 nocache
+[697/2520] rep=3 rr-zipf-svc16384@1.1 nocache-noprobe
+[698/2520] rep=3 rr-zipf-svc16384@1.1 lockfree
+[699/2520] rep=3 rr-zipf-svc16384@1.1 lockfree-noprobe
+[700/2520] rep=3 rr-zipf-svc16384@1.1 admit
+[701/2520] rep=3 rr-zipf-svc16384@1.1 admit-noprobe
+[702/2520] rep=3 rr-zipf-svc16384@1.1 lfu
+[703/2520] rep=3 rr-zipf-svc16384@1.1 lfu-noprobe
+[704/2520] rep=3 rr-zipf-svc16384@1.1 admit+lockfree
+[705/2520] rep=3 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[706/2520] rep=3 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[707/2520] rep=3 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[708/2520] rep=3 rr-zipf-svc16384@1.1 stock-noprobe
+[709/2520] rep=3 rr-zipf-svc16384@1.1 parta-nocache
+[710/2520] rep=3 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[711/2520] rep=3 rr-zipf-svc16384@1.1 policy
+[712/2520] rep=3 rr-zipf-svc16384@1.1 policy-noprobe
+[713/2520] rep=3 rr-zipf-svc16384@1.1 stock
+[714/2520] rep=3 rr-zipf-svc16384@1.1 parta-off
+[715/2520] rep=3 pub0-zipf-pool16384@1.5 nocache
+[716/2520] rep=3 pub0-zipf-pool16384@1.5 lockfree
+[717/2520] rep=3 pub0-zipf-pool16384@1.5 admit
+[718/2520] rep=3 pub0-zipf-pool16384@1.5 lfu
+[719/2520] rep=3 pub0-zipf-pool16384@1.5 admit+lockfree
+[720/2520] rep=3 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[721/2520] rep=3 pub0-zipf-pool16384@1.5 stock-noprobe
+[722/2520] rep=3 pub0-zipf-pool16384@1.5 parta-nocache
+[723/2520] rep=3 pub0-zipf-pool16384@1.5 policy
+[724/2520] rep=3 pub0-zipf-pool16384@1.5 stock
+[725/2520] rep=3 pub0-zipf-pool16384@1.5 parta-off
+[726/2520] rep=3 pub8-zipf-pool16384@1.5 nocache
+[727/2520] rep=3 pub8-zipf-pool16384@1.5 lockfree
+[728/2520] rep=3 pub8-zipf-pool16384@1.5 admit
+[729/2520] rep=3 pub8-zipf-pool16384@1.5 lfu
+[730/2520] rep=3 pub8-zipf-pool16384@1.5 admit+lockfree
+[731/2520] rep=3 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[732/2520] rep=3 pub8-zipf-pool16384@1.5 stock-noprobe
+[733/2520] rep=3 pub8-zipf-pool16384@1.5 parta-nocache
+[734/2520] rep=3 pub8-zipf-pool16384@1.5 policy
+[735/2520] rep=3 pub8-zipf-pool16384@1.5 stock
+[736/2520] rep=3 pub8-zipf-pool16384@1.5 parta-off
+[737/2520] rep=3 rr-zipf-svc16384@1.5 parta-off-noprobe
+[738/2520] rep=3 rr-zipf-svc16384@1.5 nocache
+[739/2520] rep=3 rr-zipf-svc16384@1.5 nocache-noprobe
+[740/2520] rep=3 rr-zipf-svc16384@1.5 lockfree
+[741/2520] rep=3 rr-zipf-svc16384@1.5 lockfree-noprobe
+[742/2520] rep=3 rr-zipf-svc16384@1.5 admit
+[743/2520] rep=3 rr-zipf-svc16384@1.5 admit-noprobe
+[744/2520] rep=3 rr-zipf-svc16384@1.5 lfu
+[745/2520] rep=3 rr-zipf-svc16384@1.5 lfu-noprobe
+[746/2520] rep=3 rr-zipf-svc16384@1.5 admit+lockfree
+[747/2520] rep=3 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[748/2520] rep=3 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[749/2520] rep=3 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[750/2520] rep=3 rr-zipf-svc16384@1.5 stock-noprobe
+[751/2520] rep=3 rr-zipf-svc16384@1.5 parta-nocache
+[752/2520] rep=3 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[753/2520] rep=3 rr-zipf-svc16384@1.5 policy
+[754/2520] rep=3 rr-zipf-svc16384@1.5 policy-noprobe
+[755/2520] rep=3 rr-zipf-svc16384@1.5 stock
+[756/2520] rep=3 rr-zipf-svc16384@1.5 parta-off
+[757/2520] rep=4 pub0-zipf-pool512@0 lockfree
+[758/2520] rep=4 pub0-zipf-pool512@0 admit
+[759/2520] rep=4 pub0-zipf-pool512@0 lfu
+[760/2520] rep=4 pub0-zipf-pool512@0 admit+lockfree
+[761/2520] rep=4 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[762/2520] rep=4 pub0-zipf-pool512@0 stock-noprobe
+[763/2520] rep=4 pub0-zipf-pool512@0 parta-nocache
+[764/2520] rep=4 pub0-zipf-pool512@0 policy
+[765/2520] rep=4 pub0-zipf-pool512@0 stock
+[766/2520] rep=4 pub0-zipf-pool512@0 parta-off
+[767/2520] rep=4 pub0-zipf-pool512@0 nocache
+[768/2520] rep=4 pub8-zipf-pool512@0 lockfree
+[769/2520] rep=4 pub8-zipf-pool512@0 admit
+[770/2520] rep=4 pub8-zipf-pool512@0 lfu
+[771/2520] rep=4 pub8-zipf-pool512@0 admit+lockfree
+[772/2520] rep=4 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[773/2520] rep=4 pub8-zipf-pool512@0 stock-noprobe
+[774/2520] rep=4 pub8-zipf-pool512@0 parta-nocache
+[775/2520] rep=4 pub8-zipf-pool512@0 policy
+[776/2520] rep=4 pub8-zipf-pool512@0 stock
+[777/2520] rep=4 pub8-zipf-pool512@0 parta-off
+[778/2520] rep=4 pub8-zipf-pool512@0 nocache
+[779/2520] rep=4 rr-zipf-svc512@0 nocache
+[780/2520] rep=4 rr-zipf-svc512@0 nocache-noprobe
+[781/2520] rep=4 rr-zipf-svc512@0 lockfree
+[782/2520] rep=4 rr-zipf-svc512@0 lockfree-noprobe
+[783/2520] rep=4 rr-zipf-svc512@0 admit
+[784/2520] rep=4 rr-zipf-svc512@0 admit-noprobe
+[785/2520] rep=4 rr-zipf-svc512@0 lfu
+[786/2520] rep=4 rr-zipf-svc512@0 lfu-noprobe
+[787/2520] rep=4 rr-zipf-svc512@0 admit+lockfree
+[788/2520] rep=4 rr-zipf-svc512@0 admit+lockfree-noprobe
+[789/2520] rep=4 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[790/2520] rep=4 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[791/2520] rep=4 rr-zipf-svc512@0 stock-noprobe
+[792/2520] rep=4 rr-zipf-svc512@0 parta-nocache
+[793/2520] rep=4 rr-zipf-svc512@0 parta-nocache-noprobe
+[794/2520] rep=4 rr-zipf-svc512@0 policy
+[795/2520] rep=4 rr-zipf-svc512@0 policy-noprobe
+[796/2520] rep=4 rr-zipf-svc512@0 stock
+[797/2520] rep=4 rr-zipf-svc512@0 parta-off
+[798/2520] rep=4 rr-zipf-svc512@0 parta-off-noprobe
+[799/2520] rep=4 pub0-zipf-pool512@1.1 lockfree
+[800/2520] rep=4 pub0-zipf-pool512@1.1 admit
+[801/2520] rep=4 pub0-zipf-pool512@1.1 lfu
+[802/2520] rep=4 pub0-zipf-pool512@1.1 admit+lockfree
+[803/2520] rep=4 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[804/2520] rep=4 pub0-zipf-pool512@1.1 stock-noprobe
+[805/2520] rep=4 pub0-zipf-pool512@1.1 parta-nocache
+[806/2520] rep=4 pub0-zipf-pool512@1.1 policy
+[807/2520] rep=4 pub0-zipf-pool512@1.1 stock
+[808/2520] rep=4 pub0-zipf-pool512@1.1 parta-off
+[809/2520] rep=4 pub0-zipf-pool512@1.1 nocache
+[810/2520] rep=4 pub8-zipf-pool512@1.1 lockfree
+[811/2520] rep=4 pub8-zipf-pool512@1.1 admit
+[812/2520] rep=4 pub8-zipf-pool512@1.1 lfu
+[813/2520] rep=4 pub8-zipf-pool512@1.1 admit+lockfree
+[814/2520] rep=4 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[815/2520] rep=4 pub8-zipf-pool512@1.1 stock-noprobe
+[816/2520] rep=4 pub8-zipf-pool512@1.1 parta-nocache
+[817/2520] rep=4 pub8-zipf-pool512@1.1 policy
+[818/2520] rep=4 pub8-zipf-pool512@1.1 stock
+[819/2520] rep=4 pub8-zipf-pool512@1.1 parta-off
+[820/2520] rep=4 pub8-zipf-pool512@1.1 nocache
+[821/2520] rep=4 rr-zipf-svc512@1.1 nocache
+[822/2520] rep=4 rr-zipf-svc512@1.1 nocache-noprobe
+[823/2520] rep=4 rr-zipf-svc512@1.1 lockfree
+[824/2520] rep=4 rr-zipf-svc512@1.1 lockfree-noprobe
+[825/2520] rep=4 rr-zipf-svc512@1.1 admit
+[826/2520] rep=4 rr-zipf-svc512@1.1 admit-noprobe
+[827/2520] rep=4 rr-zipf-svc512@1.1 lfu
+[828/2520] rep=4 rr-zipf-svc512@1.1 lfu-noprobe
+[829/2520] rep=4 rr-zipf-svc512@1.1 admit+lockfree
+[830/2520] rep=4 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[831/2520] rep=4 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[832/2520] rep=4 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[833/2520] rep=4 rr-zipf-svc512@1.1 stock-noprobe
+[834/2520] rep=4 rr-zipf-svc512@1.1 parta-nocache
+[835/2520] rep=4 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[836/2520] rep=4 rr-zipf-svc512@1.1 policy
+[837/2520] rep=4 rr-zipf-svc512@1.1 policy-noprobe
+[838/2520] rep=4 rr-zipf-svc512@1.1 stock
+[839/2520] rep=4 rr-zipf-svc512@1.1 parta-off
+[840/2520] rep=4 rr-zipf-svc512@1.1 parta-off-noprobe
+[841/2520] rep=4 pub0-zipf-pool512@1.5 lockfree
+[842/2520] rep=4 pub0-zipf-pool512@1.5 admit
+[843/2520] rep=4 pub0-zipf-pool512@1.5 lfu
+[844/2520] rep=4 pub0-zipf-pool512@1.5 admit+lockfree
+[845/2520] rep=4 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[846/2520] rep=4 pub0-zipf-pool512@1.5 stock-noprobe
+[847/2520] rep=4 pub0-zipf-pool512@1.5 parta-nocache
+[848/2520] rep=4 pub0-zipf-pool512@1.5 policy
+[849/2520] rep=4 pub0-zipf-pool512@1.5 stock
+[850/2520] rep=4 pub0-zipf-pool512@1.5 parta-off
+[851/2520] rep=4 pub0-zipf-pool512@1.5 nocache
+[852/2520] rep=4 pub8-zipf-pool512@1.5 lockfree
+[853/2520] rep=4 pub8-zipf-pool512@1.5 admit
+[854/2520] rep=4 pub8-zipf-pool512@1.5 lfu
+[855/2520] rep=4 pub8-zipf-pool512@1.5 admit+lockfree
+[856/2520] rep=4 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[857/2520] rep=4 pub8-zipf-pool512@1.5 stock-noprobe
+[858/2520] rep=4 pub8-zipf-pool512@1.5 parta-nocache
+[859/2520] rep=4 pub8-zipf-pool512@1.5 policy
+[860/2520] rep=4 pub8-zipf-pool512@1.5 stock
+[861/2520] rep=4 pub8-zipf-pool512@1.5 parta-off
+[862/2520] rep=4 pub8-zipf-pool512@1.5 nocache
+[863/2520] rep=4 rr-zipf-svc512@1.5 nocache
+[864/2520] rep=4 rr-zipf-svc512@1.5 nocache-noprobe
+[865/2520] rep=4 rr-zipf-svc512@1.5 lockfree
+[866/2520] rep=4 rr-zipf-svc512@1.5 lockfree-noprobe
+[867/2520] rep=4 rr-zipf-svc512@1.5 admit
+[868/2520] rep=4 rr-zipf-svc512@1.5 admit-noprobe
+[869/2520] rep=4 rr-zipf-svc512@1.5 lfu
+[870/2520] rep=4 rr-zipf-svc512@1.5 lfu-noprobe
+[871/2520] rep=4 rr-zipf-svc512@1.5 admit+lockfree
+[872/2520] rep=4 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[873/2520] rep=4 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[874/2520] rep=4 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[875/2520] rep=4 rr-zipf-svc512@1.5 stock-noprobe
+[876/2520] rep=4 rr-zipf-svc512@1.5 parta-nocache
+[877/2520] rep=4 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[878/2520] rep=4 rr-zipf-svc512@1.5 policy
+[879/2520] rep=4 rr-zipf-svc512@1.5 policy-noprobe
+[880/2520] rep=4 rr-zipf-svc512@1.5 stock
+[881/2520] rep=4 rr-zipf-svc512@1.5 parta-off
+[882/2520] rep=4 rr-zipf-svc512@1.5 parta-off-noprobe
+[883/2520] rep=4 pub0-zipf-pool16384@0 lockfree
+[884/2520] rep=4 pub0-zipf-pool16384@0 admit
+[885/2520] rep=4 pub0-zipf-pool16384@0 lfu
+[886/2520] rep=4 pub0-zipf-pool16384@0 admit+lockfree
+[887/2520] rep=4 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[888/2520] rep=4 pub0-zipf-pool16384@0 stock-noprobe
+[889/2520] rep=4 pub0-zipf-pool16384@0 parta-nocache
+[890/2520] rep=4 pub0-zipf-pool16384@0 policy
+[891/2520] rep=4 pub0-zipf-pool16384@0 stock
+[892/2520] rep=4 pub0-zipf-pool16384@0 parta-off
+[893/2520] rep=4 pub0-zipf-pool16384@0 nocache
+[894/2520] rep=4 pub8-zipf-pool16384@0 lockfree
+[895/2520] rep=4 pub8-zipf-pool16384@0 admit
+[896/2520] rep=4 pub8-zipf-pool16384@0 lfu
+[897/2520] rep=4 pub8-zipf-pool16384@0 admit+lockfree
+[898/2520] rep=4 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[899/2520] rep=4 pub8-zipf-pool16384@0 stock-noprobe
+[900/2520] rep=4 pub8-zipf-pool16384@0 parta-nocache
+[901/2520] rep=4 pub8-zipf-pool16384@0 policy
+[902/2520] rep=4 pub8-zipf-pool16384@0 stock
+[903/2520] rep=4 pub8-zipf-pool16384@0 parta-off
+[904/2520] rep=4 pub8-zipf-pool16384@0 nocache
+[905/2520] rep=4 rr-zipf-svc16384@0 nocache
+[906/2520] rep=4 rr-zipf-svc16384@0 nocache-noprobe
+[907/2520] rep=4 rr-zipf-svc16384@0 lockfree
+[908/2520] rep=4 rr-zipf-svc16384@0 lockfree-noprobe
+[909/2520] rep=4 rr-zipf-svc16384@0 admit
+[910/2520] rep=4 rr-zipf-svc16384@0 admit-noprobe
+[911/2520] rep=4 rr-zipf-svc16384@0 lfu
+[912/2520] rep=4 rr-zipf-svc16384@0 lfu-noprobe
+[913/2520] rep=4 rr-zipf-svc16384@0 admit+lockfree
+[914/2520] rep=4 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[915/2520] rep=4 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[916/2520] rep=4 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[917/2520] rep=4 rr-zipf-svc16384@0 stock-noprobe
+[918/2520] rep=4 rr-zipf-svc16384@0 parta-nocache
+[919/2520] rep=4 rr-zipf-svc16384@0 parta-nocache-noprobe
+[920/2520] rep=4 rr-zipf-svc16384@0 policy
+[921/2520] rep=4 rr-zipf-svc16384@0 policy-noprobe
+[922/2520] rep=4 rr-zipf-svc16384@0 stock
+[923/2520] rep=4 rr-zipf-svc16384@0 parta-off
+[924/2520] rep=4 rr-zipf-svc16384@0 parta-off-noprobe
+[925/2520] rep=4 pub0-zipf-pool16384@1.1 lockfree
+[926/2520] rep=4 pub0-zipf-pool16384@1.1 admit
+[927/2520] rep=4 pub0-zipf-pool16384@1.1 lfu
+[928/2520] rep=4 pub0-zipf-pool16384@1.1 admit+lockfree
+[929/2520] rep=4 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[930/2520] rep=4 pub0-zipf-pool16384@1.1 stock-noprobe
+[931/2520] rep=4 pub0-zipf-pool16384@1.1 parta-nocache
+[932/2520] rep=4 pub0-zipf-pool16384@1.1 policy
+[933/2520] rep=4 pub0-zipf-pool16384@1.1 stock
+[934/2520] rep=4 pub0-zipf-pool16384@1.1 parta-off
+[935/2520] rep=4 pub0-zipf-pool16384@1.1 nocache
+[936/2520] rep=4 pub8-zipf-pool16384@1.1 lockfree
+[937/2520] rep=4 pub8-zipf-pool16384@1.1 admit
+[938/2520] rep=4 pub8-zipf-pool16384@1.1 lfu
+[939/2520] rep=4 pub8-zipf-pool16384@1.1 admit+lockfree
+[940/2520] rep=4 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[941/2520] rep=4 pub8-zipf-pool16384@1.1 stock-noprobe
+[942/2520] rep=4 pub8-zipf-pool16384@1.1 parta-nocache
+[943/2520] rep=4 pub8-zipf-pool16384@1.1 policy
+[944/2520] rep=4 pub8-zipf-pool16384@1.1 stock
+[945/2520] rep=4 pub8-zipf-pool16384@1.1 parta-off
+[946/2520] rep=4 pub8-zipf-pool16384@1.1 nocache
+[947/2520] rep=4 rr-zipf-svc16384@1.1 nocache
+[948/2520] rep=4 rr-zipf-svc16384@1.1 nocache-noprobe
+[949/2520] rep=4 rr-zipf-svc16384@1.1 lockfree
+[950/2520] rep=4 rr-zipf-svc16384@1.1 lockfree-noprobe
+[951/2520] rep=4 rr-zipf-svc16384@1.1 admit
+[952/2520] rep=4 rr-zipf-svc16384@1.1 admit-noprobe
+[953/2520] rep=4 rr-zipf-svc16384@1.1 lfu
+[954/2520] rep=4 rr-zipf-svc16384@1.1 lfu-noprobe
+[955/2520] rep=4 rr-zipf-svc16384@1.1 admit+lockfree
+[956/2520] rep=4 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[957/2520] rep=4 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[958/2520] rep=4 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[959/2520] rep=4 rr-zipf-svc16384@1.1 stock-noprobe
+[960/2520] rep=4 rr-zipf-svc16384@1.1 parta-nocache
+[961/2520] rep=4 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[962/2520] rep=4 rr-zipf-svc16384@1.1 policy
+[963/2520] rep=4 rr-zipf-svc16384@1.1 policy-noprobe
+[964/2520] rep=4 rr-zipf-svc16384@1.1 stock
+[965/2520] rep=4 rr-zipf-svc16384@1.1 parta-off
+[966/2520] rep=4 rr-zipf-svc16384@1.1 parta-off-noprobe
+[967/2520] rep=4 pub0-zipf-pool16384@1.5 lockfree
+[968/2520] rep=4 pub0-zipf-pool16384@1.5 admit
+[969/2520] rep=4 pub0-zipf-pool16384@1.5 lfu
+[970/2520] rep=4 pub0-zipf-pool16384@1.5 admit+lockfree
+[971/2520] rep=4 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[972/2520] rep=4 pub0-zipf-pool16384@1.5 stock-noprobe
+[973/2520] rep=4 pub0-zipf-pool16384@1.5 parta-nocache
+[974/2520] rep=4 pub0-zipf-pool16384@1.5 policy
+[975/2520] rep=4 pub0-zipf-pool16384@1.5 stock
+[976/2520] rep=4 pub0-zipf-pool16384@1.5 parta-off
+[977/2520] rep=4 pub0-zipf-pool16384@1.5 nocache
+[978/2520] rep=4 pub8-zipf-pool16384@1.5 lockfree
+[979/2520] rep=4 pub8-zipf-pool16384@1.5 admit
+[980/2520] rep=4 pub8-zipf-pool16384@1.5 lfu
+[981/2520] rep=4 pub8-zipf-pool16384@1.5 admit+lockfree
+[982/2520] rep=4 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[983/2520] rep=4 pub8-zipf-pool16384@1.5 stock-noprobe
+[984/2520] rep=4 pub8-zipf-pool16384@1.5 parta-nocache
+[985/2520] rep=4 pub8-zipf-pool16384@1.5 policy
+[986/2520] rep=4 pub8-zipf-pool16384@1.5 stock
+[987/2520] rep=4 pub8-zipf-pool16384@1.5 parta-off
+[988/2520] rep=4 pub8-zipf-pool16384@1.5 nocache
+[989/2520] rep=4 rr-zipf-svc16384@1.5 nocache
+[990/2520] rep=4 rr-zipf-svc16384@1.5 nocache-noprobe
+[991/2520] rep=4 rr-zipf-svc16384@1.5 lockfree
+[992/2520] rep=4 rr-zipf-svc16384@1.5 lockfree-noprobe
+[993/2520] rep=4 rr-zipf-svc16384@1.5 admit
+[994/2520] rep=4 rr-zipf-svc16384@1.5 admit-noprobe
+[995/2520] rep=4 rr-zipf-svc16384@1.5 lfu
+[996/2520] rep=4 rr-zipf-svc16384@1.5 lfu-noprobe
+[997/2520] rep=4 rr-zipf-svc16384@1.5 admit+lockfree
+[998/2520] rep=4 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[999/2520] rep=4 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[1000/2520] rep=4 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1001/2520] rep=4 rr-zipf-svc16384@1.5 stock-noprobe
+[1002/2520] rep=4 rr-zipf-svc16384@1.5 parta-nocache
+[1003/2520] rep=4 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[1004/2520] rep=4 rr-zipf-svc16384@1.5 policy
+[1005/2520] rep=4 rr-zipf-svc16384@1.5 policy-noprobe
+[1006/2520] rep=4 rr-zipf-svc16384@1.5 stock
+[1007/2520] rep=4 rr-zipf-svc16384@1.5 parta-off
+[1008/2520] rep=4 rr-zipf-svc16384@1.5 parta-off-noprobe
+[1009/2520] rep=5 pub0-zipf-pool512@0 admit
+[1010/2520] rep=5 pub0-zipf-pool512@0 lfu
+[1011/2520] rep=5 pub0-zipf-pool512@0 admit+lockfree
+[1012/2520] rep=5 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1013/2520] rep=5 pub0-zipf-pool512@0 stock-noprobe
+[1014/2520] rep=5 pub0-zipf-pool512@0 parta-nocache
+[1015/2520] rep=5 pub0-zipf-pool512@0 policy
+[1016/2520] rep=5 pub0-zipf-pool512@0 stock
+[1017/2520] rep=5 pub0-zipf-pool512@0 parta-off
+[1018/2520] rep=5 pub0-zipf-pool512@0 nocache
+[1019/2520] rep=5 pub0-zipf-pool512@0 lockfree
+[1020/2520] rep=5 pub8-zipf-pool512@0 admit
+[1021/2520] rep=5 pub8-zipf-pool512@0 lfu
+[1022/2520] rep=5 pub8-zipf-pool512@0 admit+lockfree
+[1023/2520] rep=5 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1024/2520] rep=5 pub8-zipf-pool512@0 stock-noprobe
+[1025/2520] rep=5 pub8-zipf-pool512@0 parta-nocache
+[1026/2520] rep=5 pub8-zipf-pool512@0 policy
+[1027/2520] rep=5 pub8-zipf-pool512@0 stock
+[1028/2520] rep=5 pub8-zipf-pool512@0 parta-off
+[1029/2520] rep=5 pub8-zipf-pool512@0 nocache
+[1030/2520] rep=5 pub8-zipf-pool512@0 lockfree
+[1031/2520] rep=5 rr-zipf-svc512@0 nocache-noprobe
+[1032/2520] rep=5 rr-zipf-svc512@0 lockfree
+[1033/2520] rep=5 rr-zipf-svc512@0 lockfree-noprobe
+[1034/2520] rep=5 rr-zipf-svc512@0 admit
+[1035/2520] rep=5 rr-zipf-svc512@0 admit-noprobe
+[1036/2520] rep=5 rr-zipf-svc512@0 lfu
+[1037/2520] rep=5 rr-zipf-svc512@0 lfu-noprobe
+[1038/2520] rep=5 rr-zipf-svc512@0 admit+lockfree
+[1039/2520] rep=5 rr-zipf-svc512@0 admit+lockfree-noprobe
+[1040/2520] rep=5 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[1041/2520] rep=5 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1042/2520] rep=5 rr-zipf-svc512@0 stock-noprobe
+[1043/2520] rep=5 rr-zipf-svc512@0 parta-nocache
+[1044/2520] rep=5 rr-zipf-svc512@0 parta-nocache-noprobe
+[1045/2520] rep=5 rr-zipf-svc512@0 policy
+[1046/2520] rep=5 rr-zipf-svc512@0 policy-noprobe
+[1047/2520] rep=5 rr-zipf-svc512@0 stock
+[1048/2520] rep=5 rr-zipf-svc512@0 parta-off
+[1049/2520] rep=5 rr-zipf-svc512@0 parta-off-noprobe
+[1050/2520] rep=5 rr-zipf-svc512@0 nocache
+[1051/2520] rep=5 pub0-zipf-pool512@1.1 admit
+[1052/2520] rep=5 pub0-zipf-pool512@1.1 lfu
+[1053/2520] rep=5 pub0-zipf-pool512@1.1 admit+lockfree
+[1054/2520] rep=5 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1055/2520] rep=5 pub0-zipf-pool512@1.1 stock-noprobe
+[1056/2520] rep=5 pub0-zipf-pool512@1.1 parta-nocache
+[1057/2520] rep=5 pub0-zipf-pool512@1.1 policy
+[1058/2520] rep=5 pub0-zipf-pool512@1.1 stock
+[1059/2520] rep=5 pub0-zipf-pool512@1.1 parta-off
+[1060/2520] rep=5 pub0-zipf-pool512@1.1 nocache
+[1061/2520] rep=5 pub0-zipf-pool512@1.1 lockfree
+[1062/2520] rep=5 pub8-zipf-pool512@1.1 admit
+[1063/2520] rep=5 pub8-zipf-pool512@1.1 lfu
+[1064/2520] rep=5 pub8-zipf-pool512@1.1 admit+lockfree
+[1065/2520] rep=5 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1066/2520] rep=5 pub8-zipf-pool512@1.1 stock-noprobe
+[1067/2520] rep=5 pub8-zipf-pool512@1.1 parta-nocache
+[1068/2520] rep=5 pub8-zipf-pool512@1.1 policy
+[1069/2520] rep=5 pub8-zipf-pool512@1.1 stock
+[1070/2520] rep=5 pub8-zipf-pool512@1.1 parta-off
+[1071/2520] rep=5 pub8-zipf-pool512@1.1 nocache
+[1072/2520] rep=5 pub8-zipf-pool512@1.1 lockfree
+[1073/2520] rep=5 rr-zipf-svc512@1.1 nocache-noprobe
+[1074/2520] rep=5 rr-zipf-svc512@1.1 lockfree
+[1075/2520] rep=5 rr-zipf-svc512@1.1 lockfree-noprobe
+[1076/2520] rep=5 rr-zipf-svc512@1.1 admit
+[1077/2520] rep=5 rr-zipf-svc512@1.1 admit-noprobe
+[1078/2520] rep=5 rr-zipf-svc512@1.1 lfu
+[1079/2520] rep=5 rr-zipf-svc512@1.1 lfu-noprobe
+[1080/2520] rep=5 rr-zipf-svc512@1.1 admit+lockfree
+[1081/2520] rep=5 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[1082/2520] rep=5 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[1083/2520] rep=5 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1084/2520] rep=5 rr-zipf-svc512@1.1 stock-noprobe
+[1085/2520] rep=5 rr-zipf-svc512@1.1 parta-nocache
+[1086/2520] rep=5 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[1087/2520] rep=5 rr-zipf-svc512@1.1 policy
+[1088/2520] rep=5 rr-zipf-svc512@1.1 policy-noprobe
+[1089/2520] rep=5 rr-zipf-svc512@1.1 stock
+[1090/2520] rep=5 rr-zipf-svc512@1.1 parta-off
+[1091/2520] rep=5 rr-zipf-svc512@1.1 parta-off-noprobe
+[1092/2520] rep=5 rr-zipf-svc512@1.1 nocache
+[1093/2520] rep=5 pub0-zipf-pool512@1.5 admit
+[1094/2520] rep=5 pub0-zipf-pool512@1.5 lfu
+[1095/2520] rep=5 pub0-zipf-pool512@1.5 admit+lockfree
+[1096/2520] rep=5 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1097/2520] rep=5 pub0-zipf-pool512@1.5 stock-noprobe
+[1098/2520] rep=5 pub0-zipf-pool512@1.5 parta-nocache
+[1099/2520] rep=5 pub0-zipf-pool512@1.5 policy
+[1100/2520] rep=5 pub0-zipf-pool512@1.5 stock
+[1101/2520] rep=5 pub0-zipf-pool512@1.5 parta-off
+[1102/2520] rep=5 pub0-zipf-pool512@1.5 nocache
+[1103/2520] rep=5 pub0-zipf-pool512@1.5 lockfree
+[1104/2520] rep=5 pub8-zipf-pool512@1.5 admit
+[1105/2520] rep=5 pub8-zipf-pool512@1.5 lfu
+[1106/2520] rep=5 pub8-zipf-pool512@1.5 admit+lockfree
+[1107/2520] rep=5 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1108/2520] rep=5 pub8-zipf-pool512@1.5 stock-noprobe
+[1109/2520] rep=5 pub8-zipf-pool512@1.5 parta-nocache
+[1110/2520] rep=5 pub8-zipf-pool512@1.5 policy
+[1111/2520] rep=5 pub8-zipf-pool512@1.5 stock
+[1112/2520] rep=5 pub8-zipf-pool512@1.5 parta-off
+[1113/2520] rep=5 pub8-zipf-pool512@1.5 nocache
+[1114/2520] rep=5 pub8-zipf-pool512@1.5 lockfree
+[1115/2520] rep=5 rr-zipf-svc512@1.5 nocache-noprobe
+[1116/2520] rep=5 rr-zipf-svc512@1.5 lockfree
+[1117/2520] rep=5 rr-zipf-svc512@1.5 lockfree-noprobe
+[1118/2520] rep=5 rr-zipf-svc512@1.5 admit
+[1119/2520] rep=5 rr-zipf-svc512@1.5 admit-noprobe
+[1120/2520] rep=5 rr-zipf-svc512@1.5 lfu
+[1121/2520] rep=5 rr-zipf-svc512@1.5 lfu-noprobe
+[1122/2520] rep=5 rr-zipf-svc512@1.5 admit+lockfree
+[1123/2520] rep=5 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[1124/2520] rep=5 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[1125/2520] rep=5 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1126/2520] rep=5 rr-zipf-svc512@1.5 stock-noprobe
+[1127/2520] rep=5 rr-zipf-svc512@1.5 parta-nocache
+[1128/2520] rep=5 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[1129/2520] rep=5 rr-zipf-svc512@1.5 policy
+[1130/2520] rep=5 rr-zipf-svc512@1.5 policy-noprobe
+[1131/2520] rep=5 rr-zipf-svc512@1.5 stock
+[1132/2520] rep=5 rr-zipf-svc512@1.5 parta-off
+[1133/2520] rep=5 rr-zipf-svc512@1.5 parta-off-noprobe
+[1134/2520] rep=5 rr-zipf-svc512@1.5 nocache
+[1135/2520] rep=5 pub0-zipf-pool16384@0 admit
+[1136/2520] rep=5 pub0-zipf-pool16384@0 lfu
+[1137/2520] rep=5 pub0-zipf-pool16384@0 admit+lockfree
+[1138/2520] rep=5 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1139/2520] rep=5 pub0-zipf-pool16384@0 stock-noprobe
+[1140/2520] rep=5 pub0-zipf-pool16384@0 parta-nocache
+[1141/2520] rep=5 pub0-zipf-pool16384@0 policy
+[1142/2520] rep=5 pub0-zipf-pool16384@0 stock
+[1143/2520] rep=5 pub0-zipf-pool16384@0 parta-off
+[1144/2520] rep=5 pub0-zipf-pool16384@0 nocache
+[1145/2520] rep=5 pub0-zipf-pool16384@0 lockfree
+[1146/2520] rep=5 pub8-zipf-pool16384@0 admit
+[1147/2520] rep=5 pub8-zipf-pool16384@0 lfu
+[1148/2520] rep=5 pub8-zipf-pool16384@0 admit+lockfree
+[1149/2520] rep=5 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1150/2520] rep=5 pub8-zipf-pool16384@0 stock-noprobe
+[1151/2520] rep=5 pub8-zipf-pool16384@0 parta-nocache
+[1152/2520] rep=5 pub8-zipf-pool16384@0 policy
+[1153/2520] rep=5 pub8-zipf-pool16384@0 stock
+[1154/2520] rep=5 pub8-zipf-pool16384@0 parta-off
+[1155/2520] rep=5 pub8-zipf-pool16384@0 nocache
+[1156/2520] rep=5 pub8-zipf-pool16384@0 lockfree
+[1157/2520] rep=5 rr-zipf-svc16384@0 nocache-noprobe
+[1158/2520] rep=5 rr-zipf-svc16384@0 lockfree
+[1159/2520] rep=5 rr-zipf-svc16384@0 lockfree-noprobe
+[1160/2520] rep=5 rr-zipf-svc16384@0 admit
+[1161/2520] rep=5 rr-zipf-svc16384@0 admit-noprobe
+[1162/2520] rep=5 rr-zipf-svc16384@0 lfu
+[1163/2520] rep=5 rr-zipf-svc16384@0 lfu-noprobe
+[1164/2520] rep=5 rr-zipf-svc16384@0 admit+lockfree
+[1165/2520] rep=5 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[1166/2520] rep=5 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[1167/2520] rep=5 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1168/2520] rep=5 rr-zipf-svc16384@0 stock-noprobe
+[1169/2520] rep=5 rr-zipf-svc16384@0 parta-nocache
+[1170/2520] rep=5 rr-zipf-svc16384@0 parta-nocache-noprobe
+[1171/2520] rep=5 rr-zipf-svc16384@0 policy
+[1172/2520] rep=5 rr-zipf-svc16384@0 policy-noprobe
+[1173/2520] rep=5 rr-zipf-svc16384@0 stock
+[1174/2520] rep=5 rr-zipf-svc16384@0 parta-off
+[1175/2520] rep=5 rr-zipf-svc16384@0 parta-off-noprobe
+[1176/2520] rep=5 rr-zipf-svc16384@0 nocache
+[1177/2520] rep=5 pub0-zipf-pool16384@1.1 admit
+[1178/2520] rep=5 pub0-zipf-pool16384@1.1 lfu
+[1179/2520] rep=5 pub0-zipf-pool16384@1.1 admit+lockfree
+[1180/2520] rep=5 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1181/2520] rep=5 pub0-zipf-pool16384@1.1 stock-noprobe
+[1182/2520] rep=5 pub0-zipf-pool16384@1.1 parta-nocache
+[1183/2520] rep=5 pub0-zipf-pool16384@1.1 policy
+[1184/2520] rep=5 pub0-zipf-pool16384@1.1 stock
+[1185/2520] rep=5 pub0-zipf-pool16384@1.1 parta-off
+[1186/2520] rep=5 pub0-zipf-pool16384@1.1 nocache
+[1187/2520] rep=5 pub0-zipf-pool16384@1.1 lockfree
+[1188/2520] rep=5 pub8-zipf-pool16384@1.1 admit
+[1189/2520] rep=5 pub8-zipf-pool16384@1.1 lfu
+[1190/2520] rep=5 pub8-zipf-pool16384@1.1 admit+lockfree
+[1191/2520] rep=5 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1192/2520] rep=5 pub8-zipf-pool16384@1.1 stock-noprobe
+[1193/2520] rep=5 pub8-zipf-pool16384@1.1 parta-nocache
+[1194/2520] rep=5 pub8-zipf-pool16384@1.1 policy
+[1195/2520] rep=5 pub8-zipf-pool16384@1.1 stock
+[1196/2520] rep=5 pub8-zipf-pool16384@1.1 parta-off
+[1197/2520] rep=5 pub8-zipf-pool16384@1.1 nocache
+[1198/2520] rep=5 pub8-zipf-pool16384@1.1 lockfree
+[1199/2520] rep=5 rr-zipf-svc16384@1.1 nocache-noprobe
+[1200/2520] rep=5 rr-zipf-svc16384@1.1 lockfree
+[1201/2520] rep=5 rr-zipf-svc16384@1.1 lockfree-noprobe
+[1202/2520] rep=5 rr-zipf-svc16384@1.1 admit
+[1203/2520] rep=5 rr-zipf-svc16384@1.1 admit-noprobe
+[1204/2520] rep=5 rr-zipf-svc16384@1.1 lfu
+[1205/2520] rep=5 rr-zipf-svc16384@1.1 lfu-noprobe
+[1206/2520] rep=5 rr-zipf-svc16384@1.1 admit+lockfree
+[1207/2520] rep=5 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[1208/2520] rep=5 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[1209/2520] rep=5 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1210/2520] rep=5 rr-zipf-svc16384@1.1 stock-noprobe
+[1211/2520] rep=5 rr-zipf-svc16384@1.1 parta-nocache
+[1212/2520] rep=5 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[1213/2520] rep=5 rr-zipf-svc16384@1.1 policy
+[1214/2520] rep=5 rr-zipf-svc16384@1.1 policy-noprobe
+[1215/2520] rep=5 rr-zipf-svc16384@1.1 stock
+[1216/2520] rep=5 rr-zipf-svc16384@1.1 parta-off
+[1217/2520] rep=5 rr-zipf-svc16384@1.1 parta-off-noprobe
+[1218/2520] rep=5 rr-zipf-svc16384@1.1 nocache
+[1219/2520] rep=5 pub0-zipf-pool16384@1.5 admit
+[1220/2520] rep=5 pub0-zipf-pool16384@1.5 lfu
+[1221/2520] rep=5 pub0-zipf-pool16384@1.5 admit+lockfree
+[1222/2520] rep=5 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1223/2520] rep=5 pub0-zipf-pool16384@1.5 stock-noprobe
+[1224/2520] rep=5 pub0-zipf-pool16384@1.5 parta-nocache
+[1225/2520] rep=5 pub0-zipf-pool16384@1.5 policy
+[1226/2520] rep=5 pub0-zipf-pool16384@1.5 stock
+[1227/2520] rep=5 pub0-zipf-pool16384@1.5 parta-off
+[1228/2520] rep=5 pub0-zipf-pool16384@1.5 nocache
+[1229/2520] rep=5 pub0-zipf-pool16384@1.5 lockfree
+[1230/2520] rep=5 pub8-zipf-pool16384@1.5 admit
+[1231/2520] rep=5 pub8-zipf-pool16384@1.5 lfu
+[1232/2520] rep=5 pub8-zipf-pool16384@1.5 admit+lockfree
+[1233/2520] rep=5 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1234/2520] rep=5 pub8-zipf-pool16384@1.5 stock-noprobe
+[1235/2520] rep=5 pub8-zipf-pool16384@1.5 parta-nocache
+[1236/2520] rep=5 pub8-zipf-pool16384@1.5 policy
+[1237/2520] rep=5 pub8-zipf-pool16384@1.5 stock
+[1238/2520] rep=5 pub8-zipf-pool16384@1.5 parta-off
+[1239/2520] rep=5 pub8-zipf-pool16384@1.5 nocache
+[1240/2520] rep=5 pub8-zipf-pool16384@1.5 lockfree
+[1241/2520] rep=5 rr-zipf-svc16384@1.5 nocache-noprobe
+[1242/2520] rep=5 rr-zipf-svc16384@1.5 lockfree
+[1243/2520] rep=5 rr-zipf-svc16384@1.5 lockfree-noprobe
+[1244/2520] rep=5 rr-zipf-svc16384@1.5 admit
+[1245/2520] rep=5 rr-zipf-svc16384@1.5 admit-noprobe
+[1246/2520] rep=5 rr-zipf-svc16384@1.5 lfu
+[1247/2520] rep=5 rr-zipf-svc16384@1.5 lfu-noprobe
+[1248/2520] rep=5 rr-zipf-svc16384@1.5 admit+lockfree
+[1249/2520] rep=5 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[1250/2520] rep=5 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[1251/2520] rep=5 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1252/2520] rep=5 rr-zipf-svc16384@1.5 stock-noprobe
+[1253/2520] rep=5 rr-zipf-svc16384@1.5 parta-nocache
+[1254/2520] rep=5 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[1255/2520] rep=5 rr-zipf-svc16384@1.5 policy
+[1256/2520] rep=5 rr-zipf-svc16384@1.5 policy-noprobe
+[1257/2520] rep=5 rr-zipf-svc16384@1.5 stock
+[1258/2520] rep=5 rr-zipf-svc16384@1.5 parta-off
+[1259/2520] rep=5 rr-zipf-svc16384@1.5 parta-off-noprobe
+[1260/2520] rep=5 rr-zipf-svc16384@1.5 nocache
+[1261/2520] rep=6 pub0-zipf-pool512@0 lfu
+[1262/2520] rep=6 pub0-zipf-pool512@0 admit+lockfree
+[1263/2520] rep=6 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1264/2520] rep=6 pub0-zipf-pool512@0 stock-noprobe
+[1265/2520] rep=6 pub0-zipf-pool512@0 parta-nocache
+[1266/2520] rep=6 pub0-zipf-pool512@0 policy
+[1267/2520] rep=6 pub0-zipf-pool512@0 stock
+[1268/2520] rep=6 pub0-zipf-pool512@0 parta-off
+[1269/2520] rep=6 pub0-zipf-pool512@0 nocache
+[1270/2520] rep=6 pub0-zipf-pool512@0 lockfree
+[1271/2520] rep=6 pub0-zipf-pool512@0 admit
+[1272/2520] rep=6 pub8-zipf-pool512@0 lfu
+[1273/2520] rep=6 pub8-zipf-pool512@0 admit+lockfree
+[1274/2520] rep=6 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1275/2520] rep=6 pub8-zipf-pool512@0 stock-noprobe
+[1276/2520] rep=6 pub8-zipf-pool512@0 parta-nocache
+[1277/2520] rep=6 pub8-zipf-pool512@0 policy
+[1278/2520] rep=6 pub8-zipf-pool512@0 stock
+[1279/2520] rep=6 pub8-zipf-pool512@0 parta-off
+[1280/2520] rep=6 pub8-zipf-pool512@0 nocache
+[1281/2520] rep=6 pub8-zipf-pool512@0 lockfree
+[1282/2520] rep=6 pub8-zipf-pool512@0 admit
+[1283/2520] rep=6 rr-zipf-svc512@0 lockfree
+[1284/2520] rep=6 rr-zipf-svc512@0 lockfree-noprobe
+[1285/2520] rep=6 rr-zipf-svc512@0 admit
+[1286/2520] rep=6 rr-zipf-svc512@0 admit-noprobe
+[1287/2520] rep=6 rr-zipf-svc512@0 lfu
+[1288/2520] rep=6 rr-zipf-svc512@0 lfu-noprobe
+[1289/2520] rep=6 rr-zipf-svc512@0 admit+lockfree
+[1290/2520] rep=6 rr-zipf-svc512@0 admit+lockfree-noprobe
+[1291/2520] rep=6 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[1292/2520] rep=6 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1293/2520] rep=6 rr-zipf-svc512@0 stock-noprobe
+[1294/2520] rep=6 rr-zipf-svc512@0 parta-nocache
+[1295/2520] rep=6 rr-zipf-svc512@0 parta-nocache-noprobe
+[1296/2520] rep=6 rr-zipf-svc512@0 policy
+[1297/2520] rep=6 rr-zipf-svc512@0 policy-noprobe
+[1298/2520] rep=6 rr-zipf-svc512@0 stock
+[1299/2520] rep=6 rr-zipf-svc512@0 parta-off
+[1300/2520] rep=6 rr-zipf-svc512@0 parta-off-noprobe
+[1301/2520] rep=6 rr-zipf-svc512@0 nocache
+[1302/2520] rep=6 rr-zipf-svc512@0 nocache-noprobe
+[1303/2520] rep=6 pub0-zipf-pool512@1.1 lfu
+[1304/2520] rep=6 pub0-zipf-pool512@1.1 admit+lockfree
+[1305/2520] rep=6 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1306/2520] rep=6 pub0-zipf-pool512@1.1 stock-noprobe
+[1307/2520] rep=6 pub0-zipf-pool512@1.1 parta-nocache
+[1308/2520] rep=6 pub0-zipf-pool512@1.1 policy
+[1309/2520] rep=6 pub0-zipf-pool512@1.1 stock
+[1310/2520] rep=6 pub0-zipf-pool512@1.1 parta-off
+[1311/2520] rep=6 pub0-zipf-pool512@1.1 nocache
+[1312/2520] rep=6 pub0-zipf-pool512@1.1 lockfree
+[1313/2520] rep=6 pub0-zipf-pool512@1.1 admit
+[1314/2520] rep=6 pub8-zipf-pool512@1.1 lfu
+[1315/2520] rep=6 pub8-zipf-pool512@1.1 admit+lockfree
+[1316/2520] rep=6 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1317/2520] rep=6 pub8-zipf-pool512@1.1 stock-noprobe
+[1318/2520] rep=6 pub8-zipf-pool512@1.1 parta-nocache
+[1319/2520] rep=6 pub8-zipf-pool512@1.1 policy
+[1320/2520] rep=6 pub8-zipf-pool512@1.1 stock
+[1321/2520] rep=6 pub8-zipf-pool512@1.1 parta-off
+[1322/2520] rep=6 pub8-zipf-pool512@1.1 nocache
+[1323/2520] rep=6 pub8-zipf-pool512@1.1 lockfree
+[1324/2520] rep=6 pub8-zipf-pool512@1.1 admit
+[1325/2520] rep=6 rr-zipf-svc512@1.1 lockfree
+[1326/2520] rep=6 rr-zipf-svc512@1.1 lockfree-noprobe
+[1327/2520] rep=6 rr-zipf-svc512@1.1 admit
+[1328/2520] rep=6 rr-zipf-svc512@1.1 admit-noprobe
+[1329/2520] rep=6 rr-zipf-svc512@1.1 lfu
+[1330/2520] rep=6 rr-zipf-svc512@1.1 lfu-noprobe
+[1331/2520] rep=6 rr-zipf-svc512@1.1 admit+lockfree
+[1332/2520] rep=6 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[1333/2520] rep=6 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[1334/2520] rep=6 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1335/2520] rep=6 rr-zipf-svc512@1.1 stock-noprobe
+[1336/2520] rep=6 rr-zipf-svc512@1.1 parta-nocache
+[1337/2520] rep=6 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[1338/2520] rep=6 rr-zipf-svc512@1.1 policy
+[1339/2520] rep=6 rr-zipf-svc512@1.1 policy-noprobe
+[1340/2520] rep=6 rr-zipf-svc512@1.1 stock
+[1341/2520] rep=6 rr-zipf-svc512@1.1 parta-off
+[1342/2520] rep=6 rr-zipf-svc512@1.1 parta-off-noprobe
+[1343/2520] rep=6 rr-zipf-svc512@1.1 nocache
+[1344/2520] rep=6 rr-zipf-svc512@1.1 nocache-noprobe
+[1345/2520] rep=6 pub0-zipf-pool512@1.5 lfu
+[1346/2520] rep=6 pub0-zipf-pool512@1.5 admit+lockfree
+[1347/2520] rep=6 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1348/2520] rep=6 pub0-zipf-pool512@1.5 stock-noprobe
+[1349/2520] rep=6 pub0-zipf-pool512@1.5 parta-nocache
+[1350/2520] rep=6 pub0-zipf-pool512@1.5 policy
+[1351/2520] rep=6 pub0-zipf-pool512@1.5 stock
+[1352/2520] rep=6 pub0-zipf-pool512@1.5 parta-off
+[1353/2520] rep=6 pub0-zipf-pool512@1.5 nocache
+[1354/2520] rep=6 pub0-zipf-pool512@1.5 lockfree
+[1355/2520] rep=6 pub0-zipf-pool512@1.5 admit
+[1356/2520] rep=6 pub8-zipf-pool512@1.5 lfu
+[1357/2520] rep=6 pub8-zipf-pool512@1.5 admit+lockfree
+[1358/2520] rep=6 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1359/2520] rep=6 pub8-zipf-pool512@1.5 stock-noprobe
+[1360/2520] rep=6 pub8-zipf-pool512@1.5 parta-nocache
+[1361/2520] rep=6 pub8-zipf-pool512@1.5 policy
+[1362/2520] rep=6 pub8-zipf-pool512@1.5 stock
+[1363/2520] rep=6 pub8-zipf-pool512@1.5 parta-off
+[1364/2520] rep=6 pub8-zipf-pool512@1.5 nocache
+[1365/2520] rep=6 pub8-zipf-pool512@1.5 lockfree
+[1366/2520] rep=6 pub8-zipf-pool512@1.5 admit
+[1367/2520] rep=6 rr-zipf-svc512@1.5 lockfree
+[1368/2520] rep=6 rr-zipf-svc512@1.5 lockfree-noprobe
+[1369/2520] rep=6 rr-zipf-svc512@1.5 admit
+[1370/2520] rep=6 rr-zipf-svc512@1.5 admit-noprobe
+[1371/2520] rep=6 rr-zipf-svc512@1.5 lfu
+[1372/2520] rep=6 rr-zipf-svc512@1.5 lfu-noprobe
+[1373/2520] rep=6 rr-zipf-svc512@1.5 admit+lockfree
+[1374/2520] rep=6 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[1375/2520] rep=6 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[1376/2520] rep=6 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1377/2520] rep=6 rr-zipf-svc512@1.5 stock-noprobe
+[1378/2520] rep=6 rr-zipf-svc512@1.5 parta-nocache
+[1379/2520] rep=6 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[1380/2520] rep=6 rr-zipf-svc512@1.5 policy
+[1381/2520] rep=6 rr-zipf-svc512@1.5 policy-noprobe
+[1382/2520] rep=6 rr-zipf-svc512@1.5 stock
+[1383/2520] rep=6 rr-zipf-svc512@1.5 parta-off
+[1384/2520] rep=6 rr-zipf-svc512@1.5 parta-off-noprobe
+[1385/2520] rep=6 rr-zipf-svc512@1.5 nocache
+[1386/2520] rep=6 rr-zipf-svc512@1.5 nocache-noprobe
+[1387/2520] rep=6 pub0-zipf-pool16384@0 lfu
+[1388/2520] rep=6 pub0-zipf-pool16384@0 admit+lockfree
+[1389/2520] rep=6 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1390/2520] rep=6 pub0-zipf-pool16384@0 stock-noprobe
+[1391/2520] rep=6 pub0-zipf-pool16384@0 parta-nocache
+[1392/2520] rep=6 pub0-zipf-pool16384@0 policy
+[1393/2520] rep=6 pub0-zipf-pool16384@0 stock
+[1394/2520] rep=6 pub0-zipf-pool16384@0 parta-off
+[1395/2520] rep=6 pub0-zipf-pool16384@0 nocache
+[1396/2520] rep=6 pub0-zipf-pool16384@0 lockfree
+[1397/2520] rep=6 pub0-zipf-pool16384@0 admit
+[1398/2520] rep=6 pub8-zipf-pool16384@0 lfu
+[1399/2520] rep=6 pub8-zipf-pool16384@0 admit+lockfree
+[1400/2520] rep=6 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1401/2520] rep=6 pub8-zipf-pool16384@0 stock-noprobe
+[1402/2520] rep=6 pub8-zipf-pool16384@0 parta-nocache
+[1403/2520] rep=6 pub8-zipf-pool16384@0 policy
+[1404/2520] rep=6 pub8-zipf-pool16384@0 stock
+[1405/2520] rep=6 pub8-zipf-pool16384@0 parta-off
+[1406/2520] rep=6 pub8-zipf-pool16384@0 nocache
+[1407/2520] rep=6 pub8-zipf-pool16384@0 lockfree
+[1408/2520] rep=6 pub8-zipf-pool16384@0 admit
+[1409/2520] rep=6 rr-zipf-svc16384@0 lockfree
+[1410/2520] rep=6 rr-zipf-svc16384@0 lockfree-noprobe
+[1411/2520] rep=6 rr-zipf-svc16384@0 admit
+[1412/2520] rep=6 rr-zipf-svc16384@0 admit-noprobe
+[1413/2520] rep=6 rr-zipf-svc16384@0 lfu
+[1414/2520] rep=6 rr-zipf-svc16384@0 lfu-noprobe
+[1415/2520] rep=6 rr-zipf-svc16384@0 admit+lockfree
+[1416/2520] rep=6 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[1417/2520] rep=6 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[1418/2520] rep=6 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1419/2520] rep=6 rr-zipf-svc16384@0 stock-noprobe
+[1420/2520] rep=6 rr-zipf-svc16384@0 parta-nocache
+[1421/2520] rep=6 rr-zipf-svc16384@0 parta-nocache-noprobe
+[1422/2520] rep=6 rr-zipf-svc16384@0 policy
+[1423/2520] rep=6 rr-zipf-svc16384@0 policy-noprobe
+[1424/2520] rep=6 rr-zipf-svc16384@0 stock
+[1425/2520] rep=6 rr-zipf-svc16384@0 parta-off
+[1426/2520] rep=6 rr-zipf-svc16384@0 parta-off-noprobe
+[1427/2520] rep=6 rr-zipf-svc16384@0 nocache
+[1428/2520] rep=6 rr-zipf-svc16384@0 nocache-noprobe
+[1429/2520] rep=6 pub0-zipf-pool16384@1.1 lfu
+[1430/2520] rep=6 pub0-zipf-pool16384@1.1 admit+lockfree
+[1431/2520] rep=6 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1432/2520] rep=6 pub0-zipf-pool16384@1.1 stock-noprobe
+[1433/2520] rep=6 pub0-zipf-pool16384@1.1 parta-nocache
+[1434/2520] rep=6 pub0-zipf-pool16384@1.1 policy
+[1435/2520] rep=6 pub0-zipf-pool16384@1.1 stock
+[1436/2520] rep=6 pub0-zipf-pool16384@1.1 parta-off
+[1437/2520] rep=6 pub0-zipf-pool16384@1.1 nocache
+[1438/2520] rep=6 pub0-zipf-pool16384@1.1 lockfree
+[1439/2520] rep=6 pub0-zipf-pool16384@1.1 admit
+[1440/2520] rep=6 pub8-zipf-pool16384@1.1 lfu
+[1441/2520] rep=6 pub8-zipf-pool16384@1.1 admit+lockfree
+[1442/2520] rep=6 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1443/2520] rep=6 pub8-zipf-pool16384@1.1 stock-noprobe
+[1444/2520] rep=6 pub8-zipf-pool16384@1.1 parta-nocache
+[1445/2520] rep=6 pub8-zipf-pool16384@1.1 policy
+[1446/2520] rep=6 pub8-zipf-pool16384@1.1 stock
+[1447/2520] rep=6 pub8-zipf-pool16384@1.1 parta-off
+[1448/2520] rep=6 pub8-zipf-pool16384@1.1 nocache
+[1449/2520] rep=6 pub8-zipf-pool16384@1.1 lockfree
+[1450/2520] rep=6 pub8-zipf-pool16384@1.1 admit
+[1451/2520] rep=6 rr-zipf-svc16384@1.1 lockfree
+[1452/2520] rep=6 rr-zipf-svc16384@1.1 lockfree-noprobe
+[1453/2520] rep=6 rr-zipf-svc16384@1.1 admit
+[1454/2520] rep=6 rr-zipf-svc16384@1.1 admit-noprobe
+[1455/2520] rep=6 rr-zipf-svc16384@1.1 lfu
+[1456/2520] rep=6 rr-zipf-svc16384@1.1 lfu-noprobe
+[1457/2520] rep=6 rr-zipf-svc16384@1.1 admit+lockfree
+[1458/2520] rep=6 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[1459/2520] rep=6 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[1460/2520] rep=6 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1461/2520] rep=6 rr-zipf-svc16384@1.1 stock-noprobe
+[1462/2520] rep=6 rr-zipf-svc16384@1.1 parta-nocache
+[1463/2520] rep=6 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[1464/2520] rep=6 rr-zipf-svc16384@1.1 policy
+[1465/2520] rep=6 rr-zipf-svc16384@1.1 policy-noprobe
+[1466/2520] rep=6 rr-zipf-svc16384@1.1 stock
+[1467/2520] rep=6 rr-zipf-svc16384@1.1 parta-off
+[1468/2520] rep=6 rr-zipf-svc16384@1.1 parta-off-noprobe
+[1469/2520] rep=6 rr-zipf-svc16384@1.1 nocache
+[1470/2520] rep=6 rr-zipf-svc16384@1.1 nocache-noprobe
+[1471/2520] rep=6 pub0-zipf-pool16384@1.5 lfu
+[1472/2520] rep=6 pub0-zipf-pool16384@1.5 admit+lockfree
+[1473/2520] rep=6 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1474/2520] rep=6 pub0-zipf-pool16384@1.5 stock-noprobe
+[1475/2520] rep=6 pub0-zipf-pool16384@1.5 parta-nocache
+[1476/2520] rep=6 pub0-zipf-pool16384@1.5 policy
+[1477/2520] rep=6 pub0-zipf-pool16384@1.5 stock
+[1478/2520] rep=6 pub0-zipf-pool16384@1.5 parta-off
+[1479/2520] rep=6 pub0-zipf-pool16384@1.5 nocache
+[1480/2520] rep=6 pub0-zipf-pool16384@1.5 lockfree
+[1481/2520] rep=6 pub0-zipf-pool16384@1.5 admit
+[1482/2520] rep=6 pub8-zipf-pool16384@1.5 lfu
+[1483/2520] rep=6 pub8-zipf-pool16384@1.5 admit+lockfree
+[1484/2520] rep=6 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1485/2520] rep=6 pub8-zipf-pool16384@1.5 stock-noprobe
+[1486/2520] rep=6 pub8-zipf-pool16384@1.5 parta-nocache
+[1487/2520] rep=6 pub8-zipf-pool16384@1.5 policy
+[1488/2520] rep=6 pub8-zipf-pool16384@1.5 stock
+[1489/2520] rep=6 pub8-zipf-pool16384@1.5 parta-off
+[1490/2520] rep=6 pub8-zipf-pool16384@1.5 nocache
+[1491/2520] rep=6 pub8-zipf-pool16384@1.5 lockfree
+[1492/2520] rep=6 pub8-zipf-pool16384@1.5 admit
+[1493/2520] rep=6 rr-zipf-svc16384@1.5 lockfree
+[1494/2520] rep=6 rr-zipf-svc16384@1.5 lockfree-noprobe
+[1495/2520] rep=6 rr-zipf-svc16384@1.5 admit
+[1496/2520] rep=6 rr-zipf-svc16384@1.5 admit-noprobe
+[1497/2520] rep=6 rr-zipf-svc16384@1.5 lfu
+[1498/2520] rep=6 rr-zipf-svc16384@1.5 lfu-noprobe
+[1499/2520] rep=6 rr-zipf-svc16384@1.5 admit+lockfree
+[1500/2520] rep=6 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[1501/2520] rep=6 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[1502/2520] rep=6 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1503/2520] rep=6 rr-zipf-svc16384@1.5 stock-noprobe
+[1504/2520] rep=6 rr-zipf-svc16384@1.5 parta-nocache
+[1505/2520] rep=6 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[1506/2520] rep=6 rr-zipf-svc16384@1.5 policy
+[1507/2520] rep=6 rr-zipf-svc16384@1.5 policy-noprobe
+[1508/2520] rep=6 rr-zipf-svc16384@1.5 stock
+[1509/2520] rep=6 rr-zipf-svc16384@1.5 parta-off
+[1510/2520] rep=6 rr-zipf-svc16384@1.5 parta-off-noprobe
+[1511/2520] rep=6 rr-zipf-svc16384@1.5 nocache
+[1512/2520] rep=6 rr-zipf-svc16384@1.5 nocache-noprobe
+[1513/2520] rep=7 pub0-zipf-pool512@0 admit+lockfree
+[1514/2520] rep=7 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1515/2520] rep=7 pub0-zipf-pool512@0 stock-noprobe
+[1516/2520] rep=7 pub0-zipf-pool512@0 parta-nocache
+[1517/2520] rep=7 pub0-zipf-pool512@0 policy
+[1518/2520] rep=7 pub0-zipf-pool512@0 stock
+[1519/2520] rep=7 pub0-zipf-pool512@0 parta-off
+[1520/2520] rep=7 pub0-zipf-pool512@0 nocache
+[1521/2520] rep=7 pub0-zipf-pool512@0 lockfree
+[1522/2520] rep=7 pub0-zipf-pool512@0 admit
+[1523/2520] rep=7 pub0-zipf-pool512@0 lfu
+[1524/2520] rep=7 pub8-zipf-pool512@0 admit+lockfree
+[1525/2520] rep=7 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1526/2520] rep=7 pub8-zipf-pool512@0 stock-noprobe
+[1527/2520] rep=7 pub8-zipf-pool512@0 parta-nocache
+[1528/2520] rep=7 pub8-zipf-pool512@0 policy
+[1529/2520] rep=7 pub8-zipf-pool512@0 stock
+[1530/2520] rep=7 pub8-zipf-pool512@0 parta-off
+[1531/2520] rep=7 pub8-zipf-pool512@0 nocache
+[1532/2520] rep=7 pub8-zipf-pool512@0 lockfree
+[1533/2520] rep=7 pub8-zipf-pool512@0 admit
+[1534/2520] rep=7 pub8-zipf-pool512@0 lfu
+[1535/2520] rep=7 rr-zipf-svc512@0 lockfree-noprobe
+[1536/2520] rep=7 rr-zipf-svc512@0 admit
+[1537/2520] rep=7 rr-zipf-svc512@0 admit-noprobe
+[1538/2520] rep=7 rr-zipf-svc512@0 lfu
+[1539/2520] rep=7 rr-zipf-svc512@0 lfu-noprobe
+[1540/2520] rep=7 rr-zipf-svc512@0 admit+lockfree
+[1541/2520] rep=7 rr-zipf-svc512@0 admit+lockfree-noprobe
+[1542/2520] rep=7 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[1543/2520] rep=7 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1544/2520] rep=7 rr-zipf-svc512@0 stock-noprobe
+[1545/2520] rep=7 rr-zipf-svc512@0 parta-nocache
+[1546/2520] rep=7 rr-zipf-svc512@0 parta-nocache-noprobe
+[1547/2520] rep=7 rr-zipf-svc512@0 policy
+[1548/2520] rep=7 rr-zipf-svc512@0 policy-noprobe
+[1549/2520] rep=7 rr-zipf-svc512@0 stock
+[1550/2520] rep=7 rr-zipf-svc512@0 parta-off
+[1551/2520] rep=7 rr-zipf-svc512@0 parta-off-noprobe
+[1552/2520] rep=7 rr-zipf-svc512@0 nocache
+[1553/2520] rep=7 rr-zipf-svc512@0 nocache-noprobe
+[1554/2520] rep=7 rr-zipf-svc512@0 lockfree
+[1555/2520] rep=7 pub0-zipf-pool512@1.1 admit+lockfree
+[1556/2520] rep=7 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1557/2520] rep=7 pub0-zipf-pool512@1.1 stock-noprobe
+[1558/2520] rep=7 pub0-zipf-pool512@1.1 parta-nocache
+[1559/2520] rep=7 pub0-zipf-pool512@1.1 policy
+[1560/2520] rep=7 pub0-zipf-pool512@1.1 stock
+[1561/2520] rep=7 pub0-zipf-pool512@1.1 parta-off
+[1562/2520] rep=7 pub0-zipf-pool512@1.1 nocache
+[1563/2520] rep=7 pub0-zipf-pool512@1.1 lockfree
+[1564/2520] rep=7 pub0-zipf-pool512@1.1 admit
+[1565/2520] rep=7 pub0-zipf-pool512@1.1 lfu
+[1566/2520] rep=7 pub8-zipf-pool512@1.1 admit+lockfree
+[1567/2520] rep=7 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1568/2520] rep=7 pub8-zipf-pool512@1.1 stock-noprobe
+[1569/2520] rep=7 pub8-zipf-pool512@1.1 parta-nocache
+[1570/2520] rep=7 pub8-zipf-pool512@1.1 policy
+[1571/2520] rep=7 pub8-zipf-pool512@1.1 stock
+[1572/2520] rep=7 pub8-zipf-pool512@1.1 parta-off
+[1573/2520] rep=7 pub8-zipf-pool512@1.1 nocache
+[1574/2520] rep=7 pub8-zipf-pool512@1.1 lockfree
+[1575/2520] rep=7 pub8-zipf-pool512@1.1 admit
+[1576/2520] rep=7 pub8-zipf-pool512@1.1 lfu
+[1577/2520] rep=7 rr-zipf-svc512@1.1 lockfree-noprobe
+[1578/2520] rep=7 rr-zipf-svc512@1.1 admit
+[1579/2520] rep=7 rr-zipf-svc512@1.1 admit-noprobe
+[1580/2520] rep=7 rr-zipf-svc512@1.1 lfu
+[1581/2520] rep=7 rr-zipf-svc512@1.1 lfu-noprobe
+[1582/2520] rep=7 rr-zipf-svc512@1.1 admit+lockfree
+[1583/2520] rep=7 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[1584/2520] rep=7 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[1585/2520] rep=7 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1586/2520] rep=7 rr-zipf-svc512@1.1 stock-noprobe
+[1587/2520] rep=7 rr-zipf-svc512@1.1 parta-nocache
+[1588/2520] rep=7 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[1589/2520] rep=7 rr-zipf-svc512@1.1 policy
+[1590/2520] rep=7 rr-zipf-svc512@1.1 policy-noprobe
+[1591/2520] rep=7 rr-zipf-svc512@1.1 stock
+[1592/2520] rep=7 rr-zipf-svc512@1.1 parta-off
+[1593/2520] rep=7 rr-zipf-svc512@1.1 parta-off-noprobe
+[1594/2520] rep=7 rr-zipf-svc512@1.1 nocache
+[1595/2520] rep=7 rr-zipf-svc512@1.1 nocache-noprobe
+[1596/2520] rep=7 rr-zipf-svc512@1.1 lockfree
+[1597/2520] rep=7 pub0-zipf-pool512@1.5 admit+lockfree
+[1598/2520] rep=7 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1599/2520] rep=7 pub0-zipf-pool512@1.5 stock-noprobe
+[1600/2520] rep=7 pub0-zipf-pool512@1.5 parta-nocache
+[1601/2520] rep=7 pub0-zipf-pool512@1.5 policy
+[1602/2520] rep=7 pub0-zipf-pool512@1.5 stock
+[1603/2520] rep=7 pub0-zipf-pool512@1.5 parta-off
+[1604/2520] rep=7 pub0-zipf-pool512@1.5 nocache
+[1605/2520] rep=7 pub0-zipf-pool512@1.5 lockfree
+[1606/2520] rep=7 pub0-zipf-pool512@1.5 admit
+[1607/2520] rep=7 pub0-zipf-pool512@1.5 lfu
+[1608/2520] rep=7 pub8-zipf-pool512@1.5 admit+lockfree
+[1609/2520] rep=7 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1610/2520] rep=7 pub8-zipf-pool512@1.5 stock-noprobe
+[1611/2520] rep=7 pub8-zipf-pool512@1.5 parta-nocache
+[1612/2520] rep=7 pub8-zipf-pool512@1.5 policy
+[1613/2520] rep=7 pub8-zipf-pool512@1.5 stock
+[1614/2520] rep=7 pub8-zipf-pool512@1.5 parta-off
+[1615/2520] rep=7 pub8-zipf-pool512@1.5 nocache
+[1616/2520] rep=7 pub8-zipf-pool512@1.5 lockfree
+[1617/2520] rep=7 pub8-zipf-pool512@1.5 admit
+[1618/2520] rep=7 pub8-zipf-pool512@1.5 lfu
+[1619/2520] rep=7 rr-zipf-svc512@1.5 lockfree-noprobe
+[1620/2520] rep=7 rr-zipf-svc512@1.5 admit
+[1621/2520] rep=7 rr-zipf-svc512@1.5 admit-noprobe
+[1622/2520] rep=7 rr-zipf-svc512@1.5 lfu
+[1623/2520] rep=7 rr-zipf-svc512@1.5 lfu-noprobe
+[1624/2520] rep=7 rr-zipf-svc512@1.5 admit+lockfree
+[1625/2520] rep=7 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[1626/2520] rep=7 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[1627/2520] rep=7 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1628/2520] rep=7 rr-zipf-svc512@1.5 stock-noprobe
+[1629/2520] rep=7 rr-zipf-svc512@1.5 parta-nocache
+[1630/2520] rep=7 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[1631/2520] rep=7 rr-zipf-svc512@1.5 policy
+[1632/2520] rep=7 rr-zipf-svc512@1.5 policy-noprobe
+[1633/2520] rep=7 rr-zipf-svc512@1.5 stock
+[1634/2520] rep=7 rr-zipf-svc512@1.5 parta-off
+[1635/2520] rep=7 rr-zipf-svc512@1.5 parta-off-noprobe
+[1636/2520] rep=7 rr-zipf-svc512@1.5 nocache
+[1637/2520] rep=7 rr-zipf-svc512@1.5 nocache-noprobe
+[1638/2520] rep=7 rr-zipf-svc512@1.5 lockfree
+[1639/2520] rep=7 pub0-zipf-pool16384@0 admit+lockfree
+[1640/2520] rep=7 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1641/2520] rep=7 pub0-zipf-pool16384@0 stock-noprobe
+[1642/2520] rep=7 pub0-zipf-pool16384@0 parta-nocache
+[1643/2520] rep=7 pub0-zipf-pool16384@0 policy
+[1644/2520] rep=7 pub0-zipf-pool16384@0 stock
+[1645/2520] rep=7 pub0-zipf-pool16384@0 parta-off
+[1646/2520] rep=7 pub0-zipf-pool16384@0 nocache
+[1647/2520] rep=7 pub0-zipf-pool16384@0 lockfree
+[1648/2520] rep=7 pub0-zipf-pool16384@0 admit
+[1649/2520] rep=7 pub0-zipf-pool16384@0 lfu
+[1650/2520] rep=7 pub8-zipf-pool16384@0 admit+lockfree
+[1651/2520] rep=7 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1652/2520] rep=7 pub8-zipf-pool16384@0 stock-noprobe
+[1653/2520] rep=7 pub8-zipf-pool16384@0 parta-nocache
+[1654/2520] rep=7 pub8-zipf-pool16384@0 policy
+[1655/2520] rep=7 pub8-zipf-pool16384@0 stock
+[1656/2520] rep=7 pub8-zipf-pool16384@0 parta-off
+[1657/2520] rep=7 pub8-zipf-pool16384@0 nocache
+[1658/2520] rep=7 pub8-zipf-pool16384@0 lockfree
+[1659/2520] rep=7 pub8-zipf-pool16384@0 admit
+[1660/2520] rep=7 pub8-zipf-pool16384@0 lfu
+[1661/2520] rep=7 rr-zipf-svc16384@0 lockfree-noprobe
+[1662/2520] rep=7 rr-zipf-svc16384@0 admit
+[1663/2520] rep=7 rr-zipf-svc16384@0 admit-noprobe
+[1664/2520] rep=7 rr-zipf-svc16384@0 lfu
+[1665/2520] rep=7 rr-zipf-svc16384@0 lfu-noprobe
+[1666/2520] rep=7 rr-zipf-svc16384@0 admit+lockfree
+[1667/2520] rep=7 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[1668/2520] rep=7 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[1669/2520] rep=7 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1670/2520] rep=7 rr-zipf-svc16384@0 stock-noprobe
+[1671/2520] rep=7 rr-zipf-svc16384@0 parta-nocache
+[1672/2520] rep=7 rr-zipf-svc16384@0 parta-nocache-noprobe
+[1673/2520] rep=7 rr-zipf-svc16384@0 policy
+[1674/2520] rep=7 rr-zipf-svc16384@0 policy-noprobe
+[1675/2520] rep=7 rr-zipf-svc16384@0 stock
+[1676/2520] rep=7 rr-zipf-svc16384@0 parta-off
+[1677/2520] rep=7 rr-zipf-svc16384@0 parta-off-noprobe
+[1678/2520] rep=7 rr-zipf-svc16384@0 nocache
+[1679/2520] rep=7 rr-zipf-svc16384@0 nocache-noprobe
+[1680/2520] rep=7 rr-zipf-svc16384@0 lockfree
+[1681/2520] rep=7 pub0-zipf-pool16384@1.1 admit+lockfree
+[1682/2520] rep=7 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1683/2520] rep=7 pub0-zipf-pool16384@1.1 stock-noprobe
+[1684/2520] rep=7 pub0-zipf-pool16384@1.1 parta-nocache
+[1685/2520] rep=7 pub0-zipf-pool16384@1.1 policy
+[1686/2520] rep=7 pub0-zipf-pool16384@1.1 stock
+[1687/2520] rep=7 pub0-zipf-pool16384@1.1 parta-off
+[1688/2520] rep=7 pub0-zipf-pool16384@1.1 nocache
+[1689/2520] rep=7 pub0-zipf-pool16384@1.1 lockfree
+[1690/2520] rep=7 pub0-zipf-pool16384@1.1 admit
+[1691/2520] rep=7 pub0-zipf-pool16384@1.1 lfu
+[1692/2520] rep=7 pub8-zipf-pool16384@1.1 admit+lockfree
+[1693/2520] rep=7 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1694/2520] rep=7 pub8-zipf-pool16384@1.1 stock-noprobe
+[1695/2520] rep=7 pub8-zipf-pool16384@1.1 parta-nocache
+[1696/2520] rep=7 pub8-zipf-pool16384@1.1 policy
+[1697/2520] rep=7 pub8-zipf-pool16384@1.1 stock
+[1698/2520] rep=7 pub8-zipf-pool16384@1.1 parta-off
+[1699/2520] rep=7 pub8-zipf-pool16384@1.1 nocache
+[1700/2520] rep=7 pub8-zipf-pool16384@1.1 lockfree
+[1701/2520] rep=7 pub8-zipf-pool16384@1.1 admit
+[1702/2520] rep=7 pub8-zipf-pool16384@1.1 lfu
+[1703/2520] rep=7 rr-zipf-svc16384@1.1 lockfree-noprobe
+[1704/2520] rep=7 rr-zipf-svc16384@1.1 admit
+[1705/2520] rep=7 rr-zipf-svc16384@1.1 admit-noprobe
+[1706/2520] rep=7 rr-zipf-svc16384@1.1 lfu
+[1707/2520] rep=7 rr-zipf-svc16384@1.1 lfu-noprobe
+[1708/2520] rep=7 rr-zipf-svc16384@1.1 admit+lockfree
+[1709/2520] rep=7 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[1710/2520] rep=7 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[1711/2520] rep=7 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1712/2520] rep=7 rr-zipf-svc16384@1.1 stock-noprobe
+[1713/2520] rep=7 rr-zipf-svc16384@1.1 parta-nocache
+[1714/2520] rep=7 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[1715/2520] rep=7 rr-zipf-svc16384@1.1 policy
+[1716/2520] rep=7 rr-zipf-svc16384@1.1 policy-noprobe
+[1717/2520] rep=7 rr-zipf-svc16384@1.1 stock
+[1718/2520] rep=7 rr-zipf-svc16384@1.1 parta-off
+[1719/2520] rep=7 rr-zipf-svc16384@1.1 parta-off-noprobe
+[1720/2520] rep=7 rr-zipf-svc16384@1.1 nocache
+[1721/2520] rep=7 rr-zipf-svc16384@1.1 nocache-noprobe
+[1722/2520] rep=7 rr-zipf-svc16384@1.1 lockfree
+[1723/2520] rep=7 pub0-zipf-pool16384@1.5 admit+lockfree
+[1724/2520] rep=7 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1725/2520] rep=7 pub0-zipf-pool16384@1.5 stock-noprobe
+[1726/2520] rep=7 pub0-zipf-pool16384@1.5 parta-nocache
+[1727/2520] rep=7 pub0-zipf-pool16384@1.5 policy
+[1728/2520] rep=7 pub0-zipf-pool16384@1.5 stock
+[1729/2520] rep=7 pub0-zipf-pool16384@1.5 parta-off
+[1730/2520] rep=7 pub0-zipf-pool16384@1.5 nocache
+[1731/2520] rep=7 pub0-zipf-pool16384@1.5 lockfree
+[1732/2520] rep=7 pub0-zipf-pool16384@1.5 admit
+[1733/2520] rep=7 pub0-zipf-pool16384@1.5 lfu
+[1734/2520] rep=7 pub8-zipf-pool16384@1.5 admit+lockfree
+[1735/2520] rep=7 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1736/2520] rep=7 pub8-zipf-pool16384@1.5 stock-noprobe
+[1737/2520] rep=7 pub8-zipf-pool16384@1.5 parta-nocache
+[1738/2520] rep=7 pub8-zipf-pool16384@1.5 policy
+[1739/2520] rep=7 pub8-zipf-pool16384@1.5 stock
+[1740/2520] rep=7 pub8-zipf-pool16384@1.5 parta-off
+[1741/2520] rep=7 pub8-zipf-pool16384@1.5 nocache
+[1742/2520] rep=7 pub8-zipf-pool16384@1.5 lockfree
+[1743/2520] rep=7 pub8-zipf-pool16384@1.5 admit
+[1744/2520] rep=7 pub8-zipf-pool16384@1.5 lfu
+[1745/2520] rep=7 rr-zipf-svc16384@1.5 lockfree-noprobe
+[1746/2520] rep=7 rr-zipf-svc16384@1.5 admit
+[1747/2520] rep=7 rr-zipf-svc16384@1.5 admit-noprobe
+[1748/2520] rep=7 rr-zipf-svc16384@1.5 lfu
+[1749/2520] rep=7 rr-zipf-svc16384@1.5 lfu-noprobe
+[1750/2520] rep=7 rr-zipf-svc16384@1.5 admit+lockfree
+[1751/2520] rep=7 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[1752/2520] rep=7 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[1753/2520] rep=7 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1754/2520] rep=7 rr-zipf-svc16384@1.5 stock-noprobe
+[1755/2520] rep=7 rr-zipf-svc16384@1.5 parta-nocache
+[1756/2520] rep=7 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[1757/2520] rep=7 rr-zipf-svc16384@1.5 policy
+[1758/2520] rep=7 rr-zipf-svc16384@1.5 policy-noprobe
+[1759/2520] rep=7 rr-zipf-svc16384@1.5 stock
+[1760/2520] rep=7 rr-zipf-svc16384@1.5 parta-off
+[1761/2520] rep=7 rr-zipf-svc16384@1.5 parta-off-noprobe
+[1762/2520] rep=7 rr-zipf-svc16384@1.5 nocache
+[1763/2520] rep=7 rr-zipf-svc16384@1.5 nocache-noprobe
+[1764/2520] rep=7 rr-zipf-svc16384@1.5 lockfree
+[1765/2520] rep=8 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1766/2520] rep=8 pub0-zipf-pool512@0 stock-noprobe
+[1767/2520] rep=8 pub0-zipf-pool512@0 parta-nocache
+[1768/2520] rep=8 pub0-zipf-pool512@0 policy
+[1769/2520] rep=8 pub0-zipf-pool512@0 stock
+[1770/2520] rep=8 pub0-zipf-pool512@0 parta-off
+[1771/2520] rep=8 pub0-zipf-pool512@0 nocache
+[1772/2520] rep=8 pub0-zipf-pool512@0 lockfree
+[1773/2520] rep=8 pub0-zipf-pool512@0 admit
+[1774/2520] rep=8 pub0-zipf-pool512@0 lfu
+[1775/2520] rep=8 pub0-zipf-pool512@0 admit+lockfree
+[1776/2520] rep=8 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[1777/2520] rep=8 pub8-zipf-pool512@0 stock-noprobe
+[1778/2520] rep=8 pub8-zipf-pool512@0 parta-nocache
+[1779/2520] rep=8 pub8-zipf-pool512@0 policy
+[1780/2520] rep=8 pub8-zipf-pool512@0 stock
+[1781/2520] rep=8 pub8-zipf-pool512@0 parta-off
+[1782/2520] rep=8 pub8-zipf-pool512@0 nocache
+[1783/2520] rep=8 pub8-zipf-pool512@0 lockfree
+[1784/2520] rep=8 pub8-zipf-pool512@0 admit
+[1785/2520] rep=8 pub8-zipf-pool512@0 lfu
+[1786/2520] rep=8 pub8-zipf-pool512@0 admit+lockfree
+[1787/2520] rep=8 rr-zipf-svc512@0 admit
+[1788/2520] rep=8 rr-zipf-svc512@0 admit-noprobe
+[1789/2520] rep=8 rr-zipf-svc512@0 lfu
+[1790/2520] rep=8 rr-zipf-svc512@0 lfu-noprobe
+[1791/2520] rep=8 rr-zipf-svc512@0 admit+lockfree
+[1792/2520] rep=8 rr-zipf-svc512@0 admit+lockfree-noprobe
+[1793/2520] rep=8 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[1794/2520] rep=8 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1795/2520] rep=8 rr-zipf-svc512@0 stock-noprobe
+[1796/2520] rep=8 rr-zipf-svc512@0 parta-nocache
+[1797/2520] rep=8 rr-zipf-svc512@0 parta-nocache-noprobe
+[1798/2520] rep=8 rr-zipf-svc512@0 policy
+[1799/2520] rep=8 rr-zipf-svc512@0 policy-noprobe
+[1800/2520] rep=8 rr-zipf-svc512@0 stock
+[1801/2520] rep=8 rr-zipf-svc512@0 parta-off
+[1802/2520] rep=8 rr-zipf-svc512@0 parta-off-noprobe
+[1803/2520] rep=8 rr-zipf-svc512@0 nocache
+[1804/2520] rep=8 rr-zipf-svc512@0 nocache-noprobe
+[1805/2520] rep=8 rr-zipf-svc512@0 lockfree
+[1806/2520] rep=8 rr-zipf-svc512@0 lockfree-noprobe
+[1807/2520] rep=8 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1808/2520] rep=8 pub0-zipf-pool512@1.1 stock-noprobe
+[1809/2520] rep=8 pub0-zipf-pool512@1.1 parta-nocache
+[1810/2520] rep=8 pub0-zipf-pool512@1.1 policy
+[1811/2520] rep=8 pub0-zipf-pool512@1.1 stock
+[1812/2520] rep=8 pub0-zipf-pool512@1.1 parta-off
+[1813/2520] rep=8 pub0-zipf-pool512@1.1 nocache
+[1814/2520] rep=8 pub0-zipf-pool512@1.1 lockfree
+[1815/2520] rep=8 pub0-zipf-pool512@1.1 admit
+[1816/2520] rep=8 pub0-zipf-pool512@1.1 lfu
+[1817/2520] rep=8 pub0-zipf-pool512@1.1 admit+lockfree
+[1818/2520] rep=8 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[1819/2520] rep=8 pub8-zipf-pool512@1.1 stock-noprobe
+[1820/2520] rep=8 pub8-zipf-pool512@1.1 parta-nocache
+[1821/2520] rep=8 pub8-zipf-pool512@1.1 policy
+[1822/2520] rep=8 pub8-zipf-pool512@1.1 stock
+[1823/2520] rep=8 pub8-zipf-pool512@1.1 parta-off
+[1824/2520] rep=8 pub8-zipf-pool512@1.1 nocache
+[1825/2520] rep=8 pub8-zipf-pool512@1.1 lockfree
+[1826/2520] rep=8 pub8-zipf-pool512@1.1 admit
+[1827/2520] rep=8 pub8-zipf-pool512@1.1 lfu
+[1828/2520] rep=8 pub8-zipf-pool512@1.1 admit+lockfree
+[1829/2520] rep=8 rr-zipf-svc512@1.1 admit
+[1830/2520] rep=8 rr-zipf-svc512@1.1 admit-noprobe
+[1831/2520] rep=8 rr-zipf-svc512@1.1 lfu
+[1832/2520] rep=8 rr-zipf-svc512@1.1 lfu-noprobe
+[1833/2520] rep=8 rr-zipf-svc512@1.1 admit+lockfree
+[1834/2520] rep=8 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[1835/2520] rep=8 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[1836/2520] rep=8 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1837/2520] rep=8 rr-zipf-svc512@1.1 stock-noprobe
+[1838/2520] rep=8 rr-zipf-svc512@1.1 parta-nocache
+[1839/2520] rep=8 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[1840/2520] rep=8 rr-zipf-svc512@1.1 policy
+[1841/2520] rep=8 rr-zipf-svc512@1.1 policy-noprobe
+[1842/2520] rep=8 rr-zipf-svc512@1.1 stock
+[1843/2520] rep=8 rr-zipf-svc512@1.1 parta-off
+[1844/2520] rep=8 rr-zipf-svc512@1.1 parta-off-noprobe
+[1845/2520] rep=8 rr-zipf-svc512@1.1 nocache
+[1846/2520] rep=8 rr-zipf-svc512@1.1 nocache-noprobe
+[1847/2520] rep=8 rr-zipf-svc512@1.1 lockfree
+[1848/2520] rep=8 rr-zipf-svc512@1.1 lockfree-noprobe
+[1849/2520] rep=8 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1850/2520] rep=8 pub0-zipf-pool512@1.5 stock-noprobe
+[1851/2520] rep=8 pub0-zipf-pool512@1.5 parta-nocache
+[1852/2520] rep=8 pub0-zipf-pool512@1.5 policy
+[1853/2520] rep=8 pub0-zipf-pool512@1.5 stock
+[1854/2520] rep=8 pub0-zipf-pool512@1.5 parta-off
+[1855/2520] rep=8 pub0-zipf-pool512@1.5 nocache
+[1856/2520] rep=8 pub0-zipf-pool512@1.5 lockfree
+[1857/2520] rep=8 pub0-zipf-pool512@1.5 admit
+[1858/2520] rep=8 pub0-zipf-pool512@1.5 lfu
+[1859/2520] rep=8 pub0-zipf-pool512@1.5 admit+lockfree
+[1860/2520] rep=8 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[1861/2520] rep=8 pub8-zipf-pool512@1.5 stock-noprobe
+[1862/2520] rep=8 pub8-zipf-pool512@1.5 parta-nocache
+[1863/2520] rep=8 pub8-zipf-pool512@1.5 policy
+[1864/2520] rep=8 pub8-zipf-pool512@1.5 stock
+[1865/2520] rep=8 pub8-zipf-pool512@1.5 parta-off
+[1866/2520] rep=8 pub8-zipf-pool512@1.5 nocache
+[1867/2520] rep=8 pub8-zipf-pool512@1.5 lockfree
+[1868/2520] rep=8 pub8-zipf-pool512@1.5 admit
+[1869/2520] rep=8 pub8-zipf-pool512@1.5 lfu
+[1870/2520] rep=8 pub8-zipf-pool512@1.5 admit+lockfree
+[1871/2520] rep=8 rr-zipf-svc512@1.5 admit
+[1872/2520] rep=8 rr-zipf-svc512@1.5 admit-noprobe
+[1873/2520] rep=8 rr-zipf-svc512@1.5 lfu
+[1874/2520] rep=8 rr-zipf-svc512@1.5 lfu-noprobe
+[1875/2520] rep=8 rr-zipf-svc512@1.5 admit+lockfree
+[1876/2520] rep=8 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[1877/2520] rep=8 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[1878/2520] rep=8 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1879/2520] rep=8 rr-zipf-svc512@1.5 stock-noprobe
+[1880/2520] rep=8 rr-zipf-svc512@1.5 parta-nocache
+[1881/2520] rep=8 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[1882/2520] rep=8 rr-zipf-svc512@1.5 policy
+[1883/2520] rep=8 rr-zipf-svc512@1.5 policy-noprobe
+[1884/2520] rep=8 rr-zipf-svc512@1.5 stock
+[1885/2520] rep=8 rr-zipf-svc512@1.5 parta-off
+[1886/2520] rep=8 rr-zipf-svc512@1.5 parta-off-noprobe
+[1887/2520] rep=8 rr-zipf-svc512@1.5 nocache
+[1888/2520] rep=8 rr-zipf-svc512@1.5 nocache-noprobe
+[1889/2520] rep=8 rr-zipf-svc512@1.5 lockfree
+[1890/2520] rep=8 rr-zipf-svc512@1.5 lockfree-noprobe
+[1891/2520] rep=8 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1892/2520] rep=8 pub0-zipf-pool16384@0 stock-noprobe
+[1893/2520] rep=8 pub0-zipf-pool16384@0 parta-nocache
+[1894/2520] rep=8 pub0-zipf-pool16384@0 policy
+[1895/2520] rep=8 pub0-zipf-pool16384@0 stock
+[1896/2520] rep=8 pub0-zipf-pool16384@0 parta-off
+[1897/2520] rep=8 pub0-zipf-pool16384@0 nocache
+[1898/2520] rep=8 pub0-zipf-pool16384@0 lockfree
+[1899/2520] rep=8 pub0-zipf-pool16384@0 admit
+[1900/2520] rep=8 pub0-zipf-pool16384@0 lfu
+[1901/2520] rep=8 pub0-zipf-pool16384@0 admit+lockfree
+[1902/2520] rep=8 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[1903/2520] rep=8 pub8-zipf-pool16384@0 stock-noprobe
+[1904/2520] rep=8 pub8-zipf-pool16384@0 parta-nocache
+[1905/2520] rep=8 pub8-zipf-pool16384@0 policy
+[1906/2520] rep=8 pub8-zipf-pool16384@0 stock
+[1907/2520] rep=8 pub8-zipf-pool16384@0 parta-off
+[1908/2520] rep=8 pub8-zipf-pool16384@0 nocache
+[1909/2520] rep=8 pub8-zipf-pool16384@0 lockfree
+[1910/2520] rep=8 pub8-zipf-pool16384@0 admit
+[1911/2520] rep=8 pub8-zipf-pool16384@0 lfu
+[1912/2520] rep=8 pub8-zipf-pool16384@0 admit+lockfree
+[1913/2520] rep=8 rr-zipf-svc16384@0 admit
+[1914/2520] rep=8 rr-zipf-svc16384@0 admit-noprobe
+[1915/2520] rep=8 rr-zipf-svc16384@0 lfu
+[1916/2520] rep=8 rr-zipf-svc16384@0 lfu-noprobe
+[1917/2520] rep=8 rr-zipf-svc16384@0 admit+lockfree
+[1918/2520] rep=8 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[1919/2520] rep=8 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[1920/2520] rep=8 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[1921/2520] rep=8 rr-zipf-svc16384@0 stock-noprobe
+[1922/2520] rep=8 rr-zipf-svc16384@0 parta-nocache
+[1923/2520] rep=8 rr-zipf-svc16384@0 parta-nocache-noprobe
+[1924/2520] rep=8 rr-zipf-svc16384@0 policy
+[1925/2520] rep=8 rr-zipf-svc16384@0 policy-noprobe
+[1926/2520] rep=8 rr-zipf-svc16384@0 stock
+[1927/2520] rep=8 rr-zipf-svc16384@0 parta-off
+[1928/2520] rep=8 rr-zipf-svc16384@0 parta-off-noprobe
+[1929/2520] rep=8 rr-zipf-svc16384@0 nocache
+[1930/2520] rep=8 rr-zipf-svc16384@0 nocache-noprobe
+[1931/2520] rep=8 rr-zipf-svc16384@0 lockfree
+[1932/2520] rep=8 rr-zipf-svc16384@0 lockfree-noprobe
+[1933/2520] rep=8 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1934/2520] rep=8 pub0-zipf-pool16384@1.1 stock-noprobe
+[1935/2520] rep=8 pub0-zipf-pool16384@1.1 parta-nocache
+[1936/2520] rep=8 pub0-zipf-pool16384@1.1 policy
+[1937/2520] rep=8 pub0-zipf-pool16384@1.1 stock
+[1938/2520] rep=8 pub0-zipf-pool16384@1.1 parta-off
+[1939/2520] rep=8 pub0-zipf-pool16384@1.1 nocache
+[1940/2520] rep=8 pub0-zipf-pool16384@1.1 lockfree
+[1941/2520] rep=8 pub0-zipf-pool16384@1.1 admit
+[1942/2520] rep=8 pub0-zipf-pool16384@1.1 lfu
+[1943/2520] rep=8 pub0-zipf-pool16384@1.1 admit+lockfree
+[1944/2520] rep=8 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[1945/2520] rep=8 pub8-zipf-pool16384@1.1 stock-noprobe
+[1946/2520] rep=8 pub8-zipf-pool16384@1.1 parta-nocache
+[1947/2520] rep=8 pub8-zipf-pool16384@1.1 policy
+[1948/2520] rep=8 pub8-zipf-pool16384@1.1 stock
+[1949/2520] rep=8 pub8-zipf-pool16384@1.1 parta-off
+[1950/2520] rep=8 pub8-zipf-pool16384@1.1 nocache
+[1951/2520] rep=8 pub8-zipf-pool16384@1.1 lockfree
+[1952/2520] rep=8 pub8-zipf-pool16384@1.1 admit
+[1953/2520] rep=8 pub8-zipf-pool16384@1.1 lfu
+[1954/2520] rep=8 pub8-zipf-pool16384@1.1 admit+lockfree
+[1955/2520] rep=8 rr-zipf-svc16384@1.1 admit
+[1956/2520] rep=8 rr-zipf-svc16384@1.1 admit-noprobe
+[1957/2520] rep=8 rr-zipf-svc16384@1.1 lfu
+[1958/2520] rep=8 rr-zipf-svc16384@1.1 lfu-noprobe
+[1959/2520] rep=8 rr-zipf-svc16384@1.1 admit+lockfree
+[1960/2520] rep=8 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[1961/2520] rep=8 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[1962/2520] rep=8 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[1963/2520] rep=8 rr-zipf-svc16384@1.1 stock-noprobe
+[1964/2520] rep=8 rr-zipf-svc16384@1.1 parta-nocache
+[1965/2520] rep=8 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[1966/2520] rep=8 rr-zipf-svc16384@1.1 policy
+[1967/2520] rep=8 rr-zipf-svc16384@1.1 policy-noprobe
+[1968/2520] rep=8 rr-zipf-svc16384@1.1 stock
+[1969/2520] rep=8 rr-zipf-svc16384@1.1 parta-off
+[1970/2520] rep=8 rr-zipf-svc16384@1.1 parta-off-noprobe
+[1971/2520] rep=8 rr-zipf-svc16384@1.1 nocache
+[1972/2520] rep=8 rr-zipf-svc16384@1.1 nocache-noprobe
+[1973/2520] rep=8 rr-zipf-svc16384@1.1 lockfree
+[1974/2520] rep=8 rr-zipf-svc16384@1.1 lockfree-noprobe
+[1975/2520] rep=8 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1976/2520] rep=8 pub0-zipf-pool16384@1.5 stock-noprobe
+[1977/2520] rep=8 pub0-zipf-pool16384@1.5 parta-nocache
+[1978/2520] rep=8 pub0-zipf-pool16384@1.5 policy
+[1979/2520] rep=8 pub0-zipf-pool16384@1.5 stock
+[1980/2520] rep=8 pub0-zipf-pool16384@1.5 parta-off
+[1981/2520] rep=8 pub0-zipf-pool16384@1.5 nocache
+[1982/2520] rep=8 pub0-zipf-pool16384@1.5 lockfree
+[1983/2520] rep=8 pub0-zipf-pool16384@1.5 admit
+[1984/2520] rep=8 pub0-zipf-pool16384@1.5 lfu
+[1985/2520] rep=8 pub0-zipf-pool16384@1.5 admit+lockfree
+[1986/2520] rep=8 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[1987/2520] rep=8 pub8-zipf-pool16384@1.5 stock-noprobe
+[1988/2520] rep=8 pub8-zipf-pool16384@1.5 parta-nocache
+[1989/2520] rep=8 pub8-zipf-pool16384@1.5 policy
+[1990/2520] rep=8 pub8-zipf-pool16384@1.5 stock
+[1991/2520] rep=8 pub8-zipf-pool16384@1.5 parta-off
+[1992/2520] rep=8 pub8-zipf-pool16384@1.5 nocache
+[1993/2520] rep=8 pub8-zipf-pool16384@1.5 lockfree
+[1994/2520] rep=8 pub8-zipf-pool16384@1.5 admit
+[1995/2520] rep=8 pub8-zipf-pool16384@1.5 lfu
+[1996/2520] rep=8 pub8-zipf-pool16384@1.5 admit+lockfree
+[1997/2520] rep=8 rr-zipf-svc16384@1.5 admit
+[1998/2520] rep=8 rr-zipf-svc16384@1.5 admit-noprobe
+[1999/2520] rep=8 rr-zipf-svc16384@1.5 lfu
+[2000/2520] rep=8 rr-zipf-svc16384@1.5 lfu-noprobe
+[2001/2520] rep=8 rr-zipf-svc16384@1.5 admit+lockfree
+[2002/2520] rep=8 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[2003/2520] rep=8 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[2004/2520] rep=8 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2005/2520] rep=8 rr-zipf-svc16384@1.5 stock-noprobe
+[2006/2520] rep=8 rr-zipf-svc16384@1.5 parta-nocache
+[2007/2520] rep=8 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[2008/2520] rep=8 rr-zipf-svc16384@1.5 policy
+[2009/2520] rep=8 rr-zipf-svc16384@1.5 policy-noprobe
+[2010/2520] rep=8 rr-zipf-svc16384@1.5 stock
+[2011/2520] rep=8 rr-zipf-svc16384@1.5 parta-off
+[2012/2520] rep=8 rr-zipf-svc16384@1.5 parta-off-noprobe
+[2013/2520] rep=8 rr-zipf-svc16384@1.5 nocache
+[2014/2520] rep=8 rr-zipf-svc16384@1.5 nocache-noprobe
+[2015/2520] rep=8 rr-zipf-svc16384@1.5 lockfree
+[2016/2520] rep=8 rr-zipf-svc16384@1.5 lockfree-noprobe
+[2017/2520] rep=9 pub0-zipf-pool512@0 stock-noprobe
+[2018/2520] rep=9 pub0-zipf-pool512@0 parta-nocache
+[2019/2520] rep=9 pub0-zipf-pool512@0 policy
+[2020/2520] rep=9 pub0-zipf-pool512@0 stock
+[2021/2520] rep=9 pub0-zipf-pool512@0 parta-off
+[2022/2520] rep=9 pub0-zipf-pool512@0 nocache
+[2023/2520] rep=9 pub0-zipf-pool512@0 lockfree
+[2024/2520] rep=9 pub0-zipf-pool512@0 admit
+[2025/2520] rep=9 pub0-zipf-pool512@0 lfu
+[2026/2520] rep=9 pub0-zipf-pool512@0 admit+lockfree
+[2027/2520] rep=9 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[2028/2520] rep=9 pub8-zipf-pool512@0 stock-noprobe
+[2029/2520] rep=9 pub8-zipf-pool512@0 parta-nocache
+[2030/2520] rep=9 pub8-zipf-pool512@0 policy
+[2031/2520] rep=9 pub8-zipf-pool512@0 stock
+[2032/2520] rep=9 pub8-zipf-pool512@0 parta-off
+[2033/2520] rep=9 pub8-zipf-pool512@0 nocache
+[2034/2520] rep=9 pub8-zipf-pool512@0 lockfree
+[2035/2520] rep=9 pub8-zipf-pool512@0 admit
+[2036/2520] rep=9 pub8-zipf-pool512@0 lfu
+[2037/2520] rep=9 pub8-zipf-pool512@0 admit+lockfree
+[2038/2520] rep=9 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[2039/2520] rep=9 rr-zipf-svc512@0 admit-noprobe
+[2040/2520] rep=9 rr-zipf-svc512@0 lfu
+[2041/2520] rep=9 rr-zipf-svc512@0 lfu-noprobe
+[2042/2520] rep=9 rr-zipf-svc512@0 admit+lockfree
+[2043/2520] rep=9 rr-zipf-svc512@0 admit+lockfree-noprobe
+[2044/2520] rep=9 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[2045/2520] rep=9 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[2046/2520] rep=9 rr-zipf-svc512@0 stock-noprobe
+[2047/2520] rep=9 rr-zipf-svc512@0 parta-nocache
+[2048/2520] rep=9 rr-zipf-svc512@0 parta-nocache-noprobe
+[2049/2520] rep=9 rr-zipf-svc512@0 policy
+[2050/2520] rep=9 rr-zipf-svc512@0 policy-noprobe
+[2051/2520] rep=9 rr-zipf-svc512@0 stock
+[2052/2520] rep=9 rr-zipf-svc512@0 parta-off
+[2053/2520] rep=9 rr-zipf-svc512@0 parta-off-noprobe
+[2054/2520] rep=9 rr-zipf-svc512@0 nocache
+[2055/2520] rep=9 rr-zipf-svc512@0 nocache-noprobe
+[2056/2520] rep=9 rr-zipf-svc512@0 lockfree
+[2057/2520] rep=9 rr-zipf-svc512@0 lockfree-noprobe
+[2058/2520] rep=9 rr-zipf-svc512@0 admit
+[2059/2520] rep=9 pub0-zipf-pool512@1.1 stock-noprobe
+[2060/2520] rep=9 pub0-zipf-pool512@1.1 parta-nocache
+[2061/2520] rep=9 pub0-zipf-pool512@1.1 policy
+[2062/2520] rep=9 pub0-zipf-pool512@1.1 stock
+[2063/2520] rep=9 pub0-zipf-pool512@1.1 parta-off
+[2064/2520] rep=9 pub0-zipf-pool512@1.1 nocache
+[2065/2520] rep=9 pub0-zipf-pool512@1.1 lockfree
+[2066/2520] rep=9 pub0-zipf-pool512@1.1 admit
+[2067/2520] rep=9 pub0-zipf-pool512@1.1 lfu
+[2068/2520] rep=9 pub0-zipf-pool512@1.1 admit+lockfree
+[2069/2520] rep=9 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[2070/2520] rep=9 pub8-zipf-pool512@1.1 stock-noprobe
+[2071/2520] rep=9 pub8-zipf-pool512@1.1 parta-nocache
+[2072/2520] rep=9 pub8-zipf-pool512@1.1 policy
+[2073/2520] rep=9 pub8-zipf-pool512@1.1 stock
+[2074/2520] rep=9 pub8-zipf-pool512@1.1 parta-off
+[2075/2520] rep=9 pub8-zipf-pool512@1.1 nocache
+[2076/2520] rep=9 pub8-zipf-pool512@1.1 lockfree
+[2077/2520] rep=9 pub8-zipf-pool512@1.1 admit
+[2078/2520] rep=9 pub8-zipf-pool512@1.1 lfu
+[2079/2520] rep=9 pub8-zipf-pool512@1.1 admit+lockfree
+[2080/2520] rep=9 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[2081/2520] rep=9 rr-zipf-svc512@1.1 admit-noprobe
+[2082/2520] rep=9 rr-zipf-svc512@1.1 lfu
+[2083/2520] rep=9 rr-zipf-svc512@1.1 lfu-noprobe
+[2084/2520] rep=9 rr-zipf-svc512@1.1 admit+lockfree
+[2085/2520] rep=9 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[2086/2520] rep=9 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[2087/2520] rep=9 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[2088/2520] rep=9 rr-zipf-svc512@1.1 stock-noprobe
+[2089/2520] rep=9 rr-zipf-svc512@1.1 parta-nocache
+[2090/2520] rep=9 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[2091/2520] rep=9 rr-zipf-svc512@1.1 policy
+[2092/2520] rep=9 rr-zipf-svc512@1.1 policy-noprobe
+[2093/2520] rep=9 rr-zipf-svc512@1.1 stock
+[2094/2520] rep=9 rr-zipf-svc512@1.1 parta-off
+[2095/2520] rep=9 rr-zipf-svc512@1.1 parta-off-noprobe
+[2096/2520] rep=9 rr-zipf-svc512@1.1 nocache
+[2097/2520] rep=9 rr-zipf-svc512@1.1 nocache-noprobe
+[2098/2520] rep=9 rr-zipf-svc512@1.1 lockfree
+[2099/2520] rep=9 rr-zipf-svc512@1.1 lockfree-noprobe
+[2100/2520] rep=9 rr-zipf-svc512@1.1 admit
+[2101/2520] rep=9 pub0-zipf-pool512@1.5 stock-noprobe
+[2102/2520] rep=9 pub0-zipf-pool512@1.5 parta-nocache
+[2103/2520] rep=9 pub0-zipf-pool512@1.5 policy
+[2104/2520] rep=9 pub0-zipf-pool512@1.5 stock
+[2105/2520] rep=9 pub0-zipf-pool512@1.5 parta-off
+[2106/2520] rep=9 pub0-zipf-pool512@1.5 nocache
+[2107/2520] rep=9 pub0-zipf-pool512@1.5 lockfree
+[2108/2520] rep=9 pub0-zipf-pool512@1.5 admit
+[2109/2520] rep=9 pub0-zipf-pool512@1.5 lfu
+[2110/2520] rep=9 pub0-zipf-pool512@1.5 admit+lockfree
+[2111/2520] rep=9 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[2112/2520] rep=9 pub8-zipf-pool512@1.5 stock-noprobe
+[2113/2520] rep=9 pub8-zipf-pool512@1.5 parta-nocache
+[2114/2520] rep=9 pub8-zipf-pool512@1.5 policy
+[2115/2520] rep=9 pub8-zipf-pool512@1.5 stock
+[2116/2520] rep=9 pub8-zipf-pool512@1.5 parta-off
+[2117/2520] rep=9 pub8-zipf-pool512@1.5 nocache
+[2118/2520] rep=9 pub8-zipf-pool512@1.5 lockfree
+[2119/2520] rep=9 pub8-zipf-pool512@1.5 admit
+[2120/2520] rep=9 pub8-zipf-pool512@1.5 lfu
+[2121/2520] rep=9 pub8-zipf-pool512@1.5 admit+lockfree
+[2122/2520] rep=9 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[2123/2520] rep=9 rr-zipf-svc512@1.5 admit-noprobe
+[2124/2520] rep=9 rr-zipf-svc512@1.5 lfu
+[2125/2520] rep=9 rr-zipf-svc512@1.5 lfu-noprobe
+[2126/2520] rep=9 rr-zipf-svc512@1.5 admit+lockfree
+[2127/2520] rep=9 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[2128/2520] rep=9 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[2129/2520] rep=9 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2130/2520] rep=9 rr-zipf-svc512@1.5 stock-noprobe
+[2131/2520] rep=9 rr-zipf-svc512@1.5 parta-nocache
+[2132/2520] rep=9 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[2133/2520] rep=9 rr-zipf-svc512@1.5 policy
+[2134/2520] rep=9 rr-zipf-svc512@1.5 policy-noprobe
+[2135/2520] rep=9 rr-zipf-svc512@1.5 stock
+[2136/2520] rep=9 rr-zipf-svc512@1.5 parta-off
+[2137/2520] rep=9 rr-zipf-svc512@1.5 parta-off-noprobe
+[2138/2520] rep=9 rr-zipf-svc512@1.5 nocache
+[2139/2520] rep=9 rr-zipf-svc512@1.5 nocache-noprobe
+[2140/2520] rep=9 rr-zipf-svc512@1.5 lockfree
+[2141/2520] rep=9 rr-zipf-svc512@1.5 lockfree-noprobe
+[2142/2520] rep=9 rr-zipf-svc512@1.5 admit
+[2143/2520] rep=9 pub0-zipf-pool16384@0 stock-noprobe
+[2144/2520] rep=9 pub0-zipf-pool16384@0 parta-nocache
+[2145/2520] rep=9 pub0-zipf-pool16384@0 policy
+[2146/2520] rep=9 pub0-zipf-pool16384@0 stock
+[2147/2520] rep=9 pub0-zipf-pool16384@0 parta-off
+[2148/2520] rep=9 pub0-zipf-pool16384@0 nocache
+[2149/2520] rep=9 pub0-zipf-pool16384@0 lockfree
+[2150/2520] rep=9 pub0-zipf-pool16384@0 admit
+[2151/2520] rep=9 pub0-zipf-pool16384@0 lfu
+[2152/2520] rep=9 pub0-zipf-pool16384@0 admit+lockfree
+[2153/2520] rep=9 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[2154/2520] rep=9 pub8-zipf-pool16384@0 stock-noprobe
+[2155/2520] rep=9 pub8-zipf-pool16384@0 parta-nocache
+[2156/2520] rep=9 pub8-zipf-pool16384@0 policy
+[2157/2520] rep=9 pub8-zipf-pool16384@0 stock
+[2158/2520] rep=9 pub8-zipf-pool16384@0 parta-off
+[2159/2520] rep=9 pub8-zipf-pool16384@0 nocache
+[2160/2520] rep=9 pub8-zipf-pool16384@0 lockfree
+[2161/2520] rep=9 pub8-zipf-pool16384@0 admit
+[2162/2520] rep=9 pub8-zipf-pool16384@0 lfu
+[2163/2520] rep=9 pub8-zipf-pool16384@0 admit+lockfree
+[2164/2520] rep=9 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[2165/2520] rep=9 rr-zipf-svc16384@0 admit-noprobe
+[2166/2520] rep=9 rr-zipf-svc16384@0 lfu
+[2167/2520] rep=9 rr-zipf-svc16384@0 lfu-noprobe
+[2168/2520] rep=9 rr-zipf-svc16384@0 admit+lockfree
+[2169/2520] rep=9 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[2170/2520] rep=9 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[2171/2520] rep=9 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[2172/2520] rep=9 rr-zipf-svc16384@0 stock-noprobe
+[2173/2520] rep=9 rr-zipf-svc16384@0 parta-nocache
+[2174/2520] rep=9 rr-zipf-svc16384@0 parta-nocache-noprobe
+[2175/2520] rep=9 rr-zipf-svc16384@0 policy
+[2176/2520] rep=9 rr-zipf-svc16384@0 policy-noprobe
+[2177/2520] rep=9 rr-zipf-svc16384@0 stock
+[2178/2520] rep=9 rr-zipf-svc16384@0 parta-off
+[2179/2520] rep=9 rr-zipf-svc16384@0 parta-off-noprobe
+[2180/2520] rep=9 rr-zipf-svc16384@0 nocache
+[2181/2520] rep=9 rr-zipf-svc16384@0 nocache-noprobe
+[2182/2520] rep=9 rr-zipf-svc16384@0 lockfree
+[2183/2520] rep=9 rr-zipf-svc16384@0 lockfree-noprobe
+[2184/2520] rep=9 rr-zipf-svc16384@0 admit
+[2185/2520] rep=9 pub0-zipf-pool16384@1.1 stock-noprobe
+[2186/2520] rep=9 pub0-zipf-pool16384@1.1 parta-nocache
+[2187/2520] rep=9 pub0-zipf-pool16384@1.1 policy
+[2188/2520] rep=9 pub0-zipf-pool16384@1.1 stock
+[2189/2520] rep=9 pub0-zipf-pool16384@1.1 parta-off
+[2190/2520] rep=9 pub0-zipf-pool16384@1.1 nocache
+[2191/2520] rep=9 pub0-zipf-pool16384@1.1 lockfree
+[2192/2520] rep=9 pub0-zipf-pool16384@1.1 admit
+[2193/2520] rep=9 pub0-zipf-pool16384@1.1 lfu
+[2194/2520] rep=9 pub0-zipf-pool16384@1.1 admit+lockfree
+[2195/2520] rep=9 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[2196/2520] rep=9 pub8-zipf-pool16384@1.1 stock-noprobe
+[2197/2520] rep=9 pub8-zipf-pool16384@1.1 parta-nocache
+[2198/2520] rep=9 pub8-zipf-pool16384@1.1 policy
+[2199/2520] rep=9 pub8-zipf-pool16384@1.1 stock
+[2200/2520] rep=9 pub8-zipf-pool16384@1.1 parta-off
+[2201/2520] rep=9 pub8-zipf-pool16384@1.1 nocache
+[2202/2520] rep=9 pub8-zipf-pool16384@1.1 lockfree
+[2203/2520] rep=9 pub8-zipf-pool16384@1.1 admit
+[2204/2520] rep=9 pub8-zipf-pool16384@1.1 lfu
+[2205/2520] rep=9 pub8-zipf-pool16384@1.1 admit+lockfree
+[2206/2520] rep=9 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[2207/2520] rep=9 rr-zipf-svc16384@1.1 admit-noprobe
+[2208/2520] rep=9 rr-zipf-svc16384@1.1 lfu
+[2209/2520] rep=9 rr-zipf-svc16384@1.1 lfu-noprobe
+[2210/2520] rep=9 rr-zipf-svc16384@1.1 admit+lockfree
+[2211/2520] rep=9 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[2212/2520] rep=9 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[2213/2520] rep=9 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[2214/2520] rep=9 rr-zipf-svc16384@1.1 stock-noprobe
+[2215/2520] rep=9 rr-zipf-svc16384@1.1 parta-nocache
+[2216/2520] rep=9 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[2217/2520] rep=9 rr-zipf-svc16384@1.1 policy
+[2218/2520] rep=9 rr-zipf-svc16384@1.1 policy-noprobe
+[2219/2520] rep=9 rr-zipf-svc16384@1.1 stock
+[2220/2520] rep=9 rr-zipf-svc16384@1.1 parta-off
+[2221/2520] rep=9 rr-zipf-svc16384@1.1 parta-off-noprobe
+[2222/2520] rep=9 rr-zipf-svc16384@1.1 nocache
+[2223/2520] rep=9 rr-zipf-svc16384@1.1 nocache-noprobe
+[2224/2520] rep=9 rr-zipf-svc16384@1.1 lockfree
+[2225/2520] rep=9 rr-zipf-svc16384@1.1 lockfree-noprobe
+[2226/2520] rep=9 rr-zipf-svc16384@1.1 admit
+[2227/2520] rep=9 pub0-zipf-pool16384@1.5 stock-noprobe
+[2228/2520] rep=9 pub0-zipf-pool16384@1.5 parta-nocache
+[2229/2520] rep=9 pub0-zipf-pool16384@1.5 policy
+[2230/2520] rep=9 pub0-zipf-pool16384@1.5 stock
+[2231/2520] rep=9 pub0-zipf-pool16384@1.5 parta-off
+[2232/2520] rep=9 pub0-zipf-pool16384@1.5 nocache
+[2233/2520] rep=9 pub0-zipf-pool16384@1.5 lockfree
+[2234/2520] rep=9 pub0-zipf-pool16384@1.5 admit
+[2235/2520] rep=9 pub0-zipf-pool16384@1.5 lfu
+[2236/2520] rep=9 pub0-zipf-pool16384@1.5 admit+lockfree
+[2237/2520] rep=9 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[2238/2520] rep=9 pub8-zipf-pool16384@1.5 stock-noprobe
+[2239/2520] rep=9 pub8-zipf-pool16384@1.5 parta-nocache
+[2240/2520] rep=9 pub8-zipf-pool16384@1.5 policy
+[2241/2520] rep=9 pub8-zipf-pool16384@1.5 stock
+[2242/2520] rep=9 pub8-zipf-pool16384@1.5 parta-off
+[2243/2520] rep=9 pub8-zipf-pool16384@1.5 nocache
+[2244/2520] rep=9 pub8-zipf-pool16384@1.5 lockfree
+[2245/2520] rep=9 pub8-zipf-pool16384@1.5 admit
+[2246/2520] rep=9 pub8-zipf-pool16384@1.5 lfu
+[2247/2520] rep=9 pub8-zipf-pool16384@1.5 admit+lockfree
+[2248/2520] rep=9 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[2249/2520] rep=9 rr-zipf-svc16384@1.5 admit-noprobe
+[2250/2520] rep=9 rr-zipf-svc16384@1.5 lfu
+[2251/2520] rep=9 rr-zipf-svc16384@1.5 lfu-noprobe
+[2252/2520] rep=9 rr-zipf-svc16384@1.5 admit+lockfree
+[2253/2520] rep=9 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[2254/2520] rep=9 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[2255/2520] rep=9 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2256/2520] rep=9 rr-zipf-svc16384@1.5 stock-noprobe
+[2257/2520] rep=9 rr-zipf-svc16384@1.5 parta-nocache
+[2258/2520] rep=9 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[2259/2520] rep=9 rr-zipf-svc16384@1.5 policy
+[2260/2520] rep=9 rr-zipf-svc16384@1.5 policy-noprobe
+[2261/2520] rep=9 rr-zipf-svc16384@1.5 stock
+[2262/2520] rep=9 rr-zipf-svc16384@1.5 parta-off
+[2263/2520] rep=9 rr-zipf-svc16384@1.5 parta-off-noprobe
+[2264/2520] rep=9 rr-zipf-svc16384@1.5 nocache
+[2265/2520] rep=9 rr-zipf-svc16384@1.5 nocache-noprobe
+[2266/2520] rep=9 rr-zipf-svc16384@1.5 lockfree
+[2267/2520] rep=9 rr-zipf-svc16384@1.5 lockfree-noprobe
+[2268/2520] rep=9 rr-zipf-svc16384@1.5 admit
+[2269/2520] rep=10 pub0-zipf-pool512@0 parta-nocache
+[2270/2520] rep=10 pub0-zipf-pool512@0 policy
+[2271/2520] rep=10 pub0-zipf-pool512@0 stock
+[2272/2520] rep=10 pub0-zipf-pool512@0 parta-off
+[2273/2520] rep=10 pub0-zipf-pool512@0 nocache
+[2274/2520] rep=10 pub0-zipf-pool512@0 lockfree
+[2275/2520] rep=10 pub0-zipf-pool512@0 admit
+[2276/2520] rep=10 pub0-zipf-pool512@0 lfu
+[2277/2520] rep=10 pub0-zipf-pool512@0 admit+lockfree
+[2278/2520] rep=10 pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[2279/2520] rep=10 pub0-zipf-pool512@0 stock-noprobe
+[2280/2520] rep=10 pub8-zipf-pool512@0 parta-nocache
+[2281/2520] rep=10 pub8-zipf-pool512@0 policy
+[2282/2520] rep=10 pub8-zipf-pool512@0 stock
+[2283/2520] rep=10 pub8-zipf-pool512@0 parta-off
+[2284/2520] rep=10 pub8-zipf-pool512@0 nocache
+[2285/2520] rep=10 pub8-zipf-pool512@0 lockfree
+[2286/2520] rep=10 pub8-zipf-pool512@0 admit
+[2287/2520] rep=10 pub8-zipf-pool512@0 lfu
+[2288/2520] rep=10 pub8-zipf-pool512@0 admit+lockfree
+[2289/2520] rep=10 pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[2290/2520] rep=10 pub8-zipf-pool512@0 stock-noprobe
+[2291/2520] rep=10 rr-zipf-svc512@0 lfu
+[2292/2520] rep=10 rr-zipf-svc512@0 lfu-noprobe
+[2293/2520] rep=10 rr-zipf-svc512@0 admit+lockfree
+[2294/2520] rep=10 rr-zipf-svc512@0 admit+lockfree-noprobe
+[2295/2520] rep=10 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[2296/2520] rep=10 rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[2297/2520] rep=10 rr-zipf-svc512@0 stock-noprobe
+[2298/2520] rep=10 rr-zipf-svc512@0 parta-nocache
+[2299/2520] rep=10 rr-zipf-svc512@0 parta-nocache-noprobe
+[2300/2520] rep=10 rr-zipf-svc512@0 policy
+[2301/2520] rep=10 rr-zipf-svc512@0 policy-noprobe
+[2302/2520] rep=10 rr-zipf-svc512@0 stock
+[2303/2520] rep=10 rr-zipf-svc512@0 parta-off
+[2304/2520] rep=10 rr-zipf-svc512@0 parta-off-noprobe
+[2305/2520] rep=10 rr-zipf-svc512@0 nocache
+[2306/2520] rep=10 rr-zipf-svc512@0 nocache-noprobe
+[2307/2520] rep=10 rr-zipf-svc512@0 lockfree
+[2308/2520] rep=10 rr-zipf-svc512@0 lockfree-noprobe
+[2309/2520] rep=10 rr-zipf-svc512@0 admit
+[2310/2520] rep=10 rr-zipf-svc512@0 admit-noprobe
+[2311/2520] rep=10 pub0-zipf-pool512@1.1 parta-nocache
+[2312/2520] rep=10 pub0-zipf-pool512@1.1 policy
+[2313/2520] rep=10 pub0-zipf-pool512@1.1 stock
+[2314/2520] rep=10 pub0-zipf-pool512@1.1 parta-off
+[2315/2520] rep=10 pub0-zipf-pool512@1.1 nocache
+[2316/2520] rep=10 pub0-zipf-pool512@1.1 lockfree
+[2317/2520] rep=10 pub0-zipf-pool512@1.1 admit
+[2318/2520] rep=10 pub0-zipf-pool512@1.1 lfu
+[2319/2520] rep=10 pub0-zipf-pool512@1.1 admit+lockfree
+[2320/2520] rep=10 pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[2321/2520] rep=10 pub0-zipf-pool512@1.1 stock-noprobe
+[2322/2520] rep=10 pub8-zipf-pool512@1.1 parta-nocache
+[2323/2520] rep=10 pub8-zipf-pool512@1.1 policy
+[2324/2520] rep=10 pub8-zipf-pool512@1.1 stock
+[2325/2520] rep=10 pub8-zipf-pool512@1.1 parta-off
+[2326/2520] rep=10 pub8-zipf-pool512@1.1 nocache
+[2327/2520] rep=10 pub8-zipf-pool512@1.1 lockfree
+[2328/2520] rep=10 pub8-zipf-pool512@1.1 admit
+[2329/2520] rep=10 pub8-zipf-pool512@1.1 lfu
+[2330/2520] rep=10 pub8-zipf-pool512@1.1 admit+lockfree
+[2331/2520] rep=10 pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[2332/2520] rep=10 pub8-zipf-pool512@1.1 stock-noprobe
+[2333/2520] rep=10 rr-zipf-svc512@1.1 lfu
+[2334/2520] rep=10 rr-zipf-svc512@1.1 lfu-noprobe
+[2335/2520] rep=10 rr-zipf-svc512@1.1 admit+lockfree
+[2336/2520] rep=10 rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[2337/2520] rep=10 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[2338/2520] rep=10 rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[2339/2520] rep=10 rr-zipf-svc512@1.1 stock-noprobe
+[2340/2520] rep=10 rr-zipf-svc512@1.1 parta-nocache
+[2341/2520] rep=10 rr-zipf-svc512@1.1 parta-nocache-noprobe
+[2342/2520] rep=10 rr-zipf-svc512@1.1 policy
+[2343/2520] rep=10 rr-zipf-svc512@1.1 policy-noprobe
+[2344/2520] rep=10 rr-zipf-svc512@1.1 stock
+[2345/2520] rep=10 rr-zipf-svc512@1.1 parta-off
+[2346/2520] rep=10 rr-zipf-svc512@1.1 parta-off-noprobe
+[2347/2520] rep=10 rr-zipf-svc512@1.1 nocache
+[2348/2520] rep=10 rr-zipf-svc512@1.1 nocache-noprobe
+[2349/2520] rep=10 rr-zipf-svc512@1.1 lockfree
+[2350/2520] rep=10 rr-zipf-svc512@1.1 lockfree-noprobe
+[2351/2520] rep=10 rr-zipf-svc512@1.1 admit
+[2352/2520] rep=10 rr-zipf-svc512@1.1 admit-noprobe
+[2353/2520] rep=10 pub0-zipf-pool512@1.5 parta-nocache
+[2354/2520] rep=10 pub0-zipf-pool512@1.5 policy
+[2355/2520] rep=10 pub0-zipf-pool512@1.5 stock
+[2356/2520] rep=10 pub0-zipf-pool512@1.5 parta-off
+[2357/2520] rep=10 pub0-zipf-pool512@1.5 nocache
+[2358/2520] rep=10 pub0-zipf-pool512@1.5 lockfree
+[2359/2520] rep=10 pub0-zipf-pool512@1.5 admit
+[2360/2520] rep=10 pub0-zipf-pool512@1.5 lfu
+[2361/2520] rep=10 pub0-zipf-pool512@1.5 admit+lockfree
+[2362/2520] rep=10 pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[2363/2520] rep=10 pub0-zipf-pool512@1.5 stock-noprobe
+[2364/2520] rep=10 pub8-zipf-pool512@1.5 parta-nocache
+[2365/2520] rep=10 pub8-zipf-pool512@1.5 policy
+[2366/2520] rep=10 pub8-zipf-pool512@1.5 stock
+[2367/2520] rep=10 pub8-zipf-pool512@1.5 parta-off
+[2368/2520] rep=10 pub8-zipf-pool512@1.5 nocache
+[2369/2520] rep=10 pub8-zipf-pool512@1.5 lockfree
+[2370/2520] rep=10 pub8-zipf-pool512@1.5 admit
+[2371/2520] rep=10 pub8-zipf-pool512@1.5 lfu
+[2372/2520] rep=10 pub8-zipf-pool512@1.5 admit+lockfree
+[2373/2520] rep=10 pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[2374/2520] rep=10 pub8-zipf-pool512@1.5 stock-noprobe
+[2375/2520] rep=10 rr-zipf-svc512@1.5 lfu
+[2376/2520] rep=10 rr-zipf-svc512@1.5 lfu-noprobe
+[2377/2520] rep=10 rr-zipf-svc512@1.5 admit+lockfree
+[2378/2520] rep=10 rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[2379/2520] rep=10 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[2380/2520] rep=10 rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2381/2520] rep=10 rr-zipf-svc512@1.5 stock-noprobe
+[2382/2520] rep=10 rr-zipf-svc512@1.5 parta-nocache
+[2383/2520] rep=10 rr-zipf-svc512@1.5 parta-nocache-noprobe
+[2384/2520] rep=10 rr-zipf-svc512@1.5 policy
+[2385/2520] rep=10 rr-zipf-svc512@1.5 policy-noprobe
+[2386/2520] rep=10 rr-zipf-svc512@1.5 stock
+[2387/2520] rep=10 rr-zipf-svc512@1.5 parta-off
+[2388/2520] rep=10 rr-zipf-svc512@1.5 parta-off-noprobe
+[2389/2520] rep=10 rr-zipf-svc512@1.5 nocache
+[2390/2520] rep=10 rr-zipf-svc512@1.5 nocache-noprobe
+[2391/2520] rep=10 rr-zipf-svc512@1.5 lockfree
+[2392/2520] rep=10 rr-zipf-svc512@1.5 lockfree-noprobe
+[2393/2520] rep=10 rr-zipf-svc512@1.5 admit
+[2394/2520] rep=10 rr-zipf-svc512@1.5 admit-noprobe
+[2395/2520] rep=10 pub0-zipf-pool16384@0 parta-nocache
+[2396/2520] rep=10 pub0-zipf-pool16384@0 policy
+[2397/2520] rep=10 pub0-zipf-pool16384@0 stock
+[2398/2520] rep=10 pub0-zipf-pool16384@0 parta-off
+[2399/2520] rep=10 pub0-zipf-pool16384@0 nocache
+[2400/2520] rep=10 pub0-zipf-pool16384@0 lockfree
+[2401/2520] rep=10 pub0-zipf-pool16384@0 admit
+[2402/2520] rep=10 pub0-zipf-pool16384@0 lfu
+[2403/2520] rep=10 pub0-zipf-pool16384@0 admit+lockfree
+[2404/2520] rep=10 pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[2405/2520] rep=10 pub0-zipf-pool16384@0 stock-noprobe
+[2406/2520] rep=10 pub8-zipf-pool16384@0 parta-nocache
+[2407/2520] rep=10 pub8-zipf-pool16384@0 policy
+[2408/2520] rep=10 pub8-zipf-pool16384@0 stock
+[2409/2520] rep=10 pub8-zipf-pool16384@0 parta-off
+[2410/2520] rep=10 pub8-zipf-pool16384@0 nocache
+[2411/2520] rep=10 pub8-zipf-pool16384@0 lockfree
+[2412/2520] rep=10 pub8-zipf-pool16384@0 admit
+[2413/2520] rep=10 pub8-zipf-pool16384@0 lfu
+[2414/2520] rep=10 pub8-zipf-pool16384@0 admit+lockfree
+[2415/2520] rep=10 pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[2416/2520] rep=10 pub8-zipf-pool16384@0 stock-noprobe
+[2417/2520] rep=10 rr-zipf-svc16384@0 lfu
+[2418/2520] rep=10 rr-zipf-svc16384@0 lfu-noprobe
+[2419/2520] rep=10 rr-zipf-svc16384@0 admit+lockfree
+[2420/2520] rep=10 rr-zipf-svc16384@0 admit+lockfree-noprobe
+[2421/2520] rep=10 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[2422/2520] rep=10 rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[2423/2520] rep=10 rr-zipf-svc16384@0 stock-noprobe
+[2424/2520] rep=10 rr-zipf-svc16384@0 parta-nocache
+[2425/2520] rep=10 rr-zipf-svc16384@0 parta-nocache-noprobe
+[2426/2520] rep=10 rr-zipf-svc16384@0 policy
+[2427/2520] rep=10 rr-zipf-svc16384@0 policy-noprobe
+[2428/2520] rep=10 rr-zipf-svc16384@0 stock
+[2429/2520] rep=10 rr-zipf-svc16384@0 parta-off
+[2430/2520] rep=10 rr-zipf-svc16384@0 parta-off-noprobe
+[2431/2520] rep=10 rr-zipf-svc16384@0 nocache
+[2432/2520] rep=10 rr-zipf-svc16384@0 nocache-noprobe
+[2433/2520] rep=10 rr-zipf-svc16384@0 lockfree
+[2434/2520] rep=10 rr-zipf-svc16384@0 lockfree-noprobe
+[2435/2520] rep=10 rr-zipf-svc16384@0 admit
+[2436/2520] rep=10 rr-zipf-svc16384@0 admit-noprobe
+[2437/2520] rep=10 pub0-zipf-pool16384@1.1 parta-nocache
+[2438/2520] rep=10 pub0-zipf-pool16384@1.1 policy
+[2439/2520] rep=10 pub0-zipf-pool16384@1.1 stock
+[2440/2520] rep=10 pub0-zipf-pool16384@1.1 parta-off
+[2441/2520] rep=10 pub0-zipf-pool16384@1.1 nocache
+[2442/2520] rep=10 pub0-zipf-pool16384@1.1 lockfree
+[2443/2520] rep=10 pub0-zipf-pool16384@1.1 admit
+[2444/2520] rep=10 pub0-zipf-pool16384@1.1 lfu
+[2445/2520] rep=10 pub0-zipf-pool16384@1.1 admit+lockfree
+[2446/2520] rep=10 pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[2447/2520] rep=10 pub0-zipf-pool16384@1.1 stock-noprobe
+[2448/2520] rep=10 pub8-zipf-pool16384@1.1 parta-nocache
+[2449/2520] rep=10 pub8-zipf-pool16384@1.1 policy
+[2450/2520] rep=10 pub8-zipf-pool16384@1.1 stock
+[2451/2520] rep=10 pub8-zipf-pool16384@1.1 parta-off
+[2452/2520] rep=10 pub8-zipf-pool16384@1.1 nocache
+[2453/2520] rep=10 pub8-zipf-pool16384@1.1 lockfree
+[2454/2520] rep=10 pub8-zipf-pool16384@1.1 admit
+[2455/2520] rep=10 pub8-zipf-pool16384@1.1 lfu
+[2456/2520] rep=10 pub8-zipf-pool16384@1.1 admit+lockfree
+[2457/2520] rep=10 pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[2458/2520] rep=10 pub8-zipf-pool16384@1.1 stock-noprobe
+[2459/2520] rep=10 rr-zipf-svc16384@1.1 lfu
+[2460/2520] rep=10 rr-zipf-svc16384@1.1 lfu-noprobe
+[2461/2520] rep=10 rr-zipf-svc16384@1.1 admit+lockfree
+[2462/2520] rep=10 rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[2463/2520] rep=10 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[2464/2520] rep=10 rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[2465/2520] rep=10 rr-zipf-svc16384@1.1 stock-noprobe
+[2466/2520] rep=10 rr-zipf-svc16384@1.1 parta-nocache
+[2467/2520] rep=10 rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[2468/2520] rep=10 rr-zipf-svc16384@1.1 policy
+[2469/2520] rep=10 rr-zipf-svc16384@1.1 policy-noprobe
+[2470/2520] rep=10 rr-zipf-svc16384@1.1 stock
+[2471/2520] rep=10 rr-zipf-svc16384@1.1 parta-off
+[2472/2520] rep=10 rr-zipf-svc16384@1.1 parta-off-noprobe
+[2473/2520] rep=10 rr-zipf-svc16384@1.1 nocache
+[2474/2520] rep=10 rr-zipf-svc16384@1.1 nocache-noprobe
+[2475/2520] rep=10 rr-zipf-svc16384@1.1 lockfree
+[2476/2520] rep=10 rr-zipf-svc16384@1.1 lockfree-noprobe
+[2477/2520] rep=10 rr-zipf-svc16384@1.1 admit
+[2478/2520] rep=10 rr-zipf-svc16384@1.1 admit-noprobe
+[2479/2520] rep=10 pub0-zipf-pool16384@1.5 parta-nocache
+[2480/2520] rep=10 pub0-zipf-pool16384@1.5 policy
+[2481/2520] rep=10 pub0-zipf-pool16384@1.5 stock
+[2482/2520] rep=10 pub0-zipf-pool16384@1.5 parta-off
+[2483/2520] rep=10 pub0-zipf-pool16384@1.5 nocache
+[2484/2520] rep=10 pub0-zipf-pool16384@1.5 lockfree
+[2485/2520] rep=10 pub0-zipf-pool16384@1.5 admit
+[2486/2520] rep=10 pub0-zipf-pool16384@1.5 lfu
+[2487/2520] rep=10 pub0-zipf-pool16384@1.5 admit+lockfree
+[2488/2520] rep=10 pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[2489/2520] rep=10 pub0-zipf-pool16384@1.5 stock-noprobe
+[2490/2520] rep=10 pub8-zipf-pool16384@1.5 parta-nocache
+[2491/2520] rep=10 pub8-zipf-pool16384@1.5 policy
+[2492/2520] rep=10 pub8-zipf-pool16384@1.5 stock
+[2493/2520] rep=10 pub8-zipf-pool16384@1.5 parta-off
+[2494/2520] rep=10 pub8-zipf-pool16384@1.5 nocache
+[2495/2520] rep=10 pub8-zipf-pool16384@1.5 lockfree
+[2496/2520] rep=10 pub8-zipf-pool16384@1.5 admit
+[2497/2520] rep=10 pub8-zipf-pool16384@1.5 lfu
+[2498/2520] rep=10 pub8-zipf-pool16384@1.5 admit+lockfree
+[2499/2520] rep=10 pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[2500/2520] rep=10 pub8-zipf-pool16384@1.5 stock-noprobe
+[2501/2520] rep=10 rr-zipf-svc16384@1.5 lfu
+[2502/2520] rep=10 rr-zipf-svc16384@1.5 lfu-noprobe
+[2503/2520] rep=10 rr-zipf-svc16384@1.5 admit+lockfree
+[2504/2520] rep=10 rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[2505/2520] rep=10 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[2506/2520] rep=10 rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2507/2520] rep=10 rr-zipf-svc16384@1.5 stock-noprobe
+[2508/2520] rep=10 rr-zipf-svc16384@1.5 parta-nocache
+[2509/2520] rep=10 rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[2510/2520] rep=10 rr-zipf-svc16384@1.5 policy
+[2511/2520] rep=10 rr-zipf-svc16384@1.5 policy-noprobe
+[2512/2520] rep=10 rr-zipf-svc16384@1.5 stock
+[2513/2520] rep=10 rr-zipf-svc16384@1.5 parta-off
+[2514/2520] rep=10 rr-zipf-svc16384@1.5 parta-off-noprobe
+[2515/2520] rep=10 rr-zipf-svc16384@1.5 nocache
+[2516/2520] rep=10 rr-zipf-svc16384@1.5 nocache-noprobe
+[2517/2520] rep=10 rr-zipf-svc16384@1.5 lockfree
+[2518/2520] rep=10 rr-zipf-svc16384@1.5 lockfree-noprobe
+[2519/2520] rep=10 rr-zipf-svc16384@1.5 admit
+[2520/2520] rep=10 rr-zipf-svc16384@1.5 admit-noprobe
+[profile] pub0-zipf-pool512@0 stock
+[profile] pub0-zipf-pool512@0 parta-off
+[profile] pub0-zipf-pool512@0 nocache
+[profile] pub0-zipf-pool512@0 lockfree
+[profile] pub0-zipf-pool512@0 admit
+[profile] pub0-zipf-pool512@0 lfu
+[profile] pub0-zipf-pool512@0 admit+lockfree
+[profile] pub0-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool512@0 stock-noprobe
+[profile] pub0-zipf-pool512@0 parta-nocache
+[profile] pub0-zipf-pool512@0 policy
+[profile] pub8-zipf-pool512@0 stock
+[profile] pub8-zipf-pool512@0 parta-off
+[profile] pub8-zipf-pool512@0 nocache
+[profile] pub8-zipf-pool512@0 lockfree
+[profile] pub8-zipf-pool512@0 admit
+[profile] pub8-zipf-pool512@0 lfu
+[profile] pub8-zipf-pool512@0 admit+lockfree
+[profile] pub8-zipf-pool512@0 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool512@0 stock-noprobe
+[profile] pub8-zipf-pool512@0 parta-nocache
+[profile] pub8-zipf-pool512@0 policy
+[profile] rr-zipf-svc512@0 stock
+[profile] rr-zipf-svc512@0 parta-off
+[profile] rr-zipf-svc512@0 parta-off-noprobe
+[profile] rr-zipf-svc512@0 nocache
+[profile] rr-zipf-svc512@0 nocache-noprobe
+[profile] rr-zipf-svc512@0 lockfree
+[profile] rr-zipf-svc512@0 lockfree-noprobe
+[profile] rr-zipf-svc512@0 admit
+[profile] rr-zipf-svc512@0 admit-noprobe
+[profile] rr-zipf-svc512@0 lfu
+[profile] rr-zipf-svc512@0 lfu-noprobe
+[profile] rr-zipf-svc512@0 admit+lockfree
+[profile] rr-zipf-svc512@0 admit+lockfree-noprobe
+[profile] rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc512@0 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc512@0 stock-noprobe
+[profile] rr-zipf-svc512@0 parta-nocache
+[profile] rr-zipf-svc512@0 parta-nocache-noprobe
+[profile] rr-zipf-svc512@0 policy
+[profile] rr-zipf-svc512@0 policy-noprobe
+[profile] pub0-zipf-pool512@1.1 stock
+[profile] pub0-zipf-pool512@1.1 parta-off
+[profile] pub0-zipf-pool512@1.1 nocache
+[profile] pub0-zipf-pool512@1.1 lockfree
+[profile] pub0-zipf-pool512@1.1 admit
+[profile] pub0-zipf-pool512@1.1 lfu
+[profile] pub0-zipf-pool512@1.1 admit+lockfree
+[profile] pub0-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool512@1.1 stock-noprobe
+[profile] pub0-zipf-pool512@1.1 parta-nocache
+[profile] pub0-zipf-pool512@1.1 policy
+[profile] pub8-zipf-pool512@1.1 stock
+[profile] pub8-zipf-pool512@1.1 parta-off
+[profile] pub8-zipf-pool512@1.1 nocache
+[profile] pub8-zipf-pool512@1.1 lockfree
+[profile] pub8-zipf-pool512@1.1 admit
+[profile] pub8-zipf-pool512@1.1 lfu
+[profile] pub8-zipf-pool512@1.1 admit+lockfree
+[profile] pub8-zipf-pool512@1.1 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool512@1.1 stock-noprobe
+[profile] pub8-zipf-pool512@1.1 parta-nocache
+[profile] pub8-zipf-pool512@1.1 policy
+[profile] rr-zipf-svc512@1.1 stock
+[profile] rr-zipf-svc512@1.1 parta-off
+[profile] rr-zipf-svc512@1.1 parta-off-noprobe
+[profile] rr-zipf-svc512@1.1 nocache
+[profile] rr-zipf-svc512@1.1 nocache-noprobe
+[profile] rr-zipf-svc512@1.1 lockfree
+[profile] rr-zipf-svc512@1.1 lockfree-noprobe
+[profile] rr-zipf-svc512@1.1 admit
+[profile] rr-zipf-svc512@1.1 admit-noprobe
+[profile] rr-zipf-svc512@1.1 lfu
+[profile] rr-zipf-svc512@1.1 lfu-noprobe
+[profile] rr-zipf-svc512@1.1 admit+lockfree
+[profile] rr-zipf-svc512@1.1 admit+lockfree-noprobe
+[profile] rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc512@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc512@1.1 stock-noprobe
+[profile] rr-zipf-svc512@1.1 parta-nocache
+[profile] rr-zipf-svc512@1.1 parta-nocache-noprobe
+[profile] rr-zipf-svc512@1.1 policy
+[profile] rr-zipf-svc512@1.1 policy-noprobe
+[profile] pub0-zipf-pool512@1.5 stock
+[profile] pub0-zipf-pool512@1.5 parta-off
+[profile] pub0-zipf-pool512@1.5 nocache
+[profile] pub0-zipf-pool512@1.5 lockfree
+[profile] pub0-zipf-pool512@1.5 admit
+[profile] pub0-zipf-pool512@1.5 lfu
+[profile] pub0-zipf-pool512@1.5 admit+lockfree
+[profile] pub0-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool512@1.5 stock-noprobe
+[profile] pub0-zipf-pool512@1.5 parta-nocache
+[profile] pub0-zipf-pool512@1.5 policy
+[profile] pub8-zipf-pool512@1.5 stock
+[profile] pub8-zipf-pool512@1.5 parta-off
+[profile] pub8-zipf-pool512@1.5 nocache
+[profile] pub8-zipf-pool512@1.5 lockfree
+[profile] pub8-zipf-pool512@1.5 admit
+[profile] pub8-zipf-pool512@1.5 lfu
+[profile] pub8-zipf-pool512@1.5 admit+lockfree
+[profile] pub8-zipf-pool512@1.5 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool512@1.5 stock-noprobe
+[profile] pub8-zipf-pool512@1.5 parta-nocache
+[profile] pub8-zipf-pool512@1.5 policy
+[profile] rr-zipf-svc512@1.5 stock
+[profile] rr-zipf-svc512@1.5 parta-off
+[profile] rr-zipf-svc512@1.5 parta-off-noprobe
+[profile] rr-zipf-svc512@1.5 nocache
+[profile] rr-zipf-svc512@1.5 nocache-noprobe
+[profile] rr-zipf-svc512@1.5 lockfree
+[profile] rr-zipf-svc512@1.5 lockfree-noprobe
+[profile] rr-zipf-svc512@1.5 admit
+[profile] rr-zipf-svc512@1.5 admit-noprobe
+[profile] rr-zipf-svc512@1.5 lfu
+[profile] rr-zipf-svc512@1.5 lfu-noprobe
+[profile] rr-zipf-svc512@1.5 admit+lockfree
+[profile] rr-zipf-svc512@1.5 admit+lockfree-noprobe
+[profile] rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc512@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc512@1.5 stock-noprobe
+[profile] rr-zipf-svc512@1.5 parta-nocache
+[profile] rr-zipf-svc512@1.5 parta-nocache-noprobe
+[profile] rr-zipf-svc512@1.5 policy
+[profile] rr-zipf-svc512@1.5 policy-noprobe
+[profile] pub0-zipf-pool16384@0 stock
+[profile] pub0-zipf-pool16384@0 parta-off
+[profile] pub0-zipf-pool16384@0 nocache
+[profile] pub0-zipf-pool16384@0 lockfree
+[profile] pub0-zipf-pool16384@0 admit
+[profile] pub0-zipf-pool16384@0 lfu
+[profile] pub0-zipf-pool16384@0 admit+lockfree
+[profile] pub0-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool16384@0 stock-noprobe
+[profile] pub0-zipf-pool16384@0 parta-nocache
+[profile] pub0-zipf-pool16384@0 policy
+[profile] pub8-zipf-pool16384@0 stock
+[profile] pub8-zipf-pool16384@0 parta-off
+[profile] pub8-zipf-pool16384@0 nocache
+[profile] pub8-zipf-pool16384@0 lockfree
+[profile] pub8-zipf-pool16384@0 admit
+[profile] pub8-zipf-pool16384@0 lfu
+[profile] pub8-zipf-pool16384@0 admit+lockfree
+[profile] pub8-zipf-pool16384@0 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool16384@0 stock-noprobe
+[profile] pub8-zipf-pool16384@0 parta-nocache
+[profile] pub8-zipf-pool16384@0 policy
+[profile] rr-zipf-svc16384@0 stock
+[profile] rr-zipf-svc16384@0 parta-off
+[profile] rr-zipf-svc16384@0 parta-off-noprobe
+[profile] rr-zipf-svc16384@0 nocache
+[profile] rr-zipf-svc16384@0 nocache-noprobe
+[profile] rr-zipf-svc16384@0 lockfree
+[profile] rr-zipf-svc16384@0 lockfree-noprobe
+[profile] rr-zipf-svc16384@0 admit
+[profile] rr-zipf-svc16384@0 admit-noprobe
+[profile] rr-zipf-svc16384@0 lfu
+[profile] rr-zipf-svc16384@0 lfu-noprobe
+[profile] rr-zipf-svc16384@0 admit+lockfree
+[profile] rr-zipf-svc16384@0 admit+lockfree-noprobe
+[profile] rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc16384@0 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc16384@0 stock-noprobe
+[profile] rr-zipf-svc16384@0 parta-nocache
+[profile] rr-zipf-svc16384@0 parta-nocache-noprobe
+[profile] rr-zipf-svc16384@0 policy
+[profile] rr-zipf-svc16384@0 policy-noprobe
+[profile] pub0-zipf-pool16384@1.1 stock
+[profile] pub0-zipf-pool16384@1.1 parta-off
+[profile] pub0-zipf-pool16384@1.1 nocache
+[profile] pub0-zipf-pool16384@1.1 lockfree
+[profile] pub0-zipf-pool16384@1.1 admit
+[profile] pub0-zipf-pool16384@1.1 lfu
+[profile] pub0-zipf-pool16384@1.1 admit+lockfree
+[profile] pub0-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool16384@1.1 stock-noprobe
+[profile] pub0-zipf-pool16384@1.1 parta-nocache
+[profile] pub0-zipf-pool16384@1.1 policy
+[profile] pub8-zipf-pool16384@1.1 stock
+[profile] pub8-zipf-pool16384@1.1 parta-off
+[profile] pub8-zipf-pool16384@1.1 nocache
+[profile] pub8-zipf-pool16384@1.1 lockfree
+[profile] pub8-zipf-pool16384@1.1 admit
+[profile] pub8-zipf-pool16384@1.1 lfu
+[profile] pub8-zipf-pool16384@1.1 admit+lockfree
+[profile] pub8-zipf-pool16384@1.1 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool16384@1.1 stock-noprobe
+[profile] pub8-zipf-pool16384@1.1 parta-nocache
+[profile] pub8-zipf-pool16384@1.1 policy
+[profile] rr-zipf-svc16384@1.1 stock
+[profile] rr-zipf-svc16384@1.1 parta-off
+[profile] rr-zipf-svc16384@1.1 parta-off-noprobe
+[profile] rr-zipf-svc16384@1.1 nocache
+[profile] rr-zipf-svc16384@1.1 nocache-noprobe
+[profile] rr-zipf-svc16384@1.1 lockfree
+[profile] rr-zipf-svc16384@1.1 lockfree-noprobe
+[profile] rr-zipf-svc16384@1.1 admit
+[profile] rr-zipf-svc16384@1.1 admit-noprobe
+[profile] rr-zipf-svc16384@1.1 lfu
+[profile] rr-zipf-svc16384@1.1 lfu-noprobe
+[profile] rr-zipf-svc16384@1.1 admit+lockfree
+[profile] rr-zipf-svc16384@1.1 admit+lockfree-noprobe
+[profile] rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc16384@1.1 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc16384@1.1 stock-noprobe
+[profile] rr-zipf-svc16384@1.1 parta-nocache
+[profile] rr-zipf-svc16384@1.1 parta-nocache-noprobe
+[profile] rr-zipf-svc16384@1.1 policy
+[profile] rr-zipf-svc16384@1.1 policy-noprobe
+[profile] pub0-zipf-pool16384@1.5 stock
+[profile] pub0-zipf-pool16384@1.5 parta-off
+[profile] pub0-zipf-pool16384@1.5 nocache
+[profile] pub0-zipf-pool16384@1.5 lockfree
+[profile] pub0-zipf-pool16384@1.5 admit
+[profile] pub0-zipf-pool16384@1.5 lfu
+[profile] pub0-zipf-pool16384@1.5 admit+lockfree
+[profile] pub0-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[profile] pub0-zipf-pool16384@1.5 stock-noprobe
+[profile] pub0-zipf-pool16384@1.5 parta-nocache
+[profile] pub0-zipf-pool16384@1.5 policy
+[profile] pub8-zipf-pool16384@1.5 stock
+[profile] pub8-zipf-pool16384@1.5 parta-off
+[profile] pub8-zipf-pool16384@1.5 nocache
+[profile] pub8-zipf-pool16384@1.5 lockfree
+[profile] pub8-zipf-pool16384@1.5 admit
+[profile] pub8-zipf-pool16384@1.5 lfu
+[profile] pub8-zipf-pool16384@1.5 admit+lockfree
+[profile] pub8-zipf-pool16384@1.5 admit+trie+selrb+lockfree+optstore
+[profile] pub8-zipf-pool16384@1.5 stock-noprobe
+[profile] pub8-zipf-pool16384@1.5 parta-nocache
+[profile] pub8-zipf-pool16384@1.5 policy
+[profile] rr-zipf-svc16384@1.5 stock
+[profile] rr-zipf-svc16384@1.5 parta-off
+[profile] rr-zipf-svc16384@1.5 parta-off-noprobe
+[profile] rr-zipf-svc16384@1.5 nocache
+[profile] rr-zipf-svc16384@1.5 nocache-noprobe
+[profile] rr-zipf-svc16384@1.5 lockfree
+[profile] rr-zipf-svc16384@1.5 lockfree-noprobe
+[profile] rr-zipf-svc16384@1.5 admit
+[profile] rr-zipf-svc16384@1.5 admit-noprobe
+[profile] rr-zipf-svc16384@1.5 lfu
+[profile] rr-zipf-svc16384@1.5 lfu-noprobe
+[profile] rr-zipf-svc16384@1.5 admit+lockfree
+[profile] rr-zipf-svc16384@1.5 admit+lockfree-noprobe
+[profile] rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore
+[profile] rr-zipf-svc16384@1.5 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-zipf-svc16384@1.5 stock-noprobe
+[profile] rr-zipf-svc16384@1.5 parta-nocache
+[profile] rr-zipf-svc16384@1.5 parta-nocache-noprobe
+[profile] rr-zipf-svc16384@1.5 policy
+[profile] rr-zipf-svc16384@1.5 policy-noprobe
+[reuse] pub0-zipf-pool512@0
+[reuse] pub8-zipf-pool512@0
+[reuse] rr-zipf-svc512@0
+[reuse] pub0-zipf-pool512@1.1
+[reuse] pub8-zipf-pool512@1.1
+[reuse] rr-zipf-svc512@1.1
+[reuse] pub0-zipf-pool512@1.5
+[reuse] pub8-zipf-pool512@1.5
+[reuse] rr-zipf-svc512@1.5
+[reuse] pub0-zipf-pool16384@0
+[reuse] pub8-zipf-pool16384@0
+[reuse] rr-zipf-svc16384@0
+[reuse] pub0-zipf-pool16384@1.1
+[reuse] pub8-zipf-pool16384@1.1
+[reuse] rr-zipf-svc16384@1.1
+[reuse] pub0-zipf-pool16384@1.5
+[reuse] pub8-zipf-pool16384@1.5
+[reuse] rr-zipf-svc16384@1.5
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf.csv
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-wchurn1k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-nosub-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-onetime50-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-8sub-lchurn10k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-wchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-cchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc16384.png
+done 11:00
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 11:00:28
+Job ID:        7376547
+User ID:       mkapoor35
+Account:       coc
+Job name:      partc-matrix
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=6-03:04:24,vmem=0,walltime=06:07:41,mem=451484K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-7-1
+---------------------------------------

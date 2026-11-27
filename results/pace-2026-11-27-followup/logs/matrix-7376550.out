@@ -1,0 +1,2066 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 05:06:27
+Job ID:    7376550
+User ID:   mkapoor35
+Account:   coc
+Job name:  partc-matrix
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-03-007-23-2, job 7376550, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+# allowed CPUs: 0-23 (24 hardware threads, 24 physical cores)
+# NUMA node 0: 12 cores, first threads 0-11
+# NUMA node 1: 12 cores, first threads 12-23
+PLACEMENT=same server CPUs: 0-3  harness CPUs: 4-11
+=== conns (05:06)
+burn-in 60s
+calibrating
+[1/900] rep=1 pub0-conns@4 stock
+[2/900] rep=1 pub0-conns@4 parta-off
+[3/900] rep=1 pub0-conns@4 nocache
+[4/900] rep=1 pub0-conns@4 lockfree
+[5/900] rep=1 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[6/900] rep=1 pub0-conns@4 stock-noprobe
+[7/900] rep=1 pub0-conns@4 parta-nocache
+[8/900] rep=1 pub0-conns@4 policy
+[9/900] rep=1 pub8-lchurn10k-conns@4 stock
+[10/900] rep=1 pub8-lchurn10k-conns@4 parta-off
+[11/900] rep=1 pub8-lchurn10k-conns@4 nocache
+[12/900] rep=1 pub8-lchurn10k-conns@4 lockfree
+[13/900] rep=1 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[14/900] rep=1 pub8-lchurn10k-conns@4 stock-noprobe
+[15/900] rep=1 pub8-lchurn10k-conns@4 parta-nocache
+[16/900] rep=1 pub8-lchurn10k-conns@4 policy
+[17/900] rep=1 rr-conns@4 stock
+[18/900] rep=1 rr-conns@4 parta-off
+[19/900] rep=1 rr-conns@4 parta-off-noprobe
+[20/900] rep=1 rr-conns@4 nocache
+[21/900] rep=1 rr-conns@4 nocache-noprobe
+[22/900] rep=1 rr-conns@4 lockfree
+[23/900] rep=1 rr-conns@4 lockfree-noprobe
+[24/900] rep=1 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[25/900] rep=1 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[26/900] rep=1 rr-conns@4 stock-noprobe
+[27/900] rep=1 rr-conns@4 parta-nocache
+[28/900] rep=1 rr-conns@4 parta-nocache-noprobe
+[29/900] rep=1 rr-conns@4 policy
+[30/900] rep=1 rr-conns@4 policy-noprobe
+[31/900] rep=1 pub0-conns@8 stock
+[32/900] rep=1 pub0-conns@8 parta-off
+[33/900] rep=1 pub0-conns@8 nocache
+[34/900] rep=1 pub0-conns@8 lockfree
+[35/900] rep=1 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[36/900] rep=1 pub0-conns@8 stock-noprobe
+[37/900] rep=1 pub0-conns@8 parta-nocache
+[38/900] rep=1 pub0-conns@8 policy
+[39/900] rep=1 pub8-lchurn10k-conns@8 stock
+[40/900] rep=1 pub8-lchurn10k-conns@8 parta-off
+[41/900] rep=1 pub8-lchurn10k-conns@8 nocache
+[42/900] rep=1 pub8-lchurn10k-conns@8 lockfree
+[43/900] rep=1 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[44/900] rep=1 pub8-lchurn10k-conns@8 stock-noprobe
+[45/900] rep=1 pub8-lchurn10k-conns@8 parta-nocache
+[46/900] rep=1 pub8-lchurn10k-conns@8 policy
+[47/900] rep=1 rr-conns@8 stock
+[48/900] rep=1 rr-conns@8 parta-off
+[49/900] rep=1 rr-conns@8 parta-off-noprobe
+[50/900] rep=1 rr-conns@8 nocache
+[51/900] rep=1 rr-conns@8 nocache-noprobe
+[52/900] rep=1 rr-conns@8 lockfree
+[53/900] rep=1 rr-conns@8 lockfree-noprobe
+[54/900] rep=1 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[55/900] rep=1 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[56/900] rep=1 rr-conns@8 stock-noprobe
+[57/900] rep=1 rr-conns@8 parta-nocache
+[58/900] rep=1 rr-conns@8 parta-nocache-noprobe
+[59/900] rep=1 rr-conns@8 policy
+[60/900] rep=1 rr-conns@8 policy-noprobe
+[61/900] rep=1 pub0-conns@16 stock
+[62/900] rep=1 pub0-conns@16 parta-off
+[63/900] rep=1 pub0-conns@16 nocache
+[64/900] rep=1 pub0-conns@16 lockfree
+[65/900] rep=1 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[66/900] rep=1 pub0-conns@16 stock-noprobe
+[67/900] rep=1 pub0-conns@16 parta-nocache
+[68/900] rep=1 pub0-conns@16 policy
+[69/900] rep=1 pub8-lchurn10k-conns@16 stock
+[70/900] rep=1 pub8-lchurn10k-conns@16 parta-off
+[71/900] rep=1 pub8-lchurn10k-conns@16 nocache
+[72/900] rep=1 pub8-lchurn10k-conns@16 lockfree
+[73/900] rep=1 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[74/900] rep=1 pub8-lchurn10k-conns@16 stock-noprobe
+[75/900] rep=1 pub8-lchurn10k-conns@16 parta-nocache
+[76/900] rep=1 pub8-lchurn10k-conns@16 policy
+[77/900] rep=1 rr-conns@16 stock
+[78/900] rep=1 rr-conns@16 parta-off
+[79/900] rep=1 rr-conns@16 parta-off-noprobe
+[80/900] rep=1 rr-conns@16 nocache
+[81/900] rep=1 rr-conns@16 nocache-noprobe
+[82/900] rep=1 rr-conns@16 lockfree
+[83/900] rep=1 rr-conns@16 lockfree-noprobe
+[84/900] rep=1 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[85/900] rep=1 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[86/900] rep=1 rr-conns@16 stock-noprobe
+[87/900] rep=1 rr-conns@16 parta-nocache
+[88/900] rep=1 rr-conns@16 parta-nocache-noprobe
+[89/900] rep=1 rr-conns@16 policy
+[90/900] rep=1 rr-conns@16 policy-noprobe
+[91/900] rep=2 pub0-conns@4 parta-off
+[92/900] rep=2 pub0-conns@4 nocache
+[93/900] rep=2 pub0-conns@4 lockfree
+[94/900] rep=2 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[95/900] rep=2 pub0-conns@4 stock-noprobe
+[96/900] rep=2 pub0-conns@4 parta-nocache
+[97/900] rep=2 pub0-conns@4 policy
+[98/900] rep=2 pub0-conns@4 stock
+[99/900] rep=2 pub8-lchurn10k-conns@4 parta-off
+[100/900] rep=2 pub8-lchurn10k-conns@4 nocache
+[101/900] rep=2 pub8-lchurn10k-conns@4 lockfree
+[102/900] rep=2 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[103/900] rep=2 pub8-lchurn10k-conns@4 stock-noprobe
+[104/900] rep=2 pub8-lchurn10k-conns@4 parta-nocache
+[105/900] rep=2 pub8-lchurn10k-conns@4 policy
+[106/900] rep=2 pub8-lchurn10k-conns@4 stock
+[107/900] rep=2 rr-conns@4 parta-off
+[108/900] rep=2 rr-conns@4 parta-off-noprobe
+[109/900] rep=2 rr-conns@4 nocache
+[110/900] rep=2 rr-conns@4 nocache-noprobe
+[111/900] rep=2 rr-conns@4 lockfree
+[112/900] rep=2 rr-conns@4 lockfree-noprobe
+[113/900] rep=2 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[114/900] rep=2 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[115/900] rep=2 rr-conns@4 stock-noprobe
+[116/900] rep=2 rr-conns@4 parta-nocache
+[117/900] rep=2 rr-conns@4 parta-nocache-noprobe
+[118/900] rep=2 rr-conns@4 policy
+[119/900] rep=2 rr-conns@4 policy-noprobe
+[120/900] rep=2 rr-conns@4 stock
+[121/900] rep=2 pub0-conns@8 parta-off
+[122/900] rep=2 pub0-conns@8 nocache
+[123/900] rep=2 pub0-conns@8 lockfree
+[124/900] rep=2 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[125/900] rep=2 pub0-conns@8 stock-noprobe
+[126/900] rep=2 pub0-conns@8 parta-nocache
+[127/900] rep=2 pub0-conns@8 policy
+[128/900] rep=2 pub0-conns@8 stock
+[129/900] rep=2 pub8-lchurn10k-conns@8 parta-off
+[130/900] rep=2 pub8-lchurn10k-conns@8 nocache
+[131/900] rep=2 pub8-lchurn10k-conns@8 lockfree
+[132/900] rep=2 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[133/900] rep=2 pub8-lchurn10k-conns@8 stock-noprobe
+[134/900] rep=2 pub8-lchurn10k-conns@8 parta-nocache
+[135/900] rep=2 pub8-lchurn10k-conns@8 policy
+[136/900] rep=2 pub8-lchurn10k-conns@8 stock
+[137/900] rep=2 rr-conns@8 parta-off
+[138/900] rep=2 rr-conns@8 parta-off-noprobe
+[139/900] rep=2 rr-conns@8 nocache
+[140/900] rep=2 rr-conns@8 nocache-noprobe
+[141/900] rep=2 rr-conns@8 lockfree
+[142/900] rep=2 rr-conns@8 lockfree-noprobe
+[143/900] rep=2 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[144/900] rep=2 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[145/900] rep=2 rr-conns@8 stock-noprobe
+[146/900] rep=2 rr-conns@8 parta-nocache
+[147/900] rep=2 rr-conns@8 parta-nocache-noprobe
+[148/900] rep=2 rr-conns@8 policy
+[149/900] rep=2 rr-conns@8 policy-noprobe
+[150/900] rep=2 rr-conns@8 stock
+[151/900] rep=2 pub0-conns@16 parta-off
+[152/900] rep=2 pub0-conns@16 nocache
+[153/900] rep=2 pub0-conns@16 lockfree
+[154/900] rep=2 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[155/900] rep=2 pub0-conns@16 stock-noprobe
+[156/900] rep=2 pub0-conns@16 parta-nocache
+[157/900] rep=2 pub0-conns@16 policy
+[158/900] rep=2 pub0-conns@16 stock
+[159/900] rep=2 pub8-lchurn10k-conns@16 parta-off
+[160/900] rep=2 pub8-lchurn10k-conns@16 nocache
+[161/900] rep=2 pub8-lchurn10k-conns@16 lockfree
+[162/900] rep=2 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[163/900] rep=2 pub8-lchurn10k-conns@16 stock-noprobe
+[164/900] rep=2 pub8-lchurn10k-conns@16 parta-nocache
+[165/900] rep=2 pub8-lchurn10k-conns@16 policy
+[166/900] rep=2 pub8-lchurn10k-conns@16 stock
+[167/900] rep=2 rr-conns@16 parta-off
+[168/900] rep=2 rr-conns@16 parta-off-noprobe
+[169/900] rep=2 rr-conns@16 nocache
+[170/900] rep=2 rr-conns@16 nocache-noprobe
+[171/900] rep=2 rr-conns@16 lockfree
+[172/900] rep=2 rr-conns@16 lockfree-noprobe
+[173/900] rep=2 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[174/900] rep=2 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[175/900] rep=2 rr-conns@16 stock-noprobe
+[176/900] rep=2 rr-conns@16 parta-nocache
+[177/900] rep=2 rr-conns@16 parta-nocache-noprobe
+[178/900] rep=2 rr-conns@16 policy
+[179/900] rep=2 rr-conns@16 policy-noprobe
+[180/900] rep=2 rr-conns@16 stock
+[181/900] rep=3 pub0-conns@4 nocache
+[182/900] rep=3 pub0-conns@4 lockfree
+[183/900] rep=3 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[184/900] rep=3 pub0-conns@4 stock-noprobe
+[185/900] rep=3 pub0-conns@4 parta-nocache
+[186/900] rep=3 pub0-conns@4 policy
+[187/900] rep=3 pub0-conns@4 stock
+[188/900] rep=3 pub0-conns@4 parta-off
+[189/900] rep=3 pub8-lchurn10k-conns@4 nocache
+[190/900] rep=3 pub8-lchurn10k-conns@4 lockfree
+[191/900] rep=3 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[192/900] rep=3 pub8-lchurn10k-conns@4 stock-noprobe
+[193/900] rep=3 pub8-lchurn10k-conns@4 parta-nocache
+[194/900] rep=3 pub8-lchurn10k-conns@4 policy
+[195/900] rep=3 pub8-lchurn10k-conns@4 stock
+[196/900] rep=3 pub8-lchurn10k-conns@4 parta-off
+[197/900] rep=3 rr-conns@4 parta-off-noprobe
+[198/900] rep=3 rr-conns@4 nocache
+[199/900] rep=3 rr-conns@4 nocache-noprobe
+[200/900] rep=3 rr-conns@4 lockfree
+[201/900] rep=3 rr-conns@4 lockfree-noprobe
+[202/900] rep=3 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[203/900] rep=3 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[204/900] rep=3 rr-conns@4 stock-noprobe
+[205/900] rep=3 rr-conns@4 parta-nocache
+[206/900] rep=3 rr-conns@4 parta-nocache-noprobe
+[207/900] rep=3 rr-conns@4 policy
+[208/900] rep=3 rr-conns@4 policy-noprobe
+[209/900] rep=3 rr-conns@4 stock
+[210/900] rep=3 rr-conns@4 parta-off
+[211/900] rep=3 pub0-conns@8 nocache
+[212/900] rep=3 pub0-conns@8 lockfree
+[213/900] rep=3 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[214/900] rep=3 pub0-conns@8 stock-noprobe
+[215/900] rep=3 pub0-conns@8 parta-nocache
+[216/900] rep=3 pub0-conns@8 policy
+[217/900] rep=3 pub0-conns@8 stock
+[218/900] rep=3 pub0-conns@8 parta-off
+[219/900] rep=3 pub8-lchurn10k-conns@8 nocache
+[220/900] rep=3 pub8-lchurn10k-conns@8 lockfree
+[221/900] rep=3 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[222/900] rep=3 pub8-lchurn10k-conns@8 stock-noprobe
+[223/900] rep=3 pub8-lchurn10k-conns@8 parta-nocache
+[224/900] rep=3 pub8-lchurn10k-conns@8 policy
+[225/900] rep=3 pub8-lchurn10k-conns@8 stock
+[226/900] rep=3 pub8-lchurn10k-conns@8 parta-off
+[227/900] rep=3 rr-conns@8 parta-off-noprobe
+[228/900] rep=3 rr-conns@8 nocache
+[229/900] rep=3 rr-conns@8 nocache-noprobe
+[230/900] rep=3 rr-conns@8 lockfree
+[231/900] rep=3 rr-conns@8 lockfree-noprobe
+[232/900] rep=3 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[233/900] rep=3 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[234/900] rep=3 rr-conns@8 stock-noprobe
+[235/900] rep=3 rr-conns@8 parta-nocache
+[236/900] rep=3 rr-conns@8 parta-nocache-noprobe
+[237/900] rep=3 rr-conns@8 policy
+[238/900] rep=3 rr-conns@8 policy-noprobe
+[239/900] rep=3 rr-conns@8 stock
+[240/900] rep=3 rr-conns@8 parta-off
+[241/900] rep=3 pub0-conns@16 nocache
+[242/900] rep=3 pub0-conns@16 lockfree
+[243/900] rep=3 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[244/900] rep=3 pub0-conns@16 stock-noprobe
+[245/900] rep=3 pub0-conns@16 parta-nocache
+[246/900] rep=3 pub0-conns@16 policy
+[247/900] rep=3 pub0-conns@16 stock
+[248/900] rep=3 pub0-conns@16 parta-off
+[249/900] rep=3 pub8-lchurn10k-conns@16 nocache
+[250/900] rep=3 pub8-lchurn10k-conns@16 lockfree
+[251/900] rep=3 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[252/900] rep=3 pub8-lchurn10k-conns@16 stock-noprobe
+[253/900] rep=3 pub8-lchurn10k-conns@16 parta-nocache
+[254/900] rep=3 pub8-lchurn10k-conns@16 policy
+[255/900] rep=3 pub8-lchurn10k-conns@16 stock
+[256/900] rep=3 pub8-lchurn10k-conns@16 parta-off
+[257/900] rep=3 rr-conns@16 parta-off-noprobe
+[258/900] rep=3 rr-conns@16 nocache
+[259/900] rep=3 rr-conns@16 nocache-noprobe
+[260/900] rep=3 rr-conns@16 lockfree
+[261/900] rep=3 rr-conns@16 lockfree-noprobe
+[262/900] rep=3 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[263/900] rep=3 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[264/900] rep=3 rr-conns@16 stock-noprobe
+[265/900] rep=3 rr-conns@16 parta-nocache
+[266/900] rep=3 rr-conns@16 parta-nocache-noprobe
+[267/900] rep=3 rr-conns@16 policy
+[268/900] rep=3 rr-conns@16 policy-noprobe
+[269/900] rep=3 rr-conns@16 stock
+[270/900] rep=3 rr-conns@16 parta-off
+[271/900] rep=4 pub0-conns@4 lockfree
+[272/900] rep=4 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[273/900] rep=4 pub0-conns@4 stock-noprobe
+[274/900] rep=4 pub0-conns@4 parta-nocache
+[275/900] rep=4 pub0-conns@4 policy
+[276/900] rep=4 pub0-conns@4 stock
+[277/900] rep=4 pub0-conns@4 parta-off
+[278/900] rep=4 pub0-conns@4 nocache
+[279/900] rep=4 pub8-lchurn10k-conns@4 lockfree
+[280/900] rep=4 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[281/900] rep=4 pub8-lchurn10k-conns@4 stock-noprobe
+[282/900] rep=4 pub8-lchurn10k-conns@4 parta-nocache
+[283/900] rep=4 pub8-lchurn10k-conns@4 policy
+[284/900] rep=4 pub8-lchurn10k-conns@4 stock
+[285/900] rep=4 pub8-lchurn10k-conns@4 parta-off
+[286/900] rep=4 pub8-lchurn10k-conns@4 nocache
+[287/900] rep=4 rr-conns@4 nocache
+[288/900] rep=4 rr-conns@4 nocache-noprobe
+[289/900] rep=4 rr-conns@4 lockfree
+[290/900] rep=4 rr-conns@4 lockfree-noprobe
+[291/900] rep=4 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[292/900] rep=4 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[293/900] rep=4 rr-conns@4 stock-noprobe
+[294/900] rep=4 rr-conns@4 parta-nocache
+[295/900] rep=4 rr-conns@4 parta-nocache-noprobe
+[296/900] rep=4 rr-conns@4 policy
+[297/900] rep=4 rr-conns@4 policy-noprobe
+[298/900] rep=4 rr-conns@4 stock
+[299/900] rep=4 rr-conns@4 parta-off
+[300/900] rep=4 rr-conns@4 parta-off-noprobe
+[301/900] rep=4 pub0-conns@8 lockfree
+[302/900] rep=4 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[303/900] rep=4 pub0-conns@8 stock-noprobe
+[304/900] rep=4 pub0-conns@8 parta-nocache
+[305/900] rep=4 pub0-conns@8 policy
+[306/900] rep=4 pub0-conns@8 stock
+[307/900] rep=4 pub0-conns@8 parta-off
+[308/900] rep=4 pub0-conns@8 nocache
+[309/900] rep=4 pub8-lchurn10k-conns@8 lockfree
+[310/900] rep=4 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[311/900] rep=4 pub8-lchurn10k-conns@8 stock-noprobe
+[312/900] rep=4 pub8-lchurn10k-conns@8 parta-nocache
+[313/900] rep=4 pub8-lchurn10k-conns@8 policy
+[314/900] rep=4 pub8-lchurn10k-conns@8 stock
+[315/900] rep=4 pub8-lchurn10k-conns@8 parta-off
+[316/900] rep=4 pub8-lchurn10k-conns@8 nocache
+[317/900] rep=4 rr-conns@8 nocache
+[318/900] rep=4 rr-conns@8 nocache-noprobe
+[319/900] rep=4 rr-conns@8 lockfree
+[320/900] rep=4 rr-conns@8 lockfree-noprobe
+[321/900] rep=4 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[322/900] rep=4 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[323/900] rep=4 rr-conns@8 stock-noprobe
+[324/900] rep=4 rr-conns@8 parta-nocache
+[325/900] rep=4 rr-conns@8 parta-nocache-noprobe
+[326/900] rep=4 rr-conns@8 policy
+[327/900] rep=4 rr-conns@8 policy-noprobe
+[328/900] rep=4 rr-conns@8 stock
+[329/900] rep=4 rr-conns@8 parta-off
+[330/900] rep=4 rr-conns@8 parta-off-noprobe
+[331/900] rep=4 pub0-conns@16 lockfree
+[332/900] rep=4 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[333/900] rep=4 pub0-conns@16 stock-noprobe
+[334/900] rep=4 pub0-conns@16 parta-nocache
+[335/900] rep=4 pub0-conns@16 policy
+[336/900] rep=4 pub0-conns@16 stock
+[337/900] rep=4 pub0-conns@16 parta-off
+[338/900] rep=4 pub0-conns@16 nocache
+[339/900] rep=4 pub8-lchurn10k-conns@16 lockfree
+[340/900] rep=4 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[341/900] rep=4 pub8-lchurn10k-conns@16 stock-noprobe
+[342/900] rep=4 pub8-lchurn10k-conns@16 parta-nocache
+[343/900] rep=4 pub8-lchurn10k-conns@16 policy
+[344/900] rep=4 pub8-lchurn10k-conns@16 stock
+[345/900] rep=4 pub8-lchurn10k-conns@16 parta-off
+[346/900] rep=4 pub8-lchurn10k-conns@16 nocache
+[347/900] rep=4 rr-conns@16 nocache
+[348/900] rep=4 rr-conns@16 nocache-noprobe
+[349/900] rep=4 rr-conns@16 lockfree
+[350/900] rep=4 rr-conns@16 lockfree-noprobe
+[351/900] rep=4 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[352/900] rep=4 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[353/900] rep=4 rr-conns@16 stock-noprobe
+[354/900] rep=4 rr-conns@16 parta-nocache
+[355/900] rep=4 rr-conns@16 parta-nocache-noprobe
+[356/900] rep=4 rr-conns@16 policy
+[357/900] rep=4 rr-conns@16 policy-noprobe
+[358/900] rep=4 rr-conns@16 stock
+[359/900] rep=4 rr-conns@16 parta-off
+[360/900] rep=4 rr-conns@16 parta-off-noprobe
+[361/900] rep=5 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[362/900] rep=5 pub0-conns@4 stock-noprobe
+[363/900] rep=5 pub0-conns@4 parta-nocache
+[364/900] rep=5 pub0-conns@4 policy
+[365/900] rep=5 pub0-conns@4 stock
+[366/900] rep=5 pub0-conns@4 parta-off
+[367/900] rep=5 pub0-conns@4 nocache
+[368/900] rep=5 pub0-conns@4 lockfree
+[369/900] rep=5 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[370/900] rep=5 pub8-lchurn10k-conns@4 stock-noprobe
+[371/900] rep=5 pub8-lchurn10k-conns@4 parta-nocache
+[372/900] rep=5 pub8-lchurn10k-conns@4 policy
+[373/900] rep=5 pub8-lchurn10k-conns@4 stock
+[374/900] rep=5 pub8-lchurn10k-conns@4 parta-off
+[375/900] rep=5 pub8-lchurn10k-conns@4 nocache
+[376/900] rep=5 pub8-lchurn10k-conns@4 lockfree
+[377/900] rep=5 rr-conns@4 nocache-noprobe
+[378/900] rep=5 rr-conns@4 lockfree
+[379/900] rep=5 rr-conns@4 lockfree-noprobe
+[380/900] rep=5 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[381/900] rep=5 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[382/900] rep=5 rr-conns@4 stock-noprobe
+[383/900] rep=5 rr-conns@4 parta-nocache
+[384/900] rep=5 rr-conns@4 parta-nocache-noprobe
+[385/900] rep=5 rr-conns@4 policy
+[386/900] rep=5 rr-conns@4 policy-noprobe
+[387/900] rep=5 rr-conns@4 stock
+[388/900] rep=5 rr-conns@4 parta-off
+[389/900] rep=5 rr-conns@4 parta-off-noprobe
+[390/900] rep=5 rr-conns@4 nocache
+[391/900] rep=5 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[392/900] rep=5 pub0-conns@8 stock-noprobe
+[393/900] rep=5 pub0-conns@8 parta-nocache
+[394/900] rep=5 pub0-conns@8 policy
+[395/900] rep=5 pub0-conns@8 stock
+[396/900] rep=5 pub0-conns@8 parta-off
+[397/900] rep=5 pub0-conns@8 nocache
+[398/900] rep=5 pub0-conns@8 lockfree
+[399/900] rep=5 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[400/900] rep=5 pub8-lchurn10k-conns@8 stock-noprobe
+[401/900] rep=5 pub8-lchurn10k-conns@8 parta-nocache
+[402/900] rep=5 pub8-lchurn10k-conns@8 policy
+[403/900] rep=5 pub8-lchurn10k-conns@8 stock
+[404/900] rep=5 pub8-lchurn10k-conns@8 parta-off
+[405/900] rep=5 pub8-lchurn10k-conns@8 nocache
+[406/900] rep=5 pub8-lchurn10k-conns@8 lockfree
+[407/900] rep=5 rr-conns@8 nocache-noprobe
+[408/900] rep=5 rr-conns@8 lockfree
+[409/900] rep=5 rr-conns@8 lockfree-noprobe
+[410/900] rep=5 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[411/900] rep=5 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[412/900] rep=5 rr-conns@8 stock-noprobe
+[413/900] rep=5 rr-conns@8 parta-nocache
+[414/900] rep=5 rr-conns@8 parta-nocache-noprobe
+[415/900] rep=5 rr-conns@8 policy
+[416/900] rep=5 rr-conns@8 policy-noprobe
+[417/900] rep=5 rr-conns@8 stock
+[418/900] rep=5 rr-conns@8 parta-off
+[419/900] rep=5 rr-conns@8 parta-off-noprobe
+[420/900] rep=5 rr-conns@8 nocache
+[421/900] rep=5 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[422/900] rep=5 pub0-conns@16 stock-noprobe
+[423/900] rep=5 pub0-conns@16 parta-nocache
+[424/900] rep=5 pub0-conns@16 policy
+[425/900] rep=5 pub0-conns@16 stock
+[426/900] rep=5 pub0-conns@16 parta-off
+[427/900] rep=5 pub0-conns@16 nocache
+[428/900] rep=5 pub0-conns@16 lockfree
+[429/900] rep=5 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[430/900] rep=5 pub8-lchurn10k-conns@16 stock-noprobe
+[431/900] rep=5 pub8-lchurn10k-conns@16 parta-nocache
+[432/900] rep=5 pub8-lchurn10k-conns@16 policy
+[433/900] rep=5 pub8-lchurn10k-conns@16 stock
+[434/900] rep=5 pub8-lchurn10k-conns@16 parta-off
+[435/900] rep=5 pub8-lchurn10k-conns@16 nocache
+[436/900] rep=5 pub8-lchurn10k-conns@16 lockfree
+[437/900] rep=5 rr-conns@16 nocache-noprobe
+[438/900] rep=5 rr-conns@16 lockfree
+[439/900] rep=5 rr-conns@16 lockfree-noprobe
+[440/900] rep=5 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[441/900] rep=5 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[442/900] rep=5 rr-conns@16 stock-noprobe
+[443/900] rep=5 rr-conns@16 parta-nocache
+[444/900] rep=5 rr-conns@16 parta-nocache-noprobe
+[445/900] rep=5 rr-conns@16 policy
+[446/900] rep=5 rr-conns@16 policy-noprobe
+[447/900] rep=5 rr-conns@16 stock
+[448/900] rep=5 rr-conns@16 parta-off
+[449/900] rep=5 rr-conns@16 parta-off-noprobe
+[450/900] rep=5 rr-conns@16 nocache
+[451/900] rep=6 pub0-conns@4 stock-noprobe
+[452/900] rep=6 pub0-conns@4 parta-nocache
+[453/900] rep=6 pub0-conns@4 policy
+[454/900] rep=6 pub0-conns@4 stock
+[455/900] rep=6 pub0-conns@4 parta-off
+[456/900] rep=6 pub0-conns@4 nocache
+[457/900] rep=6 pub0-conns@4 lockfree
+[458/900] rep=6 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[459/900] rep=6 pub8-lchurn10k-conns@4 stock-noprobe
+[460/900] rep=6 pub8-lchurn10k-conns@4 parta-nocache
+[461/900] rep=6 pub8-lchurn10k-conns@4 policy
+[462/900] rep=6 pub8-lchurn10k-conns@4 stock
+[463/900] rep=6 pub8-lchurn10k-conns@4 parta-off
+[464/900] rep=6 pub8-lchurn10k-conns@4 nocache
+[465/900] rep=6 pub8-lchurn10k-conns@4 lockfree
+[466/900] rep=6 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[467/900] rep=6 rr-conns@4 lockfree
+[468/900] rep=6 rr-conns@4 lockfree-noprobe
+[469/900] rep=6 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[470/900] rep=6 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[471/900] rep=6 rr-conns@4 stock-noprobe
+[472/900] rep=6 rr-conns@4 parta-nocache
+[473/900] rep=6 rr-conns@4 parta-nocache-noprobe
+[474/900] rep=6 rr-conns@4 policy
+[475/900] rep=6 rr-conns@4 policy-noprobe
+[476/900] rep=6 rr-conns@4 stock
+[477/900] rep=6 rr-conns@4 parta-off
+[478/900] rep=6 rr-conns@4 parta-off-noprobe
+[479/900] rep=6 rr-conns@4 nocache
+[480/900] rep=6 rr-conns@4 nocache-noprobe
+[481/900] rep=6 pub0-conns@8 stock-noprobe
+[482/900] rep=6 pub0-conns@8 parta-nocache
+[483/900] rep=6 pub0-conns@8 policy
+[484/900] rep=6 pub0-conns@8 stock
+[485/900] rep=6 pub0-conns@8 parta-off
+[486/900] rep=6 pub0-conns@8 nocache
+[487/900] rep=6 pub0-conns@8 lockfree
+[488/900] rep=6 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[489/900] rep=6 pub8-lchurn10k-conns@8 stock-noprobe
+[490/900] rep=6 pub8-lchurn10k-conns@8 parta-nocache
+[491/900] rep=6 pub8-lchurn10k-conns@8 policy
+[492/900] rep=6 pub8-lchurn10k-conns@8 stock
+[493/900] rep=6 pub8-lchurn10k-conns@8 parta-off
+[494/900] rep=6 pub8-lchurn10k-conns@8 nocache
+[495/900] rep=6 pub8-lchurn10k-conns@8 lockfree
+[496/900] rep=6 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[497/900] rep=6 rr-conns@8 lockfree
+[498/900] rep=6 rr-conns@8 lockfree-noprobe
+[499/900] rep=6 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[500/900] rep=6 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[501/900] rep=6 rr-conns@8 stock-noprobe
+[502/900] rep=6 rr-conns@8 parta-nocache
+[503/900] rep=6 rr-conns@8 parta-nocache-noprobe
+[504/900] rep=6 rr-conns@8 policy
+[505/900] rep=6 rr-conns@8 policy-noprobe
+[506/900] rep=6 rr-conns@8 stock
+[507/900] rep=6 rr-conns@8 parta-off
+[508/900] rep=6 rr-conns@8 parta-off-noprobe
+[509/900] rep=6 rr-conns@8 nocache
+[510/900] rep=6 rr-conns@8 nocache-noprobe
+[511/900] rep=6 pub0-conns@16 stock-noprobe
+[512/900] rep=6 pub0-conns@16 parta-nocache
+[513/900] rep=6 pub0-conns@16 policy
+[514/900] rep=6 pub0-conns@16 stock
+[515/900] rep=6 pub0-conns@16 parta-off
+[516/900] rep=6 pub0-conns@16 nocache
+[517/900] rep=6 pub0-conns@16 lockfree
+[518/900] rep=6 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[519/900] rep=6 pub8-lchurn10k-conns@16 stock-noprobe
+[520/900] rep=6 pub8-lchurn10k-conns@16 parta-nocache
+[521/900] rep=6 pub8-lchurn10k-conns@16 policy
+[522/900] rep=6 pub8-lchurn10k-conns@16 stock
+[523/900] rep=6 pub8-lchurn10k-conns@16 parta-off
+[524/900] rep=6 pub8-lchurn10k-conns@16 nocache
+[525/900] rep=6 pub8-lchurn10k-conns@16 lockfree
+[526/900] rep=6 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[527/900] rep=6 rr-conns@16 lockfree
+[528/900] rep=6 rr-conns@16 lockfree-noprobe
+[529/900] rep=6 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[530/900] rep=6 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[531/900] rep=6 rr-conns@16 stock-noprobe
+[532/900] rep=6 rr-conns@16 parta-nocache
+[533/900] rep=6 rr-conns@16 parta-nocache-noprobe
+[534/900] rep=6 rr-conns@16 policy
+[535/900] rep=6 rr-conns@16 policy-noprobe
+[536/900] rep=6 rr-conns@16 stock
+[537/900] rep=6 rr-conns@16 parta-off
+[538/900] rep=6 rr-conns@16 parta-off-noprobe
+[539/900] rep=6 rr-conns@16 nocache
+[540/900] rep=6 rr-conns@16 nocache-noprobe
+[541/900] rep=7 pub0-conns@4 parta-nocache
+[542/900] rep=7 pub0-conns@4 policy
+[543/900] rep=7 pub0-conns@4 stock
+[544/900] rep=7 pub0-conns@4 parta-off
+[545/900] rep=7 pub0-conns@4 nocache
+[546/900] rep=7 pub0-conns@4 lockfree
+[547/900] rep=7 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[548/900] rep=7 pub0-conns@4 stock-noprobe
+[549/900] rep=7 pub8-lchurn10k-conns@4 parta-nocache
+[550/900] rep=7 pub8-lchurn10k-conns@4 policy
+[551/900] rep=7 pub8-lchurn10k-conns@4 stock
+[552/900] rep=7 pub8-lchurn10k-conns@4 parta-off
+[553/900] rep=7 pub8-lchurn10k-conns@4 nocache
+[554/900] rep=7 pub8-lchurn10k-conns@4 lockfree
+[555/900] rep=7 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[556/900] rep=7 pub8-lchurn10k-conns@4 stock-noprobe
+[557/900] rep=7 rr-conns@4 lockfree-noprobe
+[558/900] rep=7 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[559/900] rep=7 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[560/900] rep=7 rr-conns@4 stock-noprobe
+[561/900] rep=7 rr-conns@4 parta-nocache
+[562/900] rep=7 rr-conns@4 parta-nocache-noprobe
+[563/900] rep=7 rr-conns@4 policy
+[564/900] rep=7 rr-conns@4 policy-noprobe
+[565/900] rep=7 rr-conns@4 stock
+[566/900] rep=7 rr-conns@4 parta-off
+[567/900] rep=7 rr-conns@4 parta-off-noprobe
+[568/900] rep=7 rr-conns@4 nocache
+[569/900] rep=7 rr-conns@4 nocache-noprobe
+[570/900] rep=7 rr-conns@4 lockfree
+[571/900] rep=7 pub0-conns@8 parta-nocache
+[572/900] rep=7 pub0-conns@8 policy
+[573/900] rep=7 pub0-conns@8 stock
+[574/900] rep=7 pub0-conns@8 parta-off
+[575/900] rep=7 pub0-conns@8 nocache
+[576/900] rep=7 pub0-conns@8 lockfree
+[577/900] rep=7 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[578/900] rep=7 pub0-conns@8 stock-noprobe
+[579/900] rep=7 pub8-lchurn10k-conns@8 parta-nocache
+[580/900] rep=7 pub8-lchurn10k-conns@8 policy
+[581/900] rep=7 pub8-lchurn10k-conns@8 stock
+[582/900] rep=7 pub8-lchurn10k-conns@8 parta-off
+[583/900] rep=7 pub8-lchurn10k-conns@8 nocache
+[584/900] rep=7 pub8-lchurn10k-conns@8 lockfree
+[585/900] rep=7 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[586/900] rep=7 pub8-lchurn10k-conns@8 stock-noprobe
+[587/900] rep=7 rr-conns@8 lockfree-noprobe
+[588/900] rep=7 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[589/900] rep=7 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[590/900] rep=7 rr-conns@8 stock-noprobe
+[591/900] rep=7 rr-conns@8 parta-nocache
+[592/900] rep=7 rr-conns@8 parta-nocache-noprobe
+[593/900] rep=7 rr-conns@8 policy
+[594/900] rep=7 rr-conns@8 policy-noprobe
+[595/900] rep=7 rr-conns@8 stock
+[596/900] rep=7 rr-conns@8 parta-off
+[597/900] rep=7 rr-conns@8 parta-off-noprobe
+[598/900] rep=7 rr-conns@8 nocache
+[599/900] rep=7 rr-conns@8 nocache-noprobe
+[600/900] rep=7 rr-conns@8 lockfree
+[601/900] rep=7 pub0-conns@16 parta-nocache
+[602/900] rep=7 pub0-conns@16 policy
+[603/900] rep=7 pub0-conns@16 stock
+[604/900] rep=7 pub0-conns@16 parta-off
+[605/900] rep=7 pub0-conns@16 nocache
+[606/900] rep=7 pub0-conns@16 lockfree
+[607/900] rep=7 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[608/900] rep=7 pub0-conns@16 stock-noprobe
+[609/900] rep=7 pub8-lchurn10k-conns@16 parta-nocache
+[610/900] rep=7 pub8-lchurn10k-conns@16 policy
+[611/900] rep=7 pub8-lchurn10k-conns@16 stock
+[612/900] rep=7 pub8-lchurn10k-conns@16 parta-off
+[613/900] rep=7 pub8-lchurn10k-conns@16 nocache
+[614/900] rep=7 pub8-lchurn10k-conns@16 lockfree
+[615/900] rep=7 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[616/900] rep=7 pub8-lchurn10k-conns@16 stock-noprobe
+[617/900] rep=7 rr-conns@16 lockfree-noprobe
+[618/900] rep=7 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[619/900] rep=7 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[620/900] rep=7 rr-conns@16 stock-noprobe
+[621/900] rep=7 rr-conns@16 parta-nocache
+[622/900] rep=7 rr-conns@16 parta-nocache-noprobe
+[623/900] rep=7 rr-conns@16 policy
+[624/900] rep=7 rr-conns@16 policy-noprobe
+[625/900] rep=7 rr-conns@16 stock
+[626/900] rep=7 rr-conns@16 parta-off
+[627/900] rep=7 rr-conns@16 parta-off-noprobe
+[628/900] rep=7 rr-conns@16 nocache
+[629/900] rep=7 rr-conns@16 nocache-noprobe
+[630/900] rep=7 rr-conns@16 lockfree
+[631/900] rep=8 pub0-conns@4 policy
+[632/900] rep=8 pub0-conns@4 stock
+[633/900] rep=8 pub0-conns@4 parta-off
+[634/900] rep=8 pub0-conns@4 nocache
+[635/900] rep=8 pub0-conns@4 lockfree
+[636/900] rep=8 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[637/900] rep=8 pub0-conns@4 stock-noprobe
+[638/900] rep=8 pub0-conns@4 parta-nocache
+[639/900] rep=8 pub8-lchurn10k-conns@4 policy
+[640/900] rep=8 pub8-lchurn10k-conns@4 stock
+[641/900] rep=8 pub8-lchurn10k-conns@4 parta-off
+[642/900] rep=8 pub8-lchurn10k-conns@4 nocache
+[643/900] rep=8 pub8-lchurn10k-conns@4 lockfree
+[644/900] rep=8 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[645/900] rep=8 pub8-lchurn10k-conns@4 stock-noprobe
+[646/900] rep=8 pub8-lchurn10k-conns@4 parta-nocache
+[647/900] rep=8 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[648/900] rep=8 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[649/900] rep=8 rr-conns@4 stock-noprobe
+[650/900] rep=8 rr-conns@4 parta-nocache
+[651/900] rep=8 rr-conns@4 parta-nocache-noprobe
+[652/900] rep=8 rr-conns@4 policy
+[653/900] rep=8 rr-conns@4 policy-noprobe
+[654/900] rep=8 rr-conns@4 stock
+[655/900] rep=8 rr-conns@4 parta-off
+[656/900] rep=8 rr-conns@4 parta-off-noprobe
+[657/900] rep=8 rr-conns@4 nocache
+[658/900] rep=8 rr-conns@4 nocache-noprobe
+[659/900] rep=8 rr-conns@4 lockfree
+[660/900] rep=8 rr-conns@4 lockfree-noprobe
+[661/900] rep=8 pub0-conns@8 policy
+[662/900] rep=8 pub0-conns@8 stock
+[663/900] rep=8 pub0-conns@8 parta-off
+[664/900] rep=8 pub0-conns@8 nocache
+[665/900] rep=8 pub0-conns@8 lockfree
+[666/900] rep=8 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[667/900] rep=8 pub0-conns@8 stock-noprobe
+[668/900] rep=8 pub0-conns@8 parta-nocache
+[669/900] rep=8 pub8-lchurn10k-conns@8 policy
+[670/900] rep=8 pub8-lchurn10k-conns@8 stock
+[671/900] rep=8 pub8-lchurn10k-conns@8 parta-off
+[672/900] rep=8 pub8-lchurn10k-conns@8 nocache
+[673/900] rep=8 pub8-lchurn10k-conns@8 lockfree
+[674/900] rep=8 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[675/900] rep=8 pub8-lchurn10k-conns@8 stock-noprobe
+[676/900] rep=8 pub8-lchurn10k-conns@8 parta-nocache
+[677/900] rep=8 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[678/900] rep=8 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[679/900] rep=8 rr-conns@8 stock-noprobe
+[680/900] rep=8 rr-conns@8 parta-nocache
+[681/900] rep=8 rr-conns@8 parta-nocache-noprobe
+[682/900] rep=8 rr-conns@8 policy
+[683/900] rep=8 rr-conns@8 policy-noprobe
+[684/900] rep=8 rr-conns@8 stock
+[685/900] rep=8 rr-conns@8 parta-off
+[686/900] rep=8 rr-conns@8 parta-off-noprobe
+[687/900] rep=8 rr-conns@8 nocache
+[688/900] rep=8 rr-conns@8 nocache-noprobe
+[689/900] rep=8 rr-conns@8 lockfree
+[690/900] rep=8 rr-conns@8 lockfree-noprobe
+[691/900] rep=8 pub0-conns@16 policy
+[692/900] rep=8 pub0-conns@16 stock
+[693/900] rep=8 pub0-conns@16 parta-off
+[694/900] rep=8 pub0-conns@16 nocache
+[695/900] rep=8 pub0-conns@16 lockfree
+[696/900] rep=8 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[697/900] rep=8 pub0-conns@16 stock-noprobe
+[698/900] rep=8 pub0-conns@16 parta-nocache
+[699/900] rep=8 pub8-lchurn10k-conns@16 policy
+[700/900] rep=8 pub8-lchurn10k-conns@16 stock
+[701/900] rep=8 pub8-lchurn10k-conns@16 parta-off
+[702/900] rep=8 pub8-lchurn10k-conns@16 nocache
+[703/900] rep=8 pub8-lchurn10k-conns@16 lockfree
+[704/900] rep=8 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[705/900] rep=8 pub8-lchurn10k-conns@16 stock-noprobe
+[706/900] rep=8 pub8-lchurn10k-conns@16 parta-nocache
+[707/900] rep=8 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[708/900] rep=8 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[709/900] rep=8 rr-conns@16 stock-noprobe
+[710/900] rep=8 rr-conns@16 parta-nocache
+[711/900] rep=8 rr-conns@16 parta-nocache-noprobe
+[712/900] rep=8 rr-conns@16 policy
+[713/900] rep=8 rr-conns@16 policy-noprobe
+[714/900] rep=8 rr-conns@16 stock
+[715/900] rep=8 rr-conns@16 parta-off
+[716/900] rep=8 rr-conns@16 parta-off-noprobe
+[717/900] rep=8 rr-conns@16 nocache
+[718/900] rep=8 rr-conns@16 nocache-noprobe
+[719/900] rep=8 rr-conns@16 lockfree
+[720/900] rep=8 rr-conns@16 lockfree-noprobe
+[721/900] rep=9 pub0-conns@4 stock
+[722/900] rep=9 pub0-conns@4 parta-off
+[723/900] rep=9 pub0-conns@4 nocache
+[724/900] rep=9 pub0-conns@4 lockfree
+[725/900] rep=9 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[726/900] rep=9 pub0-conns@4 stock-noprobe
+[727/900] rep=9 pub0-conns@4 parta-nocache
+[728/900] rep=9 pub0-conns@4 policy
+[729/900] rep=9 pub8-lchurn10k-conns@4 stock
+[730/900] rep=9 pub8-lchurn10k-conns@4 parta-off
+[731/900] rep=9 pub8-lchurn10k-conns@4 nocache
+[732/900] rep=9 pub8-lchurn10k-conns@4 lockfree
+[733/900] rep=9 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[734/900] rep=9 pub8-lchurn10k-conns@4 stock-noprobe
+[735/900] rep=9 pub8-lchurn10k-conns@4 parta-nocache
+[736/900] rep=9 pub8-lchurn10k-conns@4 policy
+[737/900] rep=9 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[738/900] rep=9 rr-conns@4 stock-noprobe
+[739/900] rep=9 rr-conns@4 parta-nocache
+[740/900] rep=9 rr-conns@4 parta-nocache-noprobe
+[741/900] rep=9 rr-conns@4 policy
+[742/900] rep=9 rr-conns@4 policy-noprobe
+[743/900] rep=9 rr-conns@4 stock
+[744/900] rep=9 rr-conns@4 parta-off
+[745/900] rep=9 rr-conns@4 parta-off-noprobe
+[746/900] rep=9 rr-conns@4 nocache
+[747/900] rep=9 rr-conns@4 nocache-noprobe
+[748/900] rep=9 rr-conns@4 lockfree
+[749/900] rep=9 rr-conns@4 lockfree-noprobe
+[750/900] rep=9 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[751/900] rep=9 pub0-conns@8 stock
+[752/900] rep=9 pub0-conns@8 parta-off
+[753/900] rep=9 pub0-conns@8 nocache
+[754/900] rep=9 pub0-conns@8 lockfree
+[755/900] rep=9 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[756/900] rep=9 pub0-conns@8 stock-noprobe
+[757/900] rep=9 pub0-conns@8 parta-nocache
+[758/900] rep=9 pub0-conns@8 policy
+[759/900] rep=9 pub8-lchurn10k-conns@8 stock
+[760/900] rep=9 pub8-lchurn10k-conns@8 parta-off
+[761/900] rep=9 pub8-lchurn10k-conns@8 nocache
+[762/900] rep=9 pub8-lchurn10k-conns@8 lockfree
+[763/900] rep=9 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[764/900] rep=9 pub8-lchurn10k-conns@8 stock-noprobe
+[765/900] rep=9 pub8-lchurn10k-conns@8 parta-nocache
+[766/900] rep=9 pub8-lchurn10k-conns@8 policy
+[767/900] rep=9 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[768/900] rep=9 rr-conns@8 stock-noprobe
+[769/900] rep=9 rr-conns@8 parta-nocache
+[770/900] rep=9 rr-conns@8 parta-nocache-noprobe
+[771/900] rep=9 rr-conns@8 policy
+[772/900] rep=9 rr-conns@8 policy-noprobe
+[773/900] rep=9 rr-conns@8 stock
+[774/900] rep=9 rr-conns@8 parta-off
+[775/900] rep=9 rr-conns@8 parta-off-noprobe
+[776/900] rep=9 rr-conns@8 nocache
+[777/900] rep=9 rr-conns@8 nocache-noprobe
+[778/900] rep=9 rr-conns@8 lockfree
+[779/900] rep=9 rr-conns@8 lockfree-noprobe
+[780/900] rep=9 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[781/900] rep=9 pub0-conns@16 stock
+[782/900] rep=9 pub0-conns@16 parta-off
+[783/900] rep=9 pub0-conns@16 nocache
+[784/900] rep=9 pub0-conns@16 lockfree
+[785/900] rep=9 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[786/900] rep=9 pub0-conns@16 stock-noprobe
+[787/900] rep=9 pub0-conns@16 parta-nocache
+[788/900] rep=9 pub0-conns@16 policy
+[789/900] rep=9 pub8-lchurn10k-conns@16 stock
+[790/900] rep=9 pub8-lchurn10k-conns@16 parta-off
+[791/900] rep=9 pub8-lchurn10k-conns@16 nocache
+[792/900] rep=9 pub8-lchurn10k-conns@16 lockfree
+[793/900] rep=9 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[794/900] rep=9 pub8-lchurn10k-conns@16 stock-noprobe
+[795/900] rep=9 pub8-lchurn10k-conns@16 parta-nocache
+[796/900] rep=9 pub8-lchurn10k-conns@16 policy
+[797/900] rep=9 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[798/900] rep=9 rr-conns@16 stock-noprobe
+[799/900] rep=9 rr-conns@16 parta-nocache
+[800/900] rep=9 rr-conns@16 parta-nocache-noprobe
+[801/900] rep=9 rr-conns@16 policy
+[802/900] rep=9 rr-conns@16 policy-noprobe
+[803/900] rep=9 rr-conns@16 stock
+[804/900] rep=9 rr-conns@16 parta-off
+[805/900] rep=9 rr-conns@16 parta-off-noprobe
+[806/900] rep=9 rr-conns@16 nocache
+[807/900] rep=9 rr-conns@16 nocache-noprobe
+[808/900] rep=9 rr-conns@16 lockfree
+[809/900] rep=9 rr-conns@16 lockfree-noprobe
+[810/900] rep=9 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[811/900] rep=10 pub0-conns@4 parta-off
+[812/900] rep=10 pub0-conns@4 nocache
+[813/900] rep=10 pub0-conns@4 lockfree
+[814/900] rep=10 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[815/900] rep=10 pub0-conns@4 stock-noprobe
+[816/900] rep=10 pub0-conns@4 parta-nocache
+[817/900] rep=10 pub0-conns@4 policy
+[818/900] rep=10 pub0-conns@4 stock
+[819/900] rep=10 pub8-lchurn10k-conns@4 parta-off
+[820/900] rep=10 pub8-lchurn10k-conns@4 nocache
+[821/900] rep=10 pub8-lchurn10k-conns@4 lockfree
+[822/900] rep=10 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[823/900] rep=10 pub8-lchurn10k-conns@4 stock-noprobe
+[824/900] rep=10 pub8-lchurn10k-conns@4 parta-nocache
+[825/900] rep=10 pub8-lchurn10k-conns@4 policy
+[826/900] rep=10 pub8-lchurn10k-conns@4 stock
+[827/900] rep=10 rr-conns@4 stock-noprobe
+[828/900] rep=10 rr-conns@4 parta-nocache
+[829/900] rep=10 rr-conns@4 parta-nocache-noprobe
+[830/900] rep=10 rr-conns@4 policy
+[831/900] rep=10 rr-conns@4 policy-noprobe
+[832/900] rep=10 rr-conns@4 stock
+[833/900] rep=10 rr-conns@4 parta-off
+[834/900] rep=10 rr-conns@4 parta-off-noprobe
+[835/900] rep=10 rr-conns@4 nocache
+[836/900] rep=10 rr-conns@4 nocache-noprobe
+[837/900] rep=10 rr-conns@4 lockfree
+[838/900] rep=10 rr-conns@4 lockfree-noprobe
+[839/900] rep=10 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[840/900] rep=10 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[841/900] rep=10 pub0-conns@8 parta-off
+[842/900] rep=10 pub0-conns@8 nocache
+[843/900] rep=10 pub0-conns@8 lockfree
+[844/900] rep=10 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[845/900] rep=10 pub0-conns@8 stock-noprobe
+[846/900] rep=10 pub0-conns@8 parta-nocache
+[847/900] rep=10 pub0-conns@8 policy
+[848/900] rep=10 pub0-conns@8 stock
+[849/900] rep=10 pub8-lchurn10k-conns@8 parta-off
+[850/900] rep=10 pub8-lchurn10k-conns@8 nocache
+[851/900] rep=10 pub8-lchurn10k-conns@8 lockfree
+[852/900] rep=10 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[853/900] rep=10 pub8-lchurn10k-conns@8 stock-noprobe
+[854/900] rep=10 pub8-lchurn10k-conns@8 parta-nocache
+[855/900] rep=10 pub8-lchurn10k-conns@8 policy
+[856/900] rep=10 pub8-lchurn10k-conns@8 stock
+[857/900] rep=10 rr-conns@8 stock-noprobe
+[858/900] rep=10 rr-conns@8 parta-nocache
+[859/900] rep=10 rr-conns@8 parta-nocache-noprobe
+[860/900] rep=10 rr-conns@8 policy
+[861/900] rep=10 rr-conns@8 policy-noprobe
+[862/900] rep=10 rr-conns@8 stock
+[863/900] rep=10 rr-conns@8 parta-off
+[864/900] rep=10 rr-conns@8 parta-off-noprobe
+[865/900] rep=10 rr-conns@8 nocache
+[866/900] rep=10 rr-conns@8 nocache-noprobe
+[867/900] rep=10 rr-conns@8 lockfree
+[868/900] rep=10 rr-conns@8 lockfree-noprobe
+[869/900] rep=10 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[870/900] rep=10 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[871/900] rep=10 pub0-conns@16 parta-off
+[872/900] rep=10 pub0-conns@16 nocache
+[873/900] rep=10 pub0-conns@16 lockfree
+[874/900] rep=10 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[875/900] rep=10 pub0-conns@16 stock-noprobe
+[876/900] rep=10 pub0-conns@16 parta-nocache
+[877/900] rep=10 pub0-conns@16 policy
+[878/900] rep=10 pub0-conns@16 stock
+[879/900] rep=10 pub8-lchurn10k-conns@16 parta-off
+[880/900] rep=10 pub8-lchurn10k-conns@16 nocache
+[881/900] rep=10 pub8-lchurn10k-conns@16 lockfree
+[882/900] rep=10 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[883/900] rep=10 pub8-lchurn10k-conns@16 stock-noprobe
+[884/900] rep=10 pub8-lchurn10k-conns@16 parta-nocache
+[885/900] rep=10 pub8-lchurn10k-conns@16 policy
+[886/900] rep=10 pub8-lchurn10k-conns@16 stock
+[887/900] rep=10 rr-conns@16 stock-noprobe
+[888/900] rep=10 rr-conns@16 parta-nocache
+[889/900] rep=10 rr-conns@16 parta-nocache-noprobe
+[890/900] rep=10 rr-conns@16 policy
+[891/900] rep=10 rr-conns@16 policy-noprobe
+[892/900] rep=10 rr-conns@16 stock
+[893/900] rep=10 rr-conns@16 parta-off
+[894/900] rep=10 rr-conns@16 parta-off-noprobe
+[895/900] rep=10 rr-conns@16 nocache
+[896/900] rep=10 rr-conns@16 nocache-noprobe
+[897/900] rep=10 rr-conns@16 lockfree
+[898/900] rep=10 rr-conns@16 lockfree-noprobe
+[899/900] rep=10 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[900/900] rep=10 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] pub0-conns@4 stock
+[profile] pub0-conns@4 parta-off
+[profile] pub0-conns@4 nocache
+[profile] pub0-conns@4 lockfree
+[profile] pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@4 stock-noprobe
+[profile] pub0-conns@4 parta-nocache
+[profile] pub0-conns@4 policy
+[profile] pub8-lchurn10k-conns@4 stock
+[profile] pub8-lchurn10k-conns@4 parta-off
+[profile] pub8-lchurn10k-conns@4 nocache
+[profile] pub8-lchurn10k-conns@4 lockfree
+[profile] pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@4 stock-noprobe
+[profile] pub8-lchurn10k-conns@4 parta-nocache
+[profile] pub8-lchurn10k-conns@4 policy
+[profile] rr-conns@4 stock
+[profile] rr-conns@4 parta-off
+[profile] rr-conns@4 parta-off-noprobe
+[profile] rr-conns@4 nocache
+[profile] rr-conns@4 nocache-noprobe
+[profile] rr-conns@4 lockfree
+[profile] rr-conns@4 lockfree-noprobe
+[profile] rr-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@4 stock-noprobe
+[profile] rr-conns@4 parta-nocache
+[profile] rr-conns@4 parta-nocache-noprobe
+[profile] rr-conns@4 policy
+[profile] rr-conns@4 policy-noprobe
+[profile] pub0-conns@8 stock
+[profile] pub0-conns@8 parta-off
+[profile] pub0-conns@8 nocache
+[profile] pub0-conns@8 lockfree
+[profile] pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@8 stock-noprobe
+[profile] pub0-conns@8 parta-nocache
+[profile] pub0-conns@8 policy
+[profile] pub8-lchurn10k-conns@8 stock
+[profile] pub8-lchurn10k-conns@8 parta-off
+[profile] pub8-lchurn10k-conns@8 nocache
+[profile] pub8-lchurn10k-conns@8 lockfree
+[profile] pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@8 stock-noprobe
+[profile] pub8-lchurn10k-conns@8 parta-nocache
+[profile] pub8-lchurn10k-conns@8 policy
+[profile] rr-conns@8 stock
+[profile] rr-conns@8 parta-off
+[profile] rr-conns@8 parta-off-noprobe
+[profile] rr-conns@8 nocache
+[profile] rr-conns@8 nocache-noprobe
+[profile] rr-conns@8 lockfree
+[profile] rr-conns@8 lockfree-noprobe
+[profile] rr-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@8 stock-noprobe
+[profile] rr-conns@8 parta-nocache
+[profile] rr-conns@8 parta-nocache-noprobe
+[profile] rr-conns@8 policy
+[profile] rr-conns@8 policy-noprobe
+[profile] pub0-conns@16 stock
+[profile] pub0-conns@16 parta-off
+[profile] pub0-conns@16 nocache
+[profile] pub0-conns@16 lockfree
+[profile] pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@16 stock-noprobe
+[profile] pub0-conns@16 parta-nocache
+[profile] pub0-conns@16 policy
+[profile] pub8-lchurn10k-conns@16 stock
+[profile] pub8-lchurn10k-conns@16 parta-off
+[profile] pub8-lchurn10k-conns@16 nocache
+[profile] pub8-lchurn10k-conns@16 lockfree
+[profile] pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@16 stock-noprobe
+[profile] pub8-lchurn10k-conns@16 parta-nocache
+[profile] pub8-lchurn10k-conns@16 policy
+[profile] rr-conns@16 stock
+[profile] rr-conns@16 parta-off
+[profile] rr-conns@16 parta-off-noprobe
+[profile] rr-conns@16 nocache
+[profile] rr-conns@16 nocache-noprobe
+[profile] rr-conns@16 lockfree
+[profile] rr-conns@16 lockfree-noprobe
+[profile] rr-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@16 stock-noprobe
+[profile] rr-conns@16 parta-nocache
+[profile] rr-conns@16 parta-nocache-noprobe
+[profile] rr-conns@16 policy
+[profile] rr-conns@16 policy-noprobe
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4.csv
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-wchurn1k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-nosub-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-onetime50-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-8sub-lchurn10k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-wchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-cchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc16384.png
+done 07:21
+PLACEMENT=cross server CPUs: 0-3  harness CPUs: 12-19
+=== conns (07:21)
+burn-in 60s
+calibrating
+[1/900] rep=1 pub0-conns@4 stock
+[2/900] rep=1 pub0-conns@4 parta-off
+[3/900] rep=1 pub0-conns@4 nocache
+[4/900] rep=1 pub0-conns@4 lockfree
+[5/900] rep=1 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[6/900] rep=1 pub0-conns@4 stock-noprobe
+[7/900] rep=1 pub0-conns@4 parta-nocache
+[8/900] rep=1 pub0-conns@4 policy
+[9/900] rep=1 pub8-lchurn10k-conns@4 stock
+[10/900] rep=1 pub8-lchurn10k-conns@4 parta-off
+[11/900] rep=1 pub8-lchurn10k-conns@4 nocache
+[12/900] rep=1 pub8-lchurn10k-conns@4 lockfree
+[13/900] rep=1 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[14/900] rep=1 pub8-lchurn10k-conns@4 stock-noprobe
+[15/900] rep=1 pub8-lchurn10k-conns@4 parta-nocache
+[16/900] rep=1 pub8-lchurn10k-conns@4 policy
+[17/900] rep=1 rr-conns@4 stock
+[18/900] rep=1 rr-conns@4 parta-off
+[19/900] rep=1 rr-conns@4 parta-off-noprobe
+[20/900] rep=1 rr-conns@4 nocache
+[21/900] rep=1 rr-conns@4 nocache-noprobe
+[22/900] rep=1 rr-conns@4 lockfree
+[23/900] rep=1 rr-conns@4 lockfree-noprobe
+[24/900] rep=1 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[25/900] rep=1 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[26/900] rep=1 rr-conns@4 stock-noprobe
+[27/900] rep=1 rr-conns@4 parta-nocache
+[28/900] rep=1 rr-conns@4 parta-nocache-noprobe
+[29/900] rep=1 rr-conns@4 policy
+[30/900] rep=1 rr-conns@4 policy-noprobe
+[31/900] rep=1 pub0-conns@8 stock
+[32/900] rep=1 pub0-conns@8 parta-off
+[33/900] rep=1 pub0-conns@8 nocache
+[34/900] rep=1 pub0-conns@8 lockfree
+[35/900] rep=1 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[36/900] rep=1 pub0-conns@8 stock-noprobe
+[37/900] rep=1 pub0-conns@8 parta-nocache
+[38/900] rep=1 pub0-conns@8 policy
+[39/900] rep=1 pub8-lchurn10k-conns@8 stock
+[40/900] rep=1 pub8-lchurn10k-conns@8 parta-off
+[41/900] rep=1 pub8-lchurn10k-conns@8 nocache
+[42/900] rep=1 pub8-lchurn10k-conns@8 lockfree
+[43/900] rep=1 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[44/900] rep=1 pub8-lchurn10k-conns@8 stock-noprobe
+[45/900] rep=1 pub8-lchurn10k-conns@8 parta-nocache
+[46/900] rep=1 pub8-lchurn10k-conns@8 policy
+[47/900] rep=1 rr-conns@8 stock
+[48/900] rep=1 rr-conns@8 parta-off
+[49/900] rep=1 rr-conns@8 parta-off-noprobe
+[50/900] rep=1 rr-conns@8 nocache
+[51/900] rep=1 rr-conns@8 nocache-noprobe
+[52/900] rep=1 rr-conns@8 lockfree
+[53/900] rep=1 rr-conns@8 lockfree-noprobe
+[54/900] rep=1 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[55/900] rep=1 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[56/900] rep=1 rr-conns@8 stock-noprobe
+[57/900] rep=1 rr-conns@8 parta-nocache
+[58/900] rep=1 rr-conns@8 parta-nocache-noprobe
+[59/900] rep=1 rr-conns@8 policy
+[60/900] rep=1 rr-conns@8 policy-noprobe
+[61/900] rep=1 pub0-conns@16 stock
+[62/900] rep=1 pub0-conns@16 parta-off
+[63/900] rep=1 pub0-conns@16 nocache
+[64/900] rep=1 pub0-conns@16 lockfree
+[65/900] rep=1 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[66/900] rep=1 pub0-conns@16 stock-noprobe
+[67/900] rep=1 pub0-conns@16 parta-nocache
+[68/900] rep=1 pub0-conns@16 policy
+[69/900] rep=1 pub8-lchurn10k-conns@16 stock
+[70/900] rep=1 pub8-lchurn10k-conns@16 parta-off
+[71/900] rep=1 pub8-lchurn10k-conns@16 nocache
+[72/900] rep=1 pub8-lchurn10k-conns@16 lockfree
+[73/900] rep=1 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[74/900] rep=1 pub8-lchurn10k-conns@16 stock-noprobe
+[75/900] rep=1 pub8-lchurn10k-conns@16 parta-nocache
+[76/900] rep=1 pub8-lchurn10k-conns@16 policy
+[77/900] rep=1 rr-conns@16 stock
+[78/900] rep=1 rr-conns@16 parta-off
+[79/900] rep=1 rr-conns@16 parta-off-noprobe
+[80/900] rep=1 rr-conns@16 nocache
+[81/900] rep=1 rr-conns@16 nocache-noprobe
+[82/900] rep=1 rr-conns@16 lockfree
+[83/900] rep=1 rr-conns@16 lockfree-noprobe
+[84/900] rep=1 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[85/900] rep=1 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[86/900] rep=1 rr-conns@16 stock-noprobe
+[87/900] rep=1 rr-conns@16 parta-nocache
+[88/900] rep=1 rr-conns@16 parta-nocache-noprobe
+[89/900] rep=1 rr-conns@16 policy
+[90/900] rep=1 rr-conns@16 policy-noprobe
+[91/900] rep=2 pub0-conns@4 parta-off
+[92/900] rep=2 pub0-conns@4 nocache
+[93/900] rep=2 pub0-conns@4 lockfree
+[94/900] rep=2 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[95/900] rep=2 pub0-conns@4 stock-noprobe
+[96/900] rep=2 pub0-conns@4 parta-nocache
+[97/900] rep=2 pub0-conns@4 policy
+[98/900] rep=2 pub0-conns@4 stock
+[99/900] rep=2 pub8-lchurn10k-conns@4 parta-off
+[100/900] rep=2 pub8-lchurn10k-conns@4 nocache
+[101/900] rep=2 pub8-lchurn10k-conns@4 lockfree
+[102/900] rep=2 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[103/900] rep=2 pub8-lchurn10k-conns@4 stock-noprobe
+[104/900] rep=2 pub8-lchurn10k-conns@4 parta-nocache
+[105/900] rep=2 pub8-lchurn10k-conns@4 policy
+[106/900] rep=2 pub8-lchurn10k-conns@4 stock
+[107/900] rep=2 rr-conns@4 parta-off
+[108/900] rep=2 rr-conns@4 parta-off-noprobe
+[109/900] rep=2 rr-conns@4 nocache
+[110/900] rep=2 rr-conns@4 nocache-noprobe
+[111/900] rep=2 rr-conns@4 lockfree
+[112/900] rep=2 rr-conns@4 lockfree-noprobe
+[113/900] rep=2 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[114/900] rep=2 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[115/900] rep=2 rr-conns@4 stock-noprobe
+[116/900] rep=2 rr-conns@4 parta-nocache
+[117/900] rep=2 rr-conns@4 parta-nocache-noprobe
+[118/900] rep=2 rr-conns@4 policy
+[119/900] rep=2 rr-conns@4 policy-noprobe
+[120/900] rep=2 rr-conns@4 stock
+[121/900] rep=2 pub0-conns@8 parta-off
+[122/900] rep=2 pub0-conns@8 nocache
+[123/900] rep=2 pub0-conns@8 lockfree
+[124/900] rep=2 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[125/900] rep=2 pub0-conns@8 stock-noprobe
+[126/900] rep=2 pub0-conns@8 parta-nocache
+[127/900] rep=2 pub0-conns@8 policy
+[128/900] rep=2 pub0-conns@8 stock
+[129/900] rep=2 pub8-lchurn10k-conns@8 parta-off
+[130/900] rep=2 pub8-lchurn10k-conns@8 nocache
+[131/900] rep=2 pub8-lchurn10k-conns@8 lockfree
+[132/900] rep=2 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[133/900] rep=2 pub8-lchurn10k-conns@8 stock-noprobe
+[134/900] rep=2 pub8-lchurn10k-conns@8 parta-nocache
+[135/900] rep=2 pub8-lchurn10k-conns@8 policy
+[136/900] rep=2 pub8-lchurn10k-conns@8 stock
+[137/900] rep=2 rr-conns@8 parta-off
+[138/900] rep=2 rr-conns@8 parta-off-noprobe
+[139/900] rep=2 rr-conns@8 nocache
+[140/900] rep=2 rr-conns@8 nocache-noprobe
+[141/900] rep=2 rr-conns@8 lockfree
+[142/900] rep=2 rr-conns@8 lockfree-noprobe
+[143/900] rep=2 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[144/900] rep=2 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[145/900] rep=2 rr-conns@8 stock-noprobe
+[146/900] rep=2 rr-conns@8 parta-nocache
+[147/900] rep=2 rr-conns@8 parta-nocache-noprobe
+[148/900] rep=2 rr-conns@8 policy
+[149/900] rep=2 rr-conns@8 policy-noprobe
+[150/900] rep=2 rr-conns@8 stock
+[151/900] rep=2 pub0-conns@16 parta-off
+[152/900] rep=2 pub0-conns@16 nocache
+[153/900] rep=2 pub0-conns@16 lockfree
+[154/900] rep=2 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[155/900] rep=2 pub0-conns@16 stock-noprobe
+[156/900] rep=2 pub0-conns@16 parta-nocache
+[157/900] rep=2 pub0-conns@16 policy
+[158/900] rep=2 pub0-conns@16 stock
+[159/900] rep=2 pub8-lchurn10k-conns@16 parta-off
+[160/900] rep=2 pub8-lchurn10k-conns@16 nocache
+[161/900] rep=2 pub8-lchurn10k-conns@16 lockfree
+[162/900] rep=2 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[163/900] rep=2 pub8-lchurn10k-conns@16 stock-noprobe
+[164/900] rep=2 pub8-lchurn10k-conns@16 parta-nocache
+[165/900] rep=2 pub8-lchurn10k-conns@16 policy
+[166/900] rep=2 pub8-lchurn10k-conns@16 stock
+[167/900] rep=2 rr-conns@16 parta-off
+[168/900] rep=2 rr-conns@16 parta-off-noprobe
+[169/900] rep=2 rr-conns@16 nocache
+[170/900] rep=2 rr-conns@16 nocache-noprobe
+[171/900] rep=2 rr-conns@16 lockfree
+[172/900] rep=2 rr-conns@16 lockfree-noprobe
+[173/900] rep=2 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[174/900] rep=2 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[175/900] rep=2 rr-conns@16 stock-noprobe
+[176/900] rep=2 rr-conns@16 parta-nocache
+[177/900] rep=2 rr-conns@16 parta-nocache-noprobe
+[178/900] rep=2 rr-conns@16 policy
+[179/900] rep=2 rr-conns@16 policy-noprobe
+[180/900] rep=2 rr-conns@16 stock
+[181/900] rep=3 pub0-conns@4 nocache
+[182/900] rep=3 pub0-conns@4 lockfree
+[183/900] rep=3 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[184/900] rep=3 pub0-conns@4 stock-noprobe
+[185/900] rep=3 pub0-conns@4 parta-nocache
+[186/900] rep=3 pub0-conns@4 policy
+[187/900] rep=3 pub0-conns@4 stock
+[188/900] rep=3 pub0-conns@4 parta-off
+[189/900] rep=3 pub8-lchurn10k-conns@4 nocache
+[190/900] rep=3 pub8-lchurn10k-conns@4 lockfree
+[191/900] rep=3 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[192/900] rep=3 pub8-lchurn10k-conns@4 stock-noprobe
+[193/900] rep=3 pub8-lchurn10k-conns@4 parta-nocache
+[194/900] rep=3 pub8-lchurn10k-conns@4 policy
+[195/900] rep=3 pub8-lchurn10k-conns@4 stock
+[196/900] rep=3 pub8-lchurn10k-conns@4 parta-off
+[197/900] rep=3 rr-conns@4 parta-off-noprobe
+[198/900] rep=3 rr-conns@4 nocache
+[199/900] rep=3 rr-conns@4 nocache-noprobe
+[200/900] rep=3 rr-conns@4 lockfree
+[201/900] rep=3 rr-conns@4 lockfree-noprobe
+[202/900] rep=3 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[203/900] rep=3 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[204/900] rep=3 rr-conns@4 stock-noprobe
+[205/900] rep=3 rr-conns@4 parta-nocache
+[206/900] rep=3 rr-conns@4 parta-nocache-noprobe
+[207/900] rep=3 rr-conns@4 policy
+[208/900] rep=3 rr-conns@4 policy-noprobe
+[209/900] rep=3 rr-conns@4 stock
+[210/900] rep=3 rr-conns@4 parta-off
+[211/900] rep=3 pub0-conns@8 nocache
+[212/900] rep=3 pub0-conns@8 lockfree
+[213/900] rep=3 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[214/900] rep=3 pub0-conns@8 stock-noprobe
+[215/900] rep=3 pub0-conns@8 parta-nocache
+[216/900] rep=3 pub0-conns@8 policy
+[217/900] rep=3 pub0-conns@8 stock
+[218/900] rep=3 pub0-conns@8 parta-off
+[219/900] rep=3 pub8-lchurn10k-conns@8 nocache
+[220/900] rep=3 pub8-lchurn10k-conns@8 lockfree
+[221/900] rep=3 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[222/900] rep=3 pub8-lchurn10k-conns@8 stock-noprobe
+[223/900] rep=3 pub8-lchurn10k-conns@8 parta-nocache
+[224/900] rep=3 pub8-lchurn10k-conns@8 policy
+[225/900] rep=3 pub8-lchurn10k-conns@8 stock
+[226/900] rep=3 pub8-lchurn10k-conns@8 parta-off
+[227/900] rep=3 rr-conns@8 parta-off-noprobe
+[228/900] rep=3 rr-conns@8 nocache
+[229/900] rep=3 rr-conns@8 nocache-noprobe
+[230/900] rep=3 rr-conns@8 lockfree
+[231/900] rep=3 rr-conns@8 lockfree-noprobe
+[232/900] rep=3 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[233/900] rep=3 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[234/900] rep=3 rr-conns@8 stock-noprobe
+[235/900] rep=3 rr-conns@8 parta-nocache
+[236/900] rep=3 rr-conns@8 parta-nocache-noprobe
+[237/900] rep=3 rr-conns@8 policy
+[238/900] rep=3 rr-conns@8 policy-noprobe
+[239/900] rep=3 rr-conns@8 stock
+[240/900] rep=3 rr-conns@8 parta-off
+[241/900] rep=3 pub0-conns@16 nocache
+[242/900] rep=3 pub0-conns@16 lockfree
+[243/900] rep=3 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[244/900] rep=3 pub0-conns@16 stock-noprobe
+[245/900] rep=3 pub0-conns@16 parta-nocache
+[246/900] rep=3 pub0-conns@16 policy
+[247/900] rep=3 pub0-conns@16 stock
+[248/900] rep=3 pub0-conns@16 parta-off
+[249/900] rep=3 pub8-lchurn10k-conns@16 nocache
+[250/900] rep=3 pub8-lchurn10k-conns@16 lockfree
+[251/900] rep=3 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[252/900] rep=3 pub8-lchurn10k-conns@16 stock-noprobe
+[253/900] rep=3 pub8-lchurn10k-conns@16 parta-nocache
+[254/900] rep=3 pub8-lchurn10k-conns@16 policy
+[255/900] rep=3 pub8-lchurn10k-conns@16 stock
+[256/900] rep=3 pub8-lchurn10k-conns@16 parta-off
+[257/900] rep=3 rr-conns@16 parta-off-noprobe
+[258/900] rep=3 rr-conns@16 nocache
+[259/900] rep=3 rr-conns@16 nocache-noprobe
+[260/900] rep=3 rr-conns@16 lockfree
+[261/900] rep=3 rr-conns@16 lockfree-noprobe
+[262/900] rep=3 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[263/900] rep=3 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[264/900] rep=3 rr-conns@16 stock-noprobe
+[265/900] rep=3 rr-conns@16 parta-nocache
+[266/900] rep=3 rr-conns@16 parta-nocache-noprobe
+[267/900] rep=3 rr-conns@16 policy
+[268/900] rep=3 rr-conns@16 policy-noprobe
+[269/900] rep=3 rr-conns@16 stock
+[270/900] rep=3 rr-conns@16 parta-off
+[271/900] rep=4 pub0-conns@4 lockfree
+[272/900] rep=4 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[273/900] rep=4 pub0-conns@4 stock-noprobe
+[274/900] rep=4 pub0-conns@4 parta-nocache
+[275/900] rep=4 pub0-conns@4 policy
+[276/900] rep=4 pub0-conns@4 stock
+[277/900] rep=4 pub0-conns@4 parta-off
+[278/900] rep=4 pub0-conns@4 nocache
+[279/900] rep=4 pub8-lchurn10k-conns@4 lockfree
+[280/900] rep=4 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[281/900] rep=4 pub8-lchurn10k-conns@4 stock-noprobe
+[282/900] rep=4 pub8-lchurn10k-conns@4 parta-nocache
+[283/900] rep=4 pub8-lchurn10k-conns@4 policy
+[284/900] rep=4 pub8-lchurn10k-conns@4 stock
+[285/900] rep=4 pub8-lchurn10k-conns@4 parta-off
+[286/900] rep=4 pub8-lchurn10k-conns@4 nocache
+[287/900] rep=4 rr-conns@4 nocache
+[288/900] rep=4 rr-conns@4 nocache-noprobe
+[289/900] rep=4 rr-conns@4 lockfree
+[290/900] rep=4 rr-conns@4 lockfree-noprobe
+[291/900] rep=4 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[292/900] rep=4 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[293/900] rep=4 rr-conns@4 stock-noprobe
+[294/900] rep=4 rr-conns@4 parta-nocache
+[295/900] rep=4 rr-conns@4 parta-nocache-noprobe
+[296/900] rep=4 rr-conns@4 policy
+[297/900] rep=4 rr-conns@4 policy-noprobe
+[298/900] rep=4 rr-conns@4 stock
+[299/900] rep=4 rr-conns@4 parta-off
+[300/900] rep=4 rr-conns@4 parta-off-noprobe
+[301/900] rep=4 pub0-conns@8 lockfree
+[302/900] rep=4 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[303/900] rep=4 pub0-conns@8 stock-noprobe
+[304/900] rep=4 pub0-conns@8 parta-nocache
+[305/900] rep=4 pub0-conns@8 policy
+[306/900] rep=4 pub0-conns@8 stock
+[307/900] rep=4 pub0-conns@8 parta-off
+[308/900] rep=4 pub0-conns@8 nocache
+[309/900] rep=4 pub8-lchurn10k-conns@8 lockfree
+[310/900] rep=4 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[311/900] rep=4 pub8-lchurn10k-conns@8 stock-noprobe
+[312/900] rep=4 pub8-lchurn10k-conns@8 parta-nocache
+[313/900] rep=4 pub8-lchurn10k-conns@8 policy
+[314/900] rep=4 pub8-lchurn10k-conns@8 stock
+[315/900] rep=4 pub8-lchurn10k-conns@8 parta-off
+[316/900] rep=4 pub8-lchurn10k-conns@8 nocache
+[317/900] rep=4 rr-conns@8 nocache
+[318/900] rep=4 rr-conns@8 nocache-noprobe
+[319/900] rep=4 rr-conns@8 lockfree
+[320/900] rep=4 rr-conns@8 lockfree-noprobe
+[321/900] rep=4 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[322/900] rep=4 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[323/900] rep=4 rr-conns@8 stock-noprobe
+[324/900] rep=4 rr-conns@8 parta-nocache
+[325/900] rep=4 rr-conns@8 parta-nocache-noprobe
+[326/900] rep=4 rr-conns@8 policy
+[327/900] rep=4 rr-conns@8 policy-noprobe
+[328/900] rep=4 rr-conns@8 stock
+[329/900] rep=4 rr-conns@8 parta-off
+[330/900] rep=4 rr-conns@8 parta-off-noprobe
+[331/900] rep=4 pub0-conns@16 lockfree
+[332/900] rep=4 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[333/900] rep=4 pub0-conns@16 stock-noprobe
+[334/900] rep=4 pub0-conns@16 parta-nocache
+[335/900] rep=4 pub0-conns@16 policy
+[336/900] rep=4 pub0-conns@16 stock
+[337/900] rep=4 pub0-conns@16 parta-off
+[338/900] rep=4 pub0-conns@16 nocache
+[339/900] rep=4 pub8-lchurn10k-conns@16 lockfree
+[340/900] rep=4 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[341/900] rep=4 pub8-lchurn10k-conns@16 stock-noprobe
+[342/900] rep=4 pub8-lchurn10k-conns@16 parta-nocache
+[343/900] rep=4 pub8-lchurn10k-conns@16 policy
+[344/900] rep=4 pub8-lchurn10k-conns@16 stock
+[345/900] rep=4 pub8-lchurn10k-conns@16 parta-off
+[346/900] rep=4 pub8-lchurn10k-conns@16 nocache
+[347/900] rep=4 rr-conns@16 nocache
+[348/900] rep=4 rr-conns@16 nocache-noprobe
+[349/900] rep=4 rr-conns@16 lockfree
+[350/900] rep=4 rr-conns@16 lockfree-noprobe
+[351/900] rep=4 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[352/900] rep=4 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[353/900] rep=4 rr-conns@16 stock-noprobe
+[354/900] rep=4 rr-conns@16 parta-nocache
+[355/900] rep=4 rr-conns@16 parta-nocache-noprobe
+[356/900] rep=4 rr-conns@16 policy
+[357/900] rep=4 rr-conns@16 policy-noprobe
+[358/900] rep=4 rr-conns@16 stock
+[359/900] rep=4 rr-conns@16 parta-off
+[360/900] rep=4 rr-conns@16 parta-off-noprobe
+[361/900] rep=5 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[362/900] rep=5 pub0-conns@4 stock-noprobe
+[363/900] rep=5 pub0-conns@4 parta-nocache
+[364/900] rep=5 pub0-conns@4 policy
+[365/900] rep=5 pub0-conns@4 stock
+[366/900] rep=5 pub0-conns@4 parta-off
+[367/900] rep=5 pub0-conns@4 nocache
+[368/900] rep=5 pub0-conns@4 lockfree
+[369/900] rep=5 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[370/900] rep=5 pub8-lchurn10k-conns@4 stock-noprobe
+[371/900] rep=5 pub8-lchurn10k-conns@4 parta-nocache
+[372/900] rep=5 pub8-lchurn10k-conns@4 policy
+[373/900] rep=5 pub8-lchurn10k-conns@4 stock
+[374/900] rep=5 pub8-lchurn10k-conns@4 parta-off
+[375/900] rep=5 pub8-lchurn10k-conns@4 nocache
+[376/900] rep=5 pub8-lchurn10k-conns@4 lockfree
+[377/900] rep=5 rr-conns@4 nocache-noprobe
+[378/900] rep=5 rr-conns@4 lockfree
+[379/900] rep=5 rr-conns@4 lockfree-noprobe
+[380/900] rep=5 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[381/900] rep=5 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[382/900] rep=5 rr-conns@4 stock-noprobe
+[383/900] rep=5 rr-conns@4 parta-nocache
+[384/900] rep=5 rr-conns@4 parta-nocache-noprobe
+[385/900] rep=5 rr-conns@4 policy
+[386/900] rep=5 rr-conns@4 policy-noprobe
+[387/900] rep=5 rr-conns@4 stock
+[388/900] rep=5 rr-conns@4 parta-off
+[389/900] rep=5 rr-conns@4 parta-off-noprobe
+[390/900] rep=5 rr-conns@4 nocache
+[391/900] rep=5 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[392/900] rep=5 pub0-conns@8 stock-noprobe
+[393/900] rep=5 pub0-conns@8 parta-nocache
+[394/900] rep=5 pub0-conns@8 policy
+[395/900] rep=5 pub0-conns@8 stock
+[396/900] rep=5 pub0-conns@8 parta-off
+[397/900] rep=5 pub0-conns@8 nocache
+[398/900] rep=5 pub0-conns@8 lockfree
+[399/900] rep=5 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[400/900] rep=5 pub8-lchurn10k-conns@8 stock-noprobe
+[401/900] rep=5 pub8-lchurn10k-conns@8 parta-nocache
+[402/900] rep=5 pub8-lchurn10k-conns@8 policy
+[403/900] rep=5 pub8-lchurn10k-conns@8 stock
+[404/900] rep=5 pub8-lchurn10k-conns@8 parta-off
+[405/900] rep=5 pub8-lchurn10k-conns@8 nocache
+[406/900] rep=5 pub8-lchurn10k-conns@8 lockfree
+[407/900] rep=5 rr-conns@8 nocache-noprobe
+[408/900] rep=5 rr-conns@8 lockfree
+[409/900] rep=5 rr-conns@8 lockfree-noprobe
+[410/900] rep=5 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[411/900] rep=5 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[412/900] rep=5 rr-conns@8 stock-noprobe
+[413/900] rep=5 rr-conns@8 parta-nocache
+[414/900] rep=5 rr-conns@8 parta-nocache-noprobe
+[415/900] rep=5 rr-conns@8 policy
+[416/900] rep=5 rr-conns@8 policy-noprobe
+[417/900] rep=5 rr-conns@8 stock
+[418/900] rep=5 rr-conns@8 parta-off
+[419/900] rep=5 rr-conns@8 parta-off-noprobe
+[420/900] rep=5 rr-conns@8 nocache
+[421/900] rep=5 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[422/900] rep=5 pub0-conns@16 stock-noprobe
+[423/900] rep=5 pub0-conns@16 parta-nocache
+[424/900] rep=5 pub0-conns@16 policy
+[425/900] rep=5 pub0-conns@16 stock
+[426/900] rep=5 pub0-conns@16 parta-off
+[427/900] rep=5 pub0-conns@16 nocache
+[428/900] rep=5 pub0-conns@16 lockfree
+[429/900] rep=5 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[430/900] rep=5 pub8-lchurn10k-conns@16 stock-noprobe
+[431/900] rep=5 pub8-lchurn10k-conns@16 parta-nocache
+[432/900] rep=5 pub8-lchurn10k-conns@16 policy
+[433/900] rep=5 pub8-lchurn10k-conns@16 stock
+[434/900] rep=5 pub8-lchurn10k-conns@16 parta-off
+[435/900] rep=5 pub8-lchurn10k-conns@16 nocache
+[436/900] rep=5 pub8-lchurn10k-conns@16 lockfree
+[437/900] rep=5 rr-conns@16 nocache-noprobe
+[438/900] rep=5 rr-conns@16 lockfree
+[439/900] rep=5 rr-conns@16 lockfree-noprobe
+[440/900] rep=5 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[441/900] rep=5 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[442/900] rep=5 rr-conns@16 stock-noprobe
+[443/900] rep=5 rr-conns@16 parta-nocache
+[444/900] rep=5 rr-conns@16 parta-nocache-noprobe
+[445/900] rep=5 rr-conns@16 policy
+[446/900] rep=5 rr-conns@16 policy-noprobe
+[447/900] rep=5 rr-conns@16 stock
+[448/900] rep=5 rr-conns@16 parta-off
+[449/900] rep=5 rr-conns@16 parta-off-noprobe
+[450/900] rep=5 rr-conns@16 nocache
+[451/900] rep=6 pub0-conns@4 stock-noprobe
+[452/900] rep=6 pub0-conns@4 parta-nocache
+[453/900] rep=6 pub0-conns@4 policy
+[454/900] rep=6 pub0-conns@4 stock
+[455/900] rep=6 pub0-conns@4 parta-off
+[456/900] rep=6 pub0-conns@4 nocache
+[457/900] rep=6 pub0-conns@4 lockfree
+[458/900] rep=6 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[459/900] rep=6 pub8-lchurn10k-conns@4 stock-noprobe
+[460/900] rep=6 pub8-lchurn10k-conns@4 parta-nocache
+[461/900] rep=6 pub8-lchurn10k-conns@4 policy
+[462/900] rep=6 pub8-lchurn10k-conns@4 stock
+[463/900] rep=6 pub8-lchurn10k-conns@4 parta-off
+[464/900] rep=6 pub8-lchurn10k-conns@4 nocache
+[465/900] rep=6 pub8-lchurn10k-conns@4 lockfree
+[466/900] rep=6 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[467/900] rep=6 rr-conns@4 lockfree
+[468/900] rep=6 rr-conns@4 lockfree-noprobe
+[469/900] rep=6 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[470/900] rep=6 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[471/900] rep=6 rr-conns@4 stock-noprobe
+[472/900] rep=6 rr-conns@4 parta-nocache
+[473/900] rep=6 rr-conns@4 parta-nocache-noprobe
+[474/900] rep=6 rr-conns@4 policy
+[475/900] rep=6 rr-conns@4 policy-noprobe
+[476/900] rep=6 rr-conns@4 stock
+[477/900] rep=6 rr-conns@4 parta-off
+[478/900] rep=6 rr-conns@4 parta-off-noprobe
+[479/900] rep=6 rr-conns@4 nocache
+[480/900] rep=6 rr-conns@4 nocache-noprobe
+[481/900] rep=6 pub0-conns@8 stock-noprobe
+[482/900] rep=6 pub0-conns@8 parta-nocache
+[483/900] rep=6 pub0-conns@8 policy
+[484/900] rep=6 pub0-conns@8 stock
+[485/900] rep=6 pub0-conns@8 parta-off
+[486/900] rep=6 pub0-conns@8 nocache
+[487/900] rep=6 pub0-conns@8 lockfree
+[488/900] rep=6 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[489/900] rep=6 pub8-lchurn10k-conns@8 stock-noprobe
+[490/900] rep=6 pub8-lchurn10k-conns@8 parta-nocache
+[491/900] rep=6 pub8-lchurn10k-conns@8 policy
+[492/900] rep=6 pub8-lchurn10k-conns@8 stock
+[493/900] rep=6 pub8-lchurn10k-conns@8 parta-off
+[494/900] rep=6 pub8-lchurn10k-conns@8 nocache
+[495/900] rep=6 pub8-lchurn10k-conns@8 lockfree
+[496/900] rep=6 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[497/900] rep=6 rr-conns@8 lockfree
+[498/900] rep=6 rr-conns@8 lockfree-noprobe
+[499/900] rep=6 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[500/900] rep=6 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[501/900] rep=6 rr-conns@8 stock-noprobe
+[502/900] rep=6 rr-conns@8 parta-nocache
+[503/900] rep=6 rr-conns@8 parta-nocache-noprobe
+[504/900] rep=6 rr-conns@8 policy
+[505/900] rep=6 rr-conns@8 policy-noprobe
+[506/900] rep=6 rr-conns@8 stock
+[507/900] rep=6 rr-conns@8 parta-off
+[508/900] rep=6 rr-conns@8 parta-off-noprobe
+[509/900] rep=6 rr-conns@8 nocache
+[510/900] rep=6 rr-conns@8 nocache-noprobe
+[511/900] rep=6 pub0-conns@16 stock-noprobe
+[512/900] rep=6 pub0-conns@16 parta-nocache
+[513/900] rep=6 pub0-conns@16 policy
+[514/900] rep=6 pub0-conns@16 stock
+[515/900] rep=6 pub0-conns@16 parta-off
+[516/900] rep=6 pub0-conns@16 nocache
+[517/900] rep=6 pub0-conns@16 lockfree
+[518/900] rep=6 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[519/900] rep=6 pub8-lchurn10k-conns@16 stock-noprobe
+[520/900] rep=6 pub8-lchurn10k-conns@16 parta-nocache
+[521/900] rep=6 pub8-lchurn10k-conns@16 policy
+[522/900] rep=6 pub8-lchurn10k-conns@16 stock
+[523/900] rep=6 pub8-lchurn10k-conns@16 parta-off
+[524/900] rep=6 pub8-lchurn10k-conns@16 nocache
+[525/900] rep=6 pub8-lchurn10k-conns@16 lockfree
+[526/900] rep=6 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[527/900] rep=6 rr-conns@16 lockfree
+[528/900] rep=6 rr-conns@16 lockfree-noprobe
+[529/900] rep=6 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[530/900] rep=6 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[531/900] rep=6 rr-conns@16 stock-noprobe
+[532/900] rep=6 rr-conns@16 parta-nocache
+[533/900] rep=6 rr-conns@16 parta-nocache-noprobe
+[534/900] rep=6 rr-conns@16 policy
+[535/900] rep=6 rr-conns@16 policy-noprobe
+[536/900] rep=6 rr-conns@16 stock
+[537/900] rep=6 rr-conns@16 parta-off
+[538/900] rep=6 rr-conns@16 parta-off-noprobe
+[539/900] rep=6 rr-conns@16 nocache
+[540/900] rep=6 rr-conns@16 nocache-noprobe
+[541/900] rep=7 pub0-conns@4 parta-nocache
+[542/900] rep=7 pub0-conns@4 policy
+[543/900] rep=7 pub0-conns@4 stock
+[544/900] rep=7 pub0-conns@4 parta-off
+[545/900] rep=7 pub0-conns@4 nocache
+[546/900] rep=7 pub0-conns@4 lockfree
+[547/900] rep=7 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[548/900] rep=7 pub0-conns@4 stock-noprobe
+[549/900] rep=7 pub8-lchurn10k-conns@4 parta-nocache
+[550/900] rep=7 pub8-lchurn10k-conns@4 policy
+[551/900] rep=7 pub8-lchurn10k-conns@4 stock
+[552/900] rep=7 pub8-lchurn10k-conns@4 parta-off
+[553/900] rep=7 pub8-lchurn10k-conns@4 nocache
+[554/900] rep=7 pub8-lchurn10k-conns@4 lockfree
+[555/900] rep=7 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[556/900] rep=7 pub8-lchurn10k-conns@4 stock-noprobe
+[557/900] rep=7 rr-conns@4 lockfree-noprobe
+[558/900] rep=7 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[559/900] rep=7 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[560/900] rep=7 rr-conns@4 stock-noprobe
+[561/900] rep=7 rr-conns@4 parta-nocache
+[562/900] rep=7 rr-conns@4 parta-nocache-noprobe
+[563/900] rep=7 rr-conns@4 policy
+[564/900] rep=7 rr-conns@4 policy-noprobe
+[565/900] rep=7 rr-conns@4 stock
+[566/900] rep=7 rr-conns@4 parta-off
+[567/900] rep=7 rr-conns@4 parta-off-noprobe
+[568/900] rep=7 rr-conns@4 nocache
+[569/900] rep=7 rr-conns@4 nocache-noprobe
+[570/900] rep=7 rr-conns@4 lockfree
+[571/900] rep=7 pub0-conns@8 parta-nocache
+[572/900] rep=7 pub0-conns@8 policy
+[573/900] rep=7 pub0-conns@8 stock
+[574/900] rep=7 pub0-conns@8 parta-off
+[575/900] rep=7 pub0-conns@8 nocache
+[576/900] rep=7 pub0-conns@8 lockfree
+[577/900] rep=7 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[578/900] rep=7 pub0-conns@8 stock-noprobe
+[579/900] rep=7 pub8-lchurn10k-conns@8 parta-nocache
+[580/900] rep=7 pub8-lchurn10k-conns@8 policy
+[581/900] rep=7 pub8-lchurn10k-conns@8 stock
+[582/900] rep=7 pub8-lchurn10k-conns@8 parta-off
+[583/900] rep=7 pub8-lchurn10k-conns@8 nocache
+[584/900] rep=7 pub8-lchurn10k-conns@8 lockfree
+[585/900] rep=7 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[586/900] rep=7 pub8-lchurn10k-conns@8 stock-noprobe
+[587/900] rep=7 rr-conns@8 lockfree-noprobe
+[588/900] rep=7 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[589/900] rep=7 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[590/900] rep=7 rr-conns@8 stock-noprobe
+[591/900] rep=7 rr-conns@8 parta-nocache
+[592/900] rep=7 rr-conns@8 parta-nocache-noprobe
+[593/900] rep=7 rr-conns@8 policy
+[594/900] rep=7 rr-conns@8 policy-noprobe
+[595/900] rep=7 rr-conns@8 stock
+[596/900] rep=7 rr-conns@8 parta-off
+[597/900] rep=7 rr-conns@8 parta-off-noprobe
+[598/900] rep=7 rr-conns@8 nocache
+[599/900] rep=7 rr-conns@8 nocache-noprobe
+[600/900] rep=7 rr-conns@8 lockfree
+[601/900] rep=7 pub0-conns@16 parta-nocache
+[602/900] rep=7 pub0-conns@16 policy
+[603/900] rep=7 pub0-conns@16 stock
+[604/900] rep=7 pub0-conns@16 parta-off
+[605/900] rep=7 pub0-conns@16 nocache
+[606/900] rep=7 pub0-conns@16 lockfree
+[607/900] rep=7 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[608/900] rep=7 pub0-conns@16 stock-noprobe
+[609/900] rep=7 pub8-lchurn10k-conns@16 parta-nocache
+[610/900] rep=7 pub8-lchurn10k-conns@16 policy
+[611/900] rep=7 pub8-lchurn10k-conns@16 stock
+[612/900] rep=7 pub8-lchurn10k-conns@16 parta-off
+[613/900] rep=7 pub8-lchurn10k-conns@16 nocache
+[614/900] rep=7 pub8-lchurn10k-conns@16 lockfree
+[615/900] rep=7 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[616/900] rep=7 pub8-lchurn10k-conns@16 stock-noprobe
+[617/900] rep=7 rr-conns@16 lockfree-noprobe
+[618/900] rep=7 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[619/900] rep=7 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[620/900] rep=7 rr-conns@16 stock-noprobe
+[621/900] rep=7 rr-conns@16 parta-nocache
+[622/900] rep=7 rr-conns@16 parta-nocache-noprobe
+[623/900] rep=7 rr-conns@16 policy
+[624/900] rep=7 rr-conns@16 policy-noprobe
+[625/900] rep=7 rr-conns@16 stock
+[626/900] rep=7 rr-conns@16 parta-off
+[627/900] rep=7 rr-conns@16 parta-off-noprobe
+[628/900] rep=7 rr-conns@16 nocache
+[629/900] rep=7 rr-conns@16 nocache-noprobe
+[630/900] rep=7 rr-conns@16 lockfree
+[631/900] rep=8 pub0-conns@4 policy
+[632/900] rep=8 pub0-conns@4 stock
+[633/900] rep=8 pub0-conns@4 parta-off
+[634/900] rep=8 pub0-conns@4 nocache
+[635/900] rep=8 pub0-conns@4 lockfree
+[636/900] rep=8 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[637/900] rep=8 pub0-conns@4 stock-noprobe
+[638/900] rep=8 pub0-conns@4 parta-nocache
+[639/900] rep=8 pub8-lchurn10k-conns@4 policy
+[640/900] rep=8 pub8-lchurn10k-conns@4 stock
+[641/900] rep=8 pub8-lchurn10k-conns@4 parta-off
+[642/900] rep=8 pub8-lchurn10k-conns@4 nocache
+[643/900] rep=8 pub8-lchurn10k-conns@4 lockfree
+[644/900] rep=8 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[645/900] rep=8 pub8-lchurn10k-conns@4 stock-noprobe
+[646/900] rep=8 pub8-lchurn10k-conns@4 parta-nocache
+[647/900] rep=8 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[648/900] rep=8 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[649/900] rep=8 rr-conns@4 stock-noprobe
+[650/900] rep=8 rr-conns@4 parta-nocache
+[651/900] rep=8 rr-conns@4 parta-nocache-noprobe
+[652/900] rep=8 rr-conns@4 policy
+[653/900] rep=8 rr-conns@4 policy-noprobe
+[654/900] rep=8 rr-conns@4 stock
+[655/900] rep=8 rr-conns@4 parta-off
+[656/900] rep=8 rr-conns@4 parta-off-noprobe
+[657/900] rep=8 rr-conns@4 nocache
+[658/900] rep=8 rr-conns@4 nocache-noprobe
+[659/900] rep=8 rr-conns@4 lockfree
+[660/900] rep=8 rr-conns@4 lockfree-noprobe
+[661/900] rep=8 pub0-conns@8 policy
+[662/900] rep=8 pub0-conns@8 stock
+[663/900] rep=8 pub0-conns@8 parta-off
+[664/900] rep=8 pub0-conns@8 nocache
+[665/900] rep=8 pub0-conns@8 lockfree
+[666/900] rep=8 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[667/900] rep=8 pub0-conns@8 stock-noprobe
+[668/900] rep=8 pub0-conns@8 parta-nocache
+[669/900] rep=8 pub8-lchurn10k-conns@8 policy
+[670/900] rep=8 pub8-lchurn10k-conns@8 stock
+[671/900] rep=8 pub8-lchurn10k-conns@8 parta-off
+[672/900] rep=8 pub8-lchurn10k-conns@8 nocache
+[673/900] rep=8 pub8-lchurn10k-conns@8 lockfree
+[674/900] rep=8 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[675/900] rep=8 pub8-lchurn10k-conns@8 stock-noprobe
+[676/900] rep=8 pub8-lchurn10k-conns@8 parta-nocache
+[677/900] rep=8 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[678/900] rep=8 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[679/900] rep=8 rr-conns@8 stock-noprobe
+[680/900] rep=8 rr-conns@8 parta-nocache
+[681/900] rep=8 rr-conns@8 parta-nocache-noprobe
+[682/900] rep=8 rr-conns@8 policy
+[683/900] rep=8 rr-conns@8 policy-noprobe
+[684/900] rep=8 rr-conns@8 stock
+[685/900] rep=8 rr-conns@8 parta-off
+[686/900] rep=8 rr-conns@8 parta-off-noprobe
+[687/900] rep=8 rr-conns@8 nocache
+[688/900] rep=8 rr-conns@8 nocache-noprobe
+[689/900] rep=8 rr-conns@8 lockfree
+[690/900] rep=8 rr-conns@8 lockfree-noprobe
+[691/900] rep=8 pub0-conns@16 policy
+[692/900] rep=8 pub0-conns@16 stock
+[693/900] rep=8 pub0-conns@16 parta-off
+[694/900] rep=8 pub0-conns@16 nocache
+[695/900] rep=8 pub0-conns@16 lockfree
+[696/900] rep=8 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[697/900] rep=8 pub0-conns@16 stock-noprobe
+[698/900] rep=8 pub0-conns@16 parta-nocache
+[699/900] rep=8 pub8-lchurn10k-conns@16 policy
+[700/900] rep=8 pub8-lchurn10k-conns@16 stock
+[701/900] rep=8 pub8-lchurn10k-conns@16 parta-off
+[702/900] rep=8 pub8-lchurn10k-conns@16 nocache
+[703/900] rep=8 pub8-lchurn10k-conns@16 lockfree
+[704/900] rep=8 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[705/900] rep=8 pub8-lchurn10k-conns@16 stock-noprobe
+[706/900] rep=8 pub8-lchurn10k-conns@16 parta-nocache
+[707/900] rep=8 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[708/900] rep=8 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[709/900] rep=8 rr-conns@16 stock-noprobe
+[710/900] rep=8 rr-conns@16 parta-nocache
+[711/900] rep=8 rr-conns@16 parta-nocache-noprobe
+[712/900] rep=8 rr-conns@16 policy
+[713/900] rep=8 rr-conns@16 policy-noprobe
+[714/900] rep=8 rr-conns@16 stock
+[715/900] rep=8 rr-conns@16 parta-off
+[716/900] rep=8 rr-conns@16 parta-off-noprobe
+[717/900] rep=8 rr-conns@16 nocache
+[718/900] rep=8 rr-conns@16 nocache-noprobe
+[719/900] rep=8 rr-conns@16 lockfree
+[720/900] rep=8 rr-conns@16 lockfree-noprobe
+[721/900] rep=9 pub0-conns@4 stock
+[722/900] rep=9 pub0-conns@4 parta-off
+[723/900] rep=9 pub0-conns@4 nocache
+[724/900] rep=9 pub0-conns@4 lockfree
+[725/900] rep=9 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[726/900] rep=9 pub0-conns@4 stock-noprobe
+[727/900] rep=9 pub0-conns@4 parta-nocache
+[728/900] rep=9 pub0-conns@4 policy
+[729/900] rep=9 pub8-lchurn10k-conns@4 stock
+[730/900] rep=9 pub8-lchurn10k-conns@4 parta-off
+[731/900] rep=9 pub8-lchurn10k-conns@4 nocache
+[732/900] rep=9 pub8-lchurn10k-conns@4 lockfree
+[733/900] rep=9 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[734/900] rep=9 pub8-lchurn10k-conns@4 stock-noprobe
+[735/900] rep=9 pub8-lchurn10k-conns@4 parta-nocache
+[736/900] rep=9 pub8-lchurn10k-conns@4 policy
+[737/900] rep=9 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[738/900] rep=9 rr-conns@4 stock-noprobe
+[739/900] rep=9 rr-conns@4 parta-nocache
+[740/900] rep=9 rr-conns@4 parta-nocache-noprobe
+[741/900] rep=9 rr-conns@4 policy
+[742/900] rep=9 rr-conns@4 policy-noprobe
+[743/900] rep=9 rr-conns@4 stock
+[744/900] rep=9 rr-conns@4 parta-off
+[745/900] rep=9 rr-conns@4 parta-off-noprobe
+[746/900] rep=9 rr-conns@4 nocache
+[747/900] rep=9 rr-conns@4 nocache-noprobe
+[748/900] rep=9 rr-conns@4 lockfree
+[749/900] rep=9 rr-conns@4 lockfree-noprobe
+[750/900] rep=9 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[751/900] rep=9 pub0-conns@8 stock
+[752/900] rep=9 pub0-conns@8 parta-off
+[753/900] rep=9 pub0-conns@8 nocache
+[754/900] rep=9 pub0-conns@8 lockfree
+[755/900] rep=9 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[756/900] rep=9 pub0-conns@8 stock-noprobe
+[757/900] rep=9 pub0-conns@8 parta-nocache
+[758/900] rep=9 pub0-conns@8 policy
+[759/900] rep=9 pub8-lchurn10k-conns@8 stock
+[760/900] rep=9 pub8-lchurn10k-conns@8 parta-off
+[761/900] rep=9 pub8-lchurn10k-conns@8 nocache
+[762/900] rep=9 pub8-lchurn10k-conns@8 lockfree
+[763/900] rep=9 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[764/900] rep=9 pub8-lchurn10k-conns@8 stock-noprobe
+[765/900] rep=9 pub8-lchurn10k-conns@8 parta-nocache
+[766/900] rep=9 pub8-lchurn10k-conns@8 policy
+[767/900] rep=9 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[768/900] rep=9 rr-conns@8 stock-noprobe
+[769/900] rep=9 rr-conns@8 parta-nocache
+[770/900] rep=9 rr-conns@8 parta-nocache-noprobe
+[771/900] rep=9 rr-conns@8 policy
+[772/900] rep=9 rr-conns@8 policy-noprobe
+[773/900] rep=9 rr-conns@8 stock
+[774/900] rep=9 rr-conns@8 parta-off
+[775/900] rep=9 rr-conns@8 parta-off-noprobe
+[776/900] rep=9 rr-conns@8 nocache
+[777/900] rep=9 rr-conns@8 nocache-noprobe
+[778/900] rep=9 rr-conns@8 lockfree
+[779/900] rep=9 rr-conns@8 lockfree-noprobe
+[780/900] rep=9 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[781/900] rep=9 pub0-conns@16 stock
+[782/900] rep=9 pub0-conns@16 parta-off
+[783/900] rep=9 pub0-conns@16 nocache
+[784/900] rep=9 pub0-conns@16 lockfree
+[785/900] rep=9 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[786/900] rep=9 pub0-conns@16 stock-noprobe
+[787/900] rep=9 pub0-conns@16 parta-nocache
+[788/900] rep=9 pub0-conns@16 policy
+[789/900] rep=9 pub8-lchurn10k-conns@16 stock
+[790/900] rep=9 pub8-lchurn10k-conns@16 parta-off
+[791/900] rep=9 pub8-lchurn10k-conns@16 nocache
+[792/900] rep=9 pub8-lchurn10k-conns@16 lockfree
+[793/900] rep=9 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[794/900] rep=9 pub8-lchurn10k-conns@16 stock-noprobe
+[795/900] rep=9 pub8-lchurn10k-conns@16 parta-nocache
+[796/900] rep=9 pub8-lchurn10k-conns@16 policy
+[797/900] rep=9 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[798/900] rep=9 rr-conns@16 stock-noprobe
+[799/900] rep=9 rr-conns@16 parta-nocache
+[800/900] rep=9 rr-conns@16 parta-nocache-noprobe
+[801/900] rep=9 rr-conns@16 policy
+[802/900] rep=9 rr-conns@16 policy-noprobe
+[803/900] rep=9 rr-conns@16 stock
+[804/900] rep=9 rr-conns@16 parta-off
+[805/900] rep=9 rr-conns@16 parta-off-noprobe
+[806/900] rep=9 rr-conns@16 nocache
+[807/900] rep=9 rr-conns@16 nocache-noprobe
+[808/900] rep=9 rr-conns@16 lockfree
+[809/900] rep=9 rr-conns@16 lockfree-noprobe
+[810/900] rep=9 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[811/900] rep=10 pub0-conns@4 parta-off
+[812/900] rep=10 pub0-conns@4 nocache
+[813/900] rep=10 pub0-conns@4 lockfree
+[814/900] rep=10 pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[815/900] rep=10 pub0-conns@4 stock-noprobe
+[816/900] rep=10 pub0-conns@4 parta-nocache
+[817/900] rep=10 pub0-conns@4 policy
+[818/900] rep=10 pub0-conns@4 stock
+[819/900] rep=10 pub8-lchurn10k-conns@4 parta-off
+[820/900] rep=10 pub8-lchurn10k-conns@4 nocache
+[821/900] rep=10 pub8-lchurn10k-conns@4 lockfree
+[822/900] rep=10 pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[823/900] rep=10 pub8-lchurn10k-conns@4 stock-noprobe
+[824/900] rep=10 pub8-lchurn10k-conns@4 parta-nocache
+[825/900] rep=10 pub8-lchurn10k-conns@4 policy
+[826/900] rep=10 pub8-lchurn10k-conns@4 stock
+[827/900] rep=10 rr-conns@4 stock-noprobe
+[828/900] rep=10 rr-conns@4 parta-nocache
+[829/900] rep=10 rr-conns@4 parta-nocache-noprobe
+[830/900] rep=10 rr-conns@4 policy
+[831/900] rep=10 rr-conns@4 policy-noprobe
+[832/900] rep=10 rr-conns@4 stock
+[833/900] rep=10 rr-conns@4 parta-off
+[834/900] rep=10 rr-conns@4 parta-off-noprobe
+[835/900] rep=10 rr-conns@4 nocache
+[836/900] rep=10 rr-conns@4 nocache-noprobe
+[837/900] rep=10 rr-conns@4 lockfree
+[838/900] rep=10 rr-conns@4 lockfree-noprobe
+[839/900] rep=10 rr-conns@4 admit+trie+selrb+lockfree+optstore
+[840/900] rep=10 rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[841/900] rep=10 pub0-conns@8 parta-off
+[842/900] rep=10 pub0-conns@8 nocache
+[843/900] rep=10 pub0-conns@8 lockfree
+[844/900] rep=10 pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[845/900] rep=10 pub0-conns@8 stock-noprobe
+[846/900] rep=10 pub0-conns@8 parta-nocache
+[847/900] rep=10 pub0-conns@8 policy
+[848/900] rep=10 pub0-conns@8 stock
+[849/900] rep=10 pub8-lchurn10k-conns@8 parta-off
+[850/900] rep=10 pub8-lchurn10k-conns@8 nocache
+[851/900] rep=10 pub8-lchurn10k-conns@8 lockfree
+[852/900] rep=10 pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[853/900] rep=10 pub8-lchurn10k-conns@8 stock-noprobe
+[854/900] rep=10 pub8-lchurn10k-conns@8 parta-nocache
+[855/900] rep=10 pub8-lchurn10k-conns@8 policy
+[856/900] rep=10 pub8-lchurn10k-conns@8 stock
+[857/900] rep=10 rr-conns@8 stock-noprobe
+[858/900] rep=10 rr-conns@8 parta-nocache
+[859/900] rep=10 rr-conns@8 parta-nocache-noprobe
+[860/900] rep=10 rr-conns@8 policy
+[861/900] rep=10 rr-conns@8 policy-noprobe
+[862/900] rep=10 rr-conns@8 stock
+[863/900] rep=10 rr-conns@8 parta-off
+[864/900] rep=10 rr-conns@8 parta-off-noprobe
+[865/900] rep=10 rr-conns@8 nocache
+[866/900] rep=10 rr-conns@8 nocache-noprobe
+[867/900] rep=10 rr-conns@8 lockfree
+[868/900] rep=10 rr-conns@8 lockfree-noprobe
+[869/900] rep=10 rr-conns@8 admit+trie+selrb+lockfree+optstore
+[870/900] rep=10 rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[871/900] rep=10 pub0-conns@16 parta-off
+[872/900] rep=10 pub0-conns@16 nocache
+[873/900] rep=10 pub0-conns@16 lockfree
+[874/900] rep=10 pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[875/900] rep=10 pub0-conns@16 stock-noprobe
+[876/900] rep=10 pub0-conns@16 parta-nocache
+[877/900] rep=10 pub0-conns@16 policy
+[878/900] rep=10 pub0-conns@16 stock
+[879/900] rep=10 pub8-lchurn10k-conns@16 parta-off
+[880/900] rep=10 pub8-lchurn10k-conns@16 nocache
+[881/900] rep=10 pub8-lchurn10k-conns@16 lockfree
+[882/900] rep=10 pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[883/900] rep=10 pub8-lchurn10k-conns@16 stock-noprobe
+[884/900] rep=10 pub8-lchurn10k-conns@16 parta-nocache
+[885/900] rep=10 pub8-lchurn10k-conns@16 policy
+[886/900] rep=10 pub8-lchurn10k-conns@16 stock
+[887/900] rep=10 rr-conns@16 stock-noprobe
+[888/900] rep=10 rr-conns@16 parta-nocache
+[889/900] rep=10 rr-conns@16 parta-nocache-noprobe
+[890/900] rep=10 rr-conns@16 policy
+[891/900] rep=10 rr-conns@16 policy-noprobe
+[892/900] rep=10 rr-conns@16 stock
+[893/900] rep=10 rr-conns@16 parta-off
+[894/900] rep=10 rr-conns@16 parta-off-noprobe
+[895/900] rep=10 rr-conns@16 nocache
+[896/900] rep=10 rr-conns@16 nocache-noprobe
+[897/900] rep=10 rr-conns@16 lockfree
+[898/900] rep=10 rr-conns@16 lockfree-noprobe
+[899/900] rep=10 rr-conns@16 admit+trie+selrb+lockfree+optstore
+[900/900] rep=10 rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] pub0-conns@4 stock
+[profile] pub0-conns@4 parta-off
+[profile] pub0-conns@4 nocache
+[profile] pub0-conns@4 lockfree
+[profile] pub0-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@4 stock-noprobe
+[profile] pub0-conns@4 parta-nocache
+[profile] pub0-conns@4 policy
+[profile] pub8-lchurn10k-conns@4 stock
+[profile] pub8-lchurn10k-conns@4 parta-off
+[profile] pub8-lchurn10k-conns@4 nocache
+[profile] pub8-lchurn10k-conns@4 lockfree
+[profile] pub8-lchurn10k-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@4 stock-noprobe
+[profile] pub8-lchurn10k-conns@4 parta-nocache
+[profile] pub8-lchurn10k-conns@4 policy
+[profile] rr-conns@4 stock
+[profile] rr-conns@4 parta-off
+[profile] rr-conns@4 parta-off-noprobe
+[profile] rr-conns@4 nocache
+[profile] rr-conns@4 nocache-noprobe
+[profile] rr-conns@4 lockfree
+[profile] rr-conns@4 lockfree-noprobe
+[profile] rr-conns@4 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@4 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@4 stock-noprobe
+[profile] rr-conns@4 parta-nocache
+[profile] rr-conns@4 parta-nocache-noprobe
+[profile] rr-conns@4 policy
+[profile] rr-conns@4 policy-noprobe
+[profile] pub0-conns@8 stock
+[profile] pub0-conns@8 parta-off
+[profile] pub0-conns@8 nocache
+[profile] pub0-conns@8 lockfree
+[profile] pub0-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@8 stock-noprobe
+[profile] pub0-conns@8 parta-nocache
+[profile] pub0-conns@8 policy
+[profile] pub8-lchurn10k-conns@8 stock
+[profile] pub8-lchurn10k-conns@8 parta-off
+[profile] pub8-lchurn10k-conns@8 nocache
+[profile] pub8-lchurn10k-conns@8 lockfree
+[profile] pub8-lchurn10k-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@8 stock-noprobe
+[profile] pub8-lchurn10k-conns@8 parta-nocache
+[profile] pub8-lchurn10k-conns@8 policy
+[profile] rr-conns@8 stock
+[profile] rr-conns@8 parta-off
+[profile] rr-conns@8 parta-off-noprobe
+[profile] rr-conns@8 nocache
+[profile] rr-conns@8 nocache-noprobe
+[profile] rr-conns@8 lockfree
+[profile] rr-conns@8 lockfree-noprobe
+[profile] rr-conns@8 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@8 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@8 stock-noprobe
+[profile] rr-conns@8 parta-nocache
+[profile] rr-conns@8 parta-nocache-noprobe
+[profile] rr-conns@8 policy
+[profile] rr-conns@8 policy-noprobe
+[profile] pub0-conns@16 stock
+[profile] pub0-conns@16 parta-off
+[profile] pub0-conns@16 nocache
+[profile] pub0-conns@16 lockfree
+[profile] pub0-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] pub0-conns@16 stock-noprobe
+[profile] pub0-conns@16 parta-nocache
+[profile] pub0-conns@16 policy
+[profile] pub8-lchurn10k-conns@16 stock
+[profile] pub8-lchurn10k-conns@16 parta-off
+[profile] pub8-lchurn10k-conns@16 nocache
+[profile] pub8-lchurn10k-conns@16 lockfree
+[profile] pub8-lchurn10k-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] pub8-lchurn10k-conns@16 stock-noprobe
+[profile] pub8-lchurn10k-conns@16 parta-nocache
+[profile] pub8-lchurn10k-conns@16 policy
+[profile] rr-conns@16 stock
+[profile] rr-conns@16 parta-off
+[profile] rr-conns@16 parta-off-noprobe
+[profile] rr-conns@16 nocache
+[profile] rr-conns@16 nocache-noprobe
+[profile] rr-conns@16 lockfree
+[profile] rr-conns@16 lockfree-noprobe
+[profile] rr-conns@16 admit+trie+selrb+lockfree+optstore
+[profile] rr-conns@16 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-conns@16 stock-noprobe
+[profile] rr-conns@16 parta-nocache
+[profile] rr-conns@16 parta-nocache-noprobe
+[profile] rr-conns@16 policy
+[profile] rr-conns@16 policy-noprobe
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4.csv
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-wchurn1k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-nosub-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-onetime50-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-8sub-lchurn10k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-wchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-cchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc16384.png
+done 09:37
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 09:37:31
+Job ID:        7376550
+User ID:       mkapoor35
+Account:       coc
+Job name:      partc-matrix
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=4-12:26:00,vmem=0,walltime=04:31:05,mem=641220K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-007-23-2
+---------------------------------------

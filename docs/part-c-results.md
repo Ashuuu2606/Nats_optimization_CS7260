@@ -1,4 +1,8 @@
-# Part C: PACE results, 2026-11-23
+# Part C: Phase 1 PACE results, 2026-11-23
+
+This review covers the original **Phase 1** evaluation. The updated **Phase 2**
+follow-up results from November 27 are indexed in
+[the Phase 2 archive](../results/pace-2026-11-27-followup/README.md).
 
 All nine matrix plans completed with **7,240/7,240 expected trials**. The successful Part B rerun has **57/57 trials**, and `BenchmarkCacheServerChurn` has **180/180 timed results**. All reported stale/missed-delivery, probe-error, undelivered-message, request-error, client-churn-error and slow-consumer counters are zero. This is evidence for the tested workloads, not a proof for all possible executions.
 

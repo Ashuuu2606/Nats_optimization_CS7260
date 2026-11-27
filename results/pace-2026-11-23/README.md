@@ -1,4 +1,7 @@
-# Recorded PACE experiment, 2026-11-23
+# Phase 1 PACE experiment, 2026-11-23
+
+This is the original **Phase 1** evaluation. The updated November 27 experiments
+are recorded separately as [Phase 2](../pace-2026-11-27-followup/README.md).
 
 This directory contains the review artifacts and Slurm logs for the raw results already
 committed in `f448146a`. The reproduction scripts are in [eval/pace](../../eval/pace/README.md).

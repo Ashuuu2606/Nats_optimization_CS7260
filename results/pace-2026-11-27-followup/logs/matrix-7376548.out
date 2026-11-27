@@ -1,0 +1,1968 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 04:54:22
+Job ID:    7376548
+User ID:   mkapoor35
+Account:   coc
+Job name:  partc-matrix
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-02-010-4-1, job 7376548, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+# allowed CPUs: 0-23 (24 hardware threads, 24 physical cores)
+# NUMA node 0: 12 cores, first threads 0-11
+# NUMA node 1: 12 cores, first threads 12-23
+server CPUs: 0-7  harness CPUs: 12-19
+=== accounts (04:54)
+burn-in 60s
+calibrating
+[1/840] rep=1 acct-reuse+rr stock
+[2/840] rep=1 acct-reuse+rr parta-off
+[3/840] rep=1 acct-reuse+rr parta-off-noprobe
+[4/840] rep=1 acct-reuse+rr parta-nocache
+[5/840] rep=1 acct-reuse+rr parta-nocache-noprobe
+[6/840] rep=1 acct-reuse+rr lockfree
+[7/840] rep=1 acct-reuse+rr lockfree-noprobe
+[8/840] rep=1 acct-reuse+rr admit
+[9/840] rep=1 acct-reuse+rr admit-noprobe
+[10/840] rep=1 acct-reuse+rr admit+lockfree
+[11/840] rep=1 acct-reuse+rr admit+lockfree-noprobe
+[12/840] rep=1 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[13/840] rep=1 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[14/840] rep=1 acct-reuse+rr stock-noprobe
+[15/840] rep=1 acct-reuse+rr policy
+[16/840] rep=1 acct-reuse+rr policy-noprobe
+[17/840] rep=1 acct-reuse+onetime90 stock
+[18/840] rep=1 acct-reuse+onetime90 parta-off
+[19/840] rep=1 acct-reuse+onetime90 parta-nocache
+[20/840] rep=1 acct-reuse+onetime90 lockfree
+[21/840] rep=1 acct-reuse+onetime90 admit
+[22/840] rep=1 acct-reuse+onetime90 admit+lockfree
+[23/840] rep=1 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[24/840] rep=1 acct-reuse+onetime90 stock-noprobe
+[25/840] rep=1 acct-reuse+onetime90 policy
+[26/840] rep=1 acct-reuse+rr-ratelimited stock
+[27/840] rep=1 acct-reuse+rr-ratelimited parta-off
+[28/840] rep=1 acct-reuse+rr-ratelimited parta-off-noprobe
+[29/840] rep=1 acct-reuse+rr-ratelimited parta-nocache
+[30/840] rep=1 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[31/840] rep=1 acct-reuse+rr-ratelimited lockfree
+[32/840] rep=1 acct-reuse+rr-ratelimited lockfree-noprobe
+[33/840] rep=1 acct-reuse+rr-ratelimited admit
+[34/840] rep=1 acct-reuse+rr-ratelimited admit-noprobe
+[35/840] rep=1 acct-reuse+rr-ratelimited admit+lockfree
+[36/840] rep=1 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[37/840] rep=1 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[38/840] rep=1 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[39/840] rep=1 acct-reuse+rr-ratelimited stock-noprobe
+[40/840] rep=1 acct-reuse+rr-ratelimited policy
+[41/840] rep=1 acct-reuse+rr-ratelimited policy-noprobe
+[42/840] rep=1 acct-reuse-alone stock
+[43/840] rep=1 acct-reuse-alone parta-off
+[44/840] rep=1 acct-reuse-alone parta-nocache
+[45/840] rep=1 acct-reuse-alone lockfree
+[46/840] rep=1 acct-reuse-alone admit
+[47/840] rep=1 acct-reuse-alone admit+lockfree
+[48/840] rep=1 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[49/840] rep=1 acct-reuse-alone stock-noprobe
+[50/840] rep=1 acct-reuse-alone policy
+[51/840] rep=1 acct-reuse-alone-ratelimited stock
+[52/840] rep=1 acct-reuse-alone-ratelimited parta-off
+[53/840] rep=1 acct-reuse-alone-ratelimited parta-nocache
+[54/840] rep=1 acct-reuse-alone-ratelimited lockfree
+[55/840] rep=1 acct-reuse-alone-ratelimited admit
+[56/840] rep=1 acct-reuse-alone-ratelimited admit+lockfree
+[57/840] rep=1 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[58/840] rep=1 acct-reuse-alone-ratelimited stock-noprobe
+[59/840] rep=1 acct-reuse-alone-ratelimited policy
+[60/840] rep=1 acct-rr-alone stock
+[61/840] rep=1 acct-rr-alone parta-off
+[62/840] rep=1 acct-rr-alone parta-off-noprobe
+[63/840] rep=1 acct-rr-alone parta-nocache
+[64/840] rep=1 acct-rr-alone parta-nocache-noprobe
+[65/840] rep=1 acct-rr-alone lockfree
+[66/840] rep=1 acct-rr-alone lockfree-noprobe
+[67/840] rep=1 acct-rr-alone admit
+[68/840] rep=1 acct-rr-alone admit-noprobe
+[69/840] rep=1 acct-rr-alone admit+lockfree
+[70/840] rep=1 acct-rr-alone admit+lockfree-noprobe
+[71/840] rep=1 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[72/840] rep=1 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[73/840] rep=1 acct-rr-alone stock-noprobe
+[74/840] rep=1 acct-rr-alone policy
+[75/840] rep=1 acct-rr-alone policy-noprobe
+[76/840] rep=1 acct-onetime90-alone stock
+[77/840] rep=1 acct-onetime90-alone parta-off
+[78/840] rep=1 acct-onetime90-alone parta-nocache
+[79/840] rep=1 acct-onetime90-alone lockfree
+[80/840] rep=1 acct-onetime90-alone admit
+[81/840] rep=1 acct-onetime90-alone admit+lockfree
+[82/840] rep=1 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[83/840] rep=1 acct-onetime90-alone stock-noprobe
+[84/840] rep=1 acct-onetime90-alone policy
+[85/840] rep=2 acct-reuse+rr parta-off
+[86/840] rep=2 acct-reuse+rr parta-off-noprobe
+[87/840] rep=2 acct-reuse+rr parta-nocache
+[88/840] rep=2 acct-reuse+rr parta-nocache-noprobe
+[89/840] rep=2 acct-reuse+rr lockfree
+[90/840] rep=2 acct-reuse+rr lockfree-noprobe
+[91/840] rep=2 acct-reuse+rr admit
+[92/840] rep=2 acct-reuse+rr admit-noprobe
+[93/840] rep=2 acct-reuse+rr admit+lockfree
+[94/840] rep=2 acct-reuse+rr admit+lockfree-noprobe
+[95/840] rep=2 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[96/840] rep=2 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[97/840] rep=2 acct-reuse+rr stock-noprobe
+[98/840] rep=2 acct-reuse+rr policy
+[99/840] rep=2 acct-reuse+rr policy-noprobe
+[100/840] rep=2 acct-reuse+rr stock
+[101/840] rep=2 acct-reuse+onetime90 parta-off
+[102/840] rep=2 acct-reuse+onetime90 parta-nocache
+[103/840] rep=2 acct-reuse+onetime90 lockfree
+[104/840] rep=2 acct-reuse+onetime90 admit
+[105/840] rep=2 acct-reuse+onetime90 admit+lockfree
+[106/840] rep=2 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[107/840] rep=2 acct-reuse+onetime90 stock-noprobe
+[108/840] rep=2 acct-reuse+onetime90 policy
+[109/840] rep=2 acct-reuse+onetime90 stock
+[110/840] rep=2 acct-reuse+rr-ratelimited parta-off
+[111/840] rep=2 acct-reuse+rr-ratelimited parta-off-noprobe
+[112/840] rep=2 acct-reuse+rr-ratelimited parta-nocache
+[113/840] rep=2 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[114/840] rep=2 acct-reuse+rr-ratelimited lockfree
+[115/840] rep=2 acct-reuse+rr-ratelimited lockfree-noprobe
+[116/840] rep=2 acct-reuse+rr-ratelimited admit
+[117/840] rep=2 acct-reuse+rr-ratelimited admit-noprobe
+[118/840] rep=2 acct-reuse+rr-ratelimited admit+lockfree
+[119/840] rep=2 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[120/840] rep=2 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[121/840] rep=2 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[122/840] rep=2 acct-reuse+rr-ratelimited stock-noprobe
+[123/840] rep=2 acct-reuse+rr-ratelimited policy
+[124/840] rep=2 acct-reuse+rr-ratelimited policy-noprobe
+[125/840] rep=2 acct-reuse+rr-ratelimited stock
+[126/840] rep=2 acct-reuse-alone parta-off
+[127/840] rep=2 acct-reuse-alone parta-nocache
+[128/840] rep=2 acct-reuse-alone lockfree
+[129/840] rep=2 acct-reuse-alone admit
+[130/840] rep=2 acct-reuse-alone admit+lockfree
+[131/840] rep=2 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[132/840] rep=2 acct-reuse-alone stock-noprobe
+[133/840] rep=2 acct-reuse-alone policy
+[134/840] rep=2 acct-reuse-alone stock
+[135/840] rep=2 acct-reuse-alone-ratelimited parta-off
+[136/840] rep=2 acct-reuse-alone-ratelimited parta-nocache
+[137/840] rep=2 acct-reuse-alone-ratelimited lockfree
+[138/840] rep=2 acct-reuse-alone-ratelimited admit
+[139/840] rep=2 acct-reuse-alone-ratelimited admit+lockfree
+[140/840] rep=2 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[141/840] rep=2 acct-reuse-alone-ratelimited stock-noprobe
+[142/840] rep=2 acct-reuse-alone-ratelimited policy
+[143/840] rep=2 acct-reuse-alone-ratelimited stock
+[144/840] rep=2 acct-rr-alone parta-off
+[145/840] rep=2 acct-rr-alone parta-off-noprobe
+[146/840] rep=2 acct-rr-alone parta-nocache
+[147/840] rep=2 acct-rr-alone parta-nocache-noprobe
+[148/840] rep=2 acct-rr-alone lockfree
+[149/840] rep=2 acct-rr-alone lockfree-noprobe
+[150/840] rep=2 acct-rr-alone admit
+[151/840] rep=2 acct-rr-alone admit-noprobe
+[152/840] rep=2 acct-rr-alone admit+lockfree
+[153/840] rep=2 acct-rr-alone admit+lockfree-noprobe
+[154/840] rep=2 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[155/840] rep=2 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[156/840] rep=2 acct-rr-alone stock-noprobe
+[157/840] rep=2 acct-rr-alone policy
+[158/840] rep=2 acct-rr-alone policy-noprobe
+[159/840] rep=2 acct-rr-alone stock
+[160/840] rep=2 acct-onetime90-alone parta-off
+[161/840] rep=2 acct-onetime90-alone parta-nocache
+[162/840] rep=2 acct-onetime90-alone lockfree
+[163/840] rep=2 acct-onetime90-alone admit
+[164/840] rep=2 acct-onetime90-alone admit+lockfree
+[165/840] rep=2 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[166/840] rep=2 acct-onetime90-alone stock-noprobe
+[167/840] rep=2 acct-onetime90-alone policy
+[168/840] rep=2 acct-onetime90-alone stock
+[169/840] rep=3 acct-reuse+rr parta-off-noprobe
+[170/840] rep=3 acct-reuse+rr parta-nocache
+[171/840] rep=3 acct-reuse+rr parta-nocache-noprobe
+[172/840] rep=3 acct-reuse+rr lockfree
+[173/840] rep=3 acct-reuse+rr lockfree-noprobe
+[174/840] rep=3 acct-reuse+rr admit
+[175/840] rep=3 acct-reuse+rr admit-noprobe
+[176/840] rep=3 acct-reuse+rr admit+lockfree
+[177/840] rep=3 acct-reuse+rr admit+lockfree-noprobe
+[178/840] rep=3 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[179/840] rep=3 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[180/840] rep=3 acct-reuse+rr stock-noprobe
+[181/840] rep=3 acct-reuse+rr policy
+[182/840] rep=3 acct-reuse+rr policy-noprobe
+[183/840] rep=3 acct-reuse+rr stock
+[184/840] rep=3 acct-reuse+rr parta-off
+[185/840] rep=3 acct-reuse+onetime90 parta-nocache
+[186/840] rep=3 acct-reuse+onetime90 lockfree
+[187/840] rep=3 acct-reuse+onetime90 admit
+[188/840] rep=3 acct-reuse+onetime90 admit+lockfree
+[189/840] rep=3 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[190/840] rep=3 acct-reuse+onetime90 stock-noprobe
+[191/840] rep=3 acct-reuse+onetime90 policy
+[192/840] rep=3 acct-reuse+onetime90 stock
+[193/840] rep=3 acct-reuse+onetime90 parta-off
+[194/840] rep=3 acct-reuse+rr-ratelimited parta-off-noprobe
+[195/840] rep=3 acct-reuse+rr-ratelimited parta-nocache
+[196/840] rep=3 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[197/840] rep=3 acct-reuse+rr-ratelimited lockfree
+[198/840] rep=3 acct-reuse+rr-ratelimited lockfree-noprobe
+[199/840] rep=3 acct-reuse+rr-ratelimited admit
+[200/840] rep=3 acct-reuse+rr-ratelimited admit-noprobe
+[201/840] rep=3 acct-reuse+rr-ratelimited admit+lockfree
+[202/840] rep=3 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[203/840] rep=3 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[204/840] rep=3 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[205/840] rep=3 acct-reuse+rr-ratelimited stock-noprobe
+[206/840] rep=3 acct-reuse+rr-ratelimited policy
+[207/840] rep=3 acct-reuse+rr-ratelimited policy-noprobe
+[208/840] rep=3 acct-reuse+rr-ratelimited stock
+[209/840] rep=3 acct-reuse+rr-ratelimited parta-off
+[210/840] rep=3 acct-reuse-alone parta-nocache
+[211/840] rep=3 acct-reuse-alone lockfree
+[212/840] rep=3 acct-reuse-alone admit
+[213/840] rep=3 acct-reuse-alone admit+lockfree
+[214/840] rep=3 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[215/840] rep=3 acct-reuse-alone stock-noprobe
+[216/840] rep=3 acct-reuse-alone policy
+[217/840] rep=3 acct-reuse-alone stock
+[218/840] rep=3 acct-reuse-alone parta-off
+[219/840] rep=3 acct-reuse-alone-ratelimited parta-nocache
+[220/840] rep=3 acct-reuse-alone-ratelimited lockfree
+[221/840] rep=3 acct-reuse-alone-ratelimited admit
+[222/840] rep=3 acct-reuse-alone-ratelimited admit+lockfree
+[223/840] rep=3 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[224/840] rep=3 acct-reuse-alone-ratelimited stock-noprobe
+[225/840] rep=3 acct-reuse-alone-ratelimited policy
+[226/840] rep=3 acct-reuse-alone-ratelimited stock
+[227/840] rep=3 acct-reuse-alone-ratelimited parta-off
+[228/840] rep=3 acct-rr-alone parta-off-noprobe
+[229/840] rep=3 acct-rr-alone parta-nocache
+[230/840] rep=3 acct-rr-alone parta-nocache-noprobe
+[231/840] rep=3 acct-rr-alone lockfree
+[232/840] rep=3 acct-rr-alone lockfree-noprobe
+[233/840] rep=3 acct-rr-alone admit
+[234/840] rep=3 acct-rr-alone admit-noprobe
+[235/840] rep=3 acct-rr-alone admit+lockfree
+[236/840] rep=3 acct-rr-alone admit+lockfree-noprobe
+[237/840] rep=3 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[238/840] rep=3 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[239/840] rep=3 acct-rr-alone stock-noprobe
+[240/840] rep=3 acct-rr-alone policy
+[241/840] rep=3 acct-rr-alone policy-noprobe
+[242/840] rep=3 acct-rr-alone stock
+[243/840] rep=3 acct-rr-alone parta-off
+[244/840] rep=3 acct-onetime90-alone parta-nocache
+[245/840] rep=3 acct-onetime90-alone lockfree
+[246/840] rep=3 acct-onetime90-alone admit
+[247/840] rep=3 acct-onetime90-alone admit+lockfree
+[248/840] rep=3 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[249/840] rep=3 acct-onetime90-alone stock-noprobe
+[250/840] rep=3 acct-onetime90-alone policy
+[251/840] rep=3 acct-onetime90-alone stock
+[252/840] rep=3 acct-onetime90-alone parta-off
+[253/840] rep=4 acct-reuse+rr parta-nocache
+[254/840] rep=4 acct-reuse+rr parta-nocache-noprobe
+[255/840] rep=4 acct-reuse+rr lockfree
+[256/840] rep=4 acct-reuse+rr lockfree-noprobe
+[257/840] rep=4 acct-reuse+rr admit
+[258/840] rep=4 acct-reuse+rr admit-noprobe
+[259/840] rep=4 acct-reuse+rr admit+lockfree
+[260/840] rep=4 acct-reuse+rr admit+lockfree-noprobe
+[261/840] rep=4 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[262/840] rep=4 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[263/840] rep=4 acct-reuse+rr stock-noprobe
+[264/840] rep=4 acct-reuse+rr policy
+[265/840] rep=4 acct-reuse+rr policy-noprobe
+[266/840] rep=4 acct-reuse+rr stock
+[267/840] rep=4 acct-reuse+rr parta-off
+[268/840] rep=4 acct-reuse+rr parta-off-noprobe
+[269/840] rep=4 acct-reuse+onetime90 lockfree
+[270/840] rep=4 acct-reuse+onetime90 admit
+[271/840] rep=4 acct-reuse+onetime90 admit+lockfree
+[272/840] rep=4 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[273/840] rep=4 acct-reuse+onetime90 stock-noprobe
+[274/840] rep=4 acct-reuse+onetime90 policy
+[275/840] rep=4 acct-reuse+onetime90 stock
+[276/840] rep=4 acct-reuse+onetime90 parta-off
+[277/840] rep=4 acct-reuse+onetime90 parta-nocache
+[278/840] rep=4 acct-reuse+rr-ratelimited parta-nocache
+[279/840] rep=4 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[280/840] rep=4 acct-reuse+rr-ratelimited lockfree
+[281/840] rep=4 acct-reuse+rr-ratelimited lockfree-noprobe
+[282/840] rep=4 acct-reuse+rr-ratelimited admit
+[283/840] rep=4 acct-reuse+rr-ratelimited admit-noprobe
+[284/840] rep=4 acct-reuse+rr-ratelimited admit+lockfree
+[285/840] rep=4 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[286/840] rep=4 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[287/840] rep=4 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[288/840] rep=4 acct-reuse+rr-ratelimited stock-noprobe
+[289/840] rep=4 acct-reuse+rr-ratelimited policy
+[290/840] rep=4 acct-reuse+rr-ratelimited policy-noprobe
+[291/840] rep=4 acct-reuse+rr-ratelimited stock
+[292/840] rep=4 acct-reuse+rr-ratelimited parta-off
+[293/840] rep=4 acct-reuse+rr-ratelimited parta-off-noprobe
+[294/840] rep=4 acct-reuse-alone lockfree
+[295/840] rep=4 acct-reuse-alone admit
+[296/840] rep=4 acct-reuse-alone admit+lockfree
+[297/840] rep=4 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[298/840] rep=4 acct-reuse-alone stock-noprobe
+[299/840] rep=4 acct-reuse-alone policy
+[300/840] rep=4 acct-reuse-alone stock
+[301/840] rep=4 acct-reuse-alone parta-off
+[302/840] rep=4 acct-reuse-alone parta-nocache
+[303/840] rep=4 acct-reuse-alone-ratelimited lockfree
+[304/840] rep=4 acct-reuse-alone-ratelimited admit
+[305/840] rep=4 acct-reuse-alone-ratelimited admit+lockfree
+[306/840] rep=4 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[307/840] rep=4 acct-reuse-alone-ratelimited stock-noprobe
+[308/840] rep=4 acct-reuse-alone-ratelimited policy
+[309/840] rep=4 acct-reuse-alone-ratelimited stock
+[310/840] rep=4 acct-reuse-alone-ratelimited parta-off
+[311/840] rep=4 acct-reuse-alone-ratelimited parta-nocache
+[312/840] rep=4 acct-rr-alone parta-nocache
+[313/840] rep=4 acct-rr-alone parta-nocache-noprobe
+[314/840] rep=4 acct-rr-alone lockfree
+[315/840] rep=4 acct-rr-alone lockfree-noprobe
+[316/840] rep=4 acct-rr-alone admit
+[317/840] rep=4 acct-rr-alone admit-noprobe
+[318/840] rep=4 acct-rr-alone admit+lockfree
+[319/840] rep=4 acct-rr-alone admit+lockfree-noprobe
+[320/840] rep=4 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[321/840] rep=4 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[322/840] rep=4 acct-rr-alone stock-noprobe
+[323/840] rep=4 acct-rr-alone policy
+[324/840] rep=4 acct-rr-alone policy-noprobe
+[325/840] rep=4 acct-rr-alone stock
+[326/840] rep=4 acct-rr-alone parta-off
+[327/840] rep=4 acct-rr-alone parta-off-noprobe
+[328/840] rep=4 acct-onetime90-alone lockfree
+[329/840] rep=4 acct-onetime90-alone admit
+[330/840] rep=4 acct-onetime90-alone admit+lockfree
+[331/840] rep=4 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[332/840] rep=4 acct-onetime90-alone stock-noprobe
+[333/840] rep=4 acct-onetime90-alone policy
+[334/840] rep=4 acct-onetime90-alone stock
+[335/840] rep=4 acct-onetime90-alone parta-off
+[336/840] rep=4 acct-onetime90-alone parta-nocache
+[337/840] rep=5 acct-reuse+rr parta-nocache-noprobe
+[338/840] rep=5 acct-reuse+rr lockfree
+[339/840] rep=5 acct-reuse+rr lockfree-noprobe
+[340/840] rep=5 acct-reuse+rr admit
+[341/840] rep=5 acct-reuse+rr admit-noprobe
+[342/840] rep=5 acct-reuse+rr admit+lockfree
+[343/840] rep=5 acct-reuse+rr admit+lockfree-noprobe
+[344/840] rep=5 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[345/840] rep=5 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[346/840] rep=5 acct-reuse+rr stock-noprobe
+[347/840] rep=5 acct-reuse+rr policy
+[348/840] rep=5 acct-reuse+rr policy-noprobe
+[349/840] rep=5 acct-reuse+rr stock
+[350/840] rep=5 acct-reuse+rr parta-off
+[351/840] rep=5 acct-reuse+rr parta-off-noprobe
+[352/840] rep=5 acct-reuse+rr parta-nocache
+[353/840] rep=5 acct-reuse+onetime90 admit
+[354/840] rep=5 acct-reuse+onetime90 admit+lockfree
+[355/840] rep=5 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[356/840] rep=5 acct-reuse+onetime90 stock-noprobe
+[357/840] rep=5 acct-reuse+onetime90 policy
+[358/840] rep=5 acct-reuse+onetime90 stock
+[359/840] rep=5 acct-reuse+onetime90 parta-off
+[360/840] rep=5 acct-reuse+onetime90 parta-nocache
+[361/840] rep=5 acct-reuse+onetime90 lockfree
+[362/840] rep=5 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[363/840] rep=5 acct-reuse+rr-ratelimited lockfree
+[364/840] rep=5 acct-reuse+rr-ratelimited lockfree-noprobe
+[365/840] rep=5 acct-reuse+rr-ratelimited admit
+[366/840] rep=5 acct-reuse+rr-ratelimited admit-noprobe
+[367/840] rep=5 acct-reuse+rr-ratelimited admit+lockfree
+[368/840] rep=5 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[369/840] rep=5 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[370/840] rep=5 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[371/840] rep=5 acct-reuse+rr-ratelimited stock-noprobe
+[372/840] rep=5 acct-reuse+rr-ratelimited policy
+[373/840] rep=5 acct-reuse+rr-ratelimited policy-noprobe
+[374/840] rep=5 acct-reuse+rr-ratelimited stock
+[375/840] rep=5 acct-reuse+rr-ratelimited parta-off
+[376/840] rep=5 acct-reuse+rr-ratelimited parta-off-noprobe
+[377/840] rep=5 acct-reuse+rr-ratelimited parta-nocache
+[378/840] rep=5 acct-reuse-alone admit
+[379/840] rep=5 acct-reuse-alone admit+lockfree
+[380/840] rep=5 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[381/840] rep=5 acct-reuse-alone stock-noprobe
+[382/840] rep=5 acct-reuse-alone policy
+[383/840] rep=5 acct-reuse-alone stock
+[384/840] rep=5 acct-reuse-alone parta-off
+[385/840] rep=5 acct-reuse-alone parta-nocache
+[386/840] rep=5 acct-reuse-alone lockfree
+[387/840] rep=5 acct-reuse-alone-ratelimited admit
+[388/840] rep=5 acct-reuse-alone-ratelimited admit+lockfree
+[389/840] rep=5 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[390/840] rep=5 acct-reuse-alone-ratelimited stock-noprobe
+[391/840] rep=5 acct-reuse-alone-ratelimited policy
+[392/840] rep=5 acct-reuse-alone-ratelimited stock
+[393/840] rep=5 acct-reuse-alone-ratelimited parta-off
+[394/840] rep=5 acct-reuse-alone-ratelimited parta-nocache
+[395/840] rep=5 acct-reuse-alone-ratelimited lockfree
+[396/840] rep=5 acct-rr-alone parta-nocache-noprobe
+[397/840] rep=5 acct-rr-alone lockfree
+[398/840] rep=5 acct-rr-alone lockfree-noprobe
+[399/840] rep=5 acct-rr-alone admit
+[400/840] rep=5 acct-rr-alone admit-noprobe
+[401/840] rep=5 acct-rr-alone admit+lockfree
+[402/840] rep=5 acct-rr-alone admit+lockfree-noprobe
+[403/840] rep=5 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[404/840] rep=5 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[405/840] rep=5 acct-rr-alone stock-noprobe
+[406/840] rep=5 acct-rr-alone policy
+[407/840] rep=5 acct-rr-alone policy-noprobe
+[408/840] rep=5 acct-rr-alone stock
+[409/840] rep=5 acct-rr-alone parta-off
+[410/840] rep=5 acct-rr-alone parta-off-noprobe
+[411/840] rep=5 acct-rr-alone parta-nocache
+[412/840] rep=5 acct-onetime90-alone admit
+[413/840] rep=5 acct-onetime90-alone admit+lockfree
+[414/840] rep=5 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[415/840] rep=5 acct-onetime90-alone stock-noprobe
+[416/840] rep=5 acct-onetime90-alone policy
+[417/840] rep=5 acct-onetime90-alone stock
+[418/840] rep=5 acct-onetime90-alone parta-off
+[419/840] rep=5 acct-onetime90-alone parta-nocache
+[420/840] rep=5 acct-onetime90-alone lockfree
+[421/840] rep=6 acct-reuse+rr lockfree
+[422/840] rep=6 acct-reuse+rr lockfree-noprobe
+[423/840] rep=6 acct-reuse+rr admit
+[424/840] rep=6 acct-reuse+rr admit-noprobe
+[425/840] rep=6 acct-reuse+rr admit+lockfree
+[426/840] rep=6 acct-reuse+rr admit+lockfree-noprobe
+[427/840] rep=6 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[428/840] rep=6 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[429/840] rep=6 acct-reuse+rr stock-noprobe
+[430/840] rep=6 acct-reuse+rr policy
+[431/840] rep=6 acct-reuse+rr policy-noprobe
+[432/840] rep=6 acct-reuse+rr stock
+[433/840] rep=6 acct-reuse+rr parta-off
+[434/840] rep=6 acct-reuse+rr parta-off-noprobe
+[435/840] rep=6 acct-reuse+rr parta-nocache
+[436/840] rep=6 acct-reuse+rr parta-nocache-noprobe
+[437/840] rep=6 acct-reuse+onetime90 admit+lockfree
+[438/840] rep=6 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[439/840] rep=6 acct-reuse+onetime90 stock-noprobe
+[440/840] rep=6 acct-reuse+onetime90 policy
+[441/840] rep=6 acct-reuse+onetime90 stock
+[442/840] rep=6 acct-reuse+onetime90 parta-off
+[443/840] rep=6 acct-reuse+onetime90 parta-nocache
+[444/840] rep=6 acct-reuse+onetime90 lockfree
+[445/840] rep=6 acct-reuse+onetime90 admit
+[446/840] rep=6 acct-reuse+rr-ratelimited lockfree
+[447/840] rep=6 acct-reuse+rr-ratelimited lockfree-noprobe
+[448/840] rep=6 acct-reuse+rr-ratelimited admit
+[449/840] rep=6 acct-reuse+rr-ratelimited admit-noprobe
+[450/840] rep=6 acct-reuse+rr-ratelimited admit+lockfree
+[451/840] rep=6 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[452/840] rep=6 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[453/840] rep=6 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[454/840] rep=6 acct-reuse+rr-ratelimited stock-noprobe
+[455/840] rep=6 acct-reuse+rr-ratelimited policy
+[456/840] rep=6 acct-reuse+rr-ratelimited policy-noprobe
+[457/840] rep=6 acct-reuse+rr-ratelimited stock
+[458/840] rep=6 acct-reuse+rr-ratelimited parta-off
+[459/840] rep=6 acct-reuse+rr-ratelimited parta-off-noprobe
+[460/840] rep=6 acct-reuse+rr-ratelimited parta-nocache
+[461/840] rep=6 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[462/840] rep=6 acct-reuse-alone admit+lockfree
+[463/840] rep=6 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[464/840] rep=6 acct-reuse-alone stock-noprobe
+[465/840] rep=6 acct-reuse-alone policy
+[466/840] rep=6 acct-reuse-alone stock
+[467/840] rep=6 acct-reuse-alone parta-off
+[468/840] rep=6 acct-reuse-alone parta-nocache
+[469/840] rep=6 acct-reuse-alone lockfree
+[470/840] rep=6 acct-reuse-alone admit
+[471/840] rep=6 acct-reuse-alone-ratelimited admit+lockfree
+[472/840] rep=6 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[473/840] rep=6 acct-reuse-alone-ratelimited stock-noprobe
+[474/840] rep=6 acct-reuse-alone-ratelimited policy
+[475/840] rep=6 acct-reuse-alone-ratelimited stock
+[476/840] rep=6 acct-reuse-alone-ratelimited parta-off
+[477/840] rep=6 acct-reuse-alone-ratelimited parta-nocache
+[478/840] rep=6 acct-reuse-alone-ratelimited lockfree
+[479/840] rep=6 acct-reuse-alone-ratelimited admit
+[480/840] rep=6 acct-rr-alone lockfree
+[481/840] rep=6 acct-rr-alone lockfree-noprobe
+[482/840] rep=6 acct-rr-alone admit
+[483/840] rep=6 acct-rr-alone admit-noprobe
+[484/840] rep=6 acct-rr-alone admit+lockfree
+[485/840] rep=6 acct-rr-alone admit+lockfree-noprobe
+[486/840] rep=6 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[487/840] rep=6 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[488/840] rep=6 acct-rr-alone stock-noprobe
+[489/840] rep=6 acct-rr-alone policy
+[490/840] rep=6 acct-rr-alone policy-noprobe
+[491/840] rep=6 acct-rr-alone stock
+[492/840] rep=6 acct-rr-alone parta-off
+[493/840] rep=6 acct-rr-alone parta-off-noprobe
+[494/840] rep=6 acct-rr-alone parta-nocache
+[495/840] rep=6 acct-rr-alone parta-nocache-noprobe
+[496/840] rep=6 acct-onetime90-alone admit+lockfree
+[497/840] rep=6 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[498/840] rep=6 acct-onetime90-alone stock-noprobe
+[499/840] rep=6 acct-onetime90-alone policy
+[500/840] rep=6 acct-onetime90-alone stock
+[501/840] rep=6 acct-onetime90-alone parta-off
+[502/840] rep=6 acct-onetime90-alone parta-nocache
+[503/840] rep=6 acct-onetime90-alone lockfree
+[504/840] rep=6 acct-onetime90-alone admit
+[505/840] rep=7 acct-reuse+rr lockfree-noprobe
+[506/840] rep=7 acct-reuse+rr admit
+[507/840] rep=7 acct-reuse+rr admit-noprobe
+[508/840] rep=7 acct-reuse+rr admit+lockfree
+[509/840] rep=7 acct-reuse+rr admit+lockfree-noprobe
+[510/840] rep=7 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[511/840] rep=7 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[512/840] rep=7 acct-reuse+rr stock-noprobe
+[513/840] rep=7 acct-reuse+rr policy
+[514/840] rep=7 acct-reuse+rr policy-noprobe
+[515/840] rep=7 acct-reuse+rr stock
+[516/840] rep=7 acct-reuse+rr parta-off
+[517/840] rep=7 acct-reuse+rr parta-off-noprobe
+[518/840] rep=7 acct-reuse+rr parta-nocache
+[519/840] rep=7 acct-reuse+rr parta-nocache-noprobe
+[520/840] rep=7 acct-reuse+rr lockfree
+[521/840] rep=7 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[522/840] rep=7 acct-reuse+onetime90 stock-noprobe
+[523/840] rep=7 acct-reuse+onetime90 policy
+[524/840] rep=7 acct-reuse+onetime90 stock
+[525/840] rep=7 acct-reuse+onetime90 parta-off
+[526/840] rep=7 acct-reuse+onetime90 parta-nocache
+[527/840] rep=7 acct-reuse+onetime90 lockfree
+[528/840] rep=7 acct-reuse+onetime90 admit
+[529/840] rep=7 acct-reuse+onetime90 admit+lockfree
+[530/840] rep=7 acct-reuse+rr-ratelimited lockfree-noprobe
+[531/840] rep=7 acct-reuse+rr-ratelimited admit
+[532/840] rep=7 acct-reuse+rr-ratelimited admit-noprobe
+[533/840] rep=7 acct-reuse+rr-ratelimited admit+lockfree
+[534/840] rep=7 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[535/840] rep=7 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[536/840] rep=7 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[537/840] rep=7 acct-reuse+rr-ratelimited stock-noprobe
+[538/840] rep=7 acct-reuse+rr-ratelimited policy
+[539/840] rep=7 acct-reuse+rr-ratelimited policy-noprobe
+[540/840] rep=7 acct-reuse+rr-ratelimited stock
+[541/840] rep=7 acct-reuse+rr-ratelimited parta-off
+[542/840] rep=7 acct-reuse+rr-ratelimited parta-off-noprobe
+[543/840] rep=7 acct-reuse+rr-ratelimited parta-nocache
+[544/840] rep=7 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[545/840] rep=7 acct-reuse+rr-ratelimited lockfree
+[546/840] rep=7 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[547/840] rep=7 acct-reuse-alone stock-noprobe
+[548/840] rep=7 acct-reuse-alone policy
+[549/840] rep=7 acct-reuse-alone stock
+[550/840] rep=7 acct-reuse-alone parta-off
+[551/840] rep=7 acct-reuse-alone parta-nocache
+[552/840] rep=7 acct-reuse-alone lockfree
+[553/840] rep=7 acct-reuse-alone admit
+[554/840] rep=7 acct-reuse-alone admit+lockfree
+[555/840] rep=7 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[556/840] rep=7 acct-reuse-alone-ratelimited stock-noprobe
+[557/840] rep=7 acct-reuse-alone-ratelimited policy
+[558/840] rep=7 acct-reuse-alone-ratelimited stock
+[559/840] rep=7 acct-reuse-alone-ratelimited parta-off
+[560/840] rep=7 acct-reuse-alone-ratelimited parta-nocache
+[561/840] rep=7 acct-reuse-alone-ratelimited lockfree
+[562/840] rep=7 acct-reuse-alone-ratelimited admit
+[563/840] rep=7 acct-reuse-alone-ratelimited admit+lockfree
+[564/840] rep=7 acct-rr-alone lockfree-noprobe
+[565/840] rep=7 acct-rr-alone admit
+[566/840] rep=7 acct-rr-alone admit-noprobe
+[567/840] rep=7 acct-rr-alone admit+lockfree
+[568/840] rep=7 acct-rr-alone admit+lockfree-noprobe
+[569/840] rep=7 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[570/840] rep=7 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[571/840] rep=7 acct-rr-alone stock-noprobe
+[572/840] rep=7 acct-rr-alone policy
+[573/840] rep=7 acct-rr-alone policy-noprobe
+[574/840] rep=7 acct-rr-alone stock
+[575/840] rep=7 acct-rr-alone parta-off
+[576/840] rep=7 acct-rr-alone parta-off-noprobe
+[577/840] rep=7 acct-rr-alone parta-nocache
+[578/840] rep=7 acct-rr-alone parta-nocache-noprobe
+[579/840] rep=7 acct-rr-alone lockfree
+[580/840] rep=7 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[581/840] rep=7 acct-onetime90-alone stock-noprobe
+[582/840] rep=7 acct-onetime90-alone policy
+[583/840] rep=7 acct-onetime90-alone stock
+[584/840] rep=7 acct-onetime90-alone parta-off
+[585/840] rep=7 acct-onetime90-alone parta-nocache
+[586/840] rep=7 acct-onetime90-alone lockfree
+[587/840] rep=7 acct-onetime90-alone admit
+[588/840] rep=7 acct-onetime90-alone admit+lockfree
+[589/840] rep=8 acct-reuse+rr admit
+[590/840] rep=8 acct-reuse+rr admit-noprobe
+[591/840] rep=8 acct-reuse+rr admit+lockfree
+[592/840] rep=8 acct-reuse+rr admit+lockfree-noprobe
+[593/840] rep=8 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[594/840] rep=8 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[595/840] rep=8 acct-reuse+rr stock-noprobe
+[596/840] rep=8 acct-reuse+rr policy
+[597/840] rep=8 acct-reuse+rr policy-noprobe
+[598/840] rep=8 acct-reuse+rr stock
+[599/840] rep=8 acct-reuse+rr parta-off
+[600/840] rep=8 acct-reuse+rr parta-off-noprobe
+[601/840] rep=8 acct-reuse+rr parta-nocache
+[602/840] rep=8 acct-reuse+rr parta-nocache-noprobe
+[603/840] rep=8 acct-reuse+rr lockfree
+[604/840] rep=8 acct-reuse+rr lockfree-noprobe
+[605/840] rep=8 acct-reuse+onetime90 stock-noprobe
+[606/840] rep=8 acct-reuse+onetime90 policy
+[607/840] rep=8 acct-reuse+onetime90 stock
+[608/840] rep=8 acct-reuse+onetime90 parta-off
+[609/840] rep=8 acct-reuse+onetime90 parta-nocache
+[610/840] rep=8 acct-reuse+onetime90 lockfree
+[611/840] rep=8 acct-reuse+onetime90 admit
+[612/840] rep=8 acct-reuse+onetime90 admit+lockfree
+[613/840] rep=8 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[614/840] rep=8 acct-reuse+rr-ratelimited admit
+[615/840] rep=8 acct-reuse+rr-ratelimited admit-noprobe
+[616/840] rep=8 acct-reuse+rr-ratelimited admit+lockfree
+[617/840] rep=8 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[618/840] rep=8 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[619/840] rep=8 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[620/840] rep=8 acct-reuse+rr-ratelimited stock-noprobe
+[621/840] rep=8 acct-reuse+rr-ratelimited policy
+[622/840] rep=8 acct-reuse+rr-ratelimited policy-noprobe
+[623/840] rep=8 acct-reuse+rr-ratelimited stock
+[624/840] rep=8 acct-reuse+rr-ratelimited parta-off
+[625/840] rep=8 acct-reuse+rr-ratelimited parta-off-noprobe
+[626/840] rep=8 acct-reuse+rr-ratelimited parta-nocache
+[627/840] rep=8 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[628/840] rep=8 acct-reuse+rr-ratelimited lockfree
+[629/840] rep=8 acct-reuse+rr-ratelimited lockfree-noprobe
+[630/840] rep=8 acct-reuse-alone stock-noprobe
+[631/840] rep=8 acct-reuse-alone policy
+[632/840] rep=8 acct-reuse-alone stock
+[633/840] rep=8 acct-reuse-alone parta-off
+[634/840] rep=8 acct-reuse-alone parta-nocache
+[635/840] rep=8 acct-reuse-alone lockfree
+[636/840] rep=8 acct-reuse-alone admit
+[637/840] rep=8 acct-reuse-alone admit+lockfree
+[638/840] rep=8 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[639/840] rep=8 acct-reuse-alone-ratelimited stock-noprobe
+[640/840] rep=8 acct-reuse-alone-ratelimited policy
+[641/840] rep=8 acct-reuse-alone-ratelimited stock
+[642/840] rep=8 acct-reuse-alone-ratelimited parta-off
+[643/840] rep=8 acct-reuse-alone-ratelimited parta-nocache
+[644/840] rep=8 acct-reuse-alone-ratelimited lockfree
+[645/840] rep=8 acct-reuse-alone-ratelimited admit
+[646/840] rep=8 acct-reuse-alone-ratelimited admit+lockfree
+[647/840] rep=8 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[648/840] rep=8 acct-rr-alone admit
+[649/840] rep=8 acct-rr-alone admit-noprobe
+[650/840] rep=8 acct-rr-alone admit+lockfree
+[651/840] rep=8 acct-rr-alone admit+lockfree-noprobe
+[652/840] rep=8 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[653/840] rep=8 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[654/840] rep=8 acct-rr-alone stock-noprobe
+[655/840] rep=8 acct-rr-alone policy
+[656/840] rep=8 acct-rr-alone policy-noprobe
+[657/840] rep=8 acct-rr-alone stock
+[658/840] rep=8 acct-rr-alone parta-off
+[659/840] rep=8 acct-rr-alone parta-off-noprobe
+[660/840] rep=8 acct-rr-alone parta-nocache
+[661/840] rep=8 acct-rr-alone parta-nocache-noprobe
+[662/840] rep=8 acct-rr-alone lockfree
+[663/840] rep=8 acct-rr-alone lockfree-noprobe
+[664/840] rep=8 acct-onetime90-alone stock-noprobe
+[665/840] rep=8 acct-onetime90-alone policy
+[666/840] rep=8 acct-onetime90-alone stock
+[667/840] rep=8 acct-onetime90-alone parta-off
+[668/840] rep=8 acct-onetime90-alone parta-nocache
+[669/840] rep=8 acct-onetime90-alone lockfree
+[670/840] rep=8 acct-onetime90-alone admit
+[671/840] rep=8 acct-onetime90-alone admit+lockfree
+[672/840] rep=8 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[673/840] rep=9 acct-reuse+rr admit-noprobe
+[674/840] rep=9 acct-reuse+rr admit+lockfree
+[675/840] rep=9 acct-reuse+rr admit+lockfree-noprobe
+[676/840] rep=9 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[677/840] rep=9 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[678/840] rep=9 acct-reuse+rr stock-noprobe
+[679/840] rep=9 acct-reuse+rr policy
+[680/840] rep=9 acct-reuse+rr policy-noprobe
+[681/840] rep=9 acct-reuse+rr stock
+[682/840] rep=9 acct-reuse+rr parta-off
+[683/840] rep=9 acct-reuse+rr parta-off-noprobe
+[684/840] rep=9 acct-reuse+rr parta-nocache
+[685/840] rep=9 acct-reuse+rr parta-nocache-noprobe
+[686/840] rep=9 acct-reuse+rr lockfree
+[687/840] rep=9 acct-reuse+rr lockfree-noprobe
+[688/840] rep=9 acct-reuse+rr admit
+[689/840] rep=9 acct-reuse+onetime90 policy
+[690/840] rep=9 acct-reuse+onetime90 stock
+[691/840] rep=9 acct-reuse+onetime90 parta-off
+[692/840] rep=9 acct-reuse+onetime90 parta-nocache
+[693/840] rep=9 acct-reuse+onetime90 lockfree
+[694/840] rep=9 acct-reuse+onetime90 admit
+[695/840] rep=9 acct-reuse+onetime90 admit+lockfree
+[696/840] rep=9 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[697/840] rep=9 acct-reuse+onetime90 stock-noprobe
+[698/840] rep=9 acct-reuse+rr-ratelimited admit-noprobe
+[699/840] rep=9 acct-reuse+rr-ratelimited admit+lockfree
+[700/840] rep=9 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[701/840] rep=9 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[702/840] rep=9 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[703/840] rep=9 acct-reuse+rr-ratelimited stock-noprobe
+[704/840] rep=9 acct-reuse+rr-ratelimited policy
+[705/840] rep=9 acct-reuse+rr-ratelimited policy-noprobe
+[706/840] rep=9 acct-reuse+rr-ratelimited stock
+[707/840] rep=9 acct-reuse+rr-ratelimited parta-off
+[708/840] rep=9 acct-reuse+rr-ratelimited parta-off-noprobe
+[709/840] rep=9 acct-reuse+rr-ratelimited parta-nocache
+[710/840] rep=9 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[711/840] rep=9 acct-reuse+rr-ratelimited lockfree
+[712/840] rep=9 acct-reuse+rr-ratelimited lockfree-noprobe
+[713/840] rep=9 acct-reuse+rr-ratelimited admit
+[714/840] rep=9 acct-reuse-alone policy
+[715/840] rep=9 acct-reuse-alone stock
+[716/840] rep=9 acct-reuse-alone parta-off
+[717/840] rep=9 acct-reuse-alone parta-nocache
+[718/840] rep=9 acct-reuse-alone lockfree
+[719/840] rep=9 acct-reuse-alone admit
+[720/840] rep=9 acct-reuse-alone admit+lockfree
+[721/840] rep=9 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[722/840] rep=9 acct-reuse-alone stock-noprobe
+[723/840] rep=9 acct-reuse-alone-ratelimited policy
+[724/840] rep=9 acct-reuse-alone-ratelimited stock
+[725/840] rep=9 acct-reuse-alone-ratelimited parta-off
+[726/840] rep=9 acct-reuse-alone-ratelimited parta-nocache
+[727/840] rep=9 acct-reuse-alone-ratelimited lockfree
+[728/840] rep=9 acct-reuse-alone-ratelimited admit
+[729/840] rep=9 acct-reuse-alone-ratelimited admit+lockfree
+[730/840] rep=9 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[731/840] rep=9 acct-reuse-alone-ratelimited stock-noprobe
+[732/840] rep=9 acct-rr-alone admit-noprobe
+[733/840] rep=9 acct-rr-alone admit+lockfree
+[734/840] rep=9 acct-rr-alone admit+lockfree-noprobe
+[735/840] rep=9 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[736/840] rep=9 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[737/840] rep=9 acct-rr-alone stock-noprobe
+[738/840] rep=9 acct-rr-alone policy
+[739/840] rep=9 acct-rr-alone policy-noprobe
+[740/840] rep=9 acct-rr-alone stock
+[741/840] rep=9 acct-rr-alone parta-off
+[742/840] rep=9 acct-rr-alone parta-off-noprobe
+[743/840] rep=9 acct-rr-alone parta-nocache
+[744/840] rep=9 acct-rr-alone parta-nocache-noprobe
+[745/840] rep=9 acct-rr-alone lockfree
+[746/840] rep=9 acct-rr-alone lockfree-noprobe
+[747/840] rep=9 acct-rr-alone admit
+[748/840] rep=9 acct-onetime90-alone policy
+[749/840] rep=9 acct-onetime90-alone stock
+[750/840] rep=9 acct-onetime90-alone parta-off
+[751/840] rep=9 acct-onetime90-alone parta-nocache
+[752/840] rep=9 acct-onetime90-alone lockfree
+[753/840] rep=9 acct-onetime90-alone admit
+[754/840] rep=9 acct-onetime90-alone admit+lockfree
+[755/840] rep=9 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[756/840] rep=9 acct-onetime90-alone stock-noprobe
+[757/840] rep=10 acct-reuse+rr admit+lockfree
+[758/840] rep=10 acct-reuse+rr admit+lockfree-noprobe
+[759/840] rep=10 acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[760/840] rep=10 acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[761/840] rep=10 acct-reuse+rr stock-noprobe
+[762/840] rep=10 acct-reuse+rr policy
+[763/840] rep=10 acct-reuse+rr policy-noprobe
+[764/840] rep=10 acct-reuse+rr stock
+[765/840] rep=10 acct-reuse+rr parta-off
+[766/840] rep=10 acct-reuse+rr parta-off-noprobe
+[767/840] rep=10 acct-reuse+rr parta-nocache
+[768/840] rep=10 acct-reuse+rr parta-nocache-noprobe
+[769/840] rep=10 acct-reuse+rr lockfree
+[770/840] rep=10 acct-reuse+rr lockfree-noprobe
+[771/840] rep=10 acct-reuse+rr admit
+[772/840] rep=10 acct-reuse+rr admit-noprobe
+[773/840] rep=10 acct-reuse+onetime90 stock
+[774/840] rep=10 acct-reuse+onetime90 parta-off
+[775/840] rep=10 acct-reuse+onetime90 parta-nocache
+[776/840] rep=10 acct-reuse+onetime90 lockfree
+[777/840] rep=10 acct-reuse+onetime90 admit
+[778/840] rep=10 acct-reuse+onetime90 admit+lockfree
+[779/840] rep=10 acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[780/840] rep=10 acct-reuse+onetime90 stock-noprobe
+[781/840] rep=10 acct-reuse+onetime90 policy
+[782/840] rep=10 acct-reuse+rr-ratelimited admit+lockfree
+[783/840] rep=10 acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[784/840] rep=10 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[785/840] rep=10 acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[786/840] rep=10 acct-reuse+rr-ratelimited stock-noprobe
+[787/840] rep=10 acct-reuse+rr-ratelimited policy
+[788/840] rep=10 acct-reuse+rr-ratelimited policy-noprobe
+[789/840] rep=10 acct-reuse+rr-ratelimited stock
+[790/840] rep=10 acct-reuse+rr-ratelimited parta-off
+[791/840] rep=10 acct-reuse+rr-ratelimited parta-off-noprobe
+[792/840] rep=10 acct-reuse+rr-ratelimited parta-nocache
+[793/840] rep=10 acct-reuse+rr-ratelimited parta-nocache-noprobe
+[794/840] rep=10 acct-reuse+rr-ratelimited lockfree
+[795/840] rep=10 acct-reuse+rr-ratelimited lockfree-noprobe
+[796/840] rep=10 acct-reuse+rr-ratelimited admit
+[797/840] rep=10 acct-reuse+rr-ratelimited admit-noprobe
+[798/840] rep=10 acct-reuse-alone stock
+[799/840] rep=10 acct-reuse-alone parta-off
+[800/840] rep=10 acct-reuse-alone parta-nocache
+[801/840] rep=10 acct-reuse-alone lockfree
+[802/840] rep=10 acct-reuse-alone admit
+[803/840] rep=10 acct-reuse-alone admit+lockfree
+[804/840] rep=10 acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[805/840] rep=10 acct-reuse-alone stock-noprobe
+[806/840] rep=10 acct-reuse-alone policy
+[807/840] rep=10 acct-reuse-alone-ratelimited stock
+[808/840] rep=10 acct-reuse-alone-ratelimited parta-off
+[809/840] rep=10 acct-reuse-alone-ratelimited parta-nocache
+[810/840] rep=10 acct-reuse-alone-ratelimited lockfree
+[811/840] rep=10 acct-reuse-alone-ratelimited admit
+[812/840] rep=10 acct-reuse-alone-ratelimited admit+lockfree
+[813/840] rep=10 acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[814/840] rep=10 acct-reuse-alone-ratelimited stock-noprobe
+[815/840] rep=10 acct-reuse-alone-ratelimited policy
+[816/840] rep=10 acct-rr-alone admit+lockfree
+[817/840] rep=10 acct-rr-alone admit+lockfree-noprobe
+[818/840] rep=10 acct-rr-alone admit+trie+selrb+lockfree+optstore
+[819/840] rep=10 acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[820/840] rep=10 acct-rr-alone stock-noprobe
+[821/840] rep=10 acct-rr-alone policy
+[822/840] rep=10 acct-rr-alone policy-noprobe
+[823/840] rep=10 acct-rr-alone stock
+[824/840] rep=10 acct-rr-alone parta-off
+[825/840] rep=10 acct-rr-alone parta-off-noprobe
+[826/840] rep=10 acct-rr-alone parta-nocache
+[827/840] rep=10 acct-rr-alone parta-nocache-noprobe
+[828/840] rep=10 acct-rr-alone lockfree
+[829/840] rep=10 acct-rr-alone lockfree-noprobe
+[830/840] rep=10 acct-rr-alone admit
+[831/840] rep=10 acct-rr-alone admit-noprobe
+[832/840] rep=10 acct-onetime90-alone stock
+[833/840] rep=10 acct-onetime90-alone parta-off
+[834/840] rep=10 acct-onetime90-alone parta-nocache
+[835/840] rep=10 acct-onetime90-alone lockfree
+[836/840] rep=10 acct-onetime90-alone admit
+[837/840] rep=10 acct-onetime90-alone admit+lockfree
+[838/840] rep=10 acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[839/840] rep=10 acct-onetime90-alone stock-noprobe
+[840/840] rep=10 acct-onetime90-alone policy
+[profile] acct-reuse+rr stock
+[profile] acct-reuse+rr parta-off
+[profile] acct-reuse+rr parta-off-noprobe
+[profile] acct-reuse+rr parta-nocache
+[profile] acct-reuse+rr parta-nocache-noprobe
+[profile] acct-reuse+rr lockfree
+[profile] acct-reuse+rr lockfree-noprobe
+[profile] acct-reuse+rr admit
+[profile] acct-reuse+rr admit-noprobe
+[profile] acct-reuse+rr admit+lockfree
+[profile] acct-reuse+rr admit+lockfree-noprobe
+[profile] acct-reuse+rr admit+trie+selrb+lockfree+optstore
+[profile] acct-reuse+rr admit+trie+selrb+lockfree+optstore-noprobe
+[profile] acct-reuse+rr stock-noprobe
+[profile] acct-reuse+rr policy
+[profile] acct-reuse+rr policy-noprobe
+[profile] acct-reuse+onetime90 stock
+[profile] acct-reuse+onetime90 parta-off
+[profile] acct-reuse+onetime90 parta-nocache
+[profile] acct-reuse+onetime90 lockfree
+[profile] acct-reuse+onetime90 admit
+[profile] acct-reuse+onetime90 admit+lockfree
+[profile] acct-reuse+onetime90 admit+trie+selrb+lockfree+optstore
+[profile] acct-reuse+onetime90 stock-noprobe
+[profile] acct-reuse+onetime90 policy
+[profile] acct-reuse+rr-ratelimited stock
+[profile] acct-reuse+rr-ratelimited parta-off
+[profile] acct-reuse+rr-ratelimited parta-off-noprobe
+[profile] acct-reuse+rr-ratelimited parta-nocache
+[profile] acct-reuse+rr-ratelimited parta-nocache-noprobe
+[profile] acct-reuse+rr-ratelimited lockfree
+[profile] acct-reuse+rr-ratelimited lockfree-noprobe
+[profile] acct-reuse+rr-ratelimited admit
+[profile] acct-reuse+rr-ratelimited admit-noprobe
+[profile] acct-reuse+rr-ratelimited admit+lockfree
+[profile] acct-reuse+rr-ratelimited admit+lockfree-noprobe
+[profile] acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore
+[profile] acct-reuse+rr-ratelimited admit+trie+selrb+lockfree+optstore-noprobe
+[profile] acct-reuse+rr-ratelimited stock-noprobe
+[profile] acct-reuse+rr-ratelimited policy
+[profile] acct-reuse+rr-ratelimited policy-noprobe
+[profile] acct-reuse-alone stock
+[profile] acct-reuse-alone parta-off
+[profile] acct-reuse-alone parta-nocache
+[profile] acct-reuse-alone lockfree
+[profile] acct-reuse-alone admit
+[profile] acct-reuse-alone admit+lockfree
+[profile] acct-reuse-alone admit+trie+selrb+lockfree+optstore
+[profile] acct-reuse-alone stock-noprobe
+[profile] acct-reuse-alone policy
+[profile] acct-reuse-alone-ratelimited stock
+[profile] acct-reuse-alone-ratelimited parta-off
+[profile] acct-reuse-alone-ratelimited parta-nocache
+[profile] acct-reuse-alone-ratelimited lockfree
+[profile] acct-reuse-alone-ratelimited admit
+[profile] acct-reuse-alone-ratelimited admit+lockfree
+[profile] acct-reuse-alone-ratelimited admit+trie+selrb+lockfree+optstore
+[profile] acct-reuse-alone-ratelimited stock-noprobe
+[profile] acct-reuse-alone-ratelimited policy
+[profile] acct-rr-alone stock
+[profile] acct-rr-alone parta-off
+[profile] acct-rr-alone parta-off-noprobe
+[profile] acct-rr-alone parta-nocache
+[profile] acct-rr-alone parta-nocache-noprobe
+[profile] acct-rr-alone lockfree
+[profile] acct-rr-alone lockfree-noprobe
+[profile] acct-rr-alone admit
+[profile] acct-rr-alone admit-noprobe
+[profile] acct-rr-alone admit+lockfree
+[profile] acct-rr-alone admit+lockfree-noprobe
+[profile] acct-rr-alone admit+trie+selrb+lockfree+optstore
+[profile] acct-rr-alone admit+trie+selrb+lockfree+optstore-noprobe
+[profile] acct-rr-alone stock-noprobe
+[profile] acct-rr-alone policy
+[profile] acct-rr-alone policy-noprobe
+[profile] acct-onetime90-alone stock
+[profile] acct-onetime90-alone parta-off
+[profile] acct-onetime90-alone parta-nocache
+[profile] acct-onetime90-alone lockfree
+[profile] acct-onetime90-alone admit
+[profile] acct-onetime90-alone admit+lockfree
+[profile] acct-onetime90-alone admit+trie+selrb+lockfree+optstore
+[profile] acct-onetime90-alone stock-noprobe
+[profile] acct-onetime90-alone policy
+[reuse] acct-reuse+rr
+[reuse] acct-reuse+onetime90
+[reuse] acct-reuse+rr-ratelimited
+[reuse] acct-reuse-alone
+[reuse] acct-reuse-alone-ratelimited
+[reuse] acct-rr-alone
+[reuse] acct-onetime90-alone
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts.csv
+=== mixed (06:55)
+burn-in 60s
+calibrating
+[1/880] rep=1 mixed stock
+[2/880] rep=1 mixed parta-off
+[3/880] rep=1 mixed parta-off-noprobe
+[4/880] rep=1 mixed nocache
+[5/880] rep=1 mixed nocache-noprobe
+[6/880] rep=1 mixed lockfree
+[7/880] rep=1 mixed lockfree-noprobe
+[8/880] rep=1 mixed admit
+[9/880] rep=1 mixed admit-noprobe
+[10/880] rep=1 mixed admit+lockfree
+[11/880] rep=1 mixed admit+lockfree-noprobe
+[12/880] rep=1 mixed trie+selrb
+[13/880] rep=1 mixed trie+selrb-noprobe
+[14/880] rep=1 mixed admit+trie+selrb+lockfree
+[15/880] rep=1 mixed admit+trie+selrb+lockfree-noprobe
+[16/880] rep=1 mixed admit+trie+selrb+lockfree+optstore
+[17/880] rep=1 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[18/880] rep=1 mixed stock-noprobe
+[19/880] rep=1 mixed parta-nocache
+[20/880] rep=1 mixed parta-nocache-noprobe
+[21/880] rep=1 mixed policy
+[22/880] rep=1 mixed policy-noprobe
+[23/880] rep=1 mixed-cchurn200 stock
+[24/880] rep=1 mixed-cchurn200 parta-off
+[25/880] rep=1 mixed-cchurn200 parta-off-noprobe
+[26/880] rep=1 mixed-cchurn200 nocache
+[27/880] rep=1 mixed-cchurn200 nocache-noprobe
+[28/880] rep=1 mixed-cchurn200 lockfree
+[29/880] rep=1 mixed-cchurn200 lockfree-noprobe
+[30/880] rep=1 mixed-cchurn200 admit
+[31/880] rep=1 mixed-cchurn200 admit-noprobe
+[32/880] rep=1 mixed-cchurn200 admit+lockfree
+[33/880] rep=1 mixed-cchurn200 admit+lockfree-noprobe
+[34/880] rep=1 mixed-cchurn200 trie+selrb
+[35/880] rep=1 mixed-cchurn200 trie+selrb-noprobe
+[36/880] rep=1 mixed-cchurn200 admit+trie+selrb+lockfree
+[37/880] rep=1 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[38/880] rep=1 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[39/880] rep=1 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[40/880] rep=1 mixed-cchurn200 stock-noprobe
+[41/880] rep=1 mixed-cchurn200 parta-nocache
+[42/880] rep=1 mixed-cchurn200 parta-nocache-noprobe
+[43/880] rep=1 mixed-cchurn200 policy
+[44/880] rep=1 mixed-cchurn200 policy-noprobe
+[45/880] rep=1 mixed-wchurn1k stock
+[46/880] rep=1 mixed-wchurn1k parta-off
+[47/880] rep=1 mixed-wchurn1k parta-off-noprobe
+[48/880] rep=1 mixed-wchurn1k nocache
+[49/880] rep=1 mixed-wchurn1k nocache-noprobe
+[50/880] rep=1 mixed-wchurn1k lockfree
+[51/880] rep=1 mixed-wchurn1k lockfree-noprobe
+[52/880] rep=1 mixed-wchurn1k admit
+[53/880] rep=1 mixed-wchurn1k admit-noprobe
+[54/880] rep=1 mixed-wchurn1k admit+lockfree
+[55/880] rep=1 mixed-wchurn1k admit+lockfree-noprobe
+[56/880] rep=1 mixed-wchurn1k trie+selrb
+[57/880] rep=1 mixed-wchurn1k trie+selrb-noprobe
+[58/880] rep=1 mixed-wchurn1k admit+trie+selrb+lockfree
+[59/880] rep=1 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[60/880] rep=1 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[61/880] rep=1 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[62/880] rep=1 mixed-wchurn1k stock-noprobe
+[63/880] rep=1 mixed-wchurn1k parta-nocache
+[64/880] rep=1 mixed-wchurn1k parta-nocache-noprobe
+[65/880] rep=1 mixed-wchurn1k policy
+[66/880] rep=1 mixed-wchurn1k policy-noprobe
+[67/880] rep=1 mixed-oldreq stock
+[68/880] rep=1 mixed-oldreq parta-off
+[69/880] rep=1 mixed-oldreq parta-off-noprobe
+[70/880] rep=1 mixed-oldreq nocache
+[71/880] rep=1 mixed-oldreq nocache-noprobe
+[72/880] rep=1 mixed-oldreq lockfree
+[73/880] rep=1 mixed-oldreq lockfree-noprobe
+[74/880] rep=1 mixed-oldreq admit
+[75/880] rep=1 mixed-oldreq admit-noprobe
+[76/880] rep=1 mixed-oldreq admit+lockfree
+[77/880] rep=1 mixed-oldreq admit+lockfree-noprobe
+[78/880] rep=1 mixed-oldreq trie+selrb
+[79/880] rep=1 mixed-oldreq trie+selrb-noprobe
+[80/880] rep=1 mixed-oldreq admit+trie+selrb+lockfree
+[81/880] rep=1 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[82/880] rep=1 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[83/880] rep=1 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[84/880] rep=1 mixed-oldreq stock-noprobe
+[85/880] rep=1 mixed-oldreq parta-nocache
+[86/880] rep=1 mixed-oldreq parta-nocache-noprobe
+[87/880] rep=1 mixed-oldreq policy
+[88/880] rep=1 mixed-oldreq policy-noprobe
+[89/880] rep=2 mixed parta-off
+[90/880] rep=2 mixed parta-off-noprobe
+[91/880] rep=2 mixed nocache
+[92/880] rep=2 mixed nocache-noprobe
+[93/880] rep=2 mixed lockfree
+[94/880] rep=2 mixed lockfree-noprobe
+[95/880] rep=2 mixed admit
+[96/880] rep=2 mixed admit-noprobe
+[97/880] rep=2 mixed admit+lockfree
+[98/880] rep=2 mixed admit+lockfree-noprobe
+[99/880] rep=2 mixed trie+selrb
+[100/880] rep=2 mixed trie+selrb-noprobe
+[101/880] rep=2 mixed admit+trie+selrb+lockfree
+[102/880] rep=2 mixed admit+trie+selrb+lockfree-noprobe
+[103/880] rep=2 mixed admit+trie+selrb+lockfree+optstore
+[104/880] rep=2 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[105/880] rep=2 mixed stock-noprobe
+[106/880] rep=2 mixed parta-nocache
+[107/880] rep=2 mixed parta-nocache-noprobe
+[108/880] rep=2 mixed policy
+[109/880] rep=2 mixed policy-noprobe
+[110/880] rep=2 mixed stock
+[111/880] rep=2 mixed-cchurn200 parta-off
+[112/880] rep=2 mixed-cchurn200 parta-off-noprobe
+[113/880] rep=2 mixed-cchurn200 nocache
+[114/880] rep=2 mixed-cchurn200 nocache-noprobe
+[115/880] rep=2 mixed-cchurn200 lockfree
+[116/880] rep=2 mixed-cchurn200 lockfree-noprobe
+[117/880] rep=2 mixed-cchurn200 admit
+[118/880] rep=2 mixed-cchurn200 admit-noprobe
+[119/880] rep=2 mixed-cchurn200 admit+lockfree
+[120/880] rep=2 mixed-cchurn200 admit+lockfree-noprobe
+[121/880] rep=2 mixed-cchurn200 trie+selrb
+[122/880] rep=2 mixed-cchurn200 trie+selrb-noprobe
+[123/880] rep=2 mixed-cchurn200 admit+trie+selrb+lockfree
+[124/880] rep=2 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[125/880] rep=2 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[126/880] rep=2 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[127/880] rep=2 mixed-cchurn200 stock-noprobe
+[128/880] rep=2 mixed-cchurn200 parta-nocache
+[129/880] rep=2 mixed-cchurn200 parta-nocache-noprobe
+[130/880] rep=2 mixed-cchurn200 policy
+[131/880] rep=2 mixed-cchurn200 policy-noprobe
+[132/880] rep=2 mixed-cchurn200 stock
+[133/880] rep=2 mixed-wchurn1k parta-off
+[134/880] rep=2 mixed-wchurn1k parta-off-noprobe
+[135/880] rep=2 mixed-wchurn1k nocache
+[136/880] rep=2 mixed-wchurn1k nocache-noprobe
+[137/880] rep=2 mixed-wchurn1k lockfree
+[138/880] rep=2 mixed-wchurn1k lockfree-noprobe
+[139/880] rep=2 mixed-wchurn1k admit
+[140/880] rep=2 mixed-wchurn1k admit-noprobe
+[141/880] rep=2 mixed-wchurn1k admit+lockfree
+[142/880] rep=2 mixed-wchurn1k admit+lockfree-noprobe
+[143/880] rep=2 mixed-wchurn1k trie+selrb
+[144/880] rep=2 mixed-wchurn1k trie+selrb-noprobe
+[145/880] rep=2 mixed-wchurn1k admit+trie+selrb+lockfree
+[146/880] rep=2 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[147/880] rep=2 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[148/880] rep=2 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[149/880] rep=2 mixed-wchurn1k stock-noprobe
+[150/880] rep=2 mixed-wchurn1k parta-nocache
+[151/880] rep=2 mixed-wchurn1k parta-nocache-noprobe
+[152/880] rep=2 mixed-wchurn1k policy
+[153/880] rep=2 mixed-wchurn1k policy-noprobe
+[154/880] rep=2 mixed-wchurn1k stock
+[155/880] rep=2 mixed-oldreq parta-off
+[156/880] rep=2 mixed-oldreq parta-off-noprobe
+[157/880] rep=2 mixed-oldreq nocache
+[158/880] rep=2 mixed-oldreq nocache-noprobe
+[159/880] rep=2 mixed-oldreq lockfree
+[160/880] rep=2 mixed-oldreq lockfree-noprobe
+[161/880] rep=2 mixed-oldreq admit
+[162/880] rep=2 mixed-oldreq admit-noprobe
+[163/880] rep=2 mixed-oldreq admit+lockfree
+[164/880] rep=2 mixed-oldreq admit+lockfree-noprobe
+[165/880] rep=2 mixed-oldreq trie+selrb
+[166/880] rep=2 mixed-oldreq trie+selrb-noprobe
+[167/880] rep=2 mixed-oldreq admit+trie+selrb+lockfree
+[168/880] rep=2 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[169/880] rep=2 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[170/880] rep=2 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[171/880] rep=2 mixed-oldreq stock-noprobe
+[172/880] rep=2 mixed-oldreq parta-nocache
+[173/880] rep=2 mixed-oldreq parta-nocache-noprobe
+[174/880] rep=2 mixed-oldreq policy
+[175/880] rep=2 mixed-oldreq policy-noprobe
+[176/880] rep=2 mixed-oldreq stock
+[177/880] rep=3 mixed parta-off-noprobe
+[178/880] rep=3 mixed nocache
+[179/880] rep=3 mixed nocache-noprobe
+[180/880] rep=3 mixed lockfree
+[181/880] rep=3 mixed lockfree-noprobe
+[182/880] rep=3 mixed admit
+[183/880] rep=3 mixed admit-noprobe
+[184/880] rep=3 mixed admit+lockfree
+[185/880] rep=3 mixed admit+lockfree-noprobe
+[186/880] rep=3 mixed trie+selrb
+[187/880] rep=3 mixed trie+selrb-noprobe
+[188/880] rep=3 mixed admit+trie+selrb+lockfree
+[189/880] rep=3 mixed admit+trie+selrb+lockfree-noprobe
+[190/880] rep=3 mixed admit+trie+selrb+lockfree+optstore
+[191/880] rep=3 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[192/880] rep=3 mixed stock-noprobe
+[193/880] rep=3 mixed parta-nocache
+[194/880] rep=3 mixed parta-nocache-noprobe
+[195/880] rep=3 mixed policy
+[196/880] rep=3 mixed policy-noprobe
+[197/880] rep=3 mixed stock
+[198/880] rep=3 mixed parta-off
+[199/880] rep=3 mixed-cchurn200 parta-off-noprobe
+[200/880] rep=3 mixed-cchurn200 nocache
+[201/880] rep=3 mixed-cchurn200 nocache-noprobe
+[202/880] rep=3 mixed-cchurn200 lockfree
+[203/880] rep=3 mixed-cchurn200 lockfree-noprobe
+[204/880] rep=3 mixed-cchurn200 admit
+[205/880] rep=3 mixed-cchurn200 admit-noprobe
+[206/880] rep=3 mixed-cchurn200 admit+lockfree
+[207/880] rep=3 mixed-cchurn200 admit+lockfree-noprobe
+[208/880] rep=3 mixed-cchurn200 trie+selrb
+[209/880] rep=3 mixed-cchurn200 trie+selrb-noprobe
+[210/880] rep=3 mixed-cchurn200 admit+trie+selrb+lockfree
+[211/880] rep=3 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[212/880] rep=3 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[213/880] rep=3 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[214/880] rep=3 mixed-cchurn200 stock-noprobe
+[215/880] rep=3 mixed-cchurn200 parta-nocache
+[216/880] rep=3 mixed-cchurn200 parta-nocache-noprobe
+[217/880] rep=3 mixed-cchurn200 policy
+[218/880] rep=3 mixed-cchurn200 policy-noprobe
+[219/880] rep=3 mixed-cchurn200 stock
+[220/880] rep=3 mixed-cchurn200 parta-off
+[221/880] rep=3 mixed-wchurn1k parta-off-noprobe
+[222/880] rep=3 mixed-wchurn1k nocache
+[223/880] rep=3 mixed-wchurn1k nocache-noprobe
+[224/880] rep=3 mixed-wchurn1k lockfree
+[225/880] rep=3 mixed-wchurn1k lockfree-noprobe
+[226/880] rep=3 mixed-wchurn1k admit
+[227/880] rep=3 mixed-wchurn1k admit-noprobe
+[228/880] rep=3 mixed-wchurn1k admit+lockfree
+[229/880] rep=3 mixed-wchurn1k admit+lockfree-noprobe
+[230/880] rep=3 mixed-wchurn1k trie+selrb
+[231/880] rep=3 mixed-wchurn1k trie+selrb-noprobe
+[232/880] rep=3 mixed-wchurn1k admit+trie+selrb+lockfree
+[233/880] rep=3 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[234/880] rep=3 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[235/880] rep=3 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[236/880] rep=3 mixed-wchurn1k stock-noprobe
+[237/880] rep=3 mixed-wchurn1k parta-nocache
+[238/880] rep=3 mixed-wchurn1k parta-nocache-noprobe
+[239/880] rep=3 mixed-wchurn1k policy
+[240/880] rep=3 mixed-wchurn1k policy-noprobe
+[241/880] rep=3 mixed-wchurn1k stock
+[242/880] rep=3 mixed-wchurn1k parta-off
+[243/880] rep=3 mixed-oldreq parta-off-noprobe
+[244/880] rep=3 mixed-oldreq nocache
+[245/880] rep=3 mixed-oldreq nocache-noprobe
+[246/880] rep=3 mixed-oldreq lockfree
+[247/880] rep=3 mixed-oldreq lockfree-noprobe
+[248/880] rep=3 mixed-oldreq admit
+[249/880] rep=3 mixed-oldreq admit-noprobe
+[250/880] rep=3 mixed-oldreq admit+lockfree
+[251/880] rep=3 mixed-oldreq admit+lockfree-noprobe
+[252/880] rep=3 mixed-oldreq trie+selrb
+[253/880] rep=3 mixed-oldreq trie+selrb-noprobe
+[254/880] rep=3 mixed-oldreq admit+trie+selrb+lockfree
+[255/880] rep=3 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[256/880] rep=3 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[257/880] rep=3 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[258/880] rep=3 mixed-oldreq stock-noprobe
+[259/880] rep=3 mixed-oldreq parta-nocache
+[260/880] rep=3 mixed-oldreq parta-nocache-noprobe
+[261/880] rep=3 mixed-oldreq policy
+[262/880] rep=3 mixed-oldreq policy-noprobe
+[263/880] rep=3 mixed-oldreq stock
+[264/880] rep=3 mixed-oldreq parta-off
+[265/880] rep=4 mixed nocache
+[266/880] rep=4 mixed nocache-noprobe
+[267/880] rep=4 mixed lockfree
+[268/880] rep=4 mixed lockfree-noprobe
+[269/880] rep=4 mixed admit
+[270/880] rep=4 mixed admit-noprobe
+[271/880] rep=4 mixed admit+lockfree
+[272/880] rep=4 mixed admit+lockfree-noprobe
+[273/880] rep=4 mixed trie+selrb
+[274/880] rep=4 mixed trie+selrb-noprobe
+[275/880] rep=4 mixed admit+trie+selrb+lockfree
+[276/880] rep=4 mixed admit+trie+selrb+lockfree-noprobe
+[277/880] rep=4 mixed admit+trie+selrb+lockfree+optstore
+[278/880] rep=4 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[279/880] rep=4 mixed stock-noprobe
+[280/880] rep=4 mixed parta-nocache
+[281/880] rep=4 mixed parta-nocache-noprobe
+[282/880] rep=4 mixed policy
+[283/880] rep=4 mixed policy-noprobe
+[284/880] rep=4 mixed stock
+[285/880] rep=4 mixed parta-off
+[286/880] rep=4 mixed parta-off-noprobe
+[287/880] rep=4 mixed-cchurn200 nocache
+[288/880] rep=4 mixed-cchurn200 nocache-noprobe
+[289/880] rep=4 mixed-cchurn200 lockfree
+[290/880] rep=4 mixed-cchurn200 lockfree-noprobe
+[291/880] rep=4 mixed-cchurn200 admit
+[292/880] rep=4 mixed-cchurn200 admit-noprobe
+[293/880] rep=4 mixed-cchurn200 admit+lockfree
+[294/880] rep=4 mixed-cchurn200 admit+lockfree-noprobe
+[295/880] rep=4 mixed-cchurn200 trie+selrb
+[296/880] rep=4 mixed-cchurn200 trie+selrb-noprobe
+[297/880] rep=4 mixed-cchurn200 admit+trie+selrb+lockfree
+[298/880] rep=4 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[299/880] rep=4 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[300/880] rep=4 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[301/880] rep=4 mixed-cchurn200 stock-noprobe
+[302/880] rep=4 mixed-cchurn200 parta-nocache
+[303/880] rep=4 mixed-cchurn200 parta-nocache-noprobe
+[304/880] rep=4 mixed-cchurn200 policy
+[305/880] rep=4 mixed-cchurn200 policy-noprobe
+[306/880] rep=4 mixed-cchurn200 stock
+[307/880] rep=4 mixed-cchurn200 parta-off
+[308/880] rep=4 mixed-cchurn200 parta-off-noprobe
+[309/880] rep=4 mixed-wchurn1k nocache
+[310/880] rep=4 mixed-wchurn1k nocache-noprobe
+[311/880] rep=4 mixed-wchurn1k lockfree
+[312/880] rep=4 mixed-wchurn1k lockfree-noprobe
+[313/880] rep=4 mixed-wchurn1k admit
+[314/880] rep=4 mixed-wchurn1k admit-noprobe
+[315/880] rep=4 mixed-wchurn1k admit+lockfree
+[316/880] rep=4 mixed-wchurn1k admit+lockfree-noprobe
+[317/880] rep=4 mixed-wchurn1k trie+selrb
+[318/880] rep=4 mixed-wchurn1k trie+selrb-noprobe
+[319/880] rep=4 mixed-wchurn1k admit+trie+selrb+lockfree
+[320/880] rep=4 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[321/880] rep=4 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[322/880] rep=4 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[323/880] rep=4 mixed-wchurn1k stock-noprobe
+[324/880] rep=4 mixed-wchurn1k parta-nocache
+[325/880] rep=4 mixed-wchurn1k parta-nocache-noprobe
+[326/880] rep=4 mixed-wchurn1k policy
+[327/880] rep=4 mixed-wchurn1k policy-noprobe
+[328/880] rep=4 mixed-wchurn1k stock
+[329/880] rep=4 mixed-wchurn1k parta-off
+[330/880] rep=4 mixed-wchurn1k parta-off-noprobe
+[331/880] rep=4 mixed-oldreq nocache
+[332/880] rep=4 mixed-oldreq nocache-noprobe
+[333/880] rep=4 mixed-oldreq lockfree
+[334/880] rep=4 mixed-oldreq lockfree-noprobe
+[335/880] rep=4 mixed-oldreq admit
+[336/880] rep=4 mixed-oldreq admit-noprobe
+[337/880] rep=4 mixed-oldreq admit+lockfree
+[338/880] rep=4 mixed-oldreq admit+lockfree-noprobe
+[339/880] rep=4 mixed-oldreq trie+selrb
+[340/880] rep=4 mixed-oldreq trie+selrb-noprobe
+[341/880] rep=4 mixed-oldreq admit+trie+selrb+lockfree
+[342/880] rep=4 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[343/880] rep=4 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[344/880] rep=4 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[345/880] rep=4 mixed-oldreq stock-noprobe
+[346/880] rep=4 mixed-oldreq parta-nocache
+[347/880] rep=4 mixed-oldreq parta-nocache-noprobe
+[348/880] rep=4 mixed-oldreq policy
+[349/880] rep=4 mixed-oldreq policy-noprobe
+[350/880] rep=4 mixed-oldreq stock
+[351/880] rep=4 mixed-oldreq parta-off
+[352/880] rep=4 mixed-oldreq parta-off-noprobe
+[353/880] rep=5 mixed nocache-noprobe
+[354/880] rep=5 mixed lockfree
+[355/880] rep=5 mixed lockfree-noprobe
+[356/880] rep=5 mixed admit
+[357/880] rep=5 mixed admit-noprobe
+[358/880] rep=5 mixed admit+lockfree
+[359/880] rep=5 mixed admit+lockfree-noprobe
+[360/880] rep=5 mixed trie+selrb
+[361/880] rep=5 mixed trie+selrb-noprobe
+[362/880] rep=5 mixed admit+trie+selrb+lockfree
+[363/880] rep=5 mixed admit+trie+selrb+lockfree-noprobe
+[364/880] rep=5 mixed admit+trie+selrb+lockfree+optstore
+[365/880] rep=5 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[366/880] rep=5 mixed stock-noprobe
+[367/880] rep=5 mixed parta-nocache
+[368/880] rep=5 mixed parta-nocache-noprobe
+[369/880] rep=5 mixed policy
+[370/880] rep=5 mixed policy-noprobe
+[371/880] rep=5 mixed stock
+[372/880] rep=5 mixed parta-off
+[373/880] rep=5 mixed parta-off-noprobe
+[374/880] rep=5 mixed nocache
+[375/880] rep=5 mixed-cchurn200 nocache-noprobe
+[376/880] rep=5 mixed-cchurn200 lockfree
+[377/880] rep=5 mixed-cchurn200 lockfree-noprobe
+[378/880] rep=5 mixed-cchurn200 admit
+[379/880] rep=5 mixed-cchurn200 admit-noprobe
+[380/880] rep=5 mixed-cchurn200 admit+lockfree
+[381/880] rep=5 mixed-cchurn200 admit+lockfree-noprobe
+[382/880] rep=5 mixed-cchurn200 trie+selrb
+[383/880] rep=5 mixed-cchurn200 trie+selrb-noprobe
+[384/880] rep=5 mixed-cchurn200 admit+trie+selrb+lockfree
+[385/880] rep=5 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[386/880] rep=5 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[387/880] rep=5 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[388/880] rep=5 mixed-cchurn200 stock-noprobe
+[389/880] rep=5 mixed-cchurn200 parta-nocache
+[390/880] rep=5 mixed-cchurn200 parta-nocache-noprobe
+[391/880] rep=5 mixed-cchurn200 policy
+[392/880] rep=5 mixed-cchurn200 policy-noprobe
+[393/880] rep=5 mixed-cchurn200 stock
+[394/880] rep=5 mixed-cchurn200 parta-off
+[395/880] rep=5 mixed-cchurn200 parta-off-noprobe
+[396/880] rep=5 mixed-cchurn200 nocache
+[397/880] rep=5 mixed-wchurn1k nocache-noprobe
+[398/880] rep=5 mixed-wchurn1k lockfree
+[399/880] rep=5 mixed-wchurn1k lockfree-noprobe
+[400/880] rep=5 mixed-wchurn1k admit
+[401/880] rep=5 mixed-wchurn1k admit-noprobe
+[402/880] rep=5 mixed-wchurn1k admit+lockfree
+[403/880] rep=5 mixed-wchurn1k admit+lockfree-noprobe
+[404/880] rep=5 mixed-wchurn1k trie+selrb
+[405/880] rep=5 mixed-wchurn1k trie+selrb-noprobe
+[406/880] rep=5 mixed-wchurn1k admit+trie+selrb+lockfree
+[407/880] rep=5 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[408/880] rep=5 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[409/880] rep=5 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[410/880] rep=5 mixed-wchurn1k stock-noprobe
+[411/880] rep=5 mixed-wchurn1k parta-nocache
+[412/880] rep=5 mixed-wchurn1k parta-nocache-noprobe
+[413/880] rep=5 mixed-wchurn1k policy
+[414/880] rep=5 mixed-wchurn1k policy-noprobe
+[415/880] rep=5 mixed-wchurn1k stock
+[416/880] rep=5 mixed-wchurn1k parta-off
+[417/880] rep=5 mixed-wchurn1k parta-off-noprobe
+[418/880] rep=5 mixed-wchurn1k nocache
+[419/880] rep=5 mixed-oldreq nocache-noprobe
+[420/880] rep=5 mixed-oldreq lockfree
+[421/880] rep=5 mixed-oldreq lockfree-noprobe
+[422/880] rep=5 mixed-oldreq admit
+[423/880] rep=5 mixed-oldreq admit-noprobe
+[424/880] rep=5 mixed-oldreq admit+lockfree
+[425/880] rep=5 mixed-oldreq admit+lockfree-noprobe
+[426/880] rep=5 mixed-oldreq trie+selrb
+[427/880] rep=5 mixed-oldreq trie+selrb-noprobe
+[428/880] rep=5 mixed-oldreq admit+trie+selrb+lockfree
+[429/880] rep=5 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[430/880] rep=5 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[431/880] rep=5 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[432/880] rep=5 mixed-oldreq stock-noprobe
+[433/880] rep=5 mixed-oldreq parta-nocache
+[434/880] rep=5 mixed-oldreq parta-nocache-noprobe
+[435/880] rep=5 mixed-oldreq policy
+[436/880] rep=5 mixed-oldreq policy-noprobe
+[437/880] rep=5 mixed-oldreq stock
+[438/880] rep=5 mixed-oldreq parta-off
+[439/880] rep=5 mixed-oldreq parta-off-noprobe
+[440/880] rep=5 mixed-oldreq nocache
+[441/880] rep=6 mixed lockfree
+[442/880] rep=6 mixed lockfree-noprobe
+[443/880] rep=6 mixed admit
+[444/880] rep=6 mixed admit-noprobe
+[445/880] rep=6 mixed admit+lockfree
+[446/880] rep=6 mixed admit+lockfree-noprobe
+[447/880] rep=6 mixed trie+selrb
+[448/880] rep=6 mixed trie+selrb-noprobe
+[449/880] rep=6 mixed admit+trie+selrb+lockfree
+[450/880] rep=6 mixed admit+trie+selrb+lockfree-noprobe
+[451/880] rep=6 mixed admit+trie+selrb+lockfree+optstore
+[452/880] rep=6 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[453/880] rep=6 mixed stock-noprobe
+[454/880] rep=6 mixed parta-nocache
+[455/880] rep=6 mixed parta-nocache-noprobe
+[456/880] rep=6 mixed policy
+[457/880] rep=6 mixed policy-noprobe
+[458/880] rep=6 mixed stock
+[459/880] rep=6 mixed parta-off
+[460/880] rep=6 mixed parta-off-noprobe
+[461/880] rep=6 mixed nocache
+[462/880] rep=6 mixed nocache-noprobe
+[463/880] rep=6 mixed-cchurn200 lockfree
+[464/880] rep=6 mixed-cchurn200 lockfree-noprobe
+[465/880] rep=6 mixed-cchurn200 admit
+[466/880] rep=6 mixed-cchurn200 admit-noprobe
+[467/880] rep=6 mixed-cchurn200 admit+lockfree
+[468/880] rep=6 mixed-cchurn200 admit+lockfree-noprobe
+[469/880] rep=6 mixed-cchurn200 trie+selrb
+[470/880] rep=6 mixed-cchurn200 trie+selrb-noprobe
+[471/880] rep=6 mixed-cchurn200 admit+trie+selrb+lockfree
+[472/880] rep=6 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[473/880] rep=6 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[474/880] rep=6 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[475/880] rep=6 mixed-cchurn200 stock-noprobe
+[476/880] rep=6 mixed-cchurn200 parta-nocache
+[477/880] rep=6 mixed-cchurn200 parta-nocache-noprobe
+[478/880] rep=6 mixed-cchurn200 policy
+[479/880] rep=6 mixed-cchurn200 policy-noprobe
+[480/880] rep=6 mixed-cchurn200 stock
+[481/880] rep=6 mixed-cchurn200 parta-off
+[482/880] rep=6 mixed-cchurn200 parta-off-noprobe
+[483/880] rep=6 mixed-cchurn200 nocache
+[484/880] rep=6 mixed-cchurn200 nocache-noprobe
+[485/880] rep=6 mixed-wchurn1k lockfree
+[486/880] rep=6 mixed-wchurn1k lockfree-noprobe
+[487/880] rep=6 mixed-wchurn1k admit
+[488/880] rep=6 mixed-wchurn1k admit-noprobe
+[489/880] rep=6 mixed-wchurn1k admit+lockfree
+[490/880] rep=6 mixed-wchurn1k admit+lockfree-noprobe
+[491/880] rep=6 mixed-wchurn1k trie+selrb
+[492/880] rep=6 mixed-wchurn1k trie+selrb-noprobe
+[493/880] rep=6 mixed-wchurn1k admit+trie+selrb+lockfree
+[494/880] rep=6 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[495/880] rep=6 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[496/880] rep=6 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[497/880] rep=6 mixed-wchurn1k stock-noprobe
+[498/880] rep=6 mixed-wchurn1k parta-nocache
+[499/880] rep=6 mixed-wchurn1k parta-nocache-noprobe
+[500/880] rep=6 mixed-wchurn1k policy
+[501/880] rep=6 mixed-wchurn1k policy-noprobe
+[502/880] rep=6 mixed-wchurn1k stock
+[503/880] rep=6 mixed-wchurn1k parta-off
+[504/880] rep=6 mixed-wchurn1k parta-off-noprobe
+[505/880] rep=6 mixed-wchurn1k nocache
+[506/880] rep=6 mixed-wchurn1k nocache-noprobe
+[507/880] rep=6 mixed-oldreq lockfree
+[508/880] rep=6 mixed-oldreq lockfree-noprobe
+[509/880] rep=6 mixed-oldreq admit
+[510/880] rep=6 mixed-oldreq admit-noprobe
+[511/880] rep=6 mixed-oldreq admit+lockfree
+[512/880] rep=6 mixed-oldreq admit+lockfree-noprobe
+[513/880] rep=6 mixed-oldreq trie+selrb
+[514/880] rep=6 mixed-oldreq trie+selrb-noprobe
+[515/880] rep=6 mixed-oldreq admit+trie+selrb+lockfree
+[516/880] rep=6 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[517/880] rep=6 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[518/880] rep=6 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[519/880] rep=6 mixed-oldreq stock-noprobe
+[520/880] rep=6 mixed-oldreq parta-nocache
+[521/880] rep=6 mixed-oldreq parta-nocache-noprobe
+[522/880] rep=6 mixed-oldreq policy
+[523/880] rep=6 mixed-oldreq policy-noprobe
+[524/880] rep=6 mixed-oldreq stock
+[525/880] rep=6 mixed-oldreq parta-off
+[526/880] rep=6 mixed-oldreq parta-off-noprobe
+[527/880] rep=6 mixed-oldreq nocache
+[528/880] rep=6 mixed-oldreq nocache-noprobe
+[529/880] rep=7 mixed lockfree-noprobe
+[530/880] rep=7 mixed admit
+[531/880] rep=7 mixed admit-noprobe
+[532/880] rep=7 mixed admit+lockfree
+[533/880] rep=7 mixed admit+lockfree-noprobe
+[534/880] rep=7 mixed trie+selrb
+[535/880] rep=7 mixed trie+selrb-noprobe
+[536/880] rep=7 mixed admit+trie+selrb+lockfree
+[537/880] rep=7 mixed admit+trie+selrb+lockfree-noprobe
+[538/880] rep=7 mixed admit+trie+selrb+lockfree+optstore
+[539/880] rep=7 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[540/880] rep=7 mixed stock-noprobe
+[541/880] rep=7 mixed parta-nocache
+[542/880] rep=7 mixed parta-nocache-noprobe
+[543/880] rep=7 mixed policy
+[544/880] rep=7 mixed policy-noprobe
+[545/880] rep=7 mixed stock
+[546/880] rep=7 mixed parta-off
+[547/880] rep=7 mixed parta-off-noprobe
+[548/880] rep=7 mixed nocache
+[549/880] rep=7 mixed nocache-noprobe
+[550/880] rep=7 mixed lockfree
+[551/880] rep=7 mixed-cchurn200 lockfree-noprobe
+[552/880] rep=7 mixed-cchurn200 admit
+[553/880] rep=7 mixed-cchurn200 admit-noprobe
+[554/880] rep=7 mixed-cchurn200 admit+lockfree
+[555/880] rep=7 mixed-cchurn200 admit+lockfree-noprobe
+[556/880] rep=7 mixed-cchurn200 trie+selrb
+[557/880] rep=7 mixed-cchurn200 trie+selrb-noprobe
+[558/880] rep=7 mixed-cchurn200 admit+trie+selrb+lockfree
+[559/880] rep=7 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[560/880] rep=7 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[561/880] rep=7 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[562/880] rep=7 mixed-cchurn200 stock-noprobe
+[563/880] rep=7 mixed-cchurn200 parta-nocache
+[564/880] rep=7 mixed-cchurn200 parta-nocache-noprobe
+[565/880] rep=7 mixed-cchurn200 policy
+[566/880] rep=7 mixed-cchurn200 policy-noprobe
+[567/880] rep=7 mixed-cchurn200 stock
+[568/880] rep=7 mixed-cchurn200 parta-off
+[569/880] rep=7 mixed-cchurn200 parta-off-noprobe
+[570/880] rep=7 mixed-cchurn200 nocache
+[571/880] rep=7 mixed-cchurn200 nocache-noprobe
+[572/880] rep=7 mixed-cchurn200 lockfree
+[573/880] rep=7 mixed-wchurn1k lockfree-noprobe
+[574/880] rep=7 mixed-wchurn1k admit
+[575/880] rep=7 mixed-wchurn1k admit-noprobe
+[576/880] rep=7 mixed-wchurn1k admit+lockfree
+[577/880] rep=7 mixed-wchurn1k admit+lockfree-noprobe
+[578/880] rep=7 mixed-wchurn1k trie+selrb
+[579/880] rep=7 mixed-wchurn1k trie+selrb-noprobe
+[580/880] rep=7 mixed-wchurn1k admit+trie+selrb+lockfree
+[581/880] rep=7 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[582/880] rep=7 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[583/880] rep=7 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[584/880] rep=7 mixed-wchurn1k stock-noprobe
+[585/880] rep=7 mixed-wchurn1k parta-nocache
+[586/880] rep=7 mixed-wchurn1k parta-nocache-noprobe
+[587/880] rep=7 mixed-wchurn1k policy
+[588/880] rep=7 mixed-wchurn1k policy-noprobe
+[589/880] rep=7 mixed-wchurn1k stock
+[590/880] rep=7 mixed-wchurn1k parta-off
+[591/880] rep=7 mixed-wchurn1k parta-off-noprobe
+[592/880] rep=7 mixed-wchurn1k nocache
+[593/880] rep=7 mixed-wchurn1k nocache-noprobe
+[594/880] rep=7 mixed-wchurn1k lockfree
+[595/880] rep=7 mixed-oldreq lockfree-noprobe
+[596/880] rep=7 mixed-oldreq admit
+[597/880] rep=7 mixed-oldreq admit-noprobe
+[598/880] rep=7 mixed-oldreq admit+lockfree
+[599/880] rep=7 mixed-oldreq admit+lockfree-noprobe
+[600/880] rep=7 mixed-oldreq trie+selrb
+[601/880] rep=7 mixed-oldreq trie+selrb-noprobe
+[602/880] rep=7 mixed-oldreq admit+trie+selrb+lockfree
+[603/880] rep=7 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[604/880] rep=7 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[605/880] rep=7 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[606/880] rep=7 mixed-oldreq stock-noprobe
+[607/880] rep=7 mixed-oldreq parta-nocache
+[608/880] rep=7 mixed-oldreq parta-nocache-noprobe
+[609/880] rep=7 mixed-oldreq policy
+[610/880] rep=7 mixed-oldreq policy-noprobe
+[611/880] rep=7 mixed-oldreq stock
+[612/880] rep=7 mixed-oldreq parta-off
+[613/880] rep=7 mixed-oldreq parta-off-noprobe
+[614/880] rep=7 mixed-oldreq nocache
+[615/880] rep=7 mixed-oldreq nocache-noprobe
+[616/880] rep=7 mixed-oldreq lockfree
+[617/880] rep=8 mixed admit
+[618/880] rep=8 mixed admit-noprobe
+[619/880] rep=8 mixed admit+lockfree
+[620/880] rep=8 mixed admit+lockfree-noprobe
+[621/880] rep=8 mixed trie+selrb
+[622/880] rep=8 mixed trie+selrb-noprobe
+[623/880] rep=8 mixed admit+trie+selrb+lockfree
+[624/880] rep=8 mixed admit+trie+selrb+lockfree-noprobe
+[625/880] rep=8 mixed admit+trie+selrb+lockfree+optstore
+[626/880] rep=8 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[627/880] rep=8 mixed stock-noprobe
+[628/880] rep=8 mixed parta-nocache
+[629/880] rep=8 mixed parta-nocache-noprobe
+[630/880] rep=8 mixed policy
+[631/880] rep=8 mixed policy-noprobe
+[632/880] rep=8 mixed stock
+[633/880] rep=8 mixed parta-off
+[634/880] rep=8 mixed parta-off-noprobe
+[635/880] rep=8 mixed nocache
+[636/880] rep=8 mixed nocache-noprobe
+[637/880] rep=8 mixed lockfree
+[638/880] rep=8 mixed lockfree-noprobe
+[639/880] rep=8 mixed-cchurn200 admit
+[640/880] rep=8 mixed-cchurn200 admit-noprobe
+[641/880] rep=8 mixed-cchurn200 admit+lockfree
+[642/880] rep=8 mixed-cchurn200 admit+lockfree-noprobe
+[643/880] rep=8 mixed-cchurn200 trie+selrb
+[644/880] rep=8 mixed-cchurn200 trie+selrb-noprobe
+[645/880] rep=8 mixed-cchurn200 admit+trie+selrb+lockfree
+[646/880] rep=8 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[647/880] rep=8 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[648/880] rep=8 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[649/880] rep=8 mixed-cchurn200 stock-noprobe
+[650/880] rep=8 mixed-cchurn200 parta-nocache
+[651/880] rep=8 mixed-cchurn200 parta-nocache-noprobe
+[652/880] rep=8 mixed-cchurn200 policy
+[653/880] rep=8 mixed-cchurn200 policy-noprobe
+[654/880] rep=8 mixed-cchurn200 stock
+[655/880] rep=8 mixed-cchurn200 parta-off
+[656/880] rep=8 mixed-cchurn200 parta-off-noprobe
+[657/880] rep=8 mixed-cchurn200 nocache
+[658/880] rep=8 mixed-cchurn200 nocache-noprobe
+[659/880] rep=8 mixed-cchurn200 lockfree
+[660/880] rep=8 mixed-cchurn200 lockfree-noprobe
+[661/880] rep=8 mixed-wchurn1k admit
+[662/880] rep=8 mixed-wchurn1k admit-noprobe
+[663/880] rep=8 mixed-wchurn1k admit+lockfree
+[664/880] rep=8 mixed-wchurn1k admit+lockfree-noprobe
+[665/880] rep=8 mixed-wchurn1k trie+selrb
+[666/880] rep=8 mixed-wchurn1k trie+selrb-noprobe
+[667/880] rep=8 mixed-wchurn1k admit+trie+selrb+lockfree
+[668/880] rep=8 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[669/880] rep=8 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[670/880] rep=8 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[671/880] rep=8 mixed-wchurn1k stock-noprobe
+[672/880] rep=8 mixed-wchurn1k parta-nocache
+[673/880] rep=8 mixed-wchurn1k parta-nocache-noprobe
+[674/880] rep=8 mixed-wchurn1k policy
+[675/880] rep=8 mixed-wchurn1k policy-noprobe
+[676/880] rep=8 mixed-wchurn1k stock
+[677/880] rep=8 mixed-wchurn1k parta-off
+[678/880] rep=8 mixed-wchurn1k parta-off-noprobe
+[679/880] rep=8 mixed-wchurn1k nocache
+[680/880] rep=8 mixed-wchurn1k nocache-noprobe
+[681/880] rep=8 mixed-wchurn1k lockfree
+[682/880] rep=8 mixed-wchurn1k lockfree-noprobe
+[683/880] rep=8 mixed-oldreq admit
+[684/880] rep=8 mixed-oldreq admit-noprobe
+[685/880] rep=8 mixed-oldreq admit+lockfree
+[686/880] rep=8 mixed-oldreq admit+lockfree-noprobe
+[687/880] rep=8 mixed-oldreq trie+selrb
+[688/880] rep=8 mixed-oldreq trie+selrb-noprobe
+[689/880] rep=8 mixed-oldreq admit+trie+selrb+lockfree
+[690/880] rep=8 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[691/880] rep=8 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[692/880] rep=8 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[693/880] rep=8 mixed-oldreq stock-noprobe
+[694/880] rep=8 mixed-oldreq parta-nocache
+[695/880] rep=8 mixed-oldreq parta-nocache-noprobe
+[696/880] rep=8 mixed-oldreq policy
+[697/880] rep=8 mixed-oldreq policy-noprobe
+[698/880] rep=8 mixed-oldreq stock
+[699/880] rep=8 mixed-oldreq parta-off
+[700/880] rep=8 mixed-oldreq parta-off-noprobe
+[701/880] rep=8 mixed-oldreq nocache
+[702/880] rep=8 mixed-oldreq nocache-noprobe
+[703/880] rep=8 mixed-oldreq lockfree
+[704/880] rep=8 mixed-oldreq lockfree-noprobe
+[705/880] rep=9 mixed admit-noprobe
+[706/880] rep=9 mixed admit+lockfree
+[707/880] rep=9 mixed admit+lockfree-noprobe
+[708/880] rep=9 mixed trie+selrb
+[709/880] rep=9 mixed trie+selrb-noprobe
+[710/880] rep=9 mixed admit+trie+selrb+lockfree
+[711/880] rep=9 mixed admit+trie+selrb+lockfree-noprobe
+[712/880] rep=9 mixed admit+trie+selrb+lockfree+optstore
+[713/880] rep=9 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[714/880] rep=9 mixed stock-noprobe
+[715/880] rep=9 mixed parta-nocache
+[716/880] rep=9 mixed parta-nocache-noprobe
+[717/880] rep=9 mixed policy
+[718/880] rep=9 mixed policy-noprobe
+[719/880] rep=9 mixed stock
+[720/880] rep=9 mixed parta-off
+[721/880] rep=9 mixed parta-off-noprobe
+[722/880] rep=9 mixed nocache
+[723/880] rep=9 mixed nocache-noprobe
+[724/880] rep=9 mixed lockfree
+[725/880] rep=9 mixed lockfree-noprobe
+[726/880] rep=9 mixed admit
+[727/880] rep=9 mixed-cchurn200 admit-noprobe
+[728/880] rep=9 mixed-cchurn200 admit+lockfree
+[729/880] rep=9 mixed-cchurn200 admit+lockfree-noprobe
+[730/880] rep=9 mixed-cchurn200 trie+selrb
+[731/880] rep=9 mixed-cchurn200 trie+selrb-noprobe
+[732/880] rep=9 mixed-cchurn200 admit+trie+selrb+lockfree
+[733/880] rep=9 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[734/880] rep=9 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[735/880] rep=9 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[736/880] rep=9 mixed-cchurn200 stock-noprobe
+[737/880] rep=9 mixed-cchurn200 parta-nocache
+[738/880] rep=9 mixed-cchurn200 parta-nocache-noprobe
+[739/880] rep=9 mixed-cchurn200 policy
+[740/880] rep=9 mixed-cchurn200 policy-noprobe
+[741/880] rep=9 mixed-cchurn200 stock
+[742/880] rep=9 mixed-cchurn200 parta-off
+[743/880] rep=9 mixed-cchurn200 parta-off-noprobe
+[744/880] rep=9 mixed-cchurn200 nocache
+[745/880] rep=9 mixed-cchurn200 nocache-noprobe
+[746/880] rep=9 mixed-cchurn200 lockfree
+[747/880] rep=9 mixed-cchurn200 lockfree-noprobe
+[748/880] rep=9 mixed-cchurn200 admit
+[749/880] rep=9 mixed-wchurn1k admit-noprobe
+[750/880] rep=9 mixed-wchurn1k admit+lockfree
+[751/880] rep=9 mixed-wchurn1k admit+lockfree-noprobe
+[752/880] rep=9 mixed-wchurn1k trie+selrb
+[753/880] rep=9 mixed-wchurn1k trie+selrb-noprobe
+[754/880] rep=9 mixed-wchurn1k admit+trie+selrb+lockfree
+[755/880] rep=9 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[756/880] rep=9 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[757/880] rep=9 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[758/880] rep=9 mixed-wchurn1k stock-noprobe
+[759/880] rep=9 mixed-wchurn1k parta-nocache
+[760/880] rep=9 mixed-wchurn1k parta-nocache-noprobe
+[761/880] rep=9 mixed-wchurn1k policy
+[762/880] rep=9 mixed-wchurn1k policy-noprobe
+[763/880] rep=9 mixed-wchurn1k stock
+[764/880] rep=9 mixed-wchurn1k parta-off
+[765/880] rep=9 mixed-wchurn1k parta-off-noprobe
+[766/880] rep=9 mixed-wchurn1k nocache
+[767/880] rep=9 mixed-wchurn1k nocache-noprobe
+[768/880] rep=9 mixed-wchurn1k lockfree
+[769/880] rep=9 mixed-wchurn1k lockfree-noprobe
+[770/880] rep=9 mixed-wchurn1k admit
+[771/880] rep=9 mixed-oldreq admit-noprobe
+[772/880] rep=9 mixed-oldreq admit+lockfree
+[773/880] rep=9 mixed-oldreq admit+lockfree-noprobe
+[774/880] rep=9 mixed-oldreq trie+selrb
+[775/880] rep=9 mixed-oldreq trie+selrb-noprobe
+[776/880] rep=9 mixed-oldreq admit+trie+selrb+lockfree
+[777/880] rep=9 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[778/880] rep=9 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[779/880] rep=9 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[780/880] rep=9 mixed-oldreq stock-noprobe
+[781/880] rep=9 mixed-oldreq parta-nocache
+[782/880] rep=9 mixed-oldreq parta-nocache-noprobe
+[783/880] rep=9 mixed-oldreq policy
+[784/880] rep=9 mixed-oldreq policy-noprobe
+[785/880] rep=9 mixed-oldreq stock
+[786/880] rep=9 mixed-oldreq parta-off
+[787/880] rep=9 mixed-oldreq parta-off-noprobe
+[788/880] rep=9 mixed-oldreq nocache
+[789/880] rep=9 mixed-oldreq nocache-noprobe
+[790/880] rep=9 mixed-oldreq lockfree
+[791/880] rep=9 mixed-oldreq lockfree-noprobe
+[792/880] rep=9 mixed-oldreq admit
+[793/880] rep=10 mixed admit+lockfree
+[794/880] rep=10 mixed admit+lockfree-noprobe
+[795/880] rep=10 mixed trie+selrb
+[796/880] rep=10 mixed trie+selrb-noprobe
+[797/880] rep=10 mixed admit+trie+selrb+lockfree
+[798/880] rep=10 mixed admit+trie+selrb+lockfree-noprobe
+[799/880] rep=10 mixed admit+trie+selrb+lockfree+optstore
+[800/880] rep=10 mixed admit+trie+selrb+lockfree+optstore-noprobe
+[801/880] rep=10 mixed stock-noprobe
+[802/880] rep=10 mixed parta-nocache
+[803/880] rep=10 mixed parta-nocache-noprobe
+[804/880] rep=10 mixed policy
+[805/880] rep=10 mixed policy-noprobe
+[806/880] rep=10 mixed stock
+[807/880] rep=10 mixed parta-off
+[808/880] rep=10 mixed parta-off-noprobe
+[809/880] rep=10 mixed nocache
+[810/880] rep=10 mixed nocache-noprobe
+[811/880] rep=10 mixed lockfree
+[812/880] rep=10 mixed lockfree-noprobe
+[813/880] rep=10 mixed admit
+[814/880] rep=10 mixed admit-noprobe
+[815/880] rep=10 mixed-cchurn200 admit+lockfree
+[816/880] rep=10 mixed-cchurn200 admit+lockfree-noprobe
+[817/880] rep=10 mixed-cchurn200 trie+selrb
+[818/880] rep=10 mixed-cchurn200 trie+selrb-noprobe
+[819/880] rep=10 mixed-cchurn200 admit+trie+selrb+lockfree
+[820/880] rep=10 mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[821/880] rep=10 mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[822/880] rep=10 mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[823/880] rep=10 mixed-cchurn200 stock-noprobe
+[824/880] rep=10 mixed-cchurn200 parta-nocache
+[825/880] rep=10 mixed-cchurn200 parta-nocache-noprobe
+[826/880] rep=10 mixed-cchurn200 policy
+[827/880] rep=10 mixed-cchurn200 policy-noprobe
+[828/880] rep=10 mixed-cchurn200 stock
+[829/880] rep=10 mixed-cchurn200 parta-off
+[830/880] rep=10 mixed-cchurn200 parta-off-noprobe
+[831/880] rep=10 mixed-cchurn200 nocache
+[832/880] rep=10 mixed-cchurn200 nocache-noprobe
+[833/880] rep=10 mixed-cchurn200 lockfree
+[834/880] rep=10 mixed-cchurn200 lockfree-noprobe
+[835/880] rep=10 mixed-cchurn200 admit
+[836/880] rep=10 mixed-cchurn200 admit-noprobe
+[837/880] rep=10 mixed-wchurn1k admit+lockfree
+[838/880] rep=10 mixed-wchurn1k admit+lockfree-noprobe
+[839/880] rep=10 mixed-wchurn1k trie+selrb
+[840/880] rep=10 mixed-wchurn1k trie+selrb-noprobe
+[841/880] rep=10 mixed-wchurn1k admit+trie+selrb+lockfree
+[842/880] rep=10 mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[843/880] rep=10 mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[844/880] rep=10 mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[845/880] rep=10 mixed-wchurn1k stock-noprobe
+[846/880] rep=10 mixed-wchurn1k parta-nocache
+[847/880] rep=10 mixed-wchurn1k parta-nocache-noprobe
+[848/880] rep=10 mixed-wchurn1k policy
+[849/880] rep=10 mixed-wchurn1k policy-noprobe
+[850/880] rep=10 mixed-wchurn1k stock
+[851/880] rep=10 mixed-wchurn1k parta-off
+[852/880] rep=10 mixed-wchurn1k parta-off-noprobe
+[853/880] rep=10 mixed-wchurn1k nocache
+[854/880] rep=10 mixed-wchurn1k nocache-noprobe
+[855/880] rep=10 mixed-wchurn1k lockfree
+[856/880] rep=10 mixed-wchurn1k lockfree-noprobe
+[857/880] rep=10 mixed-wchurn1k admit
+[858/880] rep=10 mixed-wchurn1k admit-noprobe
+[859/880] rep=10 mixed-oldreq admit+lockfree
+[860/880] rep=10 mixed-oldreq admit+lockfree-noprobe
+[861/880] rep=10 mixed-oldreq trie+selrb
+[862/880] rep=10 mixed-oldreq trie+selrb-noprobe
+[863/880] rep=10 mixed-oldreq admit+trie+selrb+lockfree
+[864/880] rep=10 mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[865/880] rep=10 mixed-oldreq admit+trie+selrb+lockfree+optstore
+[866/880] rep=10 mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[867/880] rep=10 mixed-oldreq stock-noprobe
+[868/880] rep=10 mixed-oldreq parta-nocache
+[869/880] rep=10 mixed-oldreq parta-nocache-noprobe
+[870/880] rep=10 mixed-oldreq policy
+[871/880] rep=10 mixed-oldreq policy-noprobe
+[872/880] rep=10 mixed-oldreq stock
+[873/880] rep=10 mixed-oldreq parta-off
+[874/880] rep=10 mixed-oldreq parta-off-noprobe
+[875/880] rep=10 mixed-oldreq nocache
+[876/880] rep=10 mixed-oldreq nocache-noprobe
+[877/880] rep=10 mixed-oldreq lockfree
+[878/880] rep=10 mixed-oldreq lockfree-noprobe
+[879/880] rep=10 mixed-oldreq admit
+[880/880] rep=10 mixed-oldreq admit-noprobe
+[profile] mixed stock
+[profile] mixed parta-off
+[profile] mixed parta-off-noprobe
+[profile] mixed nocache
+[profile] mixed nocache-noprobe
+[profile] mixed lockfree
+[profile] mixed lockfree-noprobe
+[profile] mixed admit
+[profile] mixed admit-noprobe
+[profile] mixed admit+lockfree
+[profile] mixed admit+lockfree-noprobe
+[profile] mixed trie+selrb
+[profile] mixed trie+selrb-noprobe
+[profile] mixed admit+trie+selrb+lockfree
+[profile] mixed admit+trie+selrb+lockfree-noprobe
+[profile] mixed admit+trie+selrb+lockfree+optstore
+[profile] mixed admit+trie+selrb+lockfree+optstore-noprobe
+[profile] mixed stock-noprobe
+[profile] mixed parta-nocache
+[profile] mixed parta-nocache-noprobe
+[profile] mixed policy
+[profile] mixed policy-noprobe
+[profile] mixed-cchurn200 stock
+[profile] mixed-cchurn200 parta-off
+[profile] mixed-cchurn200 parta-off-noprobe
+[profile] mixed-cchurn200 nocache
+[profile] mixed-cchurn200 nocache-noprobe
+[profile] mixed-cchurn200 lockfree
+[profile] mixed-cchurn200 lockfree-noprobe
+[profile] mixed-cchurn200 admit
+[profile] mixed-cchurn200 admit-noprobe
+[profile] mixed-cchurn200 admit+lockfree
+[profile] mixed-cchurn200 admit+lockfree-noprobe
+[profile] mixed-cchurn200 trie+selrb
+[profile] mixed-cchurn200 trie+selrb-noprobe
+[profile] mixed-cchurn200 admit+trie+selrb+lockfree
+[profile] mixed-cchurn200 admit+trie+selrb+lockfree-noprobe
+[profile] mixed-cchurn200 admit+trie+selrb+lockfree+optstore
+[profile] mixed-cchurn200 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] mixed-cchurn200 stock-noprobe
+[profile] mixed-cchurn200 parta-nocache
+[profile] mixed-cchurn200 parta-nocache-noprobe
+[profile] mixed-cchurn200 policy
+[profile] mixed-cchurn200 policy-noprobe
+[profile] mixed-wchurn1k stock
+[profile] mixed-wchurn1k parta-off
+[profile] mixed-wchurn1k parta-off-noprobe
+[profile] mixed-wchurn1k nocache
+[profile] mixed-wchurn1k nocache-noprobe
+[profile] mixed-wchurn1k lockfree
+[profile] mixed-wchurn1k lockfree-noprobe
+[profile] mixed-wchurn1k admit
+[profile] mixed-wchurn1k admit-noprobe
+[profile] mixed-wchurn1k admit+lockfree
+[profile] mixed-wchurn1k admit+lockfree-noprobe
+[profile] mixed-wchurn1k trie+selrb
+[profile] mixed-wchurn1k trie+selrb-noprobe
+[profile] mixed-wchurn1k admit+trie+selrb+lockfree
+[profile] mixed-wchurn1k admit+trie+selrb+lockfree-noprobe
+[profile] mixed-wchurn1k admit+trie+selrb+lockfree+optstore
+[profile] mixed-wchurn1k admit+trie+selrb+lockfree+optstore-noprobe
+[profile] mixed-wchurn1k stock-noprobe
+[profile] mixed-wchurn1k parta-nocache
+[profile] mixed-wchurn1k parta-nocache-noprobe
+[profile] mixed-wchurn1k policy
+[profile] mixed-wchurn1k policy-noprobe
+[profile] mixed-oldreq stock
+[profile] mixed-oldreq parta-off
+[profile] mixed-oldreq parta-off-noprobe
+[profile] mixed-oldreq nocache
+[profile] mixed-oldreq nocache-noprobe
+[profile] mixed-oldreq lockfree
+[profile] mixed-oldreq lockfree-noprobe
+[profile] mixed-oldreq admit
+[profile] mixed-oldreq admit-noprobe
+[profile] mixed-oldreq admit+lockfree
+[profile] mixed-oldreq admit+lockfree-noprobe
+[profile] mixed-oldreq trie+selrb
+[profile] mixed-oldreq trie+selrb-noprobe
+[profile] mixed-oldreq admit+trie+selrb+lockfree
+[profile] mixed-oldreq admit+trie+selrb+lockfree-noprobe
+[profile] mixed-oldreq admit+trie+selrb+lockfree+optstore
+[profile] mixed-oldreq admit+trie+selrb+lockfree+optstore-noprobe
+[profile] mixed-oldreq stock-noprobe
+[profile] mixed-oldreq parta-nocache
+[profile] mixed-oldreq parta-nocache-noprobe
+[profile] mixed-oldreq policy
+[profile] mixed-oldreq policy-noprobe
+[reuse] mixed
+[reuse] mixed-cchurn200
+[reuse] mixed-wchurn1k
+[reuse] mixed-oldreq
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed.csv
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-wchurn1k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-nosub-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-onetime50-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-8sub-lchurn10k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-wchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-cchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc16384.png
+done 08:55
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 08:55:21
+Job ID:        7376548
+User ID:       mkapoor35
+Account:       coc
+Job name:      partc-matrix
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=4-00:23:36,vmem=0,walltime=04:00:59,mem=656824K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-4-1
+---------------------------------------
