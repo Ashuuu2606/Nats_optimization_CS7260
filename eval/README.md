@@ -64,6 +64,7 @@ Configurations:
 - **nocache**: stock with `no_sublist_cache: true`, i.e. no shared cache at all.
 - **parta-nocache**: Part A's binary with `no_sublist_cache: true`, which is Part A's Off mode (`cacheMode()` is Off when the cache is nil). Compare it, not `nocache`, with `parta-off` and the mechanisms: both come from the same binary and layout.
 - **Part A mechanisms**: Part A's binary with the switches from `docs/part-a.md`. The harness strips any `NATS_SLC_*` variable from your shell, so only the configured switches reach the server.
+- **admit+trie+selrb+lockfree+optstore**: the combined mechanisms with `NATS_SLC_ADMIT=1,NATS_SLC_INDEX=trie,NATS_SLC_SELRB=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1`, included in every follow-up matrix plan and in `full`, `churn` and `phase`.
 - **policy**: `nats-server-policy` with `NATS_SLC_POLICY=1`, Part B's adaptive policy, added to every plan when the binary exists (`POLICY=0` to skip). `POLICY_ENV=<switches>` instead runs it as switches of `nats-server-parta`. Its binary contains Part B's code as well, so its layout may differ slightly from `parta-off`.
 
 Sweep labels have the form `<family>@<value>`. The plotter draws one line per configuration against the swept value.
@@ -120,6 +121,7 @@ The probe's subscriber speaks the raw protocol, because nats.go silently drops m
 | `matches_per_s`, `cache_entries_end` | Server `/subsz` deltas |
 | `hit_rate`, `hit_rate_src` | `num_hits / num_lookups` from Part A's counters (`lookups`), as `docs/part-a.md` recommends. Stock binaries lack them and report stock's `cache_hit_rate` (`stock`, marked `*` in tables), which divides hits from both `Match` and interest checks by `Match` calls only and can exceed 1.0 on interest-heavy workloads such as JetStream |
 | `lookups_per_s`, `stores_per_s`, `wildcard_updates_per_s`, `wildcard_matches_per_s`, `candidates_checked_per_s`, `evictions_per_s` | Part A's cache counters in `/subsz` (summed over accounts), the inputs of Part B's cost model; 0 for stock |
+| `num_write_locks`, `write_lock_wait_ns`, `write_lock_held_ns` | `/subsz` counter deltas over the measurement window: write locks acquired, cumulative contended wait time, and estimated lock-held time (sampled by Part A and scaled up). Saved in JSONL and CSV, including per-interval deltas in time series; account JSON results use `/accountz` deltas. 0 for stock. Divide held nanoseconds by `window_s * 1e9` for the summed lock-held fraction across accounts |
 | `server_cpu_ns_per_op`, `server_cpu_ns_per_in_msg` | Server CPU time per operation of the headline throughput (request, acknowledged publish or message in) and per message in |
 | `alloc_bytes_per_op`, `mallocs_per_op`, `gcs_per_s`, `server_heap_mib` | Server Go runtime statistics from `/debug/vars` (`memstats`) on the monitoring port |
 | `server_rss_mib` | Server resident memory at the end of the window (`/varz` `mem`) |

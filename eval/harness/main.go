@@ -168,6 +168,11 @@ type result struct {
 	CandidatesCheckedPerS float64 `json:"candidates_checked_per_s"`
 	EvictionsPerS         float64 `json:"evictions_per_s"`
 
+	// Part A's write-lock counters over the measurement window (0 for stock).
+	NumWriteLocks      uint64 `json:"num_write_locks"`
+	WriteLockWaitNanos uint64 `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos uint64 `json:"write_lock_held_ns"`
+
 	// Cost per operation, an operation being the unit of the headline
 	// throughput (request, acknowledged publish or ingested message), and
 	// per message the server took in.
@@ -210,40 +215,46 @@ type result struct {
 // the account's headline: completed requests for reqrep and mixed, messages
 // the server took in from the account (/accstatz) for pub.
 type acctResult struct {
-	Account        string  `json:"account"`
-	Traffic        string  `json:"traffic"`
-	Flags          string  `json:"flags,omitempty"`
-	Throughput     float64 `json:"throughput"`
-	OfferedPerS    float64 `json:"offered_per_s,omitempty"`
-	InMsgsPerS     float64 `json:"in_msgs_per_s"`
-	OutMsgsPerS    float64 `json:"out_msgs_per_s"`
-	PubsPerS       float64 `json:"pubs_per_s"`
-	RecvPerS       float64 `json:"recv_per_s"`
-	ReqsPerS       float64 `json:"reqs_per_s"`
-	ReqErrors      int64   `json:"req_errors"`
-	LatP50us       float64 `json:"lat_p50_us"`
-	LatP99us       float64 `json:"lat_p99_us"`
-	SubChangesPerS float64 `json:"sub_changes_per_s"`
-	MatchesPerS    float64 `json:"matches_per_s"`
-	LookupsPerS    float64 `json:"lookups_per_s"`
-	StoresPerS     float64 `json:"stores_per_s"`
-	HitRate        float64 `json:"hit_rate"`
-	HitRateSrc     string  `json:"hit_rate_src"`
-	CacheEntries   uint32  `json:"cache_entries_end"`
-	DeliveryMissed int64   `json:"delivery_missing"`
+	Account            string  `json:"account"`
+	Traffic            string  `json:"traffic"`
+	Flags              string  `json:"flags,omitempty"`
+	Throughput         float64 `json:"throughput"`
+	OfferedPerS        float64 `json:"offered_per_s,omitempty"`
+	InMsgsPerS         float64 `json:"in_msgs_per_s"`
+	OutMsgsPerS        float64 `json:"out_msgs_per_s"`
+	PubsPerS           float64 `json:"pubs_per_s"`
+	RecvPerS           float64 `json:"recv_per_s"`
+	ReqsPerS           float64 `json:"reqs_per_s"`
+	ReqErrors          int64   `json:"req_errors"`
+	LatP50us           float64 `json:"lat_p50_us"`
+	LatP99us           float64 `json:"lat_p99_us"`
+	SubChangesPerS     float64 `json:"sub_changes_per_s"`
+	MatchesPerS        float64 `json:"matches_per_s"`
+	LookupsPerS        float64 `json:"lookups_per_s"`
+	StoresPerS         float64 `json:"stores_per_s"`
+	NumWriteLocks      uint64  `json:"num_write_locks"`
+	WriteLockWaitNanos uint64  `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos uint64  `json:"write_lock_held_ns"`
+	HitRate            float64 `json:"hit_rate"`
+	HitRateSrc         string  `json:"hit_rate_src"`
+	CacheEntries       uint32  `json:"cache_entries_end"`
+	DeliveryMissed     int64   `json:"delivery_missing"`
 }
 
 // sample is one interval of the time series.
 type sample struct {
-	T              float64 `json:"t"` // seconds since the window started, at the end of the interval
-	Phase          string  `json:"phase,omitempty"`
-	InMsgsPerS     float64 `json:"in_msgs_per_s"`
-	PubsPerS       float64 `json:"pubs_per_s"`
-	RecvPerS       float64 `json:"recv_per_s"`
-	ReqsPerS       float64 `json:"reqs_per_s"`
-	SubChangesPerS float64 `json:"sub_changes_per_s"`
-	HitRate        float64 `json:"hit_rate"`
-	ServerCPUPct   float64 `json:"server_cpu_pct"`
+	T                  float64 `json:"t"` // seconds since the window started, at the end of the interval
+	Phase              string  `json:"phase,omitempty"`
+	InMsgsPerS         float64 `json:"in_msgs_per_s"`
+	PubsPerS           float64 `json:"pubs_per_s"`
+	RecvPerS           float64 `json:"recv_per_s"`
+	ReqsPerS           float64 `json:"reqs_per_s"`
+	SubChangesPerS     float64 `json:"sub_changes_per_s"`
+	HitRate            float64 `json:"hit_rate"`
+	ServerCPUPct       float64 `json:"server_cpu_pct"`
+	NumWriteLocks      uint64  `json:"num_write_locks"`
+	WriteLockWaitNanos uint64  `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos uint64  `json:"write_lock_held_ns"`
 }
 
 // counters are cumulative; the window is the difference of two snapshots.
@@ -423,8 +434,11 @@ func sampleSeries(srv *server, start snap, done chan struct{}) []sample {
 			T: cur.wall.Sub(start.wall).Seconds(), Phase: phaseName(),
 			InMsgsPerS: per(prev.inMsgs, cur.inMsgs), PubsPerS: per(prev.pubs, cur.pubs),
 			RecvPerS: per(prev.recv, cur.recv), ReqsPerS: per(prev.reqs, cur.reqs),
-			SubChangesPerS: float64(cur.subChanges-prev.subChanges) / w,
-			ServerCPUPct:   100 * (cur.srvCPU - prev.srvCPU) / w,
+			SubChangesPerS:     float64(cur.subChanges-prev.subChanges) / w,
+			ServerCPUPct:       100 * (cur.srvCPU - prev.srvCPU) / w,
+			NumWriteLocks:      cur.writeLocks - prev.writeLocks,
+			WriteLockWaitNanos: cur.writeLockWait - prev.writeLockWait,
+			WriteLockHeldNanos: cur.writeLockHeld - prev.writeLockHeld,
 		}
 		s.HitRate, _ = hitRate(prev, cur)
 		out = append(out, s)
@@ -469,6 +483,9 @@ func buildResult(a, b snap, lat *latencies, pr *probeStats, missingPer []int64) 
 		WildcardMatchesPerS:   float64(b.wcMatches-a.wcMatches) / w,
 		CandidatesCheckedPerS: float64(b.candidates-a.candidates) / w,
 		EvictionsPerS:         float64(b.evictions-a.evictions) / w,
+		NumWriteLocks:         b.writeLocks - a.writeLocks,
+		WriteLockWaitNanos:    b.writeLockWait - a.writeLockWait,
+		WriteLockHeldNanos:    b.writeLockHeld - a.writeLockHeld,
 
 		GCsPerS:       float64(b.numGC-a.numGC) / w,
 		ServerRSSMiB:  float64(b.rss) / (1 << 20),
@@ -605,6 +622,7 @@ type snap struct {
 	// Part A's counters; hasLookups is false for stock binaries.
 	hasLookups                                                         bool
 	lookups, hits, stores, wcUpdates, wcMatches, candidates, evictions uint64
+	writeLocks, writeLockWait, writeLockHeld                           uint64
 
 	totalAlloc, mallocs, heap uint64
 	numGC                     uint32
@@ -620,6 +638,7 @@ type acctSnap struct {
 	stockHits                                  float64
 	hasLookups                                 bool
 	cacheEntries                               uint32
+	writeLocks, writeLockWait, writeLockHeld   uint64
 }
 
 func acctSnapshot(srv *server, w *workload, stat map[string]accStat) acctSnap {
@@ -629,6 +648,7 @@ func acctSnapshot(srv *server, w *workload, stat map[string]accStat) acctSnap {
 	z := srv.accountSublist(w.acct)
 	s.matches, s.cacheEntries = z.NumMatches, z.NumCache
 	s.subChanges = z.NumInserts + z.NumRemoves
+	s.writeLocks, s.writeLockWait, s.writeLockHeld = z.NumWriteLocks, z.WriteLockWaitNanos, z.WriteLockHeldNanos
 	s.stockHits = z.CacheHitRate * float64(z.NumMatches)
 	if z.NumLookups != nil {
 		s.hasLookups, s.lookups, s.hits, s.stores = true, *z.NumLookups, z.NumHits, z.NumStores
@@ -643,11 +663,14 @@ func acctResultOf(w *workload, a, b acctSnap, secs float64, missing int64) acctR
 		InMsgsPerS: per(a.inMsgs, b.inMsgs), OutMsgsPerS: per(a.outMsgs, b.outMsgs),
 		PubsPerS: per(a.pubs, b.pubs), RecvPerS: per(a.recv, b.recv),
 		ReqsPerS: per(a.reqs, b.reqs), ReqErrors: b.reqErr - a.reqErr,
-		SubChangesPerS: float64(b.subChanges-a.subChanges) / secs,
-		MatchesPerS:    float64(b.matches-a.matches) / secs,
-		LookupsPerS:    float64(b.lookups-a.lookups) / secs,
-		StoresPerS:     float64(b.stores-a.stores) / secs,
-		CacheEntries:   b.cacheEntries, DeliveryMissed: missing,
+		SubChangesPerS:     float64(b.subChanges-a.subChanges) / secs,
+		MatchesPerS:        float64(b.matches-a.matches) / secs,
+		LookupsPerS:        float64(b.lookups-a.lookups) / secs,
+		StoresPerS:         float64(b.stores-a.stores) / secs,
+		NumWriteLocks:      b.writeLocks - a.writeLocks,
+		WriteLockWaitNanos: b.writeLockWait - a.writeLockWait,
+		WriteLockHeldNanos: b.writeLockHeld - a.writeLockHeld,
+		CacheEntries:       b.cacheEntries, DeliveryMissed: missing,
 	}
 	r.Throughput = r.InMsgsPerS
 	if w.traffic == "reqrep" || w.traffic == "mixed" {
@@ -676,6 +699,7 @@ func snapshot(srv *server) snap {
 	z := srv.subsz()
 	s.matches, s.cacheEntries = z.NumMatches, z.NumCache
 	s.subChanges = z.NumInserts + z.NumRemoves
+	s.writeLocks, s.writeLockWait, s.writeLockHeld = z.NumWriteLocks, z.WriteLockWaitNanos, z.WriteLockHeldNanos
 	s.stockHits = z.CacheHitRate * float64(z.NumMatches)
 	if z.NumLookups != nil {
 		s.hasLookups, s.lookups, s.hits = true, *z.NumLookups, z.NumHits

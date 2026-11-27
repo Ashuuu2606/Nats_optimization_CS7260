@@ -66,6 +66,7 @@ C_TRIE_SELRB="trie+selrb|$B/nats-server-parta|NATS_SLC_INDEX=trie,NATS_SLC_SELRB
 C_LFU="lfu|$B/nats-server-parta|NATS_SLC_EVICT=lfu|"
 C_ADMIT_LOCKFREE="admit+lockfree|$B/nats-server-parta|NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1|"
 C_ALL="admit+trie+selrb+lockfree|$B/nats-server-parta|NATS_SLC_ADMIT=1,NATS_SLC_INDEX=trie,NATS_SLC_SELRB=1,NATS_SLC_LOCKFREE=1|"
+C_ALL_OPTSTORE="admit+trie+selrb+lockfree+optstore|$B/nats-server-parta|NATS_SLC_ADMIT=1,NATS_SLC_INDEX=trie,NATS_SLC_SELRB=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1|"
 
 # label|harness flags
 W_RR="rr|-traffic reqrep -inflight 32"
@@ -251,6 +252,12 @@ add_config() {
 	done
 	configs+=("$1")
 }
+# Compare optimistic stores with the existing combined configuration, and
+# include the new combination in every follow-up matrix plan.
+case $plan in
+full | churn | phase | matched | conns | accounts | zipf | rrcontrols | mixed)
+	add_config "$C_ALL_OPTSTORE" ;;
+esac
 # The baseline right after stock, then the controls and the policy.
 if [ "$plan" != smoke ]; then
 	rest=("${configs[@]:1}")

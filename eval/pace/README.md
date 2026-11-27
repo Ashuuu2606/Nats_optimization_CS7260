@@ -60,8 +60,9 @@ links all result sets, logs, checksums and analysis commands.
 
 ## Follow-up experiments
 
-`eval/pace/followup.sh` builds once on the login node (with the recorded 2026-11-23
-source refs by default) and submits independent exclusive jobs that share that build
+`eval/pace/followup.sh` builds once on the login node (stock from the recorded
+2026-11-23 run, `POLICY_REF`/`PARTB_REF=8135d59a` and `POLICY_MERGE=df904481`
+by default) and submits independent exclusive jobs that share that build
 (`SKIP_BUILD=1`), so they can run at the same time:
 
 ```sh
@@ -79,6 +80,11 @@ eval/pace/followup.sh matched partb             # a subset
 | `numa` | Same vs cross NUMA node at 4 server and 8 harness cores | `conns` twice, `PLACEMENT=same TAG=same4` and `PLACEMENT=cross TAG=cross4` | 7 h |
 | `rrcontrols` | Every request/reply workload with a probe-off twin, churn over 4 connections | `rrcontrols` | 11 h |
 | `partb` | Part B's study at 10 repeats without the 800k cap | `REPEATS=10 PARTB_RATE=0` | 4 h |
+
+Every follow-up matrix plan includes `admit+trie+selrb+lockfree+optstore`, using
+`NATS_SLC_ADMIT=1,NATS_SLC_INDEX=trie,NATS_SLC_SELRB=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1`.
+The harness saves the measurement-window deltas of `num_write_locks`,
+`write_lock_wait_ns` and `write_lock_held_ns` from `/subsz` in JSONL and CSV.
 
 Every matrix plan also runs `parta-nocache`, Off from Part A's binary, where it has
 `nocache`, and probe-off twins for request/reply and mixed workloads. Validate with

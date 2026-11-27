@@ -33,7 +33,8 @@ Optional environment settings:
   MATCHED_FROM                  Default the recorded 2026-11-23 full plan
   <JOB>_TIME                    Time limits, e.g. MATCHED_TIME=08:00:00
   STOCK_REF, POLICY_REF, POLICY_MERGE, PARTB_REF
-                                Default the recorded 2026-11-23 commits
+                                Default stock from 2026-11-23, policy/Part B
+                                8135d59a, Part A merge df904481
 EOF
 }
 dry_run=${DRYRUN:-}
@@ -60,8 +61,8 @@ export CHURN_CONNS=${CHURN_CONNS:-4} SKIP_BUILD=1
 export MATCHED_FROM=${MATCHED_FROM:-results/part-c/2026-11-23_IntelRXeonRGold6226CPU2.70GHz-24c_full.jsonl}
 export REPEATS=${PARTB_REPEATS:-10} PARTB_RATE=${PARTB_RATE:-0}
 export STOCK_REF=${STOCK_REF:-865fba20886603c031ce8eaff6ab82771c21033e}
-export POLICY_REF=${POLICY_REF:-54bdba47f0bc99fd117f4a90160fe56c2e895ca2}
-export POLICY_MERGE=${POLICY_MERGE:-fd39439cf504aaff68d3018ee5444aefa4dd52e5}
+export POLICY_REF=${POLICY_REF:-8135d59a56fe05ace0492afe50c2044d07b02355}
+export POLICY_MERGE=${POLICY_MERGE:-df9044811529b4f5987ca37062bb095d5d2cfe44}
 export PARTB_REF=${PARTB_REF:-$POLICY_REF}
 export PARTB_DIR=${PARTB_DIR:-$root/../nats-part-b}
 [ -f "$MATCHED_FROM" ] || { echo "MATCHED_FROM not found: $MATCHED_FROM" >&2; exit 1; }
@@ -86,7 +87,7 @@ slurm=(--chdir="$root" --export=ALL --exclusive --nodes=1)
 if [ -n "$dry_run" ]; then
 	echo "Setup: eval/pace/setup.sh with STOCK_REF=$STOCK_REF POLICY_REF=$POLICY_REF POLICY_MERGE=$POLICY_MERGE"
 	echo "Matrix: REPS=$REPS DUR=$DUR WARMUP=$WARMUP PROBE_TWINS=rr CHURN_CONNS=$CHURN_CONNS MATCHED_FROM=$MATCHED_FROM"
-	echo "Part B: REPEATS=$REPEATS PARTB_RATE=$PARTB_RATE"
+	echo "Part B: PARTB_REF=$PARTB_REF REPEATS=$REPEATS PARTB_RATE=$PARTB_RATE"
 	for j in "${jobs[@]}"; do
 		IFS='|' read -r script limit envs <<< "$(spec "$j")"
 		printf 'env %s sbatch --parsable %s --time=%s %s\n' "$envs" "${slurm[*]}" "$limit" "$here/$script"
@@ -125,9 +126,9 @@ export PACE_SKIP_FETCH=1
 # setup.sh builds eval/bin. The probe check is not rerun: it loads the
 # machine, and the probe is unchanged since the recorded run.
 "$here/setup.sh" 2>&1 | tee "$record_dir/setup.log"
-printf '{"source_commit": "%s", "reps": "%s", "dur": "%s", "partb_repeats": "%s", "partb_rate": "%s", "churn_conns": "%s", "matched_from": "%s", "stock": "%s", "policy": "%s", "policy_merge": "%s"}\n' \
+printf '{"source_commit": "%s", "reps": "%s", "dur": "%s", "partb_repeats": "%s", "partb_rate": "%s", "churn_conns": "%s", "matched_from": "%s", "stock": "%s", "policy": "%s", "policy_merge": "%s", "partb": "%s"}\n' \
 	"$(git rev-parse HEAD)" "$REPS" "$DUR" "$REPEATS" "$PARTB_RATE" "$CHURN_CONNS" "$MATCHED_FROM" \
-	"$STOCK_REF" "$POLICY_REF" "$POLICY_MERGE" > "$record_dir/run.json"
+	"$STOCK_REF" "$POLICY_REF" "$POLICY_MERGE" "$PARTB_REF" > "$record_dir/run.json"
 
 printf 'job\tid\n' > "$record_dir/jobs.tsv"
 for j in "${jobs[@]}"; do
