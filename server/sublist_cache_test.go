@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hash/maphash"
 	"maps"
+	"math"
 	"math/rand/v2"
 	"reflect"
 	"runtime"
@@ -28,6 +29,8 @@ var cacheSwitches = []struct {
 	{"NATS_SLC_SELRB", []string{"", "1"}},
 	{"NATS_SLC_LOCKFREE", []string{"", "1"}},
 	{"NATS_SLC_EVICT", []string{"", "lfu"}},
+	{"NATS_SLC_OPTSTORE", []string{"", "1"}},
+	{"NATS_SLC_SHADOW", []string{"", "1"}},
 }
 
 // cacheSettings are environment variables that tune a mechanism rather than
@@ -193,15 +196,18 @@ func TestCacheCounters(t *testing.T) {
 	var want matchCacheCounters
 	check := func() {
 		t.Helper()
-		if got := s.snapshotMatchCache().Counters; got != want {
+		got := s.snapshotMatchCache().Counters
+		got.WriteLockWait, got.WriteLockHeld = 0, 0
+		if got != want {
 			t.Fatalf("counters = %+v, want %+v", got, want)
 		}
 	}
 
+	// Each stored miss takes the write lock; the hit does not.
 	for _, subj := range []string{"foo.bar", "foo.baz", "bar.baz", "foo.bar"} {
 		s.Match(subj)
 	}
-	want.Lookups, want.Hits, want.Stores = 4, 1, 3
+	want.Lookups, want.Hits, want.Stores, want.WriteLocks = 4, 1, 3, 3
 	check()
 
 	// Interest checks are not lookups, even when answered from the cache.
@@ -215,12 +221,14 @@ func TestCacheCounters(t *testing.T) {
 	s.Insert(wc)
 	s.Remove(wc)
 	want.WildcardUpdates, want.CandidatesChecked, want.WildcardMatches = 2, 6, 4
+	want.WriteLocks += 2
 	check()
 
 	// Literal changes go straight to their own entry.
 	lit := newSub("bar.baz")
 	s.Insert(lit)
 	s.Remove(lit)
+	want.WriteLocks += 2
 	check()
 
 	// The literal remove emptied the cache, so this overflows it by one entry
@@ -238,6 +246,7 @@ func TestCacheCounters(t *testing.T) {
 	want.Lookups += fill
 	want.Stores += fill
 	want.Evictions = fill - uint64(s.CacheCount())
+	want.WriteLocks += fill + 1
 	check()
 
 	// Wildcard changes are counted with the cache off; nothing is scanned.
@@ -249,6 +258,7 @@ func TestCacheCounters(t *testing.T) {
 	s.Remove(wc)
 	want.Lookups++
 	want.WildcardUpdates += 2
+	want.WriteLocks += 3
 	check()
 
 	// Lookups made internally under the lock, here by interest notification,
@@ -261,7 +271,254 @@ func TestCacheCounters(t *testing.T) {
 		s.RegisterNotification("foo.qux", ch)
 		s.ClearNotification("foo.qux", ch)
 	}
+	want.WriteLocks++
 	check()
+}
+
+// TestCacheWriteLockTimes checks that a write lock blocked by a reader counts
+// its wait, and that a timed write lock counts the time it was held, scaled
+// by the sampling rate.
+func TestCacheWriteLockTimes(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	const blocked = 20 * time.Millisecond
+
+	s.RLock()
+	done := make(chan struct{})
+	go func() {
+		s.Insert(newSub("foo.bar"))
+		close(done)
+	}()
+	// Once the insert waits in Lock, new readers are refused.
+	for s.TryRLock() {
+		s.RUnlock()
+		runtime.Gosched()
+	}
+	time.Sleep(blocked)
+	s.RUnlock()
+	<-done
+	if c := s.snapshotMatchCache().Counters; c.WriteLocks != 1 || c.WriteLockWait < uint64(blocked) {
+		t.Fatalf("after a blocked insert: %+v", c)
+	}
+
+	before := s.snapshotMatchCache().Counters.WriteLockHeld
+	s.Lock()
+	s.cstats.untimedLocks = 0
+	s.Unlock()
+	locked := s.wlock()
+	time.Sleep(blocked)
+	s.wunlock(locked)
+	if held := s.snapshotMatchCache().Counters.WriteLockHeld - before; held < writeLockSample*uint64(blocked) {
+		t.Fatalf("held %v, want at least %v", time.Duration(held), writeLockSample*blocked)
+	}
+}
+
+// TestCacheOptimisticStore stores misses while a covering wildcard is
+// subscribed and unsubscribed, and requires every cached result to include
+// the wildcard exactly while it is subscribed, so that no store raced past a
+// change.
+func TestCacheOptimisticStore(t *testing.T) {
+	for _, env := range []map[string]string{
+		{"NATS_SLC_OPTSTORE": "1"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_INDEX": "trie"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_LOCKFREE": "1"},
+		{"NATS_SLC_OPTSTORE": "1", "NATS_SLC_ADMIT": "1"},
+	} {
+		setCacheConfig(t, env)
+		testCacheOptimisticStore(t)
+	}
+}
+
+func testCacheOptimisticStore(t *testing.T) {
+	s := NewSublistWithCache()
+	s.sweepTo = slCacheMax
+	wc := newSub("o.>")
+
+	// Invalid subjects return early and must release the read lock.
+	for _, subj := range []string{"o..x", "o."} {
+		s.Match(subj)
+		if !s.TryLock() {
+			t.Fatalf("lock still held after matching %q", subj)
+		}
+		s.Unlock()
+	}
+
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for g := range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !done.Load(); i++ {
+				s.Match(fmt.Sprintf("o.%d.%d", g, i%(slCacheMax/4)))
+			}
+		}()
+	}
+	defer func() {
+		done.Store(true)
+		wg.Wait()
+	}()
+	check := func(subscribed bool) {
+		t.Helper()
+		s.RLock()
+		defer s.RUnlock()
+		for key, r := range s.cache {
+			if slices.Contains(r.psubs, wc) != subscribed {
+				t.Fatalf("cached %q includes the wildcard: %v, subscribed: %v", key, !subscribed, subscribed)
+			}
+		}
+	}
+	for range 5_000 {
+		s.Insert(wc)
+		check(true)
+		s.Remove(wc)
+		check(false)
+	}
+}
+
+// TestCacheShadow feeds the same lookups to sublists with the cache off and
+// the shadow cache on, and to one with the cache on, and compares the mean
+// estimated hit rate of four independent samples with the real one. The
+// workloads stay away from the cache's limit, where the size of the sample
+// decides whether its subjects fit.
+func TestCacheShadow(t *testing.T) {
+	setCacheConfig(t, map[string]string{"NATS_SLC_SHADOW": "1"})
+	r := rand.New(rand.NewPCG(7260, 5))
+	z := rand.NewZipf(rand.New(rand.NewPCG(7260, 6)), 1.1, 1, 4095)
+	oneTime := 0
+	for _, tc := range []struct {
+		name string
+		next func() string
+	}{
+		{"zipf", func() string { return "svc.s" + strconv.FormatUint(z.Uint64(), 10) }},
+		{"fits", func() string { return "svc.s" + strconv.Itoa(r.IntN(512)) }},
+		{"thrashes", func() string { return "svc.s" + strconv.Itoa(r.IntN(8192)) }},
+		{"one-time", func() string {
+			if r.IntN(2) == 0 {
+				oneTime++
+				return "_INBOX.x." + strconv.Itoa(oneTime)
+			}
+			return "svc.s" + strconv.Itoa(r.IntN(512))
+		}},
+	} {
+		on := NewSublistWithCache()
+		on.Insert(newSub("svc.>"))
+		off := make([]*Sublist, 4)
+		for i := range off {
+			off[i] = NewSublistWithCache()
+			if err := off[i].applyMatchCacheMode(matchCacheOff); err != nil {
+				t.Fatal(err)
+			}
+			off[i].Insert(newSub("svc.>"))
+		}
+		match := func() {
+			subj := tc.next()
+			on.Match(subj)
+			for _, s := range off {
+				s.Match(subj)
+			}
+		}
+		for range 100_000 {
+			match()
+		}
+		ra := on.snapshotMatchCache().Counters
+		before := make([]matchCacheCounters, len(off))
+		for i, s := range off {
+			before[i] = s.snapshotMatchCache().Counters
+		}
+		for range 400_000 {
+			match()
+		}
+		rb := on.snapshotMatchCache().Counters
+		real := float64(rb.Hits-ra.Hits) / float64(rb.Lookups-ra.Lookups)
+		var est float64
+		for i, s := range off {
+			a, b := before[i], s.snapshotMatchCache().Counters
+			misses := (b.ShadowLookups - a.ShadowLookups) - (b.ShadowHits - a.ShadowHits)
+			est += (1 - shadowRate*float64(misses)/float64(b.Lookups-a.Lookups)) / float64(len(off))
+		}
+		if math.Abs(est-real) > 0.1 {
+			t.Errorf("%s: estimated hit rate %.3f, cache %.3f", tc.name, est, real)
+		}
+	}
+
+	// The shadow cache only runs while the cache is off.
+	s := NewSublistWithCache()
+	for i := range 1000 {
+		s.Match("svc.s" + strconv.Itoa(i))
+	}
+	if c := s.snapshotMatchCache().Counters; c.ShadowLookups != 0 {
+		t.Fatalf("shadow cache counted %d lookups with the cache on", c.ShadowLookups)
+	}
+}
+
+// TestCacheShadowSwitch starts and stops the shadow cache at runtime, while
+// lookups run, and checks that it counts only while started and starts empty.
+func TestCacheShadowSwitch(t *testing.T) {
+	setCacheConfig(t, nil)
+	s := NewSublistWithCache()
+	if err := s.applyMatchCacheMode(matchCacheOff); err != nil {
+		t.Fatal(err)
+	}
+	s.Insert(newSub("svc.>"))
+	subjects := make([]string, 256)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	lookups := func() (uint64, uint64) {
+		for _, subj := range subjects {
+			s.Match(subj)
+		}
+		c := s.snapshotMatchCache().Counters
+		return c.ShadowLookups, c.ShadowHits
+	}
+	if n, _ := lookups(); n != 0 {
+		t.Fatalf("shadow counted %d lookups before it was started", n)
+	}
+
+	var _ matchCacheShadowTarget = s
+	s.setMatchCacheShadow(true)
+	n1, h1 := lookups()
+	n2, h2 := lookups()
+	if n1 == 0 || h1 != 0 || n2-n1 != n1 || h2-h1 != n1 {
+		t.Fatalf("started: %d lookups and %d hits, then %d and %d; want misses, then hits", n1, h1, n2, h2)
+	}
+
+	s.setMatchCacheShadow(false)
+	if n3, _ := lookups(); n3 != n2 {
+		t.Fatalf("stopped shadow counted %d more lookups", n3-n2)
+	}
+
+	// Restarting empties it, so the same subjects miss again.
+	s.setMatchCacheShadow(true)
+	if n4, h4 := lookups(); n4-n2 != n1 || h4 != h2 {
+		t.Fatalf("restarted: %d lookups, %d hits, want %d misses", n4-n2, h4-h2, n1)
+	}
+
+	// A sublist without a cache cannot switch modes and has no shadow.
+	nc := NewSublistNoCache()
+	nc.setMatchCacheShadow(true)
+	if nc.shadow.Load() != nil {
+		t.Fatal("shadow started on a sublist without a cache")
+	}
+
+	// Switching it while lookups run is safe.
+	var done atomic.Bool
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; !done.Load(); i++ {
+				s.Match(subjects[i%len(subjects)])
+			}
+		}()
+	}
+	for i := range 1000 {
+		s.setMatchCacheShadow(i%2 == 0)
+	}
+	done.Store(true)
+	wg.Wait()
 }
 
 // TestCacheDifferential applies the same random operations to a cached sublist
@@ -710,6 +967,7 @@ func TestCacheStatsCounters(t *testing.T) {
 		Lookups: st.NumLookups, Hits: st.NumHits, Stores: st.NumStores,
 		WildcardUpdates: st.NumWildcardUpdates, CandidatesChecked: st.NumCandidatesChecked,
 		WildcardMatches: st.NumWildcardMatches, Evictions: st.NumEvictions,
+		WriteLocks: st.NumWriteLocks, WriteLockWait: st.WriteLockWaitNanos, WriteLockHeld: st.WriteLockHeldNanos,
 	}
 	if got != c || c.Lookups != 3 || c.Hits != 1 {
 		t.Fatalf("stats counters %+v, snapshot %+v", got, c)
@@ -815,12 +1073,16 @@ func TestCacheModeSwitch(t *testing.T) {
 		}
 	}
 
-	// A rejected request leaves the state intact.
+	// A rejected request leaves the state intact, apart from the write lock
+	// it took.
 	before := s.snapshotMatchCache()
 	if err := s.applyMatchCacheMode(matchCacheOnTrie + 1); err != errMatchCacheMode {
 		t.Fatalf("unknown mode: error %v, want %v", err, errMatchCacheMode)
 	}
-	if after := s.snapshotMatchCache(); after != before {
+	after := s.snapshotMatchCache()
+	before.Counters.WriteLocks++
+	before.Counters.WriteLockWait, before.Counters.WriteLockHeld = after.Counters.WriteLockWait, after.Counters.WriteLockHeld
+	if after != before {
 		t.Fatalf("snapshot %+v after rejected switch, want %+v", after, before)
 	}
 
@@ -1453,6 +1715,37 @@ func BenchmarkCacheSweepTarget(b *testing.B) {
 			c := s.snapshotMatchCache().Counters
 			b.ReportMetric(float64(c.Hits-start.Hits)/float64(c.Lookups-start.Lookups), "hit-rate")
 		})
+	}
+}
+
+// BenchmarkCacheShadow measures parallel lookups of 4,096 subjects with the
+// cache off or on, without and with the shadow cache, which matters most
+// while the cache is off. Run it with -cpu.
+func BenchmarkCacheShadow(b *testing.B) {
+	subjects := make([]string, 4096)
+	for i := range subjects {
+		subjects[i] = "svc.s" + strconv.Itoa(i)
+	}
+	for _, mode := range []matchCacheMode{matchCacheOff, matchCacheOnScan} {
+		for _, shadow := range []string{"", "1"} {
+			name := map[matchCacheMode]string{matchCacheOff: "off", matchCacheOnScan: "scan"}[mode]
+			if shadow != "" {
+				name += "+shadow"
+			}
+			b.Run("config="+name, func(b *testing.B) {
+				setCacheConfig(b, map[string]string{"NATS_SLC_SHADOW": shadow})
+				s := NewSublistWithCache()
+				s.applyMatchCacheMode(mode)
+				s.Insert(newSub("svc.>"))
+				var seed atomic.Uint64
+				b.RunParallel(func(pb *testing.PB) {
+					r := rand.New(rand.NewPCG(seed.Add(1), 0))
+					for pb.Next() {
+						s.Match(subjects[r.IntN(len(subjects))])
+					}
+				})
+			})
+		}
 	}
 }
 

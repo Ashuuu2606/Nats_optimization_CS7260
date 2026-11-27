@@ -1,8 +1,8 @@
 # Part A: cache mechanisms
 
-Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server (its throughput can differ through the struct layout; see Baseline). The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
+Part A changes how the account sublist maintains and reads its subject-match cache (`server/sublist.go`, `server/sublist_cache.go`, `server/sublist_cache_index.go`, `server/sublist_cache_lockfree.go`, `server/sublist_cache_shadow.go`, `server/sublist_cache_calibrate.go`, and one condition in `server/client.go`). Every mechanism is off by default and selected by an environment variable, so with nothing set the server behaves as stock nats-server (its throughput can differ through the struct layout; see Baseline). The policy interface agreed with Part B is in [doc/NATS_AB_INTERFACE.md](../doc/NATS_AB_INTERFACE.md).
 
-All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9, ten runs each. Most are microbenchmarks of the sublist alone; the lock-free results also include a running server with real client connections. Full end-to-end numbers come from the Part C harness.
+All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.26.9. Microbenchmarks of the sublist alone use ten runs each. The request/reply, write-lock, optimistic store, combined and ablation results run a server through Part C's harness, with three to nine interleaved repetitions as each file states. PACE's Xeon results are Part C's.
 
 ## Mechanisms
 
@@ -16,12 +16,16 @@ All numbers below are from `results/part-a/`, measured on an Apple M4 with Go 1.
 | `NATS_SLC_SWEEP=n` | Entries left by a sweep (stock 256) | More frequent sweeps |
 | `NATS_SLC_LOCKFREE=1` | Lock-free cache hits; clients skip their private cache while subscriptions change | 73 ns per stored miss, 13% on single-core hits |
 | `NATS_SLC_EVICT=lfu` | Sweeps evict the least hit entries first (enables the lock-free mirror) | A few writes per hot entry between sweeps |
+| `NATS_SLC_OPTSTORE=1` | Stored misses are matched under the read lock and only stored under the write lock | None measured; a result is dropped if subscriptions change during its match |
+| `NATS_SLC_SHADOW=1` | While the cache is off, estimate the hit rate it would have | A hash per lookup while off, 13% on one core |
 
 ### Admission control
 
 A subject is stored in the cache only on its second miss within a window of 8,192 first misses, tracked by a 64 Kbit lock-free filter (a TinyLFU doorkeeper). The admission decision is made before locking, so a rejected miss is matched under the read lock and not stored.
 
 With 30 to 50% one-time subjects, as from reply inboxes and JetStream acks, admission cuts time per match by 28 to 36% on one goroutine and by 56 to 67% on two or four, i.e. 2.3x to 3.0x throughput. With no one-time subjects every match is a hit and the filter is never consulted. ([admission.txt](../results/part-a/admission.txt))
+
+Reply subjects explain why caching halves request/reply on PACE's Xeon (Part C: 153k vs 294k requests/s without a cache), and admission removes the loss. Requesters answer requests from their private caches, which every subscription change in the account discards; Part C's correctness probe alone makes 200 changes/s. Requests then fall through to the shared cache, where unique reply subjects and the sweeps they trigger have displaced the service subjects. On the M4, only 12.5% of lookups hit and each miss is matched and stored under the write lock; the probe costs the cached builds 16 to 19% and no cache 2%, and a build that never discards private caches loses nothing to it. With admission, stores fall from 347k to 12k/s and the cache matches no cache. The loss grows with cores on PACE, to 0.52x at eight. ([reqrep.txt](../results/part-a/reqrep.txt))
 
 With admission on, three upstream tests fail on cache statistics, not on match results, because they expect the first match to fill the cache: `TestSublistAddCacheHitRate`, `TestSublistHasInterest`, `TestSublistNumInterest`.
 
@@ -75,7 +79,15 @@ Each client also keeps a private result cache that is discarded whenever any sub
 | 8 | 0 | 6.10 | 6.04 |
 | 8 | 10,000 | 4.41 | 5.71 |
 
-Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt))
+Without subscribers every message reaches the shared sublist, because private caches never store empty results, and ingestion is bound by matching. With subscribers delivery bounds throughput, and the gain appears under churn. ([server_churn.txt](../results/part-a/server_churn.txt)) Under churn that gain matches what discarding private caches costs: through Part C's harness, with 8 subscribers and unrelated churn, a build that never discards them is 23% faster and the lock-free path 24%. In request/reply the lock-free path does not help, because the mirror misses for the reasons given under admission control. ([reqrep.txt](../results/part-a/reqrep.txt))
+
+### Optimistic store
+
+Stock takes the write lock before matching a miss it will store, so every lookup outside the lock-free mirror waits for the whole trie match. With `NATS_SLC_OPTSTORE=1` a miss keeps the read lock it checked the cache under, matches under it, and takes the write lock only to store the result, which is dropped if a subscription changed in between; a miss still takes at most two lock rounds. Through Part C's harness this halves the time a stored miss holds the write lock in request/reply and is 29% faster with 8 subscribers and matching wildcard churn, 1 to 9% faster in request/reply, and 1 to 7% faster with one-time subjects; no workload was slower in the median, though gains of 1 to 2% are within noise. A first version that took the read lock again to match was 5% slower with one-time subjects. ([optstore.txt](../results/part-a/optstore.txt))
+
+With every other mechanism on (admission, trie, selective invalidation, lock-free), optimistic store adds 0 to 4%, since lookups answered by the lock-free mirror do not wait for the write lock. That combination, against no cache in the same binary, is 3.8x faster without subscribers, 1.5x with subscribers under literal churn, 1.2x under matching wildcard churn, equal in request/reply and 9% slower (5% with optimistic store) with half the subjects used once. ([combined.txt](../results/part-a/combined.txt))
+
+Removing one mechanism at a time from that combination shows where its gain comes from. The lock-free path is the largest single contributor (without it, 57% less throughput without subscribers and 71% less under matching wildcard churn, far below no cache); admission limits the harm from unique subjects (without it, 28% less in request/reply and 67% less with half the subjects used once; with it, within 4% of no cache); the trie matters only under matching wildcard churn (13%); optimistic store adds about 5% with one-time subjects and is within noise elsewhere; selective invalidation needs client disconnects, which these workloads lack. ([ablation.txt](../results/part-a/ablation.txt))
 
 ### Frequency-based eviction
 
@@ -89,7 +101,11 @@ The measurements above suggest what a policy can choose: no index, dense or trie
 
 For a cost model, `calibrateMatchCache` measures on the running host, for each mode, the cost of a hit, a stored miss, a rejected miss, a wildcard change on a full cache plus its cost per matched subject, and entering the mode. It interleaves the modes over three rounds after a discarded warm-up round and takes about a tenth of a second. Its costs are single-threaded overheads on a small sublist, to compare modes with each other; they exclude lock contention between cores and the matching cost of a large account. With the snapshot's interval deltas, a mode's cost is roughly `Hits` × Hit + `Stores` × Store + (`Lookups` − `Hits` − `Stores`) × Reject + `WildcardUpdates` × WildcardBase + `WildcardMatches` × WildcardPerMatch. `WildcardMatches` counts the cached subjects that wildcard changes updated or invalidated. WildcardBase is measured on a full cache; for scans it grows with the cache, which `CandidatesChecked` tracks, so it should be scaled by the cache's fill rather than taken whole.
 
-The same counters appear in `/subsz`, summed over accounts, and per account in `/accountz`, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked`, `num_wildcard_matches` and `num_evictions`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
+Those costs miss contention between cores. `WriteLocks`, `WriteLockWait` and `WriteLockHeld` count the sublist write locks taken by subscription changes, stored misses, sweeps and mode switches, the nanoseconds contended ones waited, and an estimate of the nanoseconds all were held: one lock in 64 on average, at random gaps, is timed while held and the total scaled up, which keeps the overhead below measurement noise. Across ten workloads through Part C's harness, comparing the same binary with and without the cache, the share of time the write lock is held ranks the workloads by the cache's gain or loss (Spearman -0.96); the hit rate ranks them weakly (+0.57). With matching wildcard churn the cache answers 84% of lookups and is 3.6x slower than no cache, holding the lock 29% of the time; in request/reply without the probe it answers none and loses 6%. With the cache off the counters only see subscription changes, so they cannot tell a policy when to switch it back on. ([locks.txt](../results/part-a/locks.txt))
+
+For that, `NATS_SLC_SHADOW=1` follows one subject in 8, chosen by hash, through a cache scaled down by the same rate while the real cache is off, and reports `ShadowLookups` and `ShadowHits`. The estimated hit rate of the real cache is 1 - 8 × (shadow misses) / lookups: scaling the sample's misses, rather than taking its own hit rate, removes the error from whether the hottest subjects fall in the sample, as in SHARDS. Over twelve workloads and ten samples each, the median error is about 4 points or less; the worst of ten samples is 3.5 points under Zipf and 12.5 elsewhere, except just under the cache's limit, where a sample can hold too many subjects and read far too low. The shadow models neither admission, frequency-based eviction nor invalidation by unsubscribes, so it is optimistic under unsubscribe churn, and the estimate should be clamped at zero. It costs 13% per lookup on one core while the cache is off and no slowdown on four or eight (-0.6%, -1.8%). A policy can also start and stop it at runtime through `setMatchCacheShadow` (interface `matchCacheShadowTarget`), so that it samples only part of the time; it starts empty, so the first interval after a start should be skipped, it should be restarted when the cache is switched off, and its counts stop moving while it is stopped. ([shadow.txt](../results/part-a/shadow.txt))
+
+The same counters appear in `/subsz`, summed over accounts, and per account in `/accountz`, as `num_lookups`, `num_hits`, `num_stores`, `num_wildcard_updates`, `num_candidates_checked`, `num_wildcard_matches`, `num_evictions`, `num_write_locks`, `write_lock_wait_ns` and `write_lock_held_ns`. The hit rate should be taken as `num_hits / num_lookups`: the stock `cache_hit_rate` divides hits from both `Match` and interest checks (`HasInterest`, `NumInterest`) by `Match` calls only, so it can exceed one, in stock as well, on interest-heavy workloads such as JetStream.
 
 ## Baseline
 
@@ -105,13 +121,15 @@ Part A enlarges the `Sublist` struct, which moves it to a different allocation s
 
 `server/sublist_cache_test.go` and `server/sublist_cache_server_test.go`:
 
-Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (10 configurations instead of 96 combinations).
+Tests run under a set of switch configurations that covers stock, every switch on, each switch on alone, and every pair of settings of any two switches (12 configurations instead of 384 combinations).
 
 - **Differential:** 200,000 random operations, checking every match against an uncached sublist, and the index and the lock-free mirror against the cache.
 - **Index:** each index driven directly over prefix-heavy subjects and checked structurally after every operation.
 - **Concurrency:** stale results under concurrent subscription changes and batch removals, stability under wildcard churn, and mode switches during sweeps with counters that must never decrease.
 - **Server:** deliveries through a running server follow subscription changes while clients skip and after they rebuild their private caches.
-- **Unit tests** for counters, mode switches, pending sweeps, admission, rebuild, selective removal, the sweep target and eviction order, including victims chosen during concurrent hits.
+- **Optimistic store:** cached results must include a covering wildcard exactly while it is subscribed, under concurrent stores, alone and with the trie, the lock-free mirror and admission; invalid subjects must release the lock.
+- **Shadow cache:** the mean estimate of four samples against a running cache on four workloads, and starting and stopping it while lookups run.
+- **Unit tests** for counters, write-lock counts and the timing of blocked and held locks, mode switches, pending sweeps, admission, rebuild, selective removal, the sweep target and eviction order, including victims chosen during concurrent hits.
 
 ```sh
 go test ./server/ -race -run 'TestSublist|TestCache' -count=1
