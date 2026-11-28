@@ -75,4 +75,7 @@
 # - Without a cache the same workloads take 0 to 10k write locks/s, only for
 #   subscription changes.
 # - These are one machine and one set of synthetic workloads, ranked over ten
-#   points; the correlation says which signal to use, not a threshold.
+#   points; on this machine the correlation suggested a signal, not a
+#   threshold. On PACE's Xeon, over 71 workload and placement combinations,
+#   held time ranks them about as well (-0.78) but the hit rate does too
+#   (+0.79), and within request/reply neither does; see pace_replication.txt.
