@@ -116,7 +116,7 @@ def core_scaling():
     ax.set_xlabel("Server cores")
     ax.set_ylabel("Messages/s (publishing, no subscribers)")
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(millions))
-    ax.legend(loc="upper left")
+    ax.legend(loc="center right", bbox_to_anchor=(1.0, 0.62))
     ax.set_xlim(0.6, 9.2)
     for y, label in ((14.2e6, "14.2M"), (5.6e6, "5.6M"), (3.3e6, "3.3M")):
         ax.annotate(label, (8, y), textcoords="offset points", xytext=(10, 0), va="center", fontsize=15)
@@ -249,7 +249,7 @@ def conns():
 
 def zipf():
     r = [x for x in rows("pace_zipf.csv") if x["workload"] == "pub0"]
-    labels = [f"{int(x['pool']):,} subjects\nZipf {x['zipf']}" for x in r]
+    labels = [f"Zipf {x['zipf']}" for x in r]
     stock = np.array([float(x["stock"]) for x in r])
     fig, ax = plt.subplots(figsize=(13, 5.8))
     w = 0.27
@@ -261,8 +261,8 @@ def zipf():
     ax.set_xticklabels(labels)
     ax.set_ylabel("Throughput relative to stock")
     ax.axvline(2.5, color="#BBBBBB", lw=1, ls="--")
-    ax.text(1, 2.85, "fits in the cache", ha="center", fontsize=16, color="#555555")
-    ax.text(4, 2.85, "16x larger than the cache", ha="center", fontsize=16, color="#555555")
+    ax.text(1, 2.85, "512 subjects: fit in the cache", ha="center", fontsize=16, color="#555555")
+    ax.text(4, 2.85, "16,384 subjects: 16x the cache", ha="center", fontsize=16, color="#555555")
     ax.set_ylim(0, 3.0)
     ax.legend(loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.15))
     ax.grid(axis="x", visible=False)
