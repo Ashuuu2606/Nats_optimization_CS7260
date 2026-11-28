@@ -1,0 +1,6 @@
+workload,no-admit,no-trie,no-selrb,no-lockfree,no-optstore,nocache
+No subscribers,1.0,1.0,1.02,0.43,0.99,0.28
+"8 subs, literal churn",1.0,1.0,0.98,0.76,0.99,0.68
+"8 subs, wildcard churn",0.99,0.87,0.98,0.29,0.97,0.81
+Request/reply,0.72,1.01,0.99,1.02,1.02,1.04
+50% one-time subjects,0.33,1.02,1.0,0.91,0.95,1.04

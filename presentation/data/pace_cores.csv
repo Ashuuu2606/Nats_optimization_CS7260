@@ -1,0 +1,13 @@
+cores,config,msgs_per_s
+1,lockfree,3305291
+1,nocache,2168712
+1,stock,3226314
+2,lockfree,6407383
+2,nocache,3083036
+2,stock,4343665
+4,lockfree,13280210
+4,nocache,3338438
+4,stock,5447309
+8,lockfree,14202226
+8,nocache,3335983
+8,stock,5593480

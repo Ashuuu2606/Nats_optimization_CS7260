@@ -1,0 +1,4 @@
+comparison,n,median,faster,within_2pct,slower,min,max
+ours vs stock,71,1.92,62,5,4,0.8,4.86
+ours vs no cache (same binary),71,1.02,32,26,13,0.29,7.43
+stock cache vs no cache,71,0.71,24,5,42,0.34,1.72

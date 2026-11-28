@@ -1,0 +1,5 @@
+cores,stock_ns_per_hit,lockfree_ns_per_hit
+1,8.6,9.7
+2,54,5.0
+4,62,3.0
+8,111.5,2.3

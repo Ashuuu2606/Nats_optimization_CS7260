@@ -1,0 +1,5 @@
+config,with_probe_kmsgs,without_probe_kmsgs,shared_lookups_per_s,stores_per_s,hit_rate
+stock cache,475,567,,,
+"Part A, switches off",498,614,397k,347k,0.125
+admission,633,,484k,12k,0.32
+no cache,628,643,,,
