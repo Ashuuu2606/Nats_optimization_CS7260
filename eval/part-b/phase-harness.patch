@@ -1,0 +1,137 @@
+--- a/eval/harness/main.go
++++ b/eval/harness/main.go
+@@ -161,6 +161,8 @@
+ 
+ // hostile reports whether churn and new subjects are on: always without
+ // phases, and in phase B with them.
++var phaseLiteralAlways = flag.Bool("phase-literal-always", false, "keep literal churn active in both phases")
++
+ func hostile() bool { return *phase == 0 || phaseB.Load() }
+ 
+ func phaseName() string {
+@@ -223,23 +225,28 @@
+ 
+ 	time.Sleep(*warmup)
+ 	a := snapshot(srv)
++ emitBoundary("start", a)
+ 	measuring.Store(true)
+ 	// Phases start with A at the start of the window; warm-up is phase A.
+ 	windowDone := make(chan struct{})
+-	if *phase > 0 {
+-		go func() {
+-			t := time.NewTicker(*phase)
+-			defer t.Stop()
+-			for {
+-				select {
+-				case <-t.C:
+-					phaseB.Store(!phaseB.Load())
+-				case <-windowDone:
+-					return
+-				}
++	phaseDone := make(chan struct{})
++	go func() {
++		defer close(phaseDone)
++		if *phase == 0 { return }
++		timer := time.NewTicker(*phase)
++		defer timer.Stop()
++		for elapsed := *phase; elapsed < *dur; elapsed += *phase {
++			select {
++			case <-timer.C:
++				boundary := snapshot(srv)
++				phaseB.Store(!phaseB.Load())
++				emitBoundary("switch", boundary)
++			case <-windowDone:
++				return
+ 			}
+-		}()
+-	}
++		}
++	}()
++
+ 	var series []sample
+ 	seriesDone := make(chan struct{})
+ 	if *interval > 0 {
+@@ -253,7 +260,9 @@
+ 	time.Sleep(*dur)
+ 	measuring.Store(false)
+ 	close(windowDone)
+-	b := snapshot(srv)
++ <-phaseDone
++ b := snapshot(srv)
++ emitBoundary("end", b)
+ 	<-seriesDone
+ 	stop.Store(true)
+ 
+@@ -401,14 +410,16 @@
+ 	v := srv.varz()
+ 	s.inMsgs, s.outMsgs, s.slow = v.InMsgs, v.OutMsgs, v.SlowConsumers
+ 	z := srv.subsz()
+-	s.matches, s.cacheEntries = z.NumMatches, z.NumCache
++	s.matches, s.cacheEntries = z.NumLookups, z.NumCache
+ 	s.subChanges = z.NumInserts + z.NumRemoves
+-	s.hits = z.CacheHitRate * float64(z.NumMatches)
++	s.hits = float64(z.NumHits)
+ 	s.srvCPU = srv.cpuSeconds()
+ 	var ru syscall.Rusage
+ 	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+ 	s.selfCPU = tv(ru.Utime) + tv(ru.Stime)
+-	return s
++	raw, _ := json.Marshal(map[string]any{"time": s.wall, "inbound": s.inMsgs, "cpu_seconds": s.srvCPU, "lookups": z.NumLookups, "hits": z.NumHits, "candidates": z.NumCandidates, "wildcard_changes": z.NumWildcardUpdates, "sub_changes": s.subChanges, "phase": phaseName(), "wchurn_pairs": s.wchurn, "lchurn_pairs": s.lchurn})
++ fmt.Fprintln(os.Stderr, string(raw))
++ return s
+ }
+ 
+ func tv(t syscall.Timeval) float64 { return float64(t.Sec) + float64(t.Usec)/1e6 }
+@@ -431,3 +442,8 @@
+ 	fmt.Fprintf(os.Stderr, "harness: "+format+"\n", a...)
+ 	os.Exit(1)
+ }
++
++func emitBoundary(kind string, s snap) {
++ raw, _ := json.Marshal(map[string]any{"boundary": kind, "time": s.wall, "phase": phaseName(), "inbound": s.inMsgs, "cpu": s.srvCPU, "lookups": s.matches, "hits": s.hits, "changes": s.subChanges, "literal_pairs": s.lchurn, "wild_pairs": s.wchurn})
++ fmt.Fprintln(os.Stderr, string(raw))
++}
+--- a/eval/harness/server.go
++++ b/eval/harness/server.go
+@@ -44,7 +44,7 @@
+ 		return nil, err
+ 	}
+ 	conf := filepath.Join(dir, "server.conf")
+-	if err := os.WriteFile(conf, []byte(serverConf(dir)), 0o644); err != nil {
++	if *srvLog != "" { if err := os.WriteFile(*srvLog+".conf", []byte(serverConf(dir)), 0o644); err != nil { return nil, err } }; if err := os.WriteFile(conf, []byte(serverConf(dir)), 0o644); err != nil {
+ 		return nil, err
+ 	}
+ 	cmd := exec.Command(*bin, "-c", conf)
+@@ -170,7 +170,11 @@
+ 	NumCache     uint32  `json:"num_cache"`
+ 	NumInserts   uint64  `json:"num_inserts"`
+ 	NumRemoves   uint64  `json:"num_removes"`
+-	NumMatches   uint64  `json:"num_matches"`
++	NumLookups uint64 `json:"num_lookups"`
++ NumHits uint64 `json:"num_hits"`
++ NumCandidates uint64 `json:"num_candidates_checked"`
++ NumWildcardUpdates uint64 `json:"num_wildcard_updates"`
++ NumMatches   uint64  `json:"num_matches"`
+ 	CacheHitRate float64 `json:"cache_hit_rate"`
+ }
+ 
+--- a/eval/harness/workload.go
++++ b/eval/harness/workload.go
+@@ -125,7 +125,7 @@
+ 				case *onetime > 0 && hostile() && r.Float64() < *onetime:
+ 					subj = "_INBOX." + strconv.Itoa(c) + "." + strconv.Itoa(n)
+ 				case newSubjects:
+-					subj = svcSubject(r.Intn(1 << 30))
++					subj = "svc.unique." + strconv.Itoa(c) + "." + strconv.Itoa(n)
+ 				default:
+ 					subj = poolS[r.Intn(*pool)]
+ 				}
+@@ -226,7 +226,7 @@
+ 		go func() {
+ 			defer wg.Done()
+ 			i := 0
+-			paced(*lchurn, func() {
++			pacedIf(*lchurn, func() bool { return *phaseLiteralAlways || *phase == 0 || !phaseB.Load() }, func() {
+ 				if s, err := nc.SubscribeSync("churn.l" + strconv.Itoa(i)); err == nil {
+ 					s.Unsubscribe()
+ 					cnt.lchurn.Add(1)

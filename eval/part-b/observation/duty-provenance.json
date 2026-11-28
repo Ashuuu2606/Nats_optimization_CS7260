@@ -1,0 +1,12 @@
+{
+  "server": "cb1a996cc5238b3a00aa13287e4b4e569ea8476a",
+  "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+  "harness": "be931f0533e60b220f1bd0617b8c3e1e272c9137",
+  "host": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu_model": "Apple M5",
+  "go": "go1.26.9",
+  "cpu_source": "Darwin proc_pid_rusage user + system, converted with Mach timebase",
+  "baseline": "original Mac static-split workload, 4 server procs, 3s warm-up",
+  "measurement_seconds": 65,
+  "observer_cadence_seconds": 1
+}

@@ -1,0 +1,115 @@
+// Experiment-only startup hook, enabled before accepting clients.
+func (s *Server) startBenchmarkCacheObservation() {
+    setting := os.Getenv("NATS_SLC_BENCH_MODES")
+    if setting == "" {
+        return
+    }
+    arm := os.Getenv("NATS_SLC_BENCH_ARM")
+    var combined, off *Sublist
+    for _, entry := range strings.Split(setting, ";") {
+        name, target, ok := strings.Cut(entry, ":")
+        if !ok {
+            panic("invalid benchmark mode: " + entry)
+        }
+        account, ok := s.accounts.Load(name)
+        if !ok {
+            panic("missing benchmark account " + name)
+        }
+        sl := account.(*Account).sl
+        want, ok := map[string]matchCacheMode{"off": matchCacheOff, "scan": matchCacheOnScan, "trie": matchCacheOnTrie}[target]
+        if !ok {
+            panic("unknown benchmark mode " + target)
+        }
+        if want == matchCacheOff && sl.snapshotMatchCache().Mode != want {
+            if err := sl.applyMatchCacheMode(want); err != nil {
+                panic(err)
+            }
+        }
+        snap := sl.snapshotMatchCache()
+        if snap.Mode != want {
+            panic(fmt.Sprintf("account %s mode %d want %d", name, snap.Mode, want))
+        }
+        if want == matchCacheOff {
+            off = sl
+        } else {
+            combined = sl
+        }
+        cached := want != matchCacheOff
+        opt := arm == "C" || arm == "D"
+        // In split arms the Off matcher still has the configured mechanisms,
+        // but its index and lock-free table must be inactive.
+        if (sl.admit != nil) != (arm != "A") || (sl.lfc != nil) != (arm != "A") ||
+            sl.lockFreeOn() != cached || sl.selectiveRemove != (arm == "B") ||
+            sl.optStore != opt || sl.shadow.Load() != nil || os.Getenv("NATS_SLC_POLICY") != "" {
+            panic("unexpected benchmark mechanisms in account " + name)
+        }
+        fmt.Fprintf(os.Stderr, "bench-mode %s %s version=%d\n", name, target, snap.ModeVersion)
+        fmt.Fprintf(os.Stderr, "bench-flags %s admit=%t trie=%t selective=%t lockfree_configured=%t lockfree_active=%t optstore=%t shadow=%t\n",
+            name, sl.admit != nil, snap.Mode == matchCacheOnTrie, sl.selectiveRemove, sl.lfc != nil,
+            sl.lockFreeOn(), sl.optStore, sl.shadow.Load() != nil)
+    }
+    if observe := os.Getenv("NATS_SLC_BENCH_DUTY"); observe != "" {
+        if arm != "D" || combined == nil || off == nil {
+            panic("duty benchmark requires the optimized split")
+        }
+        s.startGoRoutine(func() {
+            defer s.grWG.Done()
+            ticker := time.NewTicker(matchCacheInterval)
+            defer ticker.Stop()
+            type burst struct {
+                start, end time.Time
+                lookups, shadowLookups, shadowHits uint64
+                stable bool
+            }
+            var rows [8]burst
+            var baseline matchCacheSnapshot
+            var start time.Time
+            var tick, n int
+            var lockReads, latestHeld uint64
+            for {
+                select {
+                case <-s.quitCh:
+                    if observe == "shadow" {
+                        off.setMatchCacheShadow(false)
+                    }
+                    fmt.Fprintf(os.Stderr, "bench-hook %d %d\n", lockReads, latestHeld)
+                    for _, row := range rows[:n] {
+                        fmt.Fprintf(os.Stderr, "bench-burst %d %d %d %d %d %t\n",
+                            row.start.UnixNano(), row.end.UnixNano(), row.lookups,
+                            row.shadowLookups, row.shadowHits, row.stable)
+                    }
+                    return
+                case <-ticker.C:
+                    snap := combined.snapshotMatchCache()
+                    latestHeld = snap.Counters.WriteLockHeld
+                    lockReads++
+                    switch tick % 20 {
+                    case 0:
+                        if observe == "shadow" {
+                            off.setMatchCacheShadow(true)
+                        }
+                        // Reset at enable, then discard the first interval.
+                        baseline = off.snapshotMatchCache()
+                    case 1:
+                        baseline, start = off.snapshotMatchCache(), time.Now()
+                    case 2:
+                        next, end := off.snapshotMatchCache(), time.Now()
+                        if observe == "shadow" {
+                            off.setMatchCacheShadow(false)
+                        }
+                        if n < len(rows) {
+                            rows[n] = burst{start, end,
+                                next.Counters.Lookups-baseline.Counters.Lookups,
+                                next.Counters.ShadowLookups-baseline.Counters.ShadowLookups,
+                                next.Counters.ShadowHits-baseline.Counters.ShadowHits,
+                                next.ModeVersion == baseline.ModeVersion &&
+                                    next.Mode == matchCacheOff && baseline.Mode == matchCacheOff}
+                            n++
+                        }
+                    }
+                    tick++
+                }
+            }
+        })
+    }
+}

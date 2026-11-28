@@ -1,0 +1,89 @@
+// These hooks are linked only into the temporary benchmark binary.
+func (s *Server) startBenchmarkCacheObservation() {
+    setting := os.Getenv("NATS_SLC_BENCH_MODES")
+    if setting == "" {
+        return
+    }
+    var combined, off *Sublist
+    observe := os.Getenv("NATS_SLC_BENCH_OBSERVE")
+    for _, entry := range strings.Split(setting, ";") {
+        name, target, ok := strings.Cut(entry, ":")
+        if !ok {
+            panic("invalid benchmark mode: " + entry)
+        }
+        value, ok := s.accounts.Load(name)
+        if !ok {
+            panic("missing benchmark account " + name)
+        }
+        sl := value.(*Account).sl
+        var want matchCacheMode
+        switch target {
+        case "trie":
+            want = matchCacheOnTrie
+            combined = sl
+        case "off":
+            want = matchCacheOff
+            off = sl
+            if sl.snapshotMatchCache().Mode != want {
+                if err := sl.applyMatchCacheMode(want); err != nil {
+                    panic(err)
+                }
+            }
+        default:
+            panic("unsupported benchmark mode " + target)
+        }
+        snap := sl.snapshotMatchCache()
+        if snap.Mode != want {
+            panic(fmt.Sprintf("account %s mode %d want %d", name, snap.Mode, want))
+        }
+        fmt.Fprintf(os.Stderr, "bench-mode %s %s version=%d\n", name, target, snap.ModeVersion)
+    }
+    if observe == "" {
+        return
+    }
+    if combined == nil || off == nil {
+        panic("observation requires one Combined and one Off account")
+    }
+    // Initialize before client listeners start. Only this Off account pays
+    // shadow sampling. The production NATS_SLC_SHADOW flag stays unset.
+    off.shadow = newShadowCache(off.sweepTo)
+    s.startGoRoutine(func() {
+        defer s.grWG.Done()
+        ticker := time.NewTicker(matchCacheInterval)
+        defer ticker.Stop()
+        type sample struct {
+            at time.Time
+            combined, off matchCacheSnapshot
+        }
+        // Fixed capacity avoids allocating or writing logs in the window.
+        var samples [32]sample
+        n := 0
+        for {
+            select {
+            case <-s.quitCh:
+                final := off.snapshotMatchCache()
+                fmt.Fprintf(os.Stderr, "bench-shadow-final %d %d\n",
+                    final.Counters.ShadowLookups, final.Counters.ShadowHits)
+                for _, row := range samples[:n] {
+                    fmt.Fprintf(os.Stderr, "bench-sample %d %d %d %d %d %d %d %d %d %d\n",
+                        row.at.UnixNano(), row.combined.ModeVersion, row.combined.Counters.Lookups,
+                        row.combined.Counters.WriteLocks, row.combined.Counters.WriteLockWait,
+                        row.combined.Counters.WriteLockHeld, row.off.ModeVersion,
+                        row.off.Counters.Lookups, row.off.Counters.ShadowLookups,
+                        row.off.Counters.ShadowHits)
+                }
+                return
+            case <-ticker.C:
+                a := combined.snapshotMatchCache()
+                var b matchCacheSnapshot
+                if observe == "diagnostic" {
+                    b = off.snapshotMatchCache()
+                }
+                if n < len(samples) {
+                    samples[n] = sample{time.Now(), a, b}
+                    n++
+                }
+            }
+        }
+    })
+}
