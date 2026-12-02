@@ -12,6 +12,7 @@ each block first: 100 * (1 - treatment / stock).
 import csv
 import json
 import os
+import re
 import statistics
 import sys
 from datetime import datetime
@@ -40,6 +41,9 @@ def switches(row):
     out = []
     if not ws:
         return out
+    # Go trims trailing zeros of the fraction; older Pythons need 6 digits.
+    m = re.match(r"(.*T\d\d:\d\d:\d\d)(?:\.(\d+))?(.*)", ws)
+    ws = f"{m.group(1)}.{(m.group(2) or '0').ljust(6, '0')[:6]}{m.group(3)}"
     w0 = datetime.fromisoformat(ws).timestamp()
     for e in row.get("policy_log", []):
         if "ts" not in e:
