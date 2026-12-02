@@ -38,7 +38,7 @@ def w3_cpu():
     ax.set_xticklabels(["0%", "10%", "20%", "30%"])
     ax.set_xlabel("Server CPU per delivered message, saving vs stock")
     ax.grid(axis="y", visible=False)
-    ax.text(39.5, 2.4, "dots = the 3 paired blocks", ha="right", va="center", fontsize=14, color="#666666")
+    ax.text(39.5, 2.4, "dots = the 3 paired runs", ha="right", va="center", fontsize=14, color="#666666")
     save(fig, "11_full_w3_cpu")
 
 
