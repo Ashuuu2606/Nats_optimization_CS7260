@@ -109,6 +109,13 @@ var (
 	// Phases and time series, for evaluating an adaptive policy.
 	phase    = flag.Duration("phase", 0, "if >0, alternate phases of this length: A = steady (no churn, pool subjects), B = hostile (churn on, pub/mqtt subjects all new); starts with A")
 	interval = flag.Duration("interval", 0, "if >0, record a time series sample at this interval during the window")
+
+	// Track B (stock comparison) additions; the defaults keep the earlier
+	// behaviour.
+	seed       = flag.Int64("seed", 0, "base seed of the main workload's random streams (subject picks, cyclic orders)")
+	order      = flag.String("order", "uniform", "pub: how a publisher walks its pool: uniform (random draws, or -zipf) | cyclic (each publisher visits every pool subject once per cycle, in its own seeded order starting at a seeded offset)")
+	phaseFirst = flag.String("phasefirst", "A", "with -phase: the phase the warm-up and the window start in, A or B")
+	uniq       = flag.String("uniq", "rand", "pub: how a new subject is named: rand (random number below 2^30) | seq (publisher ID plus sequence number, never repeats)")
 )
 
 type result struct {
@@ -209,6 +216,10 @@ type result struct {
 	Reuse map[string]*reuseStats `json:"reuse,omitempty"`
 
 	Series []sample `json:"series,omitempty"`
+
+	// With -phase: the window start and one entry per phase segment.
+	WindowStart string    `json:"window_start,omitempty"`
+	Segments    []segment `json:"segments,omitempty"`
 }
 
 // acctResult is one account's share of a two-account run. Throughput is
@@ -307,6 +318,18 @@ func main() {
 		fatalf("unexpected arguments %q", flag.Args())
 	}
 	payload = make([]byte, *payloadSz)
+	switch {
+	case *order != "uniform" && *order != "cyclic":
+		fatalf("-order must be uniform or cyclic, got %q", *order)
+	case *order == "cyclic" && *zipf != 0:
+		fatalf("-order cyclic and -zipf exclude each other")
+	case *uniq != "rand" && *uniq != "seq":
+		fatalf("-uniq must be rand or seq, got %q", *uniq)
+	case *phaseFirst != "A" && *phaseFirst != "B":
+		fatalf("-phasefirst must be A or B, got %q", *phaseFirst)
+	}
+	// The warm-up runs in the first phase.
+	phaseB.Store(*phase > 0 && *phaseFirst == "B")
 	if *acctB != "" {
 		*accounts = true
 	}
@@ -357,21 +380,35 @@ func main() {
 	}
 	a := snapshot(srv)
 	measuring.Store(true)
-	// Phases start with A at the start of the window; warm-up is phase A.
+	// Phases start with -phasefirst (default A) at the start of the window;
+	// the warm-up runs in that phase. The phase flips only at boundaries
+	// strictly inside the window, and a snapshot taken right before each flip
+	// splits the window into per-phase segments.
 	windowDone := make(chan struct{})
+	phaseDone := make(chan struct{})
+	bounds := []snap{a}
+	boundPhases := []string{phaseName()}
 	if *phase > 0 {
+		maxFlips := int((*dur - 1) / *phase)
 		go func() {
+			defer close(phaseDone)
 			t := time.NewTicker(*phase)
 			defer t.Stop()
-			for {
+			for flips := 0; flips < maxFlips; {
 				select {
 				case <-t.C:
+					s := snapshot(srv)
 					phaseB.Store(!phaseB.Load())
+					bounds = append(bounds, s)
+					boundPhases = append(boundPhases, phaseName())
+					flips++
 				case <-windowDone:
 					return
 				}
 			}
 		}()
+	} else {
+		close(phaseDone)
 	}
 	var series []sample
 	seriesDone := make(chan struct{})
@@ -388,6 +425,14 @@ func main() {
 	close(windowDone)
 	b := snapshot(srv)
 	<-seriesDone
+	<-phaseDone
+	var segments []segment
+	if *phase > 0 {
+		bounds = append(bounds, b)
+		for i := 0; i+1 < len(bounds); i++ {
+			segments = append(segments, segmentOf(boundPhases[i], a, bounds[i], bounds[i+1]))
+		}
+	}
 	if *pprofDir != "" {
 		<-profDone
 		srv.profile("/debug/pprof/heap", prefix+"_heap.pb.gz")
@@ -409,9 +454,84 @@ func main() {
 
 	r := buildResult(a, b, wls[0].lat, &pr, missing)
 	r.Series = series
+	r.Segments = segments
+	r.WindowStart = a.wall.Format(time.RFC3339Nano)
 	r.Pprof = prefix
 	out, _ := json.Marshal(r)
 	fmt.Println(string(out))
+}
+
+// segment is one phase of the window, between two snapshots: the window
+// start, a snapshot right before each phase flip, and the window end.
+type segment struct {
+	Phase  string  `json:"phase"`
+	Start  string  `json:"start"`   // wall time, RFC 3339 with nanoseconds
+	StartS float64 `json:"start_s"` // seconds since the window started
+	Secs   float64 `json:"secs"`
+
+	InMsgs  int64 `json:"in_msgs"`
+	OutMsgs int64 `json:"out_msgs"`
+	Pubs    int64 `json:"pubs"`
+	Recv    int64 `json:"recv"`
+
+	ServerCPUSecs  float64 `json:"server_cpu_s"`
+	HarnessCPUSecs float64 `json:"harness_cpu_s"`
+	InMsgsPerS     float64 `json:"in_msgs_per_s"`
+	RecvPerS       float64 `json:"recv_per_s"`
+	ServerCPUPct   float64 `json:"server_cpu_pct"`
+	// Server CPU per message the server took in; with one intended delivery
+	// per message, also per intended delivery.
+	ServerCPUnsPerInMsg float64 `json:"server_cpu_ns_per_in_msg"`
+
+	// Part A's shared-matcher counters (absent for stock).
+	HasLookups        bool    `json:"has_lookups"`
+	Lookups           uint64  `json:"lookups"`
+	Hits              uint64  `json:"hits"`
+	Stores            uint64  `json:"stores"`
+	Evictions         uint64  `json:"evictions"`
+	CandidatesChecked uint64  `json:"candidates_checked"`
+	WildcardMatches   uint64  `json:"wildcard_matches"`
+	WriteLocks        uint64  `json:"num_write_locks"`
+	WriteLockWaitNs   uint64  `json:"write_lock_wait_ns"`
+	WriteLockHeldNs   uint64  `json:"write_lock_held_ns"`
+	LookupsPerInMsg   float64 `json:"lookups_per_in_msg"`
+	HitRate           float64 `json:"hit_rate"`
+	HitsPerInMsg      float64 `json:"hits_per_in_msg"`
+	CacheEntriesEnd   uint32  `json:"cache_entries_end"`
+}
+
+func segmentOf(phase string, start, x, y snap) segment {
+	secs := y.wall.Sub(x.wall).Seconds()
+	g := segment{
+		Phase: phase, Start: x.wall.Format(time.RFC3339Nano),
+		StartS: x.wall.Sub(start.wall).Seconds(), Secs: secs,
+		InMsgs: y.inMsgs - x.inMsgs, OutMsgs: y.outMsgs - x.outMsgs,
+		Pubs: y.pubs - x.pubs, Recv: y.recv - x.recv,
+		ServerCPUSecs: y.srvCPU - x.srvCPU, HarnessCPUSecs: y.selfCPU - x.selfCPU,
+		HasLookups: y.hasLookups, CacheEntriesEnd: y.cacheEntries,
+	}
+	if secs > 0 {
+		g.InMsgsPerS = float64(g.InMsgs) / secs
+		g.RecvPerS = float64(g.Recv) / secs
+		g.ServerCPUPct = 100 * g.ServerCPUSecs / secs
+	}
+	if g.InMsgs > 0 {
+		g.ServerCPUnsPerInMsg = g.ServerCPUSecs * 1e9 / float64(g.InMsgs)
+	}
+	if y.hasLookups {
+		g.Lookups, g.Hits, g.Stores = y.lookups-x.lookups, y.hits-x.hits, y.stores-x.stores
+		g.Evictions, g.CandidatesChecked = y.evictions-x.evictions, y.candidates-x.candidates
+		g.WildcardMatches = y.wcMatches - x.wcMatches
+		g.WriteLocks, g.WriteLockWaitNs, g.WriteLockHeldNs = y.writeLocks-x.writeLocks, y.writeLockWait-x.writeLockWait, y.writeLockHeld-x.writeLockHeld
+		if g.InMsgs > 0 {
+			g.LookupsPerInMsg = float64(g.Lookups) / float64(g.InMsgs)
+			g.HitsPerInMsg = float64(g.Hits) / float64(g.InMsgs)
+		}
+		if g.Lookups > 0 {
+			g.HitRate = float64(g.Hits) / float64(g.Lookups)
+		}
+	}
+	return g
 }
 
 // sampleSeries records one sample per interval until done. The phase of a
