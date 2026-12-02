@@ -1,0 +1,22 @@
+[33920] 2026/12/02 02:41:31.112087 [INF] Starting nats-server
+[33920] 2026/12/02 02:41:31.112166 [INF]   Version:  2.16.0-dev
+[33920] 2026/12/02 02:41:31.112171 [INF]   Git:      [not set]
+[33920] 2026/12/02 02:41:31.112174 [INF]   Name:     harness
+[33920] 2026/12/02 02:41:31.112177 [INF]   ID:       NAFOZ6C6I7FZ6I4AEKKY6DNLMTW5ZAQH4UZRGO4U62P322VCZY7KTK4G
+[33920] 2026/12/02 02:41:31.112185 [INF] Using configuration file: /var/folders/1y/vsy3gq193_bgclynclqwjtgw0000gn/T/harness2953382116/server.conf (sha256:8cc9d524d999b0758822941cfbd423b9bd6e3b3e907bde1cd13beee160e8af4d)
+[33920] 2026/12/02 02:41:31.112344 [INF] Starting http monitor on 127.0.0.1:8333
+[33920] 2026/12/02 02:41:31.112411 [INF] Listening for client connections on 127.0.0.1:4333
+[33920] 2026/12/02 02:41:31.112417 [INF] Server is ready
+[33920] 2026/12/02 02:41:33.112396 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[33920] 2026/12/02 02:41:40.112189 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[33920] 2026/12/02 02:41:45.112089 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[33920] 2026/12/02 02:41:51.111942 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[33920] 2026/12/02 02:41:57.111737 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[33920] 2026/12/02 02:42:03.111613 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[33920] 2026/12/02 02:42:09.111440 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[33920] 2026/12/02 02:42:15.111270 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[33920] 2026/12/02 02:42:20.111176 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[33920] 2026/12/02 02:42:26.110995 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[33920] 2026/12/02 02:43:03.170344 [INF] Trapped "interrupt" signal
+[33920] 2026/12/02 02:43:03.170399 [INF] Initiating Shutdown...
+[33920] 2026/12/02 02:43:03.170621 [INF] Server Exiting..

@@ -1,0 +1,12 @@
+[31805] 2026/12/02 02:18:11.660457 [INF] Starting nats-server
+[31805] 2026/12/02 02:18:11.660527 [INF]   Version:  2.16.0-dev
+[31805] 2026/12/02 02:18:11.660532 [INF]   Git:      [not set]
+[31805] 2026/12/02 02:18:11.660535 [INF]   Name:     harness
+[31805] 2026/12/02 02:18:11.660537 [INF]   ID:       NB22LILMRIZBGWP67BVPGZ23ADS6TCKYWOZZGRH7C67UDFOITR5Y4V4Y
+[31805] 2026/12/02 02:18:11.660549 [INF] Using configuration file: /var/folders/1y/vsy3gq193_bgclynclqwjtgw0000gn/T/harness1616227204/server.conf (sha256:8cc9d524d999b0758822941cfbd423b9bd6e3b3e907bde1cd13beee160e8af4d)
+[31805] 2026/12/02 02:18:11.660701 [INF] Starting http monitor on 127.0.0.1:8333
+[31805] 2026/12/02 02:18:11.660761 [INF] Listening for client connections on 127.0.0.1:4333
+[31805] 2026/12/02 02:18:11.660766 [INF] Server is ready
+[31805] 2026/12/02 02:18:29.849841 [INF] Trapped "interrupt" signal
+[31805] 2026/12/02 02:18:29.849901 [INF] Initiating Shutdown...
+[31805] 2026/12/02 02:18:29.850020 [INF] Server Exiting..
