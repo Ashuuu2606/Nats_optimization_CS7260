@@ -1,0 +1,29 @@
+{
+  "export": "8135d59a56fe05ace0492afe50c2044d07b02355",
+  "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+  "harness": "be931f0533e60b220f1bd0617b8c3e1e272c9137",
+  "go": "go1.26.9",
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "binary_sha256": {
+    "nats": "321da1529e419d61192a1c94b2939756cb45e52a18461bee14f037fe0b8ce37b",
+    "load": "e7a7c543177e2a711d66158eb3c9ba2483f5007be053a72c33a799c21dee9bc5"
+  },
+  "controller_sha256": {
+    "match_cache_controller.go": "e59b4fbc4772fbe37e275d7488deecb00cf98855250b3687425fcce91c157940",
+    "match_cache_shadow_gate.go": "976a0d27f74d26d6a6ec33d7acab0eee69d824009dc8562eac393477a065b590"
+  },
+  "patches": {
+    "eval/part-b/changing/server.go.txt": "e4fa9fbfffa5c2cb1b8062e5fff93c798eb5cc7a6ddd3ecd5c70d8b69f884a58",
+    "eval/part-b/changing/harness.go.txt": "8eb577e9963a362ce1a16ce1a6374e3ac6a0206203ab915753caebb5ab1bbc28",
+    "eval/part-b/observation/cpu.go.txt": "7cbea9fdcb7484a4f10ca96f2194f9dd874f80a9fbcf811e18c6b9f404648fd8",
+    "eval/part-b/shadow-pilot/harness_patch.py": "f7df875bf1952f4cf050ee1f15827cf12b5bf7535572837018b300a70334e387"
+  },
+  "flags": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1",
+  "cores": 4,
+  "publishers": 4,
+  "payload_bytes": 16,
+  "probe_during_timing": 0,
+  "source_notes": "Controller files copied from checkout; verify their digests at checkpoint.",
+  "checkpoint": "f17f911924ab2dd3ec0d64943b174d3cc31f2774",
+  "raw_uncompressed_sha256": "413195c921ba075924a2af359b5d84121d60ee0f771780029d8f7887f42cef0c"
+}

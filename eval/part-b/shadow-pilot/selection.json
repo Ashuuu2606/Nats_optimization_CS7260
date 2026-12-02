@@ -1,0 +1,44 @@
+{
+  "choice": {
+    "topology": "trie",
+    "hostile": "unique",
+    "reuse_gain": 269.48265168689977,
+    "hostile_gain": 273.1990307279875,
+    "score": 269.48265168689977,
+    "issues": []
+  },
+  "ranked": [
+    {
+      "topology": "plain",
+      "hostile": "unique",
+      "reuse_gain": 115.73887508040798,
+      "hostile_gain": 315.31893454092005,
+      "score": 115.73887508040798,
+      "issues": []
+    },
+    {
+      "topology": "plain",
+      "hostile": "twice",
+      "reuse_gain": 115.73887508040798,
+      "hostile_gain": 658.120430700613,
+      "score": 115.73887508040798,
+      "issues": []
+    },
+    {
+      "topology": "trie",
+      "hostile": "unique",
+      "reuse_gain": 269.48265168689977,
+      "hostile_gain": 273.1990307279875,
+      "score": 269.48265168689977,
+      "issues": []
+    },
+    {
+      "topology": "trie",
+      "hostile": "twice",
+      "reuse_gain": 269.48265168689977,
+      "hostile_gain": 744.5457656384369,
+      "score": 269.48265168689977,
+      "issues": []
+    }
+  ]
+}
