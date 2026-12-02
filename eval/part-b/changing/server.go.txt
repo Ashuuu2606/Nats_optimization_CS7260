@@ -1,0 +1,59 @@
+package server
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"sync/atomic"
+	"time"
+)
+
+var changingBenchmarkOrigin = time.Now()
+
+// These methods are compiled only in the disposable benchmark export.
+func (s *Server) changingBenchmarkStart() {
+	if os.Getenv("NATS_SLC_BENCH_START") == "off" {
+		if err := s.GlobalAccount().sl.applyMatchCacheMode(matchCacheOff); err != nil {
+			panic(err)
+		}
+	}
+}
+
+func (s *Server) changingBenchmarkSample(w http.ResponseWriter, r *http.Request) {
+	sl := s.GlobalAccount().sl
+	if r.Method == http.MethodPost && os.Getenv("NATS_SLC_BENCH_MANUAL") == "1" {
+		var mode matchCacheMode
+		switch r.URL.Query().Get("mode") {
+		case "off":
+			mode = matchCacheOff
+		case "scan":
+			mode = matchCacheOnScan
+		default:
+			http.Error(w, "invalid mode", http.StatusBadRequest)
+			return
+		}
+		if err := sl.applyMatchCacheMode(mode); err != nil {
+			http.Error(w, err.Error(), http.StatusConflict)
+			return
+		}
+		s.Noticef("benchmark manual switch to %s", matchCacheModeName(mode))
+	} else if r.Method != http.MethodGet {
+		http.Error(w, "unsupported method", http.StatusMethodNotAllowed)
+		return
+	}
+	snapshot := sl.snapshotMatchCache()
+	sl.RLock()
+	inserts, removes := sl.inserts, sl.removes
+	sl.RUnlock()
+	err := json.NewEncoder(w).Encode(struct {
+		matchCacheSnapshot
+		ServerNS int64
+		Ingress, Egress, Slow int64
+		Inserts, Removes uint64
+	}{snapshot, time.Since(changingBenchmarkOrigin).Nanoseconds(), atomic.LoadInt64(&s.inMsgs),
+		atomic.LoadInt64(&s.outMsgs), atomic.LoadInt64(&s.slowConsumers), inserts, removes})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+}

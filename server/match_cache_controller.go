@@ -21,7 +21,8 @@ const (
 // and assume a regular sampling interval.
 type matchCacheController struct {
 	target      matchCachePolicyTarget
-	onSwitch    func(from, to matchCacheMode, reason string)
+	onSwitch    func(from, to matchCacheMode, reason string, version uint64)
+	shadow      matchCacheShadowGate
 	previous    matchCacheSnapshot
 	sampled     bool
 	probeAfter  time.Time
@@ -36,7 +37,11 @@ func (c *matchCacheController) switchMode(from, to matchCacheMode, reason string
 		return err
 	}
 	if c.onSwitch != nil {
-		c.onSwitch(from, to, reason)
+		version := c.previous.ModeVersion + 1
+		if c.shadow.target != nil {
+			version = c.target.snapshotMatchCache().ModeVersion
+		}
+		c.onSwitch(from, to, reason, version)
 	}
 	return nil
 }
@@ -50,6 +55,7 @@ func (c *matchCacheController) tick(now time.Time) error {
 	c.previous, c.sampled = current, true
 
 	if changed {
+		c.shadow.reset()
 		c.lowWindows = 0
 		c.goodWindows = 0
 		if current.Mode == matchCacheOff {
@@ -69,12 +75,17 @@ func (c *matchCacheController) tick(now time.Time) error {
 
 	switch current.Mode {
 	case matchCacheOff:
+		active := current.Counters.Lookups > previous.Counters.Lookups
+		c.shadow.observe(now, c.probeAfter, active, previous.Counters, current.Counters)
 		// Wait for a lookup in this Off interval. Once the cooldown has
 		// elapsed, renewed traffic can trigger the probe on the next tick.
 		if now.Before(c.probeAfter) || current.Counters.Lookups == previous.Counters.Lookups {
 			return nil
 		}
 		c.probeAfter = now.Add(matchCacheOffDelay)
+		if c.shadow.veto(now, current.ModeVersion) {
+			return nil
+		}
 		if err := c.switchMode(current.Mode, matchCacheOnScan, "probe subject reuse"); err != nil {
 			return err
 		}
@@ -129,10 +140,15 @@ func (s *Server) startMatchCachePolicy(opts *Options) {
 		s.Noticef("Match cache policy disabled by explicit NATS_SLC_INDEX=%s", index)
 		return
 	}
-	s.startGoRoutine(s.runMatchCachePolicy)
+	shadow := os.Getenv("NATS_SLC_POLICY_SHADOW") == "1"
+	if shadow && os.Getenv("NATS_SLC_SHADOW") == "1" {
+		s.Noticef("Match cache policy shadow gate disabled by continuous NATS_SLC_SHADOW")
+		shadow = false
+	}
+	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow) })
 }
 
-func (s *Server) runMatchCachePolicy() {
+func (s *Server) runMatchCachePolicy(shadow bool) {
 	defer s.grWG.Done()
 	timer := time.NewTicker(matchCacheInterval)
 	defer timer.Stop()
@@ -140,18 +156,28 @@ func (s *Server) runMatchCachePolicy() {
 	controllers := make(map[*Sublist]*matchCacheController)
 	active := make(map[*Sublist]*matchCacheController)
 	for {
-		s.sampleMatchCachePolicy(time.Now(), controllers, active)
+		s.sampleMatchCachePolicy(time.Now(), controllers, active, shadow)
+		if shadow {
+			for sl, controller := range controllers {
+				if active[sl] == nil {
+					controller.shadow.reset()
+				}
+			}
+		}
 		controllers, active = active, controllers
 		clear(active)
 		select {
 		case <-timer.C:
 		case <-s.quitCh:
+			for _, c := range controllers {
+				c.shadow.reset()
+			}
 			return
 		}
 	}
 }
 
-func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController) {
+func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController, shadow bool) {
 	s.accounts.Range(func(key, value any) bool {
 		acc := value.(*Account)
 		acc.mu.RLock()
@@ -167,9 +193,19 @@ func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sub
 		if c == nil {
 			c = &matchCacheController{
 				target: sl,
-				onSwitch: func(from, to matchCacheMode, reason string) {
+				onSwitch: func(from, to matchCacheMode, reason string, version uint64) {
+					if shadow {
+						s.Noticef("Match cache policy for account %q: %s version=%d (%s)", name, matchCacheModeName(to), version, reason)
+					}
 					s.Noticef("Match cache policy for account %q: %s -> %s (%s)", name, matchCacheModeName(from), matchCacheModeName(to), reason)
 				},
+			}
+			if shadow {
+				c.shadow.target = sl
+				c.shadow.log = func(action string, version uint64, samples uint64, reuse float64) {
+					s.Noticef("Match cache shadow gate for account %q: %s version=%d samples=%d estimated_reuse=%.6f",
+						name, action, version, samples, reuse)
+				}
 			}
 		}
 		if err := c.tick(now); err != nil {

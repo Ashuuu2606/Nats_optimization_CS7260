@@ -87,7 +87,7 @@ func TestMatchCacheControllerIdleOff(t *testing.T) {
 	logged := 0
 	controller := matchCacheController{
 		target: target,
-		onSwitch: func(_, _ matchCacheMode, _ string) {
+		onSwitch: func(_, _ matchCacheMode, _ string, _ uint64) {
 			logged++
 		},
 	}
@@ -216,7 +216,7 @@ func TestMatchCacheControllerAccountMatcher(t *testing.T) {
 	active := make(map[*Sublist]*matchCacheController)
 	tick := func(advance time.Duration) {
 		now = now.Add(advance)
-		s.sampleMatchCachePolicy(now, previous, active)
+		s.sampleMatchCachePolicy(now, previous, active, false)
 		previous, active = active, previous
 		clear(active)
 	}
@@ -260,7 +260,7 @@ func TestMatchCacheControllerAccountOptOut(t *testing.T) {
 	defer s.Shutdown()
 	sl := s.GlobalAccount().sl
 	active := make(map[*Sublist]*matchCacheController)
-	s.sampleMatchCachePolicy(time.Unix(0, 0), nil, active)
+	s.sampleMatchCachePolicy(time.Unix(0, 0), nil, active, false)
 	if len(active) != 0 {
 		t.Fatal("opted-out server registered adaptive targets")
 	}
