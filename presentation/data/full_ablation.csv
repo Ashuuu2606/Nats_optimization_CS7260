@@ -1,0 +1,4 @@
+workload,no-lockfree,no-admit,no-optstore,no-selrb
+"8 subs, literal churn",0.83,0.98,0.98,0.97
+"8 subs, wildcard churn",0.73,1.02,0.99,1.00
+No subscribers,0.43,1.00,1.01,1.03
