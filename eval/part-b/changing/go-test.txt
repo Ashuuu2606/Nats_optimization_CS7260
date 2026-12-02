@@ -1,0 +1,112 @@
+=== RUN   TestMatchCacheControllerRecoversFromOff
+--- PASS: TestMatchCacheControllerRecoversFromOff (0.00s)
+=== RUN   TestMatchCacheControllerIdleOff
+--- PASS: TestMatchCacheControllerIdleOff (0.00s)
+=== RUN   TestMatchCacheControllerProbeDeadline
+=== RUN   TestMatchCacheControllerProbeDeadline/idle
+=== RUN   TestMatchCacheControllerProbeDeadline/poor_reuse
+=== RUN   TestMatchCacheControllerProbeDeadline/one_noisy_interval
+=== RUN   TestMatchCacheControllerProbeDeadline/evidence_arrives_late
+--- PASS: TestMatchCacheControllerProbeDeadline (0.00s)
+    --- PASS: TestMatchCacheControllerProbeDeadline/idle (0.00s)
+    --- PASS: TestMatchCacheControllerProbeDeadline/poor_reuse (0.00s)
+    --- PASS: TestMatchCacheControllerProbeDeadline/one_noisy_interval (0.00s)
+    --- PASS: TestMatchCacheControllerProbeDeadline/evidence_arrives_late (0.00s)
+=== RUN   TestMatchCacheControllerModeVersionResetsEvidence
+--- PASS: TestMatchCacheControllerModeVersionResetsEvidence (0.00s)
+=== RUN   TestMatchCacheControllerAccountMatcher
+--- PASS: TestMatchCacheControllerAccountMatcher (0.03s)
+=== RUN   TestMatchCacheControllerAccountOptOut
+--- PASS: TestMatchCacheControllerAccountOptOut (0.03s)
+=== RUN   TestMatchCacheControllerExplicitIndexTakesPrecedence
+=== RUN   TestMatchCacheControllerExplicitIndexTakesPrecedence/dense
+=== RUN   TestMatchCacheControllerExplicitIndexTakesPrecedence/trie
+--- PASS: TestMatchCacheControllerExplicitIndexTakesPrecedence (0.06s)
+    --- PASS: TestMatchCacheControllerExplicitIndexTakesPrecedence/dense (0.03s)
+    --- PASS: TestMatchCacheControllerExplicitIndexTakesPrecedence/trie (0.03s)
+=== RUN   TestCacheCounters
+--- PASS: TestCacheCounters (0.01s)
+=== RUN   TestCacheConcurrentStability
+=== RUN   TestCacheConcurrentStability/stock
+=== RUN   TestCacheConcurrentStability/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow
+=== RUN   TestCacheConcurrentStability/admit
+=== RUN   TestCacheConcurrentStability/rebuild
+=== RUN   TestCacheConcurrentStability/index=dense
+=== RUN   TestCacheConcurrentStability/index=trie
+=== RUN   TestCacheConcurrentStability/selrb
+=== RUN   TestCacheConcurrentStability/lockfree
+=== RUN   TestCacheConcurrentStability/evict=lfu
+=== RUN   TestCacheConcurrentStability/optstore
+=== RUN   TestCacheConcurrentStability/shadow
+=== RUN   TestCacheConcurrentStability/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow
+--- PASS: TestCacheConcurrentStability (13.22s)
+    --- PASS: TestCacheConcurrentStability/stock (1.37s)
+    --- PASS: TestCacheConcurrentStability/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow (0.66s)
+    --- PASS: TestCacheConcurrentStability/admit (1.04s)
+    --- PASS: TestCacheConcurrentStability/rebuild (1.20s)
+    --- PASS: TestCacheConcurrentStability/index=dense (0.86s)
+    --- PASS: TestCacheConcurrentStability/index=trie (0.59s)
+    --- PASS: TestCacheConcurrentStability/selrb (1.37s)
+    --- PASS: TestCacheConcurrentStability/lockfree (1.37s)
+    --- PASS: TestCacheConcurrentStability/evict=lfu (1.35s)
+    --- PASS: TestCacheConcurrentStability/optstore (1.15s)
+    --- PASS: TestCacheConcurrentStability/shadow (1.37s)
+    --- PASS: TestCacheConcurrentStability/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow (0.89s)
+=== RUN   TestCacheConcurrentInvalidation
+=== RUN   TestCacheConcurrentInvalidation/stock
+=== RUN   TestCacheConcurrentInvalidation/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow
+=== RUN   TestCacheConcurrentInvalidation/admit
+=== RUN   TestCacheConcurrentInvalidation/rebuild
+=== RUN   TestCacheConcurrentInvalidation/index=dense
+=== RUN   TestCacheConcurrentInvalidation/index=trie
+=== RUN   TestCacheConcurrentInvalidation/selrb
+=== RUN   TestCacheConcurrentInvalidation/lockfree
+=== RUN   TestCacheConcurrentInvalidation/evict=lfu
+=== RUN   TestCacheConcurrentInvalidation/optstore
+=== RUN   TestCacheConcurrentInvalidation/shadow
+=== RUN   TestCacheConcurrentInvalidation/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow
+--- PASS: TestCacheConcurrentInvalidation (4.93s)
+    --- PASS: TestCacheConcurrentInvalidation/stock (0.43s)
+    --- PASS: TestCacheConcurrentInvalidation/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow (0.40s)
+    --- PASS: TestCacheConcurrentInvalidation/admit (0.42s)
+    --- PASS: TestCacheConcurrentInvalidation/rebuild (0.42s)
+    --- PASS: TestCacheConcurrentInvalidation/index=dense (0.42s)
+    --- PASS: TestCacheConcurrentInvalidation/index=trie (0.41s)
+    --- PASS: TestCacheConcurrentInvalidation/selrb (0.41s)
+    --- PASS: TestCacheConcurrentInvalidation/lockfree (0.38s)
+    --- PASS: TestCacheConcurrentInvalidation/evict=lfu (0.40s)
+    --- PASS: TestCacheConcurrentInvalidation/optstore (0.42s)
+    --- PASS: TestCacheConcurrentInvalidation/shadow (0.43s)
+    --- PASS: TestCacheConcurrentInvalidation/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow (0.38s)
+=== RUN   TestCacheWildcardMatches
+--- PASS: TestCacheWildcardMatches (0.00s)
+=== RUN   TestCacheModeSwitch
+--- PASS: TestCacheModeSwitch (0.00s)
+=== RUN   TestCacheConcurrentSwitches
+=== RUN   TestCacheConcurrentSwitches/stock
+=== RUN   TestCacheConcurrentSwitches/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow
+=== RUN   TestCacheConcurrentSwitches/admit
+=== RUN   TestCacheConcurrentSwitches/rebuild
+=== RUN   TestCacheConcurrentSwitches/index=dense
+=== RUN   TestCacheConcurrentSwitches/index=trie
+=== RUN   TestCacheConcurrentSwitches/selrb
+=== RUN   TestCacheConcurrentSwitches/lockfree
+=== RUN   TestCacheConcurrentSwitches/evict=lfu
+=== RUN   TestCacheConcurrentSwitches/optstore
+=== RUN   TestCacheConcurrentSwitches/shadow
+=== RUN   TestCacheConcurrentSwitches/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow
+--- PASS: TestCacheConcurrentSwitches (0.49s)
+    --- PASS: TestCacheConcurrentSwitches/stock (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/admit+rebuild+index=trie+selrb+lockfree+evict=lfu+optstore+shadow (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/admit (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/rebuild (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/index=dense (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/index=trie (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/selrb (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/lockfree (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/evict=lfu (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/optstore (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/shadow (0.04s)
+    --- PASS: TestCacheConcurrentSwitches/admit+rebuild+index=dense+selrb+lockfree+evict=lfu+optstore+shadow (0.04s)
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	20.394s

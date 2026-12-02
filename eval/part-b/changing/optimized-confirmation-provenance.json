@@ -1,0 +1,55 @@
+{
+  "server": "8135d59a56fe05ace0492afe50c2044d07b02355",
+  "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+  "harness": "be931f0533e60b220f1bd0617b8c3e1e272c9137",
+  "go": "go1.26.9",
+  "host": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "proc_pid_rusage RUSAGE_INFO_V2 user+system",
+  "binary_sha256": {
+    "nats": "13e1dca2120492c391087d9df9f284a92baf9b23a340494a0dd743441cdedb88",
+    "load": "bebde8866bdf752819b16a4a80dca668725740dd965b7b68e20030ad44e693c2"
+  },
+  "benchmark_source_sha256": {
+    "harness.go.txt": "8eb577e9963a362ce1a16ce1a6374e3ac6a0206203ab915753caebb5ab1bbc28",
+    "server.go.txt": "e4fa9fbfffa5c2cb1b8062e5fff93c798eb5cc7a6ddd3ecd5c70d8b69f884a58"
+  },
+  "darwin_cpu_source_sha256": "7cbea9fdcb7484a4f10ca96f2194f9dd874f80a9fbcf811e18c6b9f404648fd8",
+  "warmup": "none; first-publish learning timed",
+  "payload": 16,
+  "server_procs": 4,
+  "stage": "optimized-confirm",
+  "orig_screen_seed": 501,
+  "seeds": [
+    511,
+    512,
+    513,
+    514,
+    515
+  ],
+  "half_seconds": 45,
+  "rate_per_publisher": 100000,
+  "publishers": 4,
+  "subscriber": "svc.>",
+  "settings": {
+    "pool": 768,
+    "rate": 100000,
+    "pairs": 500
+  },
+  "first_launch_wall_ns": 1796189260226836000,
+  "last_exit_wall_ns": 1796191061563027000,
+  "raw_uncompressed_sha256": "69e29a0e4b439fe31fbc62f2f3a7c1142323714a7e89746d3f2b6c727ce8f8b5",
+  "valid_blocks": 5,
+  "trials": 20,
+  "common_flags": [
+    "NATS_SLC_ADMIT=1",
+    "NATS_SLC_LOCKFREE=1",
+    "NATS_SLC_OPTSTORE=1"
+  ],
+  "commands": "PYTHONDONTWRITEBYTECODE=1 caffeinate -i python3 eval/part-b/changing/run.py /private/tmp/nats-mac-changing-dec1-c optimized-confirm --stop-at 1796192220",
+  "benchmark_patch": [
+    "server.go.txt",
+    "harness.go.txt",
+    "../observation/cpu.go.txt",
+    "run.py build insertion points"
+  ]
+}
