@@ -80,3 +80,20 @@ func TestMatchCacheShadowGate(t *testing.T) {
 		})
 	}
 }
+
+func TestMatchCacheShadowGateTickDrift(t *testing.T) {
+	f := &shadowGateTarget{}
+	now := time.Unix(100, 0)
+	for _, tc := range []struct {
+		age  time.Duration
+		want bool
+	}{
+		{age: 1003 * time.Millisecond, want: true},
+		{age: 2 * time.Second, want: false},
+	} {
+		g := matchCacheShadowGate{target: f, measured: now.Add(-tc.age), samples: 200}
+		if got := g.veto(now, 1, matchCacheLowReuse); got != tc.want {
+			t.Errorf("measurement %v old: veto %v, want %v", tc.age, got, tc.want)
+		}
+	}
+}

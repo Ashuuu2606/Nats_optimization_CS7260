@@ -311,7 +311,9 @@ func TestMatchCacheControllerProbeAbort(t *testing.T) {
 			want: []matchCacheMode{matchCacheOnScan, matchCacheOff}},
 		{name: "no reuse after warm-up", lookups: [3]uint64{10000, 10000, 10000}, hits: [3]uint64{5000, 0, 0},
 			want: []matchCacheMode{matchCacheOnScan, matchCacheOff}},
-		{name: "cold cache at low rate", lookups: [3]uint64{1000, 1000, 1000}, hits: [3]uint64{0, 300, 300},
+		{name: "cold cache at low rate", lookups: [3]uint64{1000, 1000, 1000}, hits: [3]uint64{0, 30, 30},
+			want: []matchCacheMode{matchCacheOnScan}},
+		{name: "low reuse at low rate", lookups: [3]uint64{1000, 1000, 1000},
 			want: []matchCacheMode{matchCacheOnScan}},
 		{name: "reuse", lookups: [3]uint64{10000, 10000, 10000}, hits: [3]uint64{9000, 9000, 9000},
 			want: []matchCacheMode{matchCacheOnScan}},
@@ -375,5 +377,58 @@ func TestMatchCacheControllerThresholds(t *testing.T) {
 	step(1000, 500)
 	if !slices.Equal(target.requests, []matchCacheMode{matchCacheOff}) {
 		t.Fatalf("requested %v, want Off", target.requests)
+	}
+}
+
+func TestMatchCacheControllerAbortLeavesSteadyOn(t *testing.T) {
+	target := &fakeMatchCachePolicyTarget{snapshot: matchCacheSnapshot{Mode: matchCacheOnScan}}
+	controller := matchCacheController{target: target, abort: true}
+	now := time.Unix(0, 0)
+	for _, hits := range []uint64{0, 9000, 0} {
+		target.snapshot.Counters.Lookups += 10000
+		target.snapshot.Counters.Hits += hits
+		if err := controller.tick(now); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Second)
+	}
+	if len(target.requests) != 0 {
+		t.Fatalf("one low interval in steady OnScan requested %v", target.requests)
+	}
+}
+
+func TestMatchCacheControllerKeepThreshold(t *testing.T) {
+	target := &fakeMatchCachePolicyTarget{}
+	controller := matchCacheController{target: target, offBelow: 0.75, keepAbove: 0.85}
+	start := time.Unix(0, 0)
+	now := start.Add(matchCacheOffDelay)
+	step := func(lookups, hits uint64) {
+		t.Helper()
+		target.snapshot.Counters.Lookups += lookups
+		target.snapshot.Counters.Hits += hits
+		if err := controller.tick(now); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Second)
+	}
+	if err := controller.tick(start); err != nil {
+		t.Fatal(err)
+	}
+	step(1, 0)        // Probe.
+	step(10000, 8000) // Crosses the switch.
+	for len(target.requests) < 2 && now.Before(start.Add(matchCacheOffDelay+matchCacheProbeLimit+2*time.Second)) {
+		step(10000, 8000) // 80% hits: above off, below keep.
+	}
+	if !slices.Equal(target.requests, []matchCacheMode{matchCacheOnScan, matchCacheOff}) {
+		t.Fatalf("requested %v, want the probe to end Off", target.requests)
+	}
+}
+
+func TestReuseThreshold(t *testing.T) {
+	for v, want := range map[string]float64{"": 0, "x": 0, "0": 0, "1": 0, "-0.5": 0, "0.75": 0.75} {
+		t.Setenv("NATS_SLC_TEST_THRESHOLD", v)
+		if got := reuseThreshold("NATS_SLC_TEST_THRESHOLD"); got != want {
+			t.Errorf("%q: got %v, want %v", v, got, want)
+		}
 	}
 }

@@ -71,7 +71,9 @@ func (g *matchCacheShadowGate) veto(now time.Time, version uint64, below float64
 		return false
 	}
 	g.stop()
-	valid := !g.measured.IsZero() && now.Sub(g.measured) <= matchCacheInterval
+	// Ticks drift by milliseconds, so a measurement from the previous tick can
+	// be slightly more than one interval old.
+	valid := !g.measured.IsZero() && now.Sub(g.measured) <= 3*matchCacheInterval/2
 	samples, reuse := uint64(0), float64(-1)
 	if valid {
 		samples, reuse = g.samples, g.reuse

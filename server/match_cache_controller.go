@@ -176,17 +176,20 @@ func (s *Server) startMatchCachePolicy(opts *Options) {
 	}
 	abort := os.Getenv("NATS_SLC_POLICY_ABORT") == "1"
 	offBelow, keepAbove := reuseThreshold("NATS_SLC_POLICY_OFF_BELOW"), reuseThreshold("NATS_SLC_POLICY_KEEP_ABOVE")
-	if offBelow > 0 && keepAbove > 0 && keepAbove < offBelow {
-		s.Noticef("Match cache policy thresholds ignored: keep %.2f is below off %.2f", keepAbove, offBelow)
+	// Compare the thresholds the controller will use, so that setting only
+	// one cannot leave a probe keeping a cache that is then turned off.
+	c := matchCacheController{offBelow: offBelow, keepAbove: keepAbove}
+	if c.probeReuse() < c.lowReuse() {
+		s.Noticef("Match cache policy thresholds ignored: keep %.2f is below off %.2f", c.probeReuse(), c.lowReuse())
 		offBelow, keepAbove = 0, 0
 	}
 	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow, abort, offBelow, keepAbove) })
 }
 
-// reuseThreshold reads a hit-rate threshold in (0, 1], or 0 if unset or invalid.
+// reuseThreshold reads a hit-rate threshold in (0, 1), or 0 if unset or invalid.
 func reuseThreshold(name string) float64 {
 	v, err := strconv.ParseFloat(os.Getenv(name), 64)
-	if err != nil || v <= 0 || v > 1 {
+	if err != nil || v <= 0 || v >= 1 {
 		return 0
 	}
 	return v
