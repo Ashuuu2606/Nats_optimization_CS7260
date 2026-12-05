@@ -21,6 +21,10 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
+# Block 1 of W3 ran while the laptop recharged from 2% after a low-power
+# sleep. Its first six runs cost 10 to 30% more CPU and fall steadily, so the
+# block is dropped. The runs are kept in w3.jsonl.
+EXCLUDE_W3_BLOCKS = {1}
 
 
 def rows(name):
@@ -62,7 +66,7 @@ def on_seconds(row, end):
 def w3():
     data = collections.defaultdict(dict)
     for r in rows("w3.jsonl"):
-        if not r.get("complete"):
+        if not r.get("complete") or r["block"] in EXCLUDE_W3_BLOCKS:
             continue
         res = r["result"]
         a, b = seg(res, "B"), seg(res, "A")
