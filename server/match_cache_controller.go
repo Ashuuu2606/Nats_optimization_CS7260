@@ -18,6 +18,7 @@ const (
 	// A probe may end early only after an interval long enough to fill the
 	// cache several times, so that a low hit rate is not just a cold cache.
 	matchCacheAbortLookups = 4 * slCacheMax
+	matchCacheEagerGap     = 3 * matchCacheOffDelay
 )
 
 // matchCacheController owns one target and is driven by serialized ticks.
@@ -31,13 +32,16 @@ type matchCacheController struct {
 	// Thresholds, when set, replace matchCacheLowReuse and
 	// matchCacheProbeReuse.
 	offBelow, keepAbove float64
-	previous            matchCacheSnapshot
-	sampled             bool
-	probeAfter          time.Time
-	probeUntil          time.Time
-	warming             bool
-	lowWindows          int
-	goodWindows         int
+	// eagerAfter limits probes started by the continuous shadow, which
+	// overstates reuse under unsubscribe churn, to one per eagerGap.
+	eagerAfter  time.Time
+	previous    matchCacheSnapshot
+	sampled     bool
+	probeAfter  time.Time
+	probeUntil  time.Time
+	warming     bool
+	lowWindows  int
+	goodWindows int
 }
 
 func (c *matchCacheController) switchMode(from, to matchCacheMode, reason string) error {
@@ -99,6 +103,16 @@ func (c *matchCacheController) tick(now time.Time) error {
 	case matchCacheOff:
 		active := current.Counters.Lookups > previous.Counters.Lookups
 		c.shadow.observe(now, c.probeAfter, active, previous.Counters, current.Counters)
+		if active && !now.Before(c.eagerAfter) && c.shadow.reuseSeen(now, c.probeReuse()) {
+			c.eagerAfter = now.Add(matchCacheEagerGap)
+			c.shadow.reset()
+			c.probeAfter = now.Add(matchCacheOffDelay)
+			if err := c.switchMode(current.Mode, matchCacheOnScan, "shadow shows reuse"); err != nil {
+				return err
+			}
+			c.probeUntil = now.Add(matchCacheProbeLimit)
+			return nil
+		}
 		// Wait for a lookup in this Off interval. Once the cooldown has
 		// elapsed, renewed traffic can trigger the probe on the next tick.
 		if now.Before(c.probeAfter) || current.Counters.Lookups == previous.Counters.Lookups {
@@ -170,6 +184,7 @@ func (s *Server) startMatchCachePolicy(opts *Options) {
 		return
 	}
 	shadow := os.Getenv("NATS_SLC_POLICY_SHADOW") == "1"
+	continuous := shadow && os.Getenv("NATS_SLC_POLICY_SHADOW_CONTINUOUS") == "1"
 	if shadow && os.Getenv("NATS_SLC_SHADOW") == "1" {
 		s.Noticef("Match cache policy shadow gate disabled by continuous NATS_SLC_SHADOW")
 		shadow = false
@@ -183,7 +198,7 @@ func (s *Server) startMatchCachePolicy(opts *Options) {
 		s.Noticef("Match cache policy thresholds ignored: keep %.2f is below off %.2f", c.probeReuse(), c.lowReuse())
 		offBelow, keepAbove = 0, 0
 	}
-	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow, abort, offBelow, keepAbove) })
+	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow, continuous, abort, offBelow, keepAbove) })
 }
 
 // reuseThreshold reads a hit-rate threshold in (0, 1), or 0 if unset or invalid.
@@ -195,7 +210,7 @@ func reuseThreshold(name string) float64 {
 	return v
 }
 
-func (s *Server) runMatchCachePolicy(shadow, abort bool, offBelow, keepAbove float64) {
+func (s *Server) runMatchCachePolicy(shadow, continuous, abort bool, offBelow, keepAbove float64) {
 	defer s.grWG.Done()
 	timer := time.NewTicker(matchCacheInterval)
 	defer timer.Stop()
@@ -203,7 +218,7 @@ func (s *Server) runMatchCachePolicy(shadow, abort bool, offBelow, keepAbove flo
 	controllers := make(map[*Sublist]*matchCacheController)
 	active := make(map[*Sublist]*matchCacheController)
 	for {
-		s.sampleMatchCachePolicy(time.Now(), controllers, active, shadow, abort, offBelow, keepAbove)
+		s.sampleMatchCachePolicy(time.Now(), controllers, active, shadow, continuous, abort, offBelow, keepAbove)
 		if shadow {
 			for sl, controller := range controllers {
 				if active[sl] == nil {
@@ -224,7 +239,7 @@ func (s *Server) runMatchCachePolicy(shadow, abort bool, offBelow, keepAbove flo
 	}
 }
 
-func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController, shadow, abort bool, offBelow, keepAbove float64) {
+func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController, shadow, continuous, abort bool, offBelow, keepAbove float64) {
 	s.accounts.Range(func(key, value any) bool {
 		acc := value.(*Account)
 		acc.mu.RLock()
@@ -252,6 +267,7 @@ func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sub
 			}
 			if shadow {
 				c.shadow.target = sl
+				c.shadow.continuous = continuous
 				c.shadow.log = func(action string, version uint64, samples uint64, reuse float64) {
 					s.Noticef("Match cache shadow gate for account %q: %s version=%d samples=%d estimated_reuse=%.6f",
 						name, action, version, samples, reuse)

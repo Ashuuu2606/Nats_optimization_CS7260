@@ -29,6 +29,8 @@ ARMS = {
     "GATE-ABORT": ("nats-server-int", FOUR + ",NATS_SLC_POLICY=1,NATS_SLC_POLICY_SHADOW=1,NATS_SLC_POLICY_ABORT=1", []),
     "TUNED": ("nats-server-int", FOUR + ",NATS_SLC_POLICY=1,NATS_SLC_POLICY_SHADOW=1,NATS_SLC_POLICY_ABORT=1"
               ",NATS_SLC_POLICY_OFF_BELOW=0.75,NATS_SLC_POLICY_KEEP_ABOVE=0.85", []),
+    "FAST": ("nats-server-int", FOUR + ",NATS_SLC_POLICY=1,NATS_SLC_POLICY_SHADOW=1,NATS_SLC_POLICY_ABORT=1"
+             ",NATS_SLC_POLICY_OFF_BELOW=0.75,NATS_SLC_POLICY_KEEP_ABOVE=0.85,NATS_SLC_POLICY_SHADOW_CONTINUOUS=1", []),
 }
 RATE = os.environ.get("RATE", "80000")  # per publisher, 8 publishers
 PHASE, DUR = os.environ.get("PHASE", "45s"), os.environ.get("DUR", "90s")

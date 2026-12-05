@@ -97,3 +97,39 @@ func TestMatchCacheShadowGateTickDrift(t *testing.T) {
 		}
 	}
 }
+
+func TestMatchCacheShadowGateContinuous(t *testing.T) {
+	f := &shadowGateTarget{}
+	f.snapshot.Mode = matchCacheOff
+	c := &matchCacheController{target: f, shadow: matchCacheShadowGate{target: f, continuous: true}}
+	now := time.Unix(100, 0)
+	tick := func(sampled, hits uint64) {
+		t.Helper()
+		f.snapshot.Counters.Lookups += 1600
+		if f.sampling {
+			f.snapshot.Counters.ShadowLookups += sampled
+			f.snapshot.Counters.ShadowHits += hits
+		}
+		if err := c.tick(now); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Second)
+	}
+	tick(0, 0) // Off; the probe is due in 5 s.
+	tick(200, 0)
+	if !f.sampling {
+		t.Fatal("continuous sampler not started while off")
+	}
+	tick(200, 0) // Warm-up.
+	tick(200, 0) // No reuse: stays off, sampler keeps running.
+	if len(f.requests) != 0 || !f.sampling {
+		t.Fatalf("requests %v, sampling %v", f.requests, f.sampling)
+	}
+	tick(200, 199) // Reuse returns before the scheduled probe.
+	if !slices.Equal(f.requests, []matchCacheMode{matchCacheOnScan}) {
+		t.Fatalf("requested %v, want an early probe", f.requests)
+	}
+	if f.sampling {
+		t.Fatal("sampler left running after the probe")
+	}
+}
