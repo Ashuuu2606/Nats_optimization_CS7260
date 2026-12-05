@@ -1,0 +1,24 @@
+== Throughput, median paired ratio (wins/blocks)
+
+nosub-896            vs STOCK: STOCK 1.00x 0/6 | LIVE 2.36x 6/6 | TUNED 2.34x 6/6
+nosub-1152           vs STOCK: STOCK 1.00x 0/3 | LIVE 1.55x 3/3 | T70 1.59x 3/3 | TUNED 1.57x 3/3 | T80 1.54x 3/3
+nosub-1280           vs STOCK: STOCK 1.00x 0/3 | LIVE 0.97x 0/3 | T70 1.23x 3/3 | TUNED 1.24x 3/3 | T80 1.25x 3/3
+nosub-1536           vs STOCK: STOCK 1.00x 0/3 | LIVE 0.80x 0/3 | T70 1.37x 3/3 | TUNED 1.36x 3/3 | T80 1.36x 3/3
+nosub-zipf1.1-2048   vs STOCK: STOCK 1.00x 0/3 | LIVE 1.14x 3/3 | T70 1.16x 3/3 | TUNED 1.15x 3/3 | T80 1.17x 3/3
+nosub-zipf1.1-16384  vs STOCK: STOCK 1.00x 0/3 | LIVE 1.10x 3/3 | T70 1.12x 3/3 | TUNED 1.26x 3/3 | T80 1.29x 3/3
+nosub-zipf1.3-8192   vs STOCK: STOCK 1.00x 0/3 | LIVE 1.24x 3/3 | T70 1.29x 3/3 | TUNED 1.28x 3/3 | T80 1.29x 3/3
+churn-2048           vs STOCK: STOCK 1.00x 0/3 | LIVE 1.19x 3/3 | T70 3.51x 3/3 | TUNED 3.48x 3/3 | T80 3.54x 3/3
+phase20s-896         vs TUNED: TUNED 1.00x 0/3 | FAST 1.01x 2/3
+phase60s-896         vs TUNED: TUNED 1.00x 0/3 | FAST 0.98x 1/3
+churn-4096           vs TUNED: TUNED 1.00x 0/3 | FAST 1.01x 2/3
+wchurnmatch500-896   vs TUNED: TUNED 1.00x 0/3 | FAST 0.99x 1/3
+
+== W3, 5 paired blocks
+
+arm         repeated-half hit  on s  CPU saving vs ADAPT
+ADAPT                   0.868  20.0          +0.0% 0/5
+GATE-ABORT              0.890   4.0          +1.3% 3/5
+TUNED                   0.890   4.0          +0.7% 3/5
+FAST                    0.979   4.0          +1.2% 5/5
+
+FAST: cache back on [1.0, 1.0, 1.0, 1.0, 1.0] s after the switch to repeated subjects
