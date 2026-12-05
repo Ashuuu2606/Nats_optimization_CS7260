@@ -216,7 +216,7 @@ func TestMatchCacheControllerAccountMatcher(t *testing.T) {
 	active := make(map[*Sublist]*matchCacheController)
 	tick := func(advance time.Duration) {
 		now = now.Add(advance)
-		s.sampleMatchCachePolicy(now, previous, active, false)
+		s.sampleMatchCachePolicy(now, previous, active, false, false, 0, 0)
 		previous, active = active, previous
 		clear(active)
 	}
@@ -260,7 +260,7 @@ func TestMatchCacheControllerAccountOptOut(t *testing.T) {
 	defer s.Shutdown()
 	sl := s.GlobalAccount().sl
 	active := make(map[*Sublist]*matchCacheController)
-	s.sampleMatchCachePolicy(time.Unix(0, 0), nil, active, false)
+	s.sampleMatchCachePolicy(time.Unix(0, 0), nil, active, false, false, 0, 0)
 	if len(active) != 0 {
 		t.Fatal("opted-out server registered adaptive targets")
 	}
@@ -297,5 +297,83 @@ func TestMatchCacheControllerExplicitIndexTakesPrecedence(t *testing.T) {
 				t.Fatalf("explicit index precedence: announced=%v snapshot=%+v", announced, snap)
 			}
 		})
+	}
+}
+
+func TestMatchCacheControllerProbeAbort(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		lookups [3]uint64
+		hits    [3]uint64
+		want    []matchCacheMode // after the warm-up and two measured intervals
+	}{
+		{name: "no reuse at warm-up", lookups: [3]uint64{10000, 10000, 10000},
+			want: []matchCacheMode{matchCacheOnScan, matchCacheOff}},
+		{name: "no reuse after warm-up", lookups: [3]uint64{10000, 10000, 10000}, hits: [3]uint64{5000, 0, 0},
+			want: []matchCacheMode{matchCacheOnScan, matchCacheOff}},
+		{name: "cold cache at low rate", lookups: [3]uint64{1000, 1000, 1000}, hits: [3]uint64{0, 300, 300},
+			want: []matchCacheMode{matchCacheOnScan}},
+		{name: "reuse", lookups: [3]uint64{10000, 10000, 10000}, hits: [3]uint64{9000, 9000, 9000},
+			want: []matchCacheMode{matchCacheOnScan}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			target := &fakeMatchCachePolicyTarget{}
+			controller := matchCacheController{target: target, abort: true}
+			start := time.Unix(0, 0)
+			probeStart := start.Add(matchCacheOffDelay)
+			now := probeStart
+			step := func(lookups, hits uint64) {
+				t.Helper()
+				target.snapshot.Counters.Lookups += lookups
+				target.snapshot.Counters.Hits += hits
+				if err := controller.tick(now); err != nil {
+					t.Fatal(err)
+				}
+				now = now.Add(time.Second)
+			}
+
+			if err := controller.tick(start); err != nil {
+				t.Fatal(err)
+			}
+			step(1, 0)     // Probe.
+			step(10000, 0) // Crosses the switch.
+			for i := range 3 {
+				if len(target.requests) > 1 {
+					break
+				}
+				step(test.lookups[i], test.hits[i])
+			}
+			if !slices.Equal(target.requests, test.want) {
+				t.Fatalf("requested %v, want %v", target.requests, test.want)
+			}
+		})
+	}
+}
+
+func TestMatchCacheControllerThresholds(t *testing.T) {
+	target := &fakeMatchCachePolicyTarget{
+		snapshot: matchCacheSnapshot{Mode: matchCacheOnScan},
+	}
+	controller := matchCacheController{target: target, offBelow: 0.75, keepAbove: 0.85}
+	now := time.Unix(0, 0)
+	step := func(lookups, hits uint64) {
+		t.Helper()
+		target.snapshot.Counters.Lookups += lookups
+		target.snapshot.Counters.Hits += hits
+		if err := controller.tick(now); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Second)
+	}
+	step(0, 0)
+	step(1000, 800) // Above the off threshold: stays on.
+	step(1000, 800)
+	if len(target.requests) != 0 {
+		t.Fatalf("requested %v at 80%% hits", target.requests)
+	}
+	step(1000, 500) // Two intervals below 75% turn it off.
+	step(1000, 500)
+	if !slices.Equal(target.requests, []matchCacheMode{matchCacheOff}) {
+		t.Fatalf("requested %v, want Off", target.requests)
 	}
 }

@@ -64,7 +64,9 @@ func (g *matchCacheShadowGate) observe(now, probeAfter time.Time, active bool, p
 	}
 }
 
-func (g *matchCacheShadowGate) veto(now time.Time, version uint64) bool {
+// veto reports whether to skip a probe, given the hit rate below which the
+// controller would turn the cache off.
+func (g *matchCacheShadowGate) veto(now time.Time, version uint64, below float64) bool {
 	if g.target == nil {
 		return false
 	}
@@ -75,7 +77,7 @@ func (g *matchCacheShadowGate) veto(now time.Time, version uint64) bool {
 		samples, reuse = g.samples, g.reuse
 	}
 	g.measured = time.Time{}
-	if valid && samples >= matchCacheMinLookups && reuse < matchCacheLowReuse && g.vetoes < matchCacheMaxShadowVetoes {
+	if valid && samples >= matchCacheMinLookups && reuse < below && g.vetoes < matchCacheMaxShadowVetoes {
 		g.vetoes++
 		if g.log != nil {
 			g.log("veto", version, samples, reuse)
