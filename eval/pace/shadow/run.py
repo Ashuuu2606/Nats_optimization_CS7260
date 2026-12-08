@@ -151,15 +151,20 @@ def main():
         if args.stage in ("pilot","qualify","run") and not os.environ.get("SLURM_JOB_ID"):
             p.error("timed Linux stages require the exclusive Slurm allocation")
 
-    # A result set keeps one arm list and one pair of thresholds.
+    pins=json.loads((out/"provenance.json").read_text())
+    if pins["server"] != SERVER:
+        p.error(f"{out} was built from {pins['server']}, not {SERVER}; rebuild in a fresh directory")
+    # A result set keeps one arm list and one pair of thresholds. A directory
+    # from before arms.json existed holds the six default arms.
     arm_file = out/"arms.json"
     arm_spec = dict(arms=list(arms), off_below=args.off_below if extra else None,
                     keep_above=args.keep_above if extra else None)
     if args.stage != "dry-run":
-        if arm_file.exists() and json.loads(arm_file.read_text()) != arm_spec:
-            p.error(f"arms or thresholds differ from {arm_file}; use a fresh directory")
-        arm_file.write_text(json.dumps(arm_spec)+"\n")
-    pins=json.loads((out/"provenance.json").read_text())
+        if arm_file.exists():
+            if json.loads(arm_file.read_text()) != arm_spec:
+                p.error(f"arms or thresholds differ from {arm_file}; use a fresh directory")
+        elif (out/"runs.jsonl").exists() and extra:
+            p.error(f"{out} already holds six-arm results; use a fresh directory for extra arms")
     for name, digest in pins["binary_sha256"].items():
         if hashlib.sha256((out/name).read_bytes()).hexdigest() != digest:
             p.error(f"{name} differs from the recorded build")
@@ -179,6 +184,8 @@ def main():
         if placement_file.exists() and json.loads(placement_file.read_text()) != placement:
             p.error("CPU/NUMA placement or allocation changed; use a fresh run directory")
         placement_file.write_text(json.dumps(placement,indent=2)+"\n")
+    if args.stage != "dry-run":
+        arm_file.write_text(json.dumps(arm_spec)+"\n")
 
     def argv_for(arm,half,seed,rate,probe,log):
         env = "" if arm == "stock" else FULL_FLAGS

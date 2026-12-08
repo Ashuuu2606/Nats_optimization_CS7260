@@ -20,6 +20,7 @@ above about 85% hits, but the break-even depends on the machine.
 """
 import argparse
 import collections
+import fcntl
 import hashlib
 import json
 import os
@@ -28,6 +29,8 @@ import statistics
 import subprocess
 import time
 from pathlib import Path
+
+from run import SERVER
 
 FULL = "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1"
 W = ["-warmup", "5s", "-dur", "20s"]
@@ -118,9 +121,10 @@ def main():
     p.add_argument("--keep-above", type=float, default=None)
     p.add_argument("--server-cpus", default=os.environ.get("SERVER_CPUS", ""))
     p.add_argument("--client-cpus", default=os.environ.get("CLIENT_CPUS", ""))
+    p.add_argument("--procs", type=int, default=None, help="reports: which core count's file to read")
     args = p.parse_args()
     out = args.out.resolve()
-    procs = len(mask(args.server_cpus)) or 4
+    procs = args.procs or len(mask(args.server_cpus)) or 4
     kind = args.stage.split("-")[0]
     results = out / f"{'calib' if kind == 'calibrate' else 'tput'}-p{procs}.jsonl"
 
@@ -131,8 +135,11 @@ def main():
             print(f"| {label} | {hit:.2f} | {c['scan'][0]:.2f}x | {c['scan'][1]}/{c['scan'][2]} |")
         lose = [hit for _, _, c, hit in rows if c["scan"][0] < 1]
         win = [hit for _, _, c, hit in rows if c["scan"][0] >= 1 and hit > max(lose, default=0)]
+        odd = [label for label, _, c, hit in rows if c["scan"][0] >= 1 and hit <= max(lose, default=0)]
+        if odd:
+            print(f"\nOn wins below the highest losing hit rate in {', '.join(odd)}; check these before trusting the suggestion.")
         if lose and win:
-            lo, hi = max(lose), min(win)
+            lo, hi = max(lose), min(min(win), 0.99)
             # Just above the highest losing hit rate, with up to ten points of
             # hysteresis below the lowest winning one (M4: 0.72, 0.86 -> 0.75, 0.85).
             off = round(min(lo + 0.03, hi), 2)
@@ -158,6 +165,8 @@ def main():
 
     # Same checks as run.py before any timed run.
     pins = json.loads((out / "provenance.json").read_text())
+    if pins["server"] != SERVER:
+        p.error(f"{out} was built from {pins['server']}, not {SERVER}; rebuild with run.py in a fresh directory")
     for name, digest in pins["binary_sha256"].items():
         if hashlib.sha256((out / name).read_bytes()).hexdigest() != digest:
             p.error(f"{name} differs from the recorded build")
@@ -179,8 +188,11 @@ def main():
     if spec_file.exists() and json.loads(spec_file.read_text()) != spec:
         p.error(f"settings differ from {spec_file}; use a fresh directory or the same settings")
     spec_file.write_text(json.dumps(spec) + "\n")
+    lock = (out / ".runner.lock").open("w")  # shares run.py's lock and ports
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
-    done = {(r["label"], r["arm"], r["block"]) for r in load(results)}
+    # Failed runs are retried on resume.
+    done = {(r["label"], r["arm"], r["block"]) for r in load(results) if "error" not in r}
     for block in range(1, blocks + 1):
         for label, flags in workloads.items():
             order = arms[block % len(arms):] + arms[:block % len(arms)]
@@ -196,9 +208,12 @@ def main():
                 if args.server_cpus and args.client_cpus:
                     argv = ["taskset", "-c", args.client_cpus, *argv,
                             "-servercpus", args.server_cpus, "-clientcpus", args.client_cpus]
-                proc = subprocess.run(argv, capture_output=True, text=True)
-                lines = [l for l in proc.stdout.splitlines() if l.startswith("{")]
-                row = json.loads(lines[-1]) if proc.returncode == 0 and lines else {"error": proc.stderr[-500:]}
+                try:
+                    proc = subprocess.run(argv, capture_output=True, text=True, timeout=200)
+                    lines = [l for l in proc.stdout.splitlines() if l.startswith("{")]
+                    row = json.loads(lines[-1]) if proc.returncode == 0 and lines else {"error": proc.stderr[-500:]}
+                except subprocess.TimeoutExpired:
+                    row = {"error": "timed out"}
                 row.update(label=label, arm=arm, block=block, procs=procs)
                 with results.open("a") as f:
                     f.write(json.dumps(row, separators=(",", ":")) + "\n")
