@@ -2,6 +2,7 @@ package server
 
 import (
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -14,15 +15,26 @@ const (
 	matchCacheProbeLimit  = 5 * time.Second
 	matchCacheGoodWindows = 2
 	matchCacheInterval    = time.Second
+	// A probe may end early only after an interval long enough to fill the
+	// cache several times, so that a low hit rate is not just a cold cache.
+	matchCacheAbortLookups = 4 * slCacheMax
+	matchCacheEagerGap     = 3 * matchCacheOffDelay
 )
 
 // matchCacheController owns one target and is driven by serialized ticks.
 // The initial policy covers Off and OnScan. The thresholds are provisional
 // and assume a regular sampling interval.
 type matchCacheController struct {
-	target      matchCachePolicyTarget
-	onSwitch    func(from, to matchCacheMode, reason string, version uint64)
-	shadow      matchCacheShadowGate
+	target   matchCachePolicyTarget
+	onSwitch func(from, to matchCacheMode, reason string, version uint64)
+	shadow   matchCacheShadowGate
+	abort    bool // end a probe as soon as an interval shows no reuse
+	// Thresholds, when set, replace matchCacheLowReuse and
+	// matchCacheProbeReuse.
+	offBelow, keepAbove float64
+	// eagerAfter limits probes started by the continuous shadow, which
+	// overstates reuse under unsubscribe churn, to one per eagerGap.
+	eagerAfter  time.Time
 	previous    matchCacheSnapshot
 	sampled     bool
 	probeAfter  time.Time
@@ -44,6 +56,20 @@ func (c *matchCacheController) switchMode(from, to matchCacheMode, reason string
 		c.onSwitch(from, to, reason, version)
 	}
 	return nil
+}
+
+func (c *matchCacheController) lowReuse() float64 {
+	if c.offBelow > 0 {
+		return c.offBelow
+	}
+	return matchCacheLowReuse
+}
+
+func (c *matchCacheController) probeReuse() float64 {
+	if c.keepAbove > 0 {
+		return c.keepAbove
+	}
+	return matchCacheProbeReuse
 }
 
 // tick samples once. Callers supply the sampling time so the policy can be
@@ -77,13 +103,23 @@ func (c *matchCacheController) tick(now time.Time) error {
 	case matchCacheOff:
 		active := current.Counters.Lookups > previous.Counters.Lookups
 		c.shadow.observe(now, c.probeAfter, active, previous.Counters, current.Counters)
+		if active && !now.Before(c.eagerAfter) && c.shadow.reuseSeen(now, c.probeReuse()) {
+			c.eagerAfter = now.Add(matchCacheEagerGap)
+			c.shadow.reset()
+			c.probeAfter = now.Add(matchCacheOffDelay)
+			if err := c.switchMode(current.Mode, matchCacheOnScan, "shadow shows reuse"); err != nil {
+				return err
+			}
+			c.probeUntil = now.Add(matchCacheProbeLimit)
+			return nil
+		}
 		// Wait for a lookup in this Off interval. Once the cooldown has
 		// elapsed, renewed traffic can trigger the probe on the next tick.
 		if now.Before(c.probeAfter) || current.Counters.Lookups == previous.Counters.Lookups {
 			return nil
 		}
 		c.probeAfter = now.Add(matchCacheOffDelay)
-		if c.shadow.veto(now, current.ModeVersion) {
+		if c.shadow.veto(now, current.ModeVersion, c.lowReuse()) {
 			return nil
 		}
 		if err := c.switchMode(current.Mode, matchCacheOnScan, "probe subject reuse"); err != nil {
@@ -91,21 +127,28 @@ func (c *matchCacheController) tick(now time.Time) error {
 		}
 		c.probeUntil = now.Add(matchCacheProbeLimit)
 	case matchCacheOnScan:
-		if c.warming {
-			c.warming = false
-			if now.Before(c.probeUntil) {
-				return nil
-			}
-			return c.switchMode(current.Mode, matchCacheOff, "probe expired during warm-up")
-		}
 		lookups := current.Counters.Lookups - previous.Counters.Lookups
 		hits := current.Counters.Hits - previous.Counters.Hits
 		enoughTraffic := lookups >= matchCacheMinLookups
 		reuse := float64(hits) / float64(max(1, lookups))
+		hopeless := c.abort && !c.probeUntil.IsZero() && lookups >= matchCacheAbortLookups && reuse < c.lowReuse()
+		if c.warming {
+			c.warming = false
+			if !now.Before(c.probeUntil) {
+				return c.switchMode(current.Mode, matchCacheOff, "probe expired during warm-up")
+			}
+			if hopeless {
+				return c.switchMode(current.Mode, matchCacheOff, "probe aborted on low reuse")
+			}
+			return nil
+		}
+		if hopeless {
+			return c.switchMode(current.Mode, matchCacheOff, "probe aborted on low reuse")
+		}
 		if !c.probeUntil.IsZero() {
 			// Require consecutive strong samples after warm-up. An interval
 			// ending after the deadline cannot contribute evidence.
-			if enoughTraffic && reuse >= matchCacheProbeReuse {
+			if enoughTraffic && reuse >= c.probeReuse() {
 				c.goodWindows++
 			} else {
 				c.goodWindows = 0
@@ -119,7 +162,7 @@ func (c *matchCacheController) tick(now time.Time) error {
 			}
 			return nil
 		}
-		if !enoughTraffic || reuse >= matchCacheLowReuse {
+		if !enoughTraffic || reuse >= c.lowReuse() {
 			c.lowWindows = 0
 			return nil
 		}
@@ -141,14 +184,33 @@ func (s *Server) startMatchCachePolicy(opts *Options) {
 		return
 	}
 	shadow := os.Getenv("NATS_SLC_POLICY_SHADOW") == "1"
+	continuous := shadow && os.Getenv("NATS_SLC_POLICY_SHADOW_CONTINUOUS") == "1"
 	if shadow && os.Getenv("NATS_SLC_SHADOW") == "1" {
 		s.Noticef("Match cache policy shadow gate disabled by continuous NATS_SLC_SHADOW")
 		shadow = false
 	}
-	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow) })
+	abort := os.Getenv("NATS_SLC_POLICY_ABORT") == "1"
+	offBelow, keepAbove := reuseThreshold("NATS_SLC_POLICY_OFF_BELOW"), reuseThreshold("NATS_SLC_POLICY_KEEP_ABOVE")
+	// Compare the thresholds the controller will use, so that setting only
+	// one cannot leave a probe keeping a cache that is then turned off.
+	c := matchCacheController{offBelow: offBelow, keepAbove: keepAbove}
+	if c.probeReuse() < c.lowReuse() {
+		s.Noticef("Match cache policy thresholds ignored: keep %.2f is below off %.2f", c.probeReuse(), c.lowReuse())
+		offBelow, keepAbove = 0, 0
+	}
+	s.startGoRoutine(func() { s.runMatchCachePolicy(shadow, continuous, abort, offBelow, keepAbove) })
 }
 
-func (s *Server) runMatchCachePolicy(shadow bool) {
+// reuseThreshold reads a hit-rate threshold in (0, 1), or 0 if unset or invalid.
+func reuseThreshold(name string) float64 {
+	v, err := strconv.ParseFloat(os.Getenv(name), 64)
+	if err != nil || v <= 0 || v >= 1 {
+		return 0
+	}
+	return v
+}
+
+func (s *Server) runMatchCachePolicy(shadow, continuous, abort bool, offBelow, keepAbove float64) {
 	defer s.grWG.Done()
 	timer := time.NewTicker(matchCacheInterval)
 	defer timer.Stop()
@@ -156,7 +218,7 @@ func (s *Server) runMatchCachePolicy(shadow bool) {
 	controllers := make(map[*Sublist]*matchCacheController)
 	active := make(map[*Sublist]*matchCacheController)
 	for {
-		s.sampleMatchCachePolicy(time.Now(), controllers, active, shadow)
+		s.sampleMatchCachePolicy(time.Now(), controllers, active, shadow, continuous, abort, offBelow, keepAbove)
 		if shadow {
 			for sl, controller := range controllers {
 				if active[sl] == nil {
@@ -177,7 +239,7 @@ func (s *Server) runMatchCachePolicy(shadow bool) {
 	}
 }
 
-func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController, shadow bool) {
+func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sublist]*matchCacheController, shadow, continuous, abort bool, offBelow, keepAbove float64) {
 	s.accounts.Range(func(key, value any) bool {
 		acc := value.(*Account)
 		acc.mu.RLock()
@@ -192,7 +254,10 @@ func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sub
 		c := previous[sl]
 		if c == nil {
 			c = &matchCacheController{
-				target: sl,
+				target:    sl,
+				abort:     abort,
+				offBelow:  offBelow,
+				keepAbove: keepAbove,
 				onSwitch: func(from, to matchCacheMode, reason string, version uint64) {
 					if shadow {
 						s.Noticef("Match cache policy for account %q: %s version=%d (%s)", name, matchCacheModeName(to), version, reason)
@@ -202,6 +267,7 @@ func (s *Server) sampleMatchCachePolicy(now time.Time, previous, active map[*Sub
 			}
 			if shadow {
 				c.shadow.target = sl
+				c.shadow.continuous = continuous
 				c.shadow.log = func(action string, version uint64, samples uint64, reuse float64) {
 					s.Noticef("Match cache shadow gate for account %q: %s version=%d samples=%d estimated_reuse=%.6f",
 						name, action, version, samples, reuse)

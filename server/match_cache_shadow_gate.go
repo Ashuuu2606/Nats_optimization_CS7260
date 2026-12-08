@@ -14,6 +14,10 @@ type matchCacheShadowGate struct {
 	samples           uint64
 	reuse             float64
 	vetoes            int
+	// continuous keeps the sampler running for as long as the cache is off and
+	// measures every interval, so that returning reuse is seen within about a
+	// second instead of at the next scheduled probe.
+	continuous bool
 }
 
 func (g *matchCacheShadowGate) stop() {
@@ -40,7 +44,11 @@ func (g *matchCacheShadowGate) observe(now, probeAfter time.Time, active bool, p
 			g.started = now
 			return
 		}
-		g.stop()
+		if g.continuous {
+			defer func() { g.started = now }()
+		} else {
+			g.stop()
+		}
 		g.measured = time.Time{}
 		if now.Sub(g.started) > 2*matchCacheInterval ||
 			current.Lookups <= previous.Lookups ||
@@ -67,34 +75,46 @@ func (g *matchCacheShadowGate) observe(now, probeAfter time.Time, active bool, p
 	}
 	g.carried = !g.measured.IsZero()
 	remaining := probeAfter.Sub(now)
-	if active && remaining > 0 && remaining <= 5*matchCacheInterval/2 {
+	if active && (g.continuous || remaining > 0 && remaining <= 5*matchCacheInterval/2) {
 		g.target.setMatchCacheShadow(true)
 		g.running, g.warm = true, false
 		g.measured = time.Time{}
 	}
 }
 
-func (g *matchCacheShadowGate) veto(now time.Time, version uint64) bool {
+// veto reports whether to skip a probe, given the hit rate below which the
+// controller would turn the cache off.
+func (g *matchCacheShadowGate) veto(now time.Time, version uint64, below float64) bool {
 	if g.target == nil {
 		return false
 	}
-	g.stop()
+	if !g.continuous {
+		g.stop()
+	}
 	valid := !g.measured.IsZero() && now.Sub(g.measured) < 2*matchCacheInterval
 	samples, reuse := uint64(0), float64(-1)
 	if valid {
 		samples, reuse = g.samples, g.reuse
 	}
 	g.measured = time.Time{}
-	if valid && samples >= matchCacheMinLookups && reuse < matchCacheLowReuse && g.vetoes < matchCacheMaxShadowVetoes {
+	if valid && samples >= matchCacheMinLookups && reuse < below && g.vetoes < matchCacheMaxShadowVetoes {
 		g.vetoes++
 		if g.log != nil {
 			g.log("veto", version, samples, reuse)
 		}
 		return true
 	}
+	g.stop()
 	g.vetoes = 0
 	if g.log != nil {
 		g.log("fallback probe", version, samples, reuse)
 	}
 	return false
+}
+
+// reuseSeen reports whether the last interval's estimate, from enough
+// sampled lookups, reached the hit rate a probe needs to keep the cache on.
+func (g *matchCacheShadowGate) reuseSeen(now time.Time, keep float64) bool {
+	return g.continuous && !g.measured.IsZero() && now.Sub(g.measured) <= 3*matchCacheInterval/2 &&
+		g.samples >= matchCacheMinLookups && g.reuse >= keep
 }
