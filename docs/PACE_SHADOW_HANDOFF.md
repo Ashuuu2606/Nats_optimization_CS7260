@@ -93,3 +93,53 @@ Compare gate vs regular adaptive for gate impact, regular adaptive vs both fixed
 The macOS arm64 release smoke checked all six arms at 160,000 offered publishes/s total. The gate produced two actual vetoes in Off/version 1, used its bounded fallback, and subsequently recovered to OnScan/version 4. Regular adaptive transitioned without gate decisions. Manual moved from eligible Off/version 1 to OnScan/version 2, the two integrated fixed arms stayed on their specified modes, and the upstream cache populated. The separate correctness probe and drained delivery checks passed for every arm. See [compact evidence](../eval/pace/shadow/smoke-evidence.json) for the full event sequence, probe counts and digests. The 14 focused Go 1.26.9 race tests passed, including the cold/zero-lookups and next-tick jitter regressions.
 
 The integrated server, stock server and harness cross-compiled to Linux/amd64. Linux runtime behavior, process accounting and affinity on Xeon remain to be verified by the required on-node smoke above. The local smoke is a correctness check. It supplies no PACE performance result.
+
+## Optional: calibrated policy arms and throughput sweeps
+
+Branch `part-b-pace-merged` adds these to the handoff above. Its server pin
+`172a8d08` is `6e27498c` plus the opt-in switches from `exp/policy-probe`
+(probe abort, off/keep thresholds, continuous shadow). The gate keeps the
+tick-carry fix above. With the new switches unset, all six arms run the same
+code paths as `6e27498c`.
+
+On the M4 the cache paid only above about 85% hits, so the 5% off threshold
+left it on for every pool larger than the cache, where fixed Off was 1.3x to
+3.9x faster. The thresholds depend on the machine, so calibrate first, in the
+same allocation and directory as the W3 build:
+
+```sh
+sweep=eval/pace/shadow/sweep.py
+python3 "$sweep" "$OUT" calibrate              # cache on vs Off, 16 workloads, 3 blocks (~45 min)
+python3 "$sweep" "$OUT" calibrate-report       # prints suggested --off-below and --keep-above
+```
+
+Then add the arms to W3 (use a fresh `OUT` if six-arm blocks already exist
+there, since a result set keeps one arm list):
+
+```sh
+X="--extra-arms tuned,fast --off-below <off> --keep-above <keep>"
+python3 "$driver" "$OUT" smoke --rate 20000 $X
+python3 "$driver" "$OUT" pilot --rate 0 $X        # then qualify and run with the same $X
+python3 eval/pace/shadow/report.py "$OUT/runs.jsonl"
+```
+
+`tuned` adds `NATS_SLC_POLICY_SHADOW=1 NATS_SLC_POLICY_ABORT=1
+NATS_SLC_POLICY_OFF_BELOW=<off> NATS_SLC_POLICY_KEEP_ABOVE=<keep>` to the
+regular policy. `fast` also sets `NATS_SLC_POLICY_SHADOW_CONTINUOUS=1`. On the
+M4, fast returned to OnScan 1 s after reuse resumed and used 1.2% less CPU
+than adaptive on W3, but cost 4 to 9% throughput where the cache stays off at
+high lookup rates. Report both, and treat tuned as the primary arm.
+
+Uncapped throughput, stock against the regular, tuned and fast policies and
+fixed Off, 25 workloads, 10 blocks:
+
+```sh
+python3 "$sweep" "$OUT" tput --off-below <off> --keep-above <keep>
+python3 "$sweep" "$OUT" tput-report
+```
+
+The server's GOMAXPROCS is the size of `SERVER_CPUS`, and results go to
+`tput-p<N>.jsonl`, so a second allocation with `SERVER_N=8` gives the
+8-core sweep without mixing results. `--only` limits a run to named
+workloads. On the M4 (3 blocks), tuned was 1.23x to 3.59x stock where the
+regular policy was 0.74x to 1.22x, and matched it where the cache pays.

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Run the pinned six-arm W3 experiment using immutable source pins."""
+"""Run the pinned six-arm W3 experiment using immutable source pins.
+
+--extra-arms tuned,fast adds the calibrated policy arms from exp/policy-probe
+(abort, off/keep thresholds, continuous shadow) to every stage. Without it
+the six-arm protocol is unchanged."""
 import argparse
 import hashlib
 import json
@@ -13,7 +17,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-SERVER = "6e27498c2b1a11f92d84beb98d522f1358a8d0e3"
+SERVER = "172a8d08834d99b5aecd36b1958d8b77430a32bf"  # 6e27498c plus the opt-in switches from exp/policy-probe
 BASE = "8135d59a56fe05ace0492afe50c2044d07b02355"
 HARNESS = "1577c0aa"
 FULL_FLAGS = "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1"
@@ -38,10 +42,20 @@ def main():
     p.add_argument("--blocks", type=int, default=10)
     p.add_argument("--server-cpus", default=os.environ.get("SERVER_CPUS", ""))
     p.add_argument("--client-cpus", default=os.environ.get("CLIENT_CPUS", ""))
+    p.add_argument("--extra-arms", default=os.environ.get("EXTRA_ARMS", ""),
+                   help="comma list from tuned,fast; needs --off-below and --keep-above")
+    p.add_argument("--off-below", type=float, default=None)
+    p.add_argument("--keep-above", type=float, default=None)
     args = p.parse_args()
     linux = platform.system() == "Linux"
     if not 1 <= args.blocks <= 10 or (args.rate is not None and args.rate < 0):
         p.error("expected 1–10 blocks and a nonnegative per-publisher rate")
+    extra = tuple(a for a in args.extra_arms.split(",") if a)
+    if any(a not in ("tuned", "fast") for a in extra):
+        p.error("--extra-arms takes tuned and/or fast")
+    if extra and not (args.off_below and args.keep_above and 0 < args.off_below <= args.keep_above < 1):
+        p.error("extra arms need 0 < --off-below <= --keep-above < 1, from calibrate")
+    arms = ARMS + extra
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
 
@@ -137,6 +151,14 @@ def main():
         if args.stage in ("pilot","qualify","run") and not os.environ.get("SLURM_JOB_ID"):
             p.error("timed Linux stages require the exclusive Slurm allocation")
 
+    # A result set keeps one arm list and one pair of thresholds.
+    arm_file = out/"arms.json"
+    arm_spec = dict(arms=list(arms), off_below=args.off_below if extra else None,
+                    keep_above=args.keep_above if extra else None)
+    if args.stage != "dry-run":
+        if arm_file.exists() and json.loads(arm_file.read_text()) != arm_spec:
+            p.error(f"arms or thresholds differ from {arm_file}; use a fresh directory")
+        arm_file.write_text(json.dumps(arm_spec)+"\n")
     pins=json.loads((out/"provenance.json").read_text())
     for name, digest in pins["binary_sha256"].items():
         if hashlib.sha256((out/name).read_bytes()).hexdigest() != digest:
@@ -172,6 +194,11 @@ def main():
             env += ",NATS_SLC_POLICY=1"
             if arm == "shadow":
                 env += ",NATS_SLC_POLICY_SHADOW=1"
+        elif arm in ("tuned","fast"):
+            env += (",NATS_SLC_POLICY=1,NATS_SLC_POLICY_SHADOW=1,NATS_SLC_POLICY_ABORT=1"
+                    f",NATS_SLC_POLICY_OFF_BELOW={args.off_below},NATS_SLC_POLICY_KEEP_ABOVE={args.keep_above}")
+            if arm == "fast":
+                env += ",NATS_SLC_POLICY_SHADOW_CONTINUOUS=1"
         argv = [str(out/"load"),"-bin",str(out/("stock" if arm=="stock" else "nats")),
                 "-port","15495","-mport","19495","-traffic","pub","-conns","8","-subs","1",
                 "-pool","896","-order","cyclic","-uniq","seq","-phase",f"{half}s","-phasefirst","B",
@@ -184,7 +211,7 @@ def main():
         return argv, env
 
     if args.stage=="dry-run":
-        for arm in ARMS:
+        for arm in arms:
             argv,env=argv_for(arm,45,2201,args.rate or 0,0,out/f"dry-{arm}.log")
             print(f"arm={arm} account=$G env={env or '(stock defaults)'} {shlex.join(argv)}")
         return
@@ -226,21 +253,21 @@ def main():
 
     if args.stage=="smoke":
         rate=args.rate or 20000
-        for pos,arm in enumerate(("shadow","adaptive","manual","off","scan","stock")):
-            r=run(arm,0,pos,22 if arm=="shadow" else 12 if arm=="adaptive" else 4,2190,rate,20)
+        for pos,arm in enumerate(("shadow","adaptive","manual","off","scan","stock")+extra):
+            r=run(arm,0,pos,22 if arm in ("shadow","tuned","fast") else 12 if arm=="adaptive" else 4,2190,rate,20)
             if r["issues"]:
                 p.error(f"{arm} smoke failed: {r['issues']}")
         return
 
     smoke_passed={r["arm"] for r in rows if r["stage"]=="smoke" and not r["issues"]}
-    if smoke_passed != set(ARMS):
+    if smoke_passed != set(arms):
         p.error("complete a passing on-node correctness smoke first")
 
     if args.stage=="pilot":
         # Check every arm/half. Capped ladders can substitute when an uncapped
         # arm loses messages; their levels are verified lower bounds.
         rate=args.rate if args.rate is not None else 0
-        batch=[run(arm,0,i,22,2191,rate) for i,arm in enumerate(ARMS)]
+        batch=[run(arm,0,i,22,2191,rate) for i,arm in enumerate(arms)]
         if any(r["issues"] for r in batch):
             p.error("pilot invalid; choose a capped pilot rate and rerun (rows preserved)")
         slow=min(s["recv"]/s["secs"] for r in batch for s in r["segments"])
@@ -254,7 +281,7 @@ def main():
         p.error("specify a positive, per-publisher --rate")
     qualification=out/"qualified-rate.json"
     if args.stage=="qualify":
-        batch=[run(a,0,i,22,2192,args.rate) for i,a in enumerate(ARMS)]
+        batch=[run(a,0,i,22,2192,args.rate) for i,a in enumerate(arms)]
         if any(r["issues"] for r in batch):
             p.error("qualification failed; lower the common rate before timed blocks")
         qualification.write_text(json.dumps(dict(rate=args.rate))+"\n")
@@ -266,8 +293,8 @@ def main():
         p.error("resume at the original rate")
     done={(r["block"],r["arm"]) for r in timed}
     for block in range(1,args.blocks+1):
-        i=(block-1)%len(ARMS)
-        order=ARMS[i:]+ARMS[:i]
+        i=(block-1)%len(arms)
+        order=arms[i:]+arms[:i]
         remaining=sum((block,a) not in done for a in order)
         if time.time()+remaining*98 > args.stop_at:
             print("cutoff before block",block,flush=True)

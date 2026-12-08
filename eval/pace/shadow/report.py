@@ -10,6 +10,7 @@ from statistics import median
 from random import Random
 
 ARMS = ("stock", "off", "scan", "manual", "adaptive", "shadow")
+EXTRA = ("tuned", "fast")
 
 
 def read(path):
@@ -39,10 +40,10 @@ def timing(row):
         if " -> " not in line:
             continue
         event = datetime.strptime(" ".join(line.split()[1:3]), "%Y/%m/%d %H:%M:%S.%f")
-        if "(probe subject reuse)" in line:
+        if "(probe subject reuse)" in line or "(shadow shows reuse)" in line:
             pending = event
         else:
-            if pending and ("probe ended" in line or "probe expired" in line):
+            if pending and ("probe ended" in line or "probe expired" in line or "probe aborted" in line):
                 overlap = (min(event, boundary) - max(pending, start)).total_seconds()
                 if overlap > 0:
                     failed += 1
@@ -84,16 +85,20 @@ def main():
     for r in rows:
         if r.get("stage")=="run":
             blocks[r["block"]][r["arm"]]=r
+    # Optional arms from run.py --extra-arms, when present.
+    extra=[a for a in EXTRA if any(a in b for b in blocks.values())]
+    arms=ARMS+tuple(extra)
     valid=[]
-    print("| Block | Stock | Off | OnScan | Manual | Adaptive | Shadow | Delivery/s range | Loss | Status |")
-    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    names=["Stock","Off","OnScan","Manual","Adaptive","Shadow"]+[a.capitalize() for a in extra]
+    print("| Block | "+" | ".join(names)+" | Delivery/s range | Loss | Status |")
+    print("|---|"+"---:|"*len(names)+"---:|---:|---|")
     for n, rows in sorted(blocks.items()):
         issues=[f"{a}: {m}" for a,r in rows.items() for m in r["issues"]]
-        if len(rows)!=len(ARMS):
+        if len(rows)!=len(arms):
             issues.append("incomplete")
         if not issues:
             valid.append(rows)
-        costs=[cpu(rows.get(a,{})) for a in ARMS]
+        costs=[cpu(rows.get(a,{})) for a in arms]
         cells=" | ".join(f"{v:.2f}" if v is not None else "—" for v in costs)
         rates=[sum(s["recv"] for s in r["segments"])/r["window_s"] for r in rows.values() if "segments" in r]
         loss=sum(r.get("delivery_missing",0) for r in rows.values())
@@ -105,7 +110,7 @@ def main():
     print("|---|---|---:|---:|---:|")
     phase_checks=[]
     for i,name in enumerate(("Unique", "Reuse")):
-        for arm in ARMS:
+        for arm in arms:
             seg=[r[arm]["segments"][i] for r in valid]
             lookups = f"{median(s['lookups']/s['recv'] for s in seg):.4f}" if arm!="stock" else "N/A"
             hits = f"{median(s['hit_rate'] for s in seg):.4%}" if arm!="stock" else "N/A"
@@ -115,22 +120,23 @@ def main():
     print("\n" + "\n\n".join(phase_checks))
     print("\n| Candidate vs baseline | Median ns saved | Median paired savings | Paired ns range | Paired % range | Wins | 95% block bootstrap interval, % |")
     print("|---|---:|---:|---|---|---:|---|")
-    for candidate, baselines in (("manual",("off","scan")),("adaptive",("off","scan","manual")),("shadow",("off","scan","manual","adaptive","stock"))):
+    for candidate, baselines in (("manual",("off","scan")),("adaptive",("off","scan","manual")),("shadow",("off","scan","manual","adaptive","stock")),
+                                 *((a,("off","scan","manual","adaptive","shadow","stock")) for a in extra)):
         for baseline in baselines:
             ns, pct, lo, hi, lp, hp, wins, interval=paired(candidate,baseline,valid)
             ci=f"{interval[0]:+.2f}% to {interval[1]:+.2f}%" if interval else "N/A"
             print(f"| {candidate} vs {baseline} | {ns:+.2f} | {pct:+.2f}% | {lo:+.2f} to {hi:+.2f} | {lp:+.2f}% to {hp:+.2f}% | {wins}/{len(valid)} | {ci} |")
     print()
-    for c in ("manual","adaptive","shadow"):
+    for c in ("manual","adaptive","shadow",*extra):
         n=sum(cpu(r[c])<min(cpu(r["off"]),cpu(r["scan"])) for r in valid)
         print(f"- {c} beat both fixed arms in {n}/{len(valid)} blocks.")
     for b in ("off","scan"):
         manual=sum(cpu(r[b])-cpu(r["manual"]) for r in valid)
         if manual > 0 and all(cpu(r[b])>cpu(r["manual"]) for r in valid):
             captured={a:100*sum(cpu(r[b])-cpu(r[a]) for r in valid)/manual
-                      for a in ("adaptive","shadow")}
+                      for a in ("adaptive","shadow",*extra)}
             print(f"- Share of summed manual savings vs {b}: "
-                  f"adaptive {captured['adaptive']:.1f}%, gate {captured['shadow']:.1f}%.")
+                  + ", ".join(f"{'gate' if a=='shadow' else a} {v:.1f}%" for a,v in captured.items()) + ".")
     d=[(cpu(r["adaptive"])-cpu(r["shadow"]))/cpu(r["adaptive"])*100 for r in valid]
     print("- Gate vs adaptive paired savings:",", ".join(f"{v:+.2f}%" for v in d))
     for i, phase in enumerate(("unique", "reuse")):
@@ -147,6 +153,12 @@ def main():
         sc,ss,st,v=timing(r["shadow"])
         sign=lambda t: "unverified" if t is None else f"{t:+.2f} s"
         print(f"| {r['adaptive']['block']} | {ac} / {as_:.2f} s | {sc} / {ss:.2f} s | {sign(at)} | {sign(st)} | {v} |")
+    for a in extra:
+        print(f"\n| Block | {a.capitalize()} failed probes / seconds | Retained probe offset | Vetoes |")
+        print("|---|---:|---:|---:|")
+        for r in valid:
+            c,sec,t,v=timing(r[a])
+            print(f"| {r[a]['block']} | {c} / {sec:.2f} s | {'unverified' if t is None else f'{t:+.2f} s'} | {v} |")
 
 
 if __name__=="__main__":
