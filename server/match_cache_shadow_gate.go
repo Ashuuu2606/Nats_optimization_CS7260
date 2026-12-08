@@ -8,6 +8,7 @@ type matchCacheShadowGate struct {
 	target            matchCacheShadowTarget
 	log               func(action string, version, samples uint64, reuse float64)
 	running           bool
+	carried           bool
 	warm              bool
 	started, measured time.Time
 	samples           uint64
@@ -25,6 +26,7 @@ func (g *matchCacheShadowGate) stop() {
 func (g *matchCacheShadowGate) reset() {
 	g.stop()
 	g.measured = time.Time{}
+	g.carried = false
 	g.vetoes = 0
 }
 
@@ -54,8 +56,16 @@ func (g *matchCacheShadowGate) observe(now, probeAfter time.Time, active bool, p
 		g.samples = sampled
 		g.reuse = max(0, 1-8*float64(sampled-hits)/float64(total))
 		g.measured = now
+		g.carried = false
 		return
 	}
+	// A tick can land just before the cooldown deadline, so keep its
+	// observation through the next tick. Track ticks rather than requiring
+	// their wall-time separation to be no more than exactly one second.
+	if g.carried {
+		g.measured = time.Time{}
+	}
+	g.carried = !g.measured.IsZero()
 	remaining := probeAfter.Sub(now)
 	if active && remaining > 0 && remaining <= 5*matchCacheInterval/2 {
 		g.target.setMatchCacheShadow(true)
@@ -69,7 +79,7 @@ func (g *matchCacheShadowGate) veto(now time.Time, version uint64) bool {
 		return false
 	}
 	g.stop()
-	valid := !g.measured.IsZero() && now.Sub(g.measured) <= matchCacheInterval
+	valid := !g.measured.IsZero() && now.Sub(g.measured) < 2*matchCacheInterval
 	samples, reuse := uint64(0), float64(-1)
 	if valid {
 		samples, reuse = g.samples, g.reuse

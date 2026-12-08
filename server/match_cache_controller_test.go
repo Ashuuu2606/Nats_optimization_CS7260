@@ -253,6 +253,7 @@ func TestMatchCacheControllerAccountMatcher(t *testing.T) {
 }
 
 func TestMatchCacheControllerAccountOptOut(t *testing.T) {
+	t.Setenv("NATS_SLC_POLICY_SHADOW", "1")
 	t.Setenv("NATS_SLC_POLICY", "1")
 	opts := DefaultOptions()
 	opts.NoSublistCache = true
@@ -273,6 +274,7 @@ func TestMatchCacheControllerAccountOptOut(t *testing.T) {
 }
 
 func TestMatchCacheControllerExplicitIndexTakesPrecedence(t *testing.T) {
+	t.Setenv("NATS_SLC_POLICY_SHADOW", "1")
 	for _, test := range []struct {
 		name string
 		mode matchCacheMode
