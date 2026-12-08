@@ -21,3 +21,10 @@ Runs:
   Runs made on a draining battery before that are in `results/battery/`.
 - `tput.sh`: uncapped throughput, stock vs LIVE vs TUNED vs fixed Off, 25
   workloads, 3 rotated blocks, 20 s windows (120 s for the phase tests).
+
+Correction (Dec 8): the continuous shadow (FAST) is not free. Where the cache
+stays off at high lookup rates it costs 4 to 9% throughput against TUNED in
+12 of 12 blocks (`results/fastcost.jsonl`, `fastcost.sh`): it hashes every
+lookup while the cache is off. Round 2 checked it only on lower-rate
+workloads. TUNED is the recommended arm; FAST trades that cost for a 1 s
+return after reuse resumes (1.2% less CPU than ADAPT on W3).
