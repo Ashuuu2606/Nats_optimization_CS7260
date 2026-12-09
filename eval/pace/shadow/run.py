@@ -42,15 +42,17 @@ def main():
     p.add_argument("--blocks", type=int, default=10)
     p.add_argument("--server-cpus", default=os.environ.get("SERVER_CPUS", ""))
     p.add_argument("--client-cpus", default=os.environ.get("CLIENT_CPUS", ""))
+    # Environment defaults let w3.sbatch pass these; sbatch --export splits on
+    # commas, so EXTRA_ARMS also accepts tuned+fast.
     p.add_argument("--extra-arms", default=os.environ.get("EXTRA_ARMS", ""),
-                   help="comma list from tuned,fast; needs --off-below and --keep-above")
-    p.add_argument("--off-below", type=float, default=None)
-    p.add_argument("--keep-above", type=float, default=None)
+                   help="tuned and/or fast, comma or + separated; needs --off-below and --keep-above")
+    p.add_argument("--off-below", type=float, default=float(os.environ["OFF_BELOW"]) if os.environ.get("OFF_BELOW") else None)
+    p.add_argument("--keep-above", type=float, default=float(os.environ["KEEP_ABOVE"]) if os.environ.get("KEEP_ABOVE") else None)
     args = p.parse_args()
     linux = platform.system() == "Linux"
     if not 1 <= args.blocks <= 10 or (args.rate is not None and args.rate < 0):
         p.error("expected 1–10 blocks and a nonnegative per-publisher rate")
-    extra = tuple(a for a in args.extra_arms.split(",") if a)
+    extra = tuple(a for a in args.extra_arms.replace("+", ",").split(",") if a)
     if any(a not in ("tuned", "fast") for a in extra):
         p.error("--extra-arms takes tuned and/or fast")
     if extra and not (args.off_below and args.keep_above and 0 < args.off_below <= args.keep_above < 1):
