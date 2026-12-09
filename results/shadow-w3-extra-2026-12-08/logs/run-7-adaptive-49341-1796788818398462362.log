@@ -1,0 +1,22 @@
+[3737265] 2026/12/08 23:00:18.429565 [INF] Starting nats-server
+[3737265] 2026/12/08 23:00:18.429608 [INF]   Version:  2.16.0-dev
+[3737265] 2026/12/08 23:00:18.429612 [INF]   Git:      [86431ea]
+[3737265] 2026/12/08 23:00:18.429613 [INF]   Name:     harness
+[3737265] 2026/12/08 23:00:18.429615 [INF]   ID:       NAYPZZLFGFYYM2NC3KLQIKBA5C7ZB6HOTUYIMQDRWOB3C54UQQW2E7ZA
+[3737265] 2026/12/08 23:00:18.429627 [INF] Using configuration file: /tmp/harness1254249654/server.conf (sha256:32e29e4b2f03435b272deb1ba0b603eb29e9c0dea234ad3fc70344a7ceb75b14)
+[3737265] 2026/12/08 23:00:18.430036 [INF] Starting http monitor on 127.0.0.1:19495
+[3737265] 2026/12/08 23:00:18.430169 [INF] Listening for client connections on 127.0.0.1:15495
+[3737265] 2026/12/08 23:00:18.430176 [INF] Server is ready
+[3737265] 2026/12/08 23:00:20.430224 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[3737265] 2026/12/08 23:00:26.430254 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3737265] 2026/12/08 23:00:32.430511 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[3737265] 2026/12/08 23:00:38.430532 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3737265] 2026/12/08 23:00:44.430935 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[3737265] 2026/12/08 23:00:50.430292 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3737265] 2026/12/08 23:00:56.430218 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[3737265] 2026/12/08 23:01:02.430397 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3737265] 2026/12/08 23:01:07.430921 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[3737265] 2026/12/08 23:01:14.430658 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3737265] 2026/12/08 23:01:50.483576 [INF] Trapped "interrupt" signal
+[3737265] 2026/12/08 23:01:50.483662 [INF] Initiating Shutdown...
+[3737265] 2026/12/08 23:01:50.484084 [INF] Server Exiting..

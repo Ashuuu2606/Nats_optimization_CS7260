@@ -1,0 +1,19 @@
+{
+  "stock": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+  "server": "172a8d08834d99b5aecd36b1958d8b77430a32bf",
+  "baseline_rule": "8135d59a56fe05ace0492afe50c2044d07b02355",
+  "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+  "harness": "1577c0aa37736571a17ab0121128808544e7df40",
+  "go": "1.26.9",
+  "server_flags": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1",
+  "binary_sha256": {
+    "load": "ff56f465dc541110555a0a482c39558e165c2e5caf0eb6af3afe12fe7e467da2",
+    "nats": "2bde261bba7b58996de681893dc7baa86f16eda6348c35a9d9a8ddbf986cc792",
+    "stock": "e71880a43fe7a700096f91fa1829891bfe27caf7d212ed0388456f1327041bd4"
+  },
+  "build_target": [
+    "linux",
+    "amd64"
+  ],
+  "cpu_source": "Linux /proc user+system ticks; macOS ps only for smoke"
+}
