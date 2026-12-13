@@ -1,0 +1,145 @@
+S rep=1 [-pool 1000 -churn 0] cfg=stock in_msgs/s=2975736 out_msgs/s=194526 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.319 srv_util=95%
+S rep=1 [-pool 1000 -churn 0] cfg=off in_msgs/s=1667018 out_msgs/s=108982 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.583 srv_util=97%
+S rep=1 [-pool 1000 -churn 0] cfg=part in_msgs/s=2757030 out_msgs/s=180117 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.338 srv_util=93%
+S rep=1 [-pool 1000 -churn 0] cfg=adaptive in_msgs/s=3059922 out_msgs/s=199918 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.314 srv_util=96%
+S rep=1 [-pool 1000 -churn 0] cfg=admit in_msgs/s=2893969 out_msgs/s=189161 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.331 srv_util=96%
+S rep=1 [-pool 1000 -churn 0] cfg=v2 in_msgs/s=2564836 out_msgs/s=167670 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.369 srv_util=95%
+S rep=1 [-pool 1000 -churn 1000] cfg=stock in_msgs/s=2680783 out_msgs/s=175283 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.363 srv_util=97%
+S rep=1 [-pool 1000 -churn 1000] cfg=off in_msgs/s=1727077 out_msgs/s=112915 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.571 srv_util=99%
+S rep=1 [-pool 1000 -churn 1000] cfg=part in_msgs/s=2703747 out_msgs/s=176767 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.351 srv_util=95%
+S rep=1 [-pool 1000 -churn 1000] cfg=adaptive in_msgs/s=2419393 out_msgs/s=158133 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.396 srv_util=96%
+S rep=1 [-pool 1000 -churn 1000] cfg=admit in_msgs/s=2573737 out_msgs/s=168248 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.375 srv_util=96%
+S rep=1 [-pool 1000 -churn 1000] cfg=v2 in_msgs/s=2780992 out_msgs/s=181766 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.347 srv_util=96%
+S rep=1 [-pool 1000 -churn 10000] cfg=stock in_msgs/s=1077632 out_msgs/s=70458 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.913 srv_util=98%
+S rep=1 [-pool 1000 -churn 10000] cfg=off in_msgs/s=1589358 out_msgs/s=103864 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.612 srv_util=97%
+S rep=1 [-pool 1000 -churn 10000] cfg=part in_msgs/s=2394672 out_msgs/s=156533 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.405 srv_util=97%
+S rep=1 [-pool 1000 -churn 10000] cfg=adaptive in_msgs/s=2467974 out_msgs/s=161363 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.391 srv_util=97%
+S rep=1 [-pool 1000 -churn 10000] cfg=admit in_msgs/s=1021030 out_msgs/s=66738 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.964 srv_util=98%
+S rep=1 [-pool 1000 -churn 10000] cfg=v2 in_msgs/s=2491399 out_msgs/s=162840 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.387 srv_util=96%
+S rep=1 [-pool 0 -churn 0] cfg=stock in_msgs/s=1078546 out_msgs/s=80696 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.914 srv_util=99%
+S rep=1 [-pool 0 -churn 0] cfg=off in_msgs/s=1469383 out_msgs/s=109909 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.672 srv_util=99%
+S rep=1 [-pool 0 -churn 0] cfg=part in_msgs/s=906924 out_msgs/s=67850 churn/s=0 req/s=0 srv_cpu_us_per_msg=1.087 srv_util=99%
+S rep=1 [-pool 0 -churn 0] cfg=adaptive in_msgs/s=1368889 out_msgs/s=102411 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.717 srv_util=98%
+S rep=1 [-pool 0 -churn 0] cfg=admit in_msgs/s=1281365 out_msgs/s=95863 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.773 srv_util=99%
+S rep=1 [-pool 0 -churn 0] cfg=v2 in_msgs/s=1308348 out_msgs/s=97905 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.752 srv_util=98%
+S rep=1 [-pool 0 -churn 1000] cfg=stock in_msgs/s=830265 out_msgs/s=62107 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.192 srv_util=99%
+S rep=1 [-pool 0 -churn 1000] cfg=off in_msgs/s=1489181 out_msgs/s=111404 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.650 srv_util=97%
+S rep=1 [-pool 0 -churn 1000] cfg=part in_msgs/s=914901 out_msgs/s=68446 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.082 srv_util=99%
+S rep=1 [-pool 0 -churn 1000] cfg=adaptive in_msgs/s=1506564 out_msgs/s=112699 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.650 srv_util=98%
+S rep=1 [-pool 0 -churn 1000] cfg=admit in_msgs/s=1239119 out_msgs/s=92705 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.789 srv_util=98%
+S rep=1 [-pool 0 -churn 1000] cfg=v2 in_msgs/s=1292609 out_msgs/s=96699 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.760 srv_util=98%
+S rep=1 [-pool 0 -churn 10000] cfg=stock in_msgs/s=46767 out_msgs/s=3505 churn/s=10000 req/s=0 srv_cpu_us_per_msg=21.083 srv_util=99%
+S rep=1 [-pool 0 -churn 10000] cfg=off in_msgs/s=1564166 out_msgs/s=117005 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.630 srv_util=99%
+S rep=1 [-pool 0 -churn 10000] cfg=part in_msgs/s=720803 out_msgs/s=53937 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.360 srv_util=98%
+S rep=1 [-pool 0 -churn 10000] cfg=adaptive in_msgs/s=1402048 out_msgs/s=104913 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.699 srv_util=98%
+S rep=1 [-pool 0 -churn 10000] cfg=admit in_msgs/s=649815 out_msgs/s=48592 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.533 srv_util=100%
+S rep=1 [-pool 0 -churn 10000] cfg=v2 in_msgs/s=1249736 out_msgs/s=93486 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.787 srv_util=98%
+P rep=1 [phase4s] cfg=stock in_msgs/s=1744179 out_msgs/s=117379 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.555 srv_util=97%
+P rep=1 [phase4s] cfg=off in_msgs/s=1725686 out_msgs/s=119458 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.571 srv_util=99%
+P rep=1 [phase4s] cfg=part in_msgs/s=1922898 out_msgs/s=129489 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.508 srv_util=98%
+P rep=1 [phase4s] cfg=adaptive in_msgs/s=2182209 out_msgs/s=148718 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.446 srv_util=97%
+P rep=1 [phase4s] cfg=admit in_msgs/s=2116734 out_msgs/s=143871 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.458 srv_util=97%
+P rep=1 [phase4s] cfg=v2 in_msgs/s=2118456 out_msgs/s=144113 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.458 srv_util=97%
+D rep=1 [-pool 0 -churn 1000 -deliver] cfg=stock in_msgs/s=452249 out_msgs/s=486051 churn/s=1000 req/s=0 srv_cpu_us_per_msg=2.154 srv_util=97%
+D rep=1 [-pool 0 -churn 1000 -deliver] cfg=off in_msgs/s=648966 out_msgs/s=697511 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.452 srv_util=94%
+D rep=1 [-pool 0 -churn 1000 -deliver] cfg=v2 in_msgs/s=622096 out_msgs/s=668628 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.527 srv_util=95%
+D rep=1 [-pool 1000 -churn 10000 -deliver] cfg=stock in_msgs/s=301567 out_msgs/s=321286 churn/s=10000 req/s=0 srv_cpu_us_per_msg=3.203 srv_util=97%
+D rep=1 [-pool 1000 -churn 10000 -deliver] cfg=off in_msgs/s=650847 out_msgs/s=693379 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.407 srv_util=92%
+D rep=1 [-pool 1000 -churn 10000 -deliver] cfg=v2 in_msgs/s=749918 out_msgs/s=798927 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.147 srv_util=86%
+S rep=2 [-pool 1000 -churn 0] cfg=stock in_msgs/s=2943171 out_msgs/s=192403 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.325 srv_util=96%
+S rep=2 [-pool 1000 -churn 0] cfg=off in_msgs/s=1802370 out_msgs/s=117836 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.545 srv_util=98%
+S rep=2 [-pool 1000 -churn 0] cfg=part in_msgs/s=2779631 out_msgs/s=181682 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.344 srv_util=96%
+S rep=2 [-pool 1000 -churn 0] cfg=adaptive in_msgs/s=2561069 out_msgs/s=167335 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.363 srv_util=93%
+S rep=2 [-pool 1000 -churn 0] cfg=admit in_msgs/s=2786211 out_msgs/s=182128 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.344 srv_util=96%
+S rep=2 [-pool 1000 -churn 0] cfg=v2 in_msgs/s=2825307 out_msgs/s=184737 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.340 srv_util=96%
+S rep=2 [-pool 1000 -churn 1000] cfg=stock in_msgs/s=2577052 out_msgs/s=168532 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.375 srv_util=97%
+S rep=2 [-pool 1000 -churn 1000] cfg=off in_msgs/s=1682486 out_msgs/s=110006 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.585 srv_util=98%
+S rep=2 [-pool 1000 -churn 1000] cfg=part in_msgs/s=2867806 out_msgs/s=187523 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.338 srv_util=97%
+S rep=2 [-pool 1000 -churn 1000] cfg=adaptive in_msgs/s=2681006 out_msgs/s=175231 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.360 srv_util=96%
+S rep=2 [-pool 1000 -churn 1000] cfg=admit in_msgs/s=2399019 out_msgs/s=156835 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.394 srv_util=95%
+S rep=2 [-pool 1000 -churn 1000] cfg=v2 in_msgs/s=2610428 out_msgs/s=170648 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.365 srv_util=95%
+S rep=2 [-pool 1000 -churn 10000] cfg=stock in_msgs/s=1089638 out_msgs/s=71232 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.903 srv_util=98%
+S rep=2 [-pool 1000 -churn 10000] cfg=off in_msgs/s=1570306 out_msgs/s=102671 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.624 srv_util=98%
+S rep=2 [-pool 1000 -churn 10000] cfg=part in_msgs/s=2217538 out_msgs/s=144960 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.435 srv_util=96%
+S rep=2 [-pool 1000 -churn 10000] cfg=adaptive in_msgs/s=2510559 out_msgs/s=164082 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.387 srv_util=97%
+S rep=2 [-pool 1000 -churn 10000] cfg=admit in_msgs/s=1100307 out_msgs/s=71874 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.896 srv_util=99%
+S rep=2 [-pool 1000 -churn 10000] cfg=v2 in_msgs/s=2512275 out_msgs/s=164198 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.384 srv_util=96%
+S rep=2 [-pool 0 -churn 0] cfg=stock in_msgs/s=1118545 out_msgs/s=83690 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.885 srv_util=99%
+S rep=2 [-pool 0 -churn 0] cfg=off in_msgs/s=1368047 out_msgs/s=102334 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.719 srv_util=98%
+S rep=2 [-pool 0 -churn 0] cfg=part in_msgs/s=883362 out_msgs/s=66084 churn/s=0 req/s=0 srv_cpu_us_per_msg=1.118 srv_util=99%
+S rep=2 [-pool 0 -churn 0] cfg=adaptive in_msgs/s=1306789 out_msgs/s=97759 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.750 srv_util=98%
+S rep=2 [-pool 0 -churn 0] cfg=admit in_msgs/s=1261251 out_msgs/s=94352 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.777 srv_util=98%
+S rep=2 [-pool 0 -churn 0] cfg=v2 in_msgs/s=1257968 out_msgs/s=94108 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.765 srv_util=96%
+S rep=2 [-pool 0 -churn 1000] cfg=stock in_msgs/s=903359 out_msgs/s=67600 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.091 srv_util=99%
+S rep=2 [-pool 0 -churn 1000] cfg=off in_msgs/s=1537181 out_msgs/s=114986 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.628 srv_util=97%
+S rep=2 [-pool 0 -churn 1000] cfg=part in_msgs/s=880969 out_msgs/s=65898 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.124 srv_util=99%
+S rep=2 [-pool 0 -churn 1000] cfg=adaptive in_msgs/s=1469156 out_msgs/s=109888 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.672 srv_util=99%
+S rep=2 [-pool 0 -churn 1000] cfg=admit in_msgs/s=1266234 out_msgs/s=94722 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.782 srv_util=99%
+S rep=2 [-pool 0 -churn 1000] cfg=v2 in_msgs/s=1307887 out_msgs/s=97848 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.746 srv_util=98%
+S rep=2 [-pool 0 -churn 10000] cfg=stock in_msgs/s=43327 out_msgs/s=3253 churn/s=10000 req/s=0 srv_cpu_us_per_msg=22.942 srv_util=99%
+S rep=2 [-pool 0 -churn 10000] cfg=off in_msgs/s=1570037 out_msgs/s=117459 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.628 srv_util=99%
+S rep=2 [-pool 0 -churn 10000] cfg=part in_msgs/s=797268 out_msgs/s=59650 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.242 srv_util=99%
+S rep=2 [-pool 0 -churn 10000] cfg=adaptive in_msgs/s=1324065 out_msgs/s=99048 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.740 srv_util=98%
+S rep=2 [-pool 0 -churn 10000] cfg=admit in_msgs/s=601329 out_msgs/s=44967 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.626 srv_util=98%
+S rep=2 [-pool 0 -churn 10000] cfg=v2 in_msgs/s=1270402 out_msgs/s=95031 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.770 srv_util=98%
+P rep=2 [phase4s] cfg=stock in_msgs/s=1906564 out_msgs/s=128340 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.513 srv_util=98%
+P rep=2 [phase4s] cfg=off in_msgs/s=1695388 out_msgs/s=117493 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.578 srv_util=98%
+P rep=2 [phase4s] cfg=part in_msgs/s=2005502 out_msgs/s=135087 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.487 srv_util=98%
+P rep=2 [phase4s] cfg=adaptive in_msgs/s=2149354 out_msgs/s=146676 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.452 srv_util=97%
+P rep=2 [phase4s] cfg=admit in_msgs/s=2156440 out_msgs/s=146278 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.453 srv_util=98%
+P rep=2 [phase4s] cfg=v2 in_msgs/s=2082228 out_msgs/s=141763 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.469 srv_util=98%
+D rep=2 [-pool 0 -churn 1000 -deliver] cfg=stock in_msgs/s=497564 out_msgs/s=534811 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.982 srv_util=99%
+D rep=2 [-pool 0 -churn 1000 -deliver] cfg=off in_msgs/s=680506 out_msgs/s=731406 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.411 srv_util=96%
+D rep=2 [-pool 0 -churn 1000 -deliver] cfg=v2 in_msgs/s=625959 out_msgs/s=672783 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.511 srv_util=95%
+D rep=2 [-pool 1000 -churn 10000 -deliver] cfg=stock in_msgs/s=352312 out_msgs/s=375341 churn/s=10000 req/s=0 srv_cpu_us_per_msg=2.770 srv_util=98%
+D rep=2 [-pool 1000 -churn 10000 -deliver] cfg=off in_msgs/s=691786 out_msgs/s=736994 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.336 srv_util=92%
+D rep=2 [-pool 1000 -churn 10000 -deliver] cfg=v2 in_msgs/s=822409 out_msgs/s=876163 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.055 srv_util=87%
+S rep=3 [-pool 1000 -churn 0] cfg=stock in_msgs/s=2939137 out_msgs/s=192146 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.323 srv_util=95%
+S rep=3 [-pool 1000 -churn 0] cfg=off in_msgs/s=1757417 out_msgs/s=114895 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.560 srv_util=98%
+S rep=3 [-pool 1000 -churn 0] cfg=part in_msgs/s=2980475 out_msgs/s=194820 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.320 srv_util=95%
+S rep=3 [-pool 1000 -churn 0] cfg=adaptive in_msgs/s=2991551 out_msgs/s=195572 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.322 srv_util=96%
+S rep=3 [-pool 1000 -churn 0] cfg=admit in_msgs/s=2906601 out_msgs/s=189949 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.330 srv_util=96%
+S rep=3 [-pool 1000 -churn 0] cfg=v2 in_msgs/s=3036035 out_msgs/s=198481 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.313 srv_util=95%
+S rep=3 [-pool 1000 -churn 1000] cfg=stock in_msgs/s=2626037 out_msgs/s=171630 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.370 srv_util=97%
+S rep=3 [-pool 1000 -churn 1000] cfg=off in_msgs/s=1587960 out_msgs/s=103798 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.620 srv_util=98%
+S rep=3 [-pool 1000 -churn 1000] cfg=part in_msgs/s=2826215 out_msgs/s=184781 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.342 srv_util=97%
+S rep=3 [-pool 1000 -churn 1000] cfg=adaptive in_msgs/s=2782729 out_msgs/s=181914 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.346 srv_util=96%
+S rep=3 [-pool 1000 -churn 1000] cfg=admit in_msgs/s=2536256 out_msgs/s=165827 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.375 srv_util=95%
+S rep=3 [-pool 1000 -churn 1000] cfg=v2 in_msgs/s=2711433 out_msgs/s=177145 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.350 srv_util=95%
+S rep=3 [-pool 1000 -churn 10000] cfg=stock in_msgs/s=988319 out_msgs/s=64619 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.998 srv_util=99%
+S rep=3 [-pool 1000 -churn 10000] cfg=off in_msgs/s=1546689 out_msgs/s=101088 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.630 srv_util=97%
+S rep=3 [-pool 1000 -churn 10000] cfg=part in_msgs/s=2556303 out_msgs/s=167157 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.383 srv_util=98%
+S rep=3 [-pool 1000 -churn 10000] cfg=adaptive in_msgs/s=2358482 out_msgs/s=154170 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.407 srv_util=96%
+S rep=3 [-pool 1000 -churn 10000] cfg=admit in_msgs/s=1119417 out_msgs/s=73194 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.879 srv_util=98%
+S rep=3 [-pool 1000 -churn 10000] cfg=v2 in_msgs/s=2556768 out_msgs/s=167099 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.377 srv_util=96%
+S rep=3 [-pool 0 -churn 0] cfg=stock in_msgs/s=1183818 out_msgs/s=88545 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.840 srv_util=99%
+S rep=3 [-pool 0 -churn 0] cfg=off in_msgs/s=1489517 out_msgs/s=111421 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.657 srv_util=98%
+S rep=3 [-pool 0 -churn 0] cfg=part in_msgs/s=859704 out_msgs/s=64295 churn/s=0 req/s=0 srv_cpu_us_per_msg=1.135 srv_util=98%
+S rep=3 [-pool 0 -churn 0] cfg=adaptive in_msgs/s=1431623 out_msgs/s=107093 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.689 srv_util=99%
+S rep=3 [-pool 0 -churn 0] cfg=admit in_msgs/s=1318467 out_msgs/s=98643 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.748 srv_util=99%
+S rep=3 [-pool 0 -churn 0] cfg=v2 in_msgs/s=1285813 out_msgs/s=96185 churn/s=0 req/s=0 srv_cpu_us_per_msg=0.759 srv_util=98%
+S rep=3 [-pool 0 -churn 1000] cfg=stock in_msgs/s=895315 out_msgs/s=66982 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.092 srv_util=98%
+S rep=3 [-pool 0 -churn 1000] cfg=off in_msgs/s=1541464 out_msgs/s=115312 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.636 srv_util=98%
+S rep=3 [-pool 0 -churn 1000] cfg=part in_msgs/s=930239 out_msgs/s=69612 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.066 srv_util=99%
+S rep=3 [-pool 0 -churn 1000] cfg=adaptive in_msgs/s=1458228 out_msgs/s=109076 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.667 srv_util=97%
+S rep=3 [-pool 0 -churn 1000] cfg=admit in_msgs/s=1258860 out_msgs/s=94192 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.778 srv_util=98%
+S rep=3 [-pool 0 -churn 1000] cfg=v2 in_msgs/s=1321238 out_msgs/s=98838 churn/s=1000 req/s=0 srv_cpu_us_per_msg=0.745 srv_util=98%
+S rep=3 [-pool 0 -churn 10000] cfg=stock in_msgs/s=49608 out_msgs/s=3716 churn/s=10000 req/s=0 srv_cpu_us_per_msg=19.876 srv_util=99%
+S rep=3 [-pool 0 -churn 10000] cfg=off in_msgs/s=1529069 out_msgs/s=114398 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.641 srv_util=98%
+S rep=3 [-pool 0 -churn 10000] cfg=part in_msgs/s=793139 out_msgs/s=59341 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.238 srv_util=98%
+S rep=3 [-pool 0 -churn 10000] cfg=adaptive in_msgs/s=1419377 out_msgs/s=106179 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.692 srv_util=98%
+S rep=3 [-pool 0 -churn 10000] cfg=admit in_msgs/s=681768 out_msgs/s=50986 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.452 srv_util=99%
+S rep=3 [-pool 0 -churn 10000] cfg=v2 in_msgs/s=1260983 out_msgs/s=94338 churn/s=10000 req/s=0 srv_cpu_us_per_msg=0.779 srv_util=98%
+P rep=3 [phase4s] cfg=stock in_msgs/s=1890947 out_msgs/s=127229 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.519 srv_util=98%
+P rep=3 [phase4s] cfg=off in_msgs/s=1670450 out_msgs/s=115651 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.588 srv_util=98%
+P rep=3 [phase4s] cfg=part in_msgs/s=1856520 out_msgs/s=125183 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.521 srv_util=97%
+P rep=3 [phase4s] cfg=adaptive in_msgs/s=2206928 out_msgs/s=150255 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.432 srv_util=95%
+P rep=3 [phase4s] cfg=admit in_msgs/s=2041198 out_msgs/s=138891 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.474 srv_util=97%
+P rep=3 [phase4s] cfg=v2 in_msgs/s=2169171 out_msgs/s=147565 churn/s=500 req/s=0 srv_cpu_us_per_msg=0.447 srv_util=97%
+D rep=3 [-pool 0 -churn 1000 -deliver] cfg=stock in_msgs/s=448939 out_msgs/s=482532 churn/s=1000 req/s=0 srv_cpu_us_per_msg=2.156 srv_util=97%
+D rep=3 [-pool 0 -churn 1000 -deliver] cfg=off in_msgs/s=683359 out_msgs/s=734485 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.364 srv_util=93%
+D rep=3 [-pool 0 -churn 1000 -deliver] cfg=v2 in_msgs/s=644039 out_msgs/s=692224 churn/s=1000 req/s=0 srv_cpu_us_per_msg=1.487 srv_util=96%
+D rep=3 [-pool 1000 -churn 10000 -deliver] cfg=stock in_msgs/s=320481 out_msgs/s=341514 churn/s=10000 req/s=0 srv_cpu_us_per_msg=3.052 srv_util=98%
+D rep=3 [-pool 1000 -churn 10000 -deliver] cfg=off in_msgs/s=674484 out_msgs/s=718586 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.379 srv_util=93%
+D rep=3 [-pool 1000 -churn 10000 -deliver] cfg=v2 in_msgs/s=792734 out_msgs/s=844555 churn/s=10000 req/s=0 srv_cpu_us_per_msg=1.060 srv_util=84%
+DONE

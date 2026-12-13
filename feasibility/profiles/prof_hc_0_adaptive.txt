@@ -1,0 +1,103 @@
+File: nats-server-proj
+Build ID: 7e489fb6b1339bc13f79f399d6e5b1bdf69b10b3
+Type: cpu
+Time: 2026-10-13 18:44:44 EDT
+Duration: 5s, Total samples = 4.88s (97.58%)
+Showing nodes accounting for 4.41s, 90.37% of 4.88s total
+Dropped 88 nodes (cum <= 0.02s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.63s 94.88%  github.com/nats-io/nats-server/v2/server.(*Server).startGoRoutine.func1
+         0     0%     0%      4.50s 92.21%  github.com/nats-io/nats-server/v2/server.(*Server).createClientEx.func1
+         0     0%     0%      4.50s 92.21%  github.com/nats-io/nats-server/v2/server.(*client).readLoop
+     0.51s 10.45% 10.45%      4.46s 91.39%  github.com/nats-io/nats-server/v2/server.(*client).parse
+     0.02s  0.41% 10.86%      3.76s 77.05%  github.com/nats-io/nats-server/v2/server.(*client).processInboundMsg
+     0.12s  2.46% 13.32%      3.74s 76.64%  github.com/nats-io/nats-server/v2/server.(*client).processInboundClientMsg
+     0.01s   0.2% 13.52%      2.38s 48.77%  github.com/nats-io/nats-server/v2/server.(*Sublist).Match (inline)
+     0.17s  3.48% 17.01%      2.37s 48.57%  github.com/nats-io/nats-server/v2/server.(*Sublist).match
+     0.17s  3.48% 20.49%      1.28s 26.23%  github.com/nats-io/nats-server/v2/server.matchLevel
+     0.44s  9.02% 29.51%      1.03s 21.11%  runtime.mapaccess1_faststr
+     0.03s  0.61% 30.12%      0.61s 12.50%  runtime.mallocgc
+     0.47s  9.63% 39.75%      0.47s  9.63%  sync/atomic.(*Int32).Add (inline)
+     0.01s   0.2% 39.96%      0.38s  7.79%  runtime.newobject
+         0     0% 39.96%      0.38s  7.79%  runtime.systemstack
+     0.10s  2.05% 42.01%      0.35s  7.17%  runtime.mapaccess2_faststr
+     0.03s  0.61% 42.62%      0.33s  6.76%  runtime.mallocgcSmallScanNoHeader
+     0.31s  6.35% 48.98%      0.31s  6.35%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.01s   0.2% 49.18%      0.26s  5.33%  runtime.slicebytetostring
+     0.04s  0.82% 50.00%      0.25s  5.12%  sync.(*RWMutex).Lock
+     0.24s  4.92% 54.92%      0.24s  4.92%  aeshashbody
+         0     0% 54.92%      0.23s  4.71%  sync.(*RWMutex).RLock (inline)
+         0     0% 54.92%      0.22s  4.51%  runtime.gcBgMarkWorker
+         0     0% 54.92%      0.21s  4.30%  runtime.gcBgMarkWorker.func2
+     0.01s   0.2% 55.12%      0.21s  4.30%  runtime.gcDrain
+         0     0% 55.12%      0.21s  4.30%  runtime.gcDrainMarkWorkerFractional (inline)
+     0.02s  0.41% 55.53%      0.20s  4.10%  github.com/nats-io/nats-server/v2/server.(*adaptState).ghostTouch
+     0.02s  0.41% 55.94%      0.18s  3.69%  github.com/nats-io/nats-server/v2/server.(*client).processMsgResults
+     0.10s  2.05% 57.99%      0.17s  3.48%  runtime.tryDeferToSpanScan
+     0.16s  3.28% 61.27%      0.16s  3.28%  runtime.nextFreeFast (inline)
+         0     0% 61.27%      0.15s  3.07%  runtime.scanSpan
+     0.13s  2.66% 63.93%      0.14s  2.87%  github.com/nats-io/nats-server/v2/server.(*client).processPub
+     0.12s  2.46% 66.39%      0.14s  2.87%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.03s  0.61% 67.01%      0.14s  2.87%  runtime.mallocgcTiny
+         0     0% 67.01%      0.14s  2.87%  syscall.Syscall
+         0     0% 67.01%      0.13s  2.66%  github.com/nats-io/nats-server/v2/server.(*Server).createClientEx.func2
+         0     0% 67.01%      0.13s  2.66%  github.com/nats-io/nats-server/v2/server.(*client).flushOutbound
+         0     0% 67.01%      0.13s  2.66%  github.com/nats-io/nats-server/v2/server.(*client).writeLoop
+     0.13s  2.66% 69.67%      0.13s  2.66%  internal/runtime/syscall/linux.Syscall6
+     0.13s  2.66% 72.34%      0.13s  2.66%  internal/sync.(*Mutex).Lock (inline)
+         0     0% 72.34%      0.13s  2.66%  sync.(*Mutex).Lock (inline)
+     0.01s   0.2% 72.54%      0.13s  2.66%  sync.(*RWMutex).Unlock
+         0     0% 72.54%      0.13s  2.66%  syscall.RawSyscall6
+     0.01s   0.2% 72.75%      0.12s  2.46%  net.(*Buffers).WriteTo
+         0     0% 72.75%      0.11s  2.25%  internal/poll.(*FD).Writev
+         0     0% 72.75%      0.11s  2.25%  internal/poll.writev
+     0.11s  2.25% 75.00%      0.11s  2.25%  memeqbody
+         0     0% 75.00%      0.11s  2.25%  net.(*conn).writeBuffers
+         0     0% 75.00%      0.11s  2.25%  net.(*netFD).writeBuffers
+     0.01s   0.2% 75.20%      0.11s  2.25%  runtime.mapIterStart
+     0.01s   0.2% 75.41%      0.10s  2.05%  gcWriteBarrier
+         0     0% 75.41%      0.10s  2.05%  internal/runtime/maps.(*Map).Delete
+         0     0% 75.41%      0.10s  2.05%  runtime.mapdelete_faststr
+     0.01s   0.2% 75.61%      0.10s  2.05%  sync.(*RWMutex).RUnlock (inline)
+     0.05s  1.02% 76.64%      0.09s  1.84%  internal/runtime/maps.(*Iter).Next
+     0.02s  0.41% 77.05%      0.09s  1.84%  runtime.scanObject
+         0     0% 77.05%      0.09s  1.84%  runtime.wbBufFlush
+         0     0% 77.05%      0.09s  1.84%  runtime.wbBufFlush.func1
+     0.01s   0.2% 77.25%      0.09s  1.84%  runtime.wbBufFlush1
+     0.02s  0.41% 77.66%      0.08s  1.64%  github.com/nats-io/nats-server/v2/server.(*client).deliverMsg
+     0.02s  0.41% 78.07%      0.08s  1.64%  github.com/nats-io/nats-server/v2/server.addNodeToResults
+     0.08s  1.64% 79.71%      0.08s  1.64%  internal/sync.(*Mutex).Unlock (inline)
+     0.07s  1.43% 81.15%      0.08s  1.64%  runtime.(*mspan).writeHeapBitsSmall
+         0     0% 81.15%      0.08s  1.64%  runtime.heapSetTypeNoHeader (inline)
+         0     0% 81.15%      0.08s  1.64%  sync.(*Mutex).Unlock (inline)
+     0.01s   0.2% 81.35%      0.07s  1.43%  runtime.deductAssistCredit
+     0.02s  0.41% 81.76%      0.06s  1.23%  hash/maphash.String
+         0     0% 81.76%      0.06s  1.23%  runtime.gcAssistAlloc
+         0     0% 81.76%      0.06s  1.23%  runtime.gcAssistAlloc.func2
+         0     0% 81.76%      0.06s  1.23%  runtime.gcAssistAlloc1
+         0     0% 81.76%      0.06s  1.23%  runtime.gcDrainN
+     0.05s  1.02% 82.79%      0.06s  1.23%  runtime.gcmarknewobject
+         0     0% 82.79%      0.05s  1.02%  internal/runtime/gc/scan.ScanSpanPacked (inline)
+         0     0% 82.79%      0.05s  1.02%  internal/runtime/gc/scan.ScanSpanPackedAVX512
+     0.04s  0.82% 83.61%      0.05s  1.02%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.05s  1.02% 84.63%      0.05s  1.02%  internal/runtime/maps.ctrlGroup.matchEmpty (inline)
+     0.01s   0.2% 84.84%      0.04s  0.82%  hash/maphash.rthashString
+     0.04s  0.82% 85.66%      0.04s  0.82%  runtime.acquirem (inline)
+     0.04s  0.82% 86.48%      0.04s  0.82%  runtime.arenaIndex (inline)
+         0     0% 86.48%      0.04s  0.82%  runtime.heapArenaOf (inline)
+     0.01s   0.2% 86.68%      0.04s  0.82%  runtime.mallocgcSmallNoscan
+     0.04s  0.82% 87.50%      0.04s  0.82%  runtime.memclrNoHeapPointers
+     0.04s  0.82% 88.32%      0.04s  0.82%  runtime.strhash
+     0.01s   0.2% 88.52%      0.03s  0.61%  github.com/nats-io/nats-server/v2/server.(*client).processMsgResults.func1
+         0     0% 88.52%      0.03s  0.61%  hash/maphash.rthash (inline)
+         0     0% 88.52%      0.03s  0.61%  internal/poll.(*FD).Read
+         0     0% 88.52%      0.03s  0.61%  internal/poll.ignoringEINTRIO (inline)
+     0.03s  0.61% 89.14%      0.03s  0.61%  internal/runtime/maps.(*groupsReference).group (inline)
+         0     0% 89.14%      0.03s  0.61%  net.(*conn).Read
+         0     0% 89.14%      0.03s  0.61%  net.(*netFD).Read
+         0     0% 89.14%      0.03s  0.61%  runtime.bgsweep
+     0.03s  0.61% 89.75%      0.03s  0.61%  runtime.memmove
+     0.03s  0.61% 90.37%      0.03s  0.61%  runtime.scanObjectsSmall
+         0     0% 90.37%      0.03s  0.61%  runtime.sweepone
+         0     0% 90.37%      0.03s  0.61%  syscall.Read (inline)
+         0     0% 90.37%      0.03s  0.61%  syscall.read

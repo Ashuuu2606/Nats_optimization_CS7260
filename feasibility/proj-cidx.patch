@@ -1,0 +1,1629 @@
+diff --git a/projload/main.go b/projload/main.go
+new file mode 100644
+index 00000000..fc8a0fda
+--- /dev/null
++++ b/projload/main.go
+@@ -0,0 +1,259 @@
++// CS7260 end-to-end load generator for sublist cache experiments.
++package main
++
++import (
++	"encoding/json"
++	"flag"
++	"fmt"
++	"math/rand"
++	"net/http"
++	"sync"
++	"sync/atomic"
++	"time"
++
++	"github.com/nats-io/nats.go"
++)
++
++var (
++	url     = flag.String("url", "nats://127.0.0.1:4222", "")
++	mon     = flag.String("mon", "http://127.0.0.1:8222", "")
++	pubs    = flag.Int("pubs", 4, "publisher connections")
++	pool    = flag.Int("pool", 1000, "subject pool size (0 = high-cardinality 800k space)")
++	wsubs   = flag.Int("wsubs", 200, "wildcard subs on the subscriber connection")
++	lsubs   = flag.Int("lsubs", 2000, "literal subs on the subscriber connection")
++	churn   = flag.Int("churn", 0, "wildcard sub+unsub pairs per second on one churn connection")
++	conns   = flag.Int("conns", 0, "connection churn per second (connect, request-style inbox wildcard sub, close)")
++	dur     = flag.Duration("dur", 10*time.Second, "")
++	rateCap = flag.Int("rate", 0, "per-publisher msgs/s cap (0 = flat out)")
++	deliver = flag.Bool("deliver", false, "subscribe so every published message is delivered once")
++	phase   = flag.Duration("phase", 0, "if >0 alternate phases: A = pool subjects, no churn / B = high-cardinality subjects + churn")
++	onetime = flag.Float64("onetime", 0, "fraction of publishes sent to one-time _INBOX subjects (reply-like)")
++	reqrep  = flag.Int("reqrep", 0, "if >0: real nats.go request-reply, this many concurrent requesters per publisher connection")
++)
++
++var phaseB atomic.Bool
++
++func subj(r *rand.Rand) string {
++	return fmt.Sprintf("app%d.r%d.d%d.m%d", r.Intn(20), r.Intn(10), r.Intn(500), r.Intn(8))
++}
++func wild(r *rand.Rand) string {
++	if r.Intn(2) == 0 {
++		return fmt.Sprintf("app%d.r%d.d%d.*", r.Intn(20), r.Intn(10), r.Intn(500))
++	}
++	return fmt.Sprintf("app%d.r%d.*.m%d", r.Intn(20), r.Intn(10), r.Intn(8))
++}
++
++func varz() (inMsgs, outMsgs int64, cpu float64) {
++	resp, err := http.Get(*mon + "/varz")
++	if err != nil {
++		panic(err)
++	}
++	defer resp.Body.Close()
++	var v struct {
++		InMsgs  int64   `json:"in_msgs"`
++		OutMsgs int64   `json:"out_msgs"`
++		CPU     float64 `json:"cpu"`
++	}
++	json.NewDecoder(resp.Body).Decode(&v)
++	return v.InMsgs, v.OutMsgs, v.CPU
++}
++
++func main() {
++	flag.Parse()
++	r := rand.New(rand.NewSource(1))
++	// Subscriber connection.
++	sc, err := nats.Connect(*url)
++	if err != nil {
++		panic(err)
++	}
++	var recv atomic.Int64
++	h := func(m *nats.Msg) { recv.Add(1) }
++	for i := 0; i < *wsubs; i++ {
++		sc.Subscribe(wild(r), h)
++	}
++	for i := 0; i < *lsubs; i++ {
++		sc.Subscribe(subj(r), h)
++	}
++	var poolS []string
++	for i := 0; i < *pool; i++ {
++		poolS = append(poolS, subj(r))
++	}
++	if *deliver {
++		if *pool > 0 && *phase == 0 {
++			seen := map[string]bool{}
++			for _, ps := range poolS {
++				if !seen[ps] {
++					seen[ps] = true
++					sc.Subscribe(ps, h)
++				}
++			}
++		} else {
++			for a := 0; a < 20; a++ {
++				sc.Subscribe(fmt.Sprintf("app%d.>", a), h)
++			}
++		}
++	}
++	if *deliver && *onetime > 0 {
++		sc.Subscribe("_INBOX.>", h)
++	}
++	if *reqrep > 0 {
++		// responder: one queue subscription per service subject
++		rc, err := nats.Connect(*url)
++		if err != nil {
++			panic(err)
++		}
++		seen := map[string]bool{}
++		for _, ps := range poolS {
++			if !seen[ps] {
++				seen[ps] = true
++				rc.QueueSubscribe(ps, "svc", func(m *nats.Msg) { m.Respond(m.Data) })
++			}
++		}
++		rc.Flush()
++	}
++	sc.Flush()
++	var stop atomic.Bool
++	var reqs atomic.Int64
++	var wg sync.WaitGroup
++	payload := make([]byte, 16)
++	for p := 0; p < *pubs; p++ {
++		wg.Add(1)
++		go func(p int) {
++			defer wg.Done()
++			nc, err := nats.Connect(*url)
++			if err != nil {
++				panic(err)
++			}
++			defer nc.Close()
++			rr := rand.New(rand.NewSource(int64(p + 100)))
++			if *reqrep > 0 {
++				var rw sync.WaitGroup
++				for k := 0; k < *reqrep; k++ {
++					rw.Add(1)
++					go func(k int) {
++						defer rw.Done()
++						r2 := rand.New(rand.NewSource(int64(p*1000 + k)))
++						for !stop.Load() {
++							if _, err := nc.Request(poolS[r2.Intn(len(poolS))], payload, 2*time.Second); err == nil {
++								reqs.Add(1)
++							}
++						}
++					}(k)
++				}
++				rw.Wait()
++				return
++			}
++			subs := make([]string, 1<<16)
++			hc := make([]string, 1<<16)
++			for i := range subs {
++				if len(poolS) > 0 {
++					subs[i] = poolS[rr.Intn(len(poolS))]
++				} else {
++					subs[i] = subj(rr)
++				}
++				hc[i] = subj(rr)
++			}
++			var tick *time.Ticker
++			batch := 0
++			if *rateCap > 0 {
++				tick = time.NewTicker(time.Millisecond)
++				batch = *rateCap / 1000
++			}
++			n := 0
++			for !stop.Load() {
++				if tick != nil {
++					<-tick.C
++					for j := 0; j < batch; j++ {
++						nc.Publish(subs[n&(1<<16-1)], payload)
++						n++
++					}
++					continue
++				}
++				if *onetime > 0 && rr.Float64() < *onetime {
++					nc.Publish(fmt.Sprintf("_INBOX.P%d.%d", p, n), payload)
++				} else if phaseB.Load() {
++					nc.Publish(hc[n&(1<<16-1)], payload)
++				} else {
++					nc.Publish(subs[n&(1<<16-1)], payload)
++				}
++				n++
++				if n%1000 == 0 {
++					// keep the client from racing far ahead of the server
++					nc.Flush()
++				}
++			}
++		}(p)
++	}
++	var churned atomic.Int64
++	if *churn > 0 {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			cc, _ := nats.Connect(*url)
++			defer cc.Close()
++			rr := rand.New(rand.NewSource(77))
++			gap := time.Second / time.Duration(*churn)
++			next := time.Now()
++			for !stop.Load() {
++				if *phase > 0 && !phaseB.Load() {
++					time.Sleep(time.Millisecond)
++					next = time.Now()
++					continue
++				}
++				s, _ := cc.Subscribe(wild(rr), h)
++				s.Unsubscribe()
++				churned.Add(1)
++				next = next.Add(gap)
++				if d := time.Until(next); d > 0 {
++					time.Sleep(d)
++				}
++			}
++		}()
++	}
++	if *conns > 0 {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			gap := time.Second / time.Duration(*conns)
++			next := time.Now()
++			for !stop.Load() {
++				c, err := nats.Connect(*url)
++				if err == nil {
++					// request-style inbox: one wildcard sub _INBOX.<nuid>.*
++					inbox := nats.NewInbox()
++					s, _ := c.Subscribe(inbox+".*", func(*nats.Msg) {})
++					c.Flush()
++					_ = s
++					c.Close()
++					churned.Add(1)
++				}
++				next = next.Add(gap)
++				if d := time.Until(next); d > 0 {
++					time.Sleep(d)
++				}
++			}
++		}()
++	}
++	if *phase > 0 {
++		go func() {
++			for !stop.Load() {
++				time.Sleep(*phase)
++				phaseB.Store(!phaseB.Load())
++			}
++		}()
++	}
++	time.Sleep(2 * time.Second) // warmup
++	i0, o0, _ := varz()
++	t0 := time.Now()
++	c0 := churned.Load()
++	q0 := reqs.Load()
++	time.Sleep(*dur)
++	q1 := reqs.Load()
++	i1, o1, cpu := varz()
++	el := time.Since(t0).Seconds()
++	c1 := churned.Load()
++	stop.Store(true)
++	wg.Wait()
++	fmt.Printf("in_msgs/s=%.0f out_msgs/s=%.0f churn/s=%.0f req/s=%.0f server_cpu%%=%.0f\n",
++		float64(i1-i0)/el, float64(o1-o0)/el, float64(c1-c0)/el, float64(q1-q0)/el, cpu)
++}
+diff --git a/server/sublist.go b/server/sublist.go
+index 038b136e..e4d1af04 100644
+--- a/server/sublist.go
++++ b/server/sublist.go
+@@ -75,6 +75,9 @@ type Sublist struct {
+ 	removes   uint64
+ 	root      *level
+ 	cache     map[string]*SublistResult
++	cidx      cacheIndex
++	ad        *adaptState
++	admit     *admitFilter
+ 	ccSweep   int32
+ 	notify    *notifyMaps
+ 	count     uint32
+@@ -120,7 +123,17 @@ func newLevel() *level {
+ // NewSublist will create a default sublist with caching enabled per the flag.
+ func NewSublist(enableCache bool) *Sublist {
+ 	if enableCache {
+-		return &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
++		sl := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
++		if slcMode == "index" || slcMode == "hybrid" || slcMode == "part" {
++			sl.cidx = newCidx()
++		}
++		if slcMode == "adaptive" || slcMode == "v2" {
++			sl.ad = newAdaptState()
++		}
++		if slcAdmit || slcMode == "v2" {
++			sl.admit = &admitFilter{}
++		}
++		return sl
+ 	}
+ 	return &Sublist{root: newLevel()}
+ }
+@@ -503,6 +516,22 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
+ 		}
+ 		return
+ 	}
++	if s.ad != nil {
++		s.ad.wc++
++		s.ad.scanned += uint64(len(s.cache))
++	}
++	if s.cidx != nil && cidxUseIndex(subject) {
++		s.cidx.match(subject, func(key string) {
++			if r := s.cache[key]; r != nil {
++				s.cache[key] = r.addSubToResult(sub)
++			}
++		})
++		return
++	}
++	if slcMode == "flush" {
++		s.cache = make(map[string]*SublistResult)
++		return
++	}
+ 	for key, r := range s.cache {
+ 		if matchLiteral(key, subject) {
+ 			s.cache[key] = r.addSubToResult(sub)
+@@ -518,9 +547,39 @@ func (s *Sublist) removeFromCache(subject string) {
+ 	}
+ 	// If literal we can direct match.
+ 	if subjectIsLiteral(subject) {
++		if s.cidx != nil {
++			if _, ok := s.cache[subject]; ok {
++				s.cidx.remove(subject)
++			}
++		}
+ 		delete(s.cache, subject)
+ 		return
+ 	}
++	if s.ad != nil {
++		s.ad.wc++
++		s.ad.scanned += uint64(len(s.cache))
++	}
++	if s.cidx != nil {
++		var keys []string
++		if cidxUseIndex(subject) {
++			s.cidx.match(subject, func(key string) { keys = append(keys, key) })
++		} else {
++			for key := range s.cache {
++				if matchLiteral(key, subject) {
++					keys = append(keys, key)
++				}
++			}
++		}
++		for _, key := range keys {
++			delete(s.cache, key)
++			s.cidx.remove(key)
++		}
++		return
++	}
++	if slcMode == "flush" {
++		s.cache = make(map[string]*SublistResult)
++		return
++	}
+ 	// Wildcard here.
+ 	for key := range s.cache {
+ 		if matchLiteral(key, subject) {
+@@ -562,7 +621,10 @@ func (s *Sublist) matchNoLock(subject string) *SublistResult {
+ }
+ 
+ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *SublistResult {
+-	atomic.AddUint64(&s.matches, 1)
++	mcnt := atomic.AddUint64(&s.matches, 1)
++	if s.ad != nil && doLock && mcnt&(adEpoch-1) == 0 {
++		s.adapt()
++	}
+ 
+ 	// Check cache first.
+ 	if doLock {
+@@ -602,8 +664,12 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
+ 	// Hold the read lock to avoid race between match and store.
+ 	var n int
+ 
++	willCache := cacheEnabled
++	if willCache && s.admit != nil && !s.admit.seen(subject) {
++		willCache = false
++	}
+ 	if doLock {
+-		if cacheEnabled {
++		if willCache {
+ 			s.Lock()
+ 		} else {
+ 			s.RLock()
+@@ -611,19 +677,30 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
+ 	}
+ 
+ 	matchLevel(s.root, tokens, result)
++	if !cacheEnabled && s.ad != nil {
++		s.ad.ghostTouch(subject)
++	}
+ 	// Check for empty result.
+ 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
+ 		result = emptyResult
+ 	}
+-	if cacheEnabled {
++	if willCache && s.cache != nil {
+ 		if doCopyOnCache {
+ 			subject = copyString(subject)
+ 		}
++		if s.cidx != nil {
++			if _, ok := s.cache[subject]; !ok {
++				s.cidx.insert(subject)
++			}
++		}
++		if s.ad != nil {
++			s.ad.stores++
++		}
+ 		s.cache[subject] = result
+ 		n = len(s.cache)
+ 	}
+ 	if doLock {
+-		if cacheEnabled {
++		if willCache {
+ 			s.Unlock()
+ 		} else {
+ 			s.RUnlock()
+@@ -696,10 +773,23 @@ func (s *Sublist) reduceCacheCount() {
+ 	s.Lock()
+ 	for key := range s.cache {
+ 		delete(s.cache, key)
++		if s.ad != nil {
++			s.ad.evicts++
++		}
++		if s.cidx != nil {
++			s.cidx.remove(key)
++		}
+ 		if len(s.cache) <= slCacheSweep {
+ 			break
+ 		}
+ 	}
++	if slcRebuild && s.cache != nil {
++		nm := make(map[string]*SublistResult, len(s.cache))
++		for k, v := range s.cache {
++			nm[k] = v
++		}
++		s.cache = nm
++	}
+ 	s.Unlock()
+ }
+ 
+@@ -943,6 +1033,16 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
+ 	s.Lock()
+ 	defer s.Unlock()
+ 
++	if slcSelRB && s.cache != nil && len(subs) <= selRBMaxSubs {
++		var err error
++		for _, sub := range subs {
++			if lerr := s.remove(sub, false, true); lerr != nil && err == nil {
++				err = lerr
++			}
++		}
++		return err
++	}
++
+ 	// TODO(dlc) - We could try to be smarter here for a client going away but the account
+ 	// has a large number of subscriptions compared to this client. Quick and dirty testing
+ 	// though said just disabling all the time best for now.
+@@ -963,6 +1063,9 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
+ 	atomic.AddUint64(&s.genid, 1)
+ 	if wasEnabled {
+ 		s.cache = make(map[string]*SublistResult)
++		if s.cidx != nil {
++			s.cidx = newCidx()
++		}
+ 	}
+ 	return err
+ }
+diff --git a/server/sublist_cidx.go b/server/sublist_cidx.go
+new file mode 100644
+index 00000000..5866271d
+--- /dev/null
++++ b/server/sublist_cidx.go
+@@ -0,0 +1,513 @@
++// CS7260 prototype: token-trie index over the literal subjects held in the
++// Sublist match cache, so wildcard insert/remove can enumerate only the cached
++// subjects that the wildcard can match instead of scanning the whole cache.
++package server
++
++import (
++	"hash/maphash"
++	"os"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++)
++
++// slcMode selects cache-maintenance strategy for experiments:
++//
++//	"" / "stock" : upstream linear scan
++//	"index"      : trie over cached subjects
++//	"flush"      : drop the whole cache on any wildcard update
++var slcMode = os.Getenv("NATS_SLC")
++
++type cnode struct {
++	kids map[string]*cnode
++	term bool
++	key  string // the cached subject, valid when term
++}
++
++type cidx struct {
++	root cnode
++	n    int
++}
++
++type cacheIndex interface {
++	insert(subject string)
++	remove(subject string)
++	match(pattern string, fn func(key string))
++	size() int
++}
++
++func newCidx() cacheIndex {
++	if slcMode == "part" || slcMode == "adaptive" || slcMode == "v2" {
++		return &pidx{b: make(map[string]map[string]struct{})}
++	}
++	return &cidx{}
++}
++
++func (x *cidx) size() int { return x.n }
++
++// pidx partitions cached subjects by their first token. A wildcard update whose
++// first token is literal scans only that partition.
++type pidx struct {
++	b map[string]map[string]struct{}
++	n int
++}
++
++func firstTok(s string) string {
++	for i := 0; i < len(s); i++ {
++		if s[i] == btsep {
++			return s[:i]
++		}
++	}
++	return s
++}
++
++func (x *pidx) size() int { return x.n }
++
++func (x *pidx) insert(subject string) {
++	t := firstTok(subject)
++	m := x.b[t]
++	if m == nil {
++		m = make(map[string]struct{}, 8)
++		x.b[t] = m
++	}
++	if _, ok := m[subject]; !ok {
++		m[subject] = struct{}{}
++		x.n++
++	}
++}
++
++func (x *pidx) remove(subject string) {
++	t := firstTok(subject)
++	if m := x.b[t]; m != nil {
++		if _, ok := m[subject]; ok {
++			delete(m, subject)
++			x.n--
++			if len(m) == 0 {
++				delete(x.b, t)
++			}
++		}
++	}
++}
++
++func (x *pidx) match(pattern string, fn func(key string)) {
++	t := firstTok(pattern)
++	if t == "*" || t == ">" {
++		for _, m := range x.b {
++			for k := range m {
++				if matchLiteral(k, pattern) {
++					fn(k)
++				}
++			}
++		}
++		return
++	}
++	for k := range x.b[t] {
++		if matchLiteral(k, pattern) {
++			fn(k)
++		}
++	}
++}
++
++func (x *cidx) insert(subject string) {
++	n := &x.root
++	start := 0
++	for i := 0; i <= len(subject); i++ {
++		if i == len(subject) || subject[i] == btsep {
++			t := subject[start:i]
++			if n.kids == nil {
++				n.kids = make(map[string]*cnode, 2)
++			}
++			c := n.kids[t]
++			if c == nil {
++				c = &cnode{}
++				n.kids[t] = c
++			}
++			n = c
++			start = i + 1
++		}
++	}
++	if !n.term {
++		n.term = true
++		n.key = subject
++		x.n++
++	}
++}
++
++func (x *cidx) remove(subject string) {
++	var stack [32]*cnode
++	var toks [32]string
++	d := 0
++	n := &x.root
++	start := 0
++	for i := 0; i <= len(subject); i++ {
++		if i == len(subject) || subject[i] == btsep {
++			t := subject[start:i]
++			c := n.kids[t]
++			if c == nil {
++				return
++			}
++			if d < 32 {
++				stack[d], toks[d] = n, t
++			}
++			d++
++			n = c
++			start = i + 1
++		}
++	}
++	if !n.term {
++		return
++	}
++	n.term = false
++	n.key = ""
++	x.n--
++	if d > 32 {
++		return
++	}
++	// prune empty nodes bottom-up
++	for j := d - 1; j >= 0; j-- {
++		p, t := stack[j], toks[j]
++		c := p.kids[t]
++		if c.term || len(c.kids) > 0 {
++			break
++		}
++		delete(p.kids, t)
++	}
++}
++
++// match calls fn(key) for every cached literal subject matched by pattern.
++func (x *cidx) match(pattern string, fn func(key string)) {
++	var tsa [32]string
++	toks := tokenizeSubjectIntoSlice(tsa[:0], pattern)
++	cidxWalk(&x.root, toks, fn)
++}
++
++func cidxWalk(n *cnode, toks []string, fn func(string)) {
++	if len(toks) == 0 {
++		if n.term {
++			fn(n.key)
++		}
++		return
++	}
++	t := toks[0]
++	if len(t) == 1 && t[0] == fwc {
++		// '>' : every terminal at depth >= 1 below n
++		for _, c := range n.kids {
++			cidxAll(c, fn)
++		}
++		return
++	}
++	if len(t) == 1 && t[0] == pwc {
++		for _, c := range n.kids {
++			cidxWalk(c, toks[1:], fn)
++		}
++		return
++	}
++	if c := n.kids[t]; c != nil {
++		cidxWalk(c, toks[1:], fn)
++	}
++}
++
++func cidxAll(n *cnode, fn func(string)) {
++	if n.term {
++		fn(n.key)
++	}
++	for _, c := range n.kids {
++		cidxAll(c, fn)
++	}
++}
++
++// cidxUseIndex decides, per wildcard update, whether to walk the index or scan.
++// In "hybrid" mode a pattern whose first token is a wildcard touches most of
++// the index anyway, so the flat scan is cheaper.
++func cidxUseIndex(pattern string) bool {
++	if slcMode != "hybrid" {
++		return true // "index" always walks; "part" handles leading wildcards itself
++	}
++	return !(len(pattern) > 0 && (pattern[0] == pwc || pattern[0] == fwc) && (len(pattern) == 1 || pattern[1] == btsep))
++}
++
++// ---- Adaptive policy prototype ("adaptive" mode) ----
++//
++// Every adEpoch matches, one publisher runs adapt() under the write lock and
++// picks one of three states from counters gathered during the epoch:
++//
++//	adScan  : stock cache, wildcard updates scan the cache
++//	adIndex : cache plus first-token partition index
++//	adOff   : no cache; a hash-sampled ghost set estimates the hit rate a
++//	          cache would get, so we can turn it back on
++var adEpoch uint64 = 1 << 14
++
++const (
++	adScan  = 0
++	adIndex = 1
++	adOff   = 2
++
++	adMinHit      = 0.35 // cache on -> off below this hit rate
++	adGhostOnHit  = 0.60 // off -> on above this sampled hit rate
++	adScanPerPub  = 2.0  // scan -> index when cache entries scanned per publish exceed this
++	adIdxUpdRatio = 1.0 / 4096
++	adGhostShift  = 4 // sample 1/16 of subjects
++	adGhostCap    = slCacheMax >> adGhostShift
++)
++
++type adaptState struct {
++	state                 int
++	lastM, lastH          uint64
++	wc, scanned           uint64 // under sublist write lock
++	gmu                   sync.Mutex
++	ghost                 map[string]struct{}
++	gLook, gHit           uint64
++	transitions           uint64
++	// v2
++	stores, evicts             uint64 // under sublist write lock
++	hold                       int
++	lastScanCost, lastIdxCost  float64
++}
++
++var adSeed = maphash.MakeSeed()
++
++func newAdaptState() *adaptState {
++	return &adaptState{ghost: make(map[string]struct{}, adGhostCap)}
++}
++
++// ghostTouch is called on matches while the cache is off.
++func (a *adaptState) ghostTouch(subject string) {
++	if maphash.String(adSeed, subject)&(1<<adGhostShift-1) != 0 {
++		return
++	}
++	a.gmu.Lock()
++	a.gLook++
++	if _, ok := a.ghost[subject]; ok {
++		a.gHit++
++	} else {
++		if len(a.ghost) >= adGhostCap {
++			for k := range a.ghost {
++				delete(a.ghost, k)
++				break
++			}
++		}
++		a.ghost[strings.Clone(subject)] = struct{}{}
++	}
++	a.gmu.Unlock()
++}
++
++func (s *Sublist) adapt() {
++	s.Lock()
++	defer s.Unlock()
++	a := s.ad
++	m, h := atomic.LoadUint64(&s.matches), atomic.LoadUint64(&s.cacheHits)
++	dm, dh := float64(m-a.lastM), float64(h-a.lastH)
++	a.lastM, a.lastH = m, h
++	if slcMode == "v2" {
++		if s.cache != nil && s.adaptV2(a) {
++			a.transitions++
++			atomic.AddUint64(&s.genid, 1)
++		}
++		return
++	}
++	wc, scanned := float64(a.wc), float64(a.scanned)
++	a.wc, a.scanned = 0, 0
++	if dm == 0 {
++		return
++	}
++	switch a.state {
++	case adScan, adIndex:
++		if dh/dm < adMinHit {
++			s.cache, s.cidx = nil, nil
++			a.state = adOff
++			a.gmu.Lock()
++			a.gLook, a.gHit = 0, 0
++			a.gmu.Unlock()
++		} else if a.state == adScan && scanned/dm > adScanPerPub {
++			px := &pidx{b: make(map[string]map[string]struct{})}
++			for k := range s.cache {
++				px.insert(k)
++			}
++			s.cidx = px
++			a.state = adIndex
++		} else if a.state == adIndex && wc/dm < adIdxUpdRatio {
++			s.cidx = nil
++			a.state = adScan
++		} else {
++			return
++		}
++	case adOff:
++		a.gmu.Lock()
++		look, hit := a.gLook, a.gHit
++		a.gLook, a.gHit = 0, 0
++		a.gmu.Unlock()
++		if look < 64 || float64(hit)/float64(look) < adGhostOnHit {
++			return
++		}
++		s.cache = make(map[string]*SublistResult)
++		a.state = adScan
++	}
++	a.transitions++
++	atomic.AddUint64(&s.genid, 1)
++}
++
++// ---- Extra knobs, each independent of NATS_SLC ----
++//
++//	NATS_SLC_ADMIT=1   : admission doorkeeper. A missed subject is cached only on
++//	                     its second miss within the doorkeeper window, so subjects
++//	                     seen once (reply inboxes, JetStream acks) never enter the
++//	                     cache, and their miss runs under the read lock.
++//	NATS_SLC_REBUILD=1 : after a sweep, rebuild the cache map at its live size.
++//	NATS_SLC_SELRB=1   : RemoveBatch with few subs invalidates only what those
++//	                     subs touch instead of dropping the whole cache.
++var (
++	slcAdmit   = os.Getenv("NATS_SLC_ADMIT") == "1"
++	slcRebuild = os.Getenv("NATS_SLC_REBUILD") == "1"
++	slcSelRB   = os.Getenv("NATS_SLC_SELRB") == "1"
++)
++
++const (
++	admitBits    = 1 << 16
++	admitWindow  = 1 << 13 // insertions before the filter is cleared (aging)
++	selRBMaxSubs = 16
++)
++
++type admitFilter struct {
++	words [admitBits / 64]uint64
++	adds  atomic.Uint32
++}
++
++// seen reports whether subject was (probably) seen in the current window and
++// records it. Two bit positions from one 64-bit hash.
++func (f *admitFilter) seen(subject string) bool {
++	h := maphash.String(adSeed, subject)
++	i1, i2 := h&(admitBits-1), (h>>32)&(admitBits-1)
++	w1, b1 := &f.words[i1>>6], uint64(1)<<(i1&63)
++	w2, b2 := &f.words[i2>>6], uint64(1)<<(i2&63)
++	if atomic.LoadUint64(w1)&b1 != 0 && atomic.LoadUint64(w2)&b2 != 0 {
++		return true
++	}
++	atomic.OrUint64(w1, b1)
++	atomic.OrUint64(w2, b2)
++	if f.adds.Add(1) >= admitWindow {
++		f.adds.Store(0)
++		for i := range f.words {
++			atomic.StoreUint64(&f.words[i], 0)
++		}
++	}
++	return false
++}
++
++// ---- Policy v2 ("v2" mode): admission always on + cost-model scan/index choice ----
++//
++// Admission keeps one-time subjects out of the cache, which subsumes the
++// "cache off" state. What is left is a two-way choice per epoch:
++//
++//	scan cost  = (entries scanned by wildcard updates) * cScan
++//	index cost = (cache inserts + cache deletes) * cIdx + (wildcard updates) * cIdxQ
++//
++// The per-operation costs are measured once (calibrate) on this machine. A
++// switch needs the other side to be cheaper by v2Margin for v2Hold epochs in a
++// row (hysteresis), so the policy does not flap on noisy epochs.
++const (
++	v2Margin = 1.25
++	v2Hold   = 2
++)
++
++var (
++	v2Once              sync.Once
++	cScan, cIdx, cIdxQ  float64 // ns
++)
++
++func v2Calibrate() {
++	r := uint64(0x9e3779b97f4a7c15)
++	next := func() uint64 { r ^= r << 13; r ^= r >> 7; r ^= r << 17; return r }
++	keys := make([]string, 1024)
++	m := make(map[string]*SublistResult, 1024)
++	for i := range keys {
++		keys[i] = "app" + itoa(int(next()%20)) + ".r" + itoa(int(next()%10)) + ".d" + itoa(int(next()%500)) + ".m" + itoa(int(next()%8))
++		m[keys[i]] = emptyResult
++	}
++	pat := "app3.r2.*.m1"
++	const reps = 200
++	t0 := nanotime()
++	c := 0
++	for i := 0; i < reps; i++ {
++		for k := range m {
++			if matchLiteral(k, pat) {
++				c++
++			}
++		}
++	}
++	cScan = float64(nanotime()-t0) / float64(reps*len(m))
++	px := &pidx{b: make(map[string]map[string]struct{})}
++	t0 = nanotime()
++	for rep := 0; rep < 20; rep++ {
++		for _, k := range keys {
++			px.insert(k)
++		}
++		for _, k := range keys {
++			px.remove(k)
++		}
++	}
++	cIdx = float64(nanotime()-t0) / float64(20*2*len(keys))
++	for _, k := range keys {
++		px.insert(k)
++	}
++	t0 = nanotime()
++	for i := 0; i < reps; i++ {
++		px.match(pat, func(string) { c++ })
++	}
++	cIdxQ = float64(nanotime()-t0) / reps
++	_ = c
++}
++
++func itoa(i int) string {
++	if i == 0 {
++		return "0"
++	}
++	var b [20]byte
++	p := len(b)
++	for i > 0 {
++		p--
++		b[p] = byte('0' + i%10)
++		i /= 10
++	}
++	return string(b[p:])
++}
++
++// adaptV2 runs under the sublist write lock.
++func (s *Sublist) adaptV2(a *adaptState) bool {
++	v2Once.Do(v2Calibrate)
++	scanCost := float64(a.scanned) * cScan
++	idxCost := float64(a.stores+a.evicts)*cIdx + float64(a.wc)*cIdxQ
++	a.lastScanCost, a.lastIdxCost = scanCost, idxCost
++	a.wc, a.scanned, a.stores, a.evicts = 0, 0, 0, 0
++	switch a.state {
++	case adScan:
++		if scanCost > v2Margin*idxCost && scanCost > 0 {
++			a.hold++
++		} else {
++			a.hold = 0
++		}
++		if a.hold >= v2Hold {
++			px := &pidx{b: make(map[string]map[string]struct{})}
++			for k := range s.cache {
++				px.insert(k)
++			}
++			s.cidx = px
++			a.state, a.hold = adIndex, 0
++			return true
++		}
++	case adIndex:
++		if idxCost > v2Margin*scanCost {
++			a.hold++
++		} else {
++			a.hold = 0
++		}
++		if a.hold >= v2Hold {
++			s.cidx = nil
++			a.state, a.hold = adScan, 0
++			return true
++		}
++	}
++	return false
++}
++
++func nanotime() int64 { return time.Now().UnixNano() }
+diff --git a/server/zz_proj_test.go b/server/zz_proj_test.go
+new file mode 100644
+index 00000000..a70cd30c
+--- /dev/null
++++ b/server/zz_proj_test.go
+@@ -0,0 +1,633 @@
++// CS7260 feasibility harness for sublist cache maintenance.
++// Run: PROJ=1 go test -run TestProj -v ./server/
++package server
++
++import (
++	"fmt"
++	"sort"
++	"math/rand"
++	"os"
++	"runtime"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++func projSkip(t *testing.T) {
++	if os.Getenv("PROJ") == "" {
++		t.Skip("set PROJ=1")
++	}
++}
++
++// Subject namespace: app.region.dev.metric (4 tokens).
++const (
++	pApps    = 20
++	pRegions = 10
++	pDevs    = 500
++	pMetrics = 8
++)
++
++func pSubj(r *rand.Rand) string {
++	return fmt.Sprintf("app%d.r%d.d%d.m%d", r.Intn(pApps), r.Intn(pRegions), r.Intn(pDevs), r.Intn(pMetrics))
++}
++
++// Build a sublist with nLit literal subs and nWC wildcard subs.
++func pBuild(cache bool, nLit, nWC int, r *rand.Rand) *Sublist {
++	s := NewSublist(cache)
++	for i := 0; i < nLit; i++ {
++		s.Insert(newSub(pSubj(r)))
++	}
++	for i := 0; i < nWC; i++ {
++		s.Insert(newSub(pWild(r, 0)))
++	}
++	return s
++}
++
++// selective wildcard: app.r.dev.* or app.r.*.metric ; broad: app.>  or *.*.*.mX
++func pWild(r *rand.Rand, broad int) string {
++	if broad == 1 {
++		return fmt.Sprintf("app%d.>", r.Intn(pApps))
++	}
++	if broad == 2 {
++		return fmt.Sprintf("*.*.*.m%d", r.Intn(pMetrics))
++	}
++	if r.Intn(2) == 0 {
++		return fmt.Sprintf("app%d.r%d.d%d.*", r.Intn(pApps), r.Intn(pRegions), r.Intn(pDevs))
++	}
++	return fmt.Sprintf("app%d.r%d.*.m%d", r.Intn(pApps), r.Intn(pRegions), r.Intn(pMetrics))
++}
++
++// Experiment 1: cost of one wildcard Insert+Remove vs cache occupancy.
++func TestProjE1WildcardUpdateCost(t *testing.T) {
++	projSkip(t)
++	r := rand.New(rand.NewSource(1))
++	fmt.Printf("E1: wildcard insert+remove pair cost (ns), 10k literal + 1k wc subs\n")
++	fmt.Printf("%-8s %-10s %12s %12s %12s\n", "cacheC", "pattern", "cache-on", "cache-off", "matchesPerOp")
++	for _, broad := range []int{0, 1, 2} {
++		for _, C := range []int{0, 64, 256, 512, 1024} {
++			var res [2]float64
++			var hits float64
++			for k, cache := range []bool{true, false} {
++				s := pBuild(cache, 10000, 1000, rand.New(rand.NewSource(2)))
++				const iters = 20000
++				subs := make([]*subscription, iters)
++				for i := range subs {
++					subs[i] = newSub(pWild(r, broad))
++				}
++				var tot time.Duration
++				var h int
++				for i := 0; i < iters; i++ {
++					// refill cache to C entries
++					if cache {
++						for len(s.cache) < C {
++							s.Match(pSubj(r))
++						}
++						for len(s.cache) > C {
++							for key := range s.cache {
++								delete(s.cache, key)
++								break
++							}
++						}
++						for key := range s.cache {
++							if matchLiteral(key, string(subs[i].subject)) {
++								h++
++							}
++						}
++					}
++					st := time.Now()
++					s.Insert(subs[i])
++					s.Remove(subs[i])
++					tot += time.Since(st)
++				}
++				res[k] = float64(tot.Nanoseconds()) / iters
++				if cache {
++					hits = float64(h) / iters
++				}
++			}
++			name := []string{"selective", "app.>", "*.*.*.m"}[broad]
++			fmt.Printf("%-8d %-10s %12.0f %12.0f %12.1f\n", C, name, res[0], res[1], hits)
++		}
++	}
++}
++
++// Experiment 2: mixed workload. Publishes drawn from a pool of P subjects
++// (Zipf skew), with a wildcard churn event (insert new + remove old) every
++// K publishes. Reports ns per publish (amortized), cache on vs off, hit rate.
++func TestProjE2Mixed(t *testing.T) {
++	projSkip(t)
++	fmt.Printf("E2: mixed workload, 10k literal + 1k wc subs, ns/publish amortized\n")
++	fmt.Printf("%-8s %-8s %-6s %10s %10s %8s %8s %10s\n", "pool", "churnK", "skew", "on", "off", "off/on", "hit%", "maint%")
++	pools := []int{100, 1000, 10000, 1 << 30}
++	churns := []int{0, 10000, 1000, 100, 10}
++	for _, P := range pools {
++		for _, K := range churns {
++			for _, zipf := range []bool{true} {
++				var ns [2]float64
++				var hit, maint float64
++				for k, cache := range []bool{true, false} {
++					r := rand.New(rand.NewSource(7))
++					s := pBuild(cache, 10000, 1000, rand.New(rand.NewSource(2)))
++					pool := make([]string, 0)
++					if P < 1<<30 {
++						for i := 0; i < P; i++ {
++							pool = append(pool, pSubj(r))
++						}
++					}
++					z := rand.NewZipf(r, 1.1, 1, uint64(max(P, 2)-1))
++					const N = 400000
++					live := make([]*subscription, 0, 64)
++					for i := 0; i < 32; i++ {
++						sb := newSub(pWild(r, 0))
++						s.Insert(sb)
++						live = append(live, sb)
++					}
++					subjects := make([]string, N)
++					for i := range subjects {
++						if P >= 1<<30 {
++							subjects[i] = pSubj(r)
++						} else if zipf {
++							subjects[i] = pool[z.Uint64()]
++						} else {
++							subjects[i] = pool[r.Intn(P)]
++						}
++					}
++					churnSubs := make([]*subscription, N/max(K, 1)+2)
++					for i := range churnSubs {
++						churnSubs[i] = newSub(pWild(r, 0))
++					}
++					atomic.StoreUint64(&s.matches, 0)
++					atomic.StoreUint64(&s.cacheHits, 0)
++					runtime.GC()
++					var mt time.Duration
++					ci := 0
++					st := time.Now()
++					for i := 0; i < N; i++ {
++						s.Match(subjects[i])
++						if K > 0 && i%K == K-1 {
++							m0 := time.Now()
++							s.Insert(churnSubs[ci])
++							old := live[ci%len(live)]
++							s.Remove(old)
++							live[ci%len(live)] = churnSubs[ci]
++							ci++
++							mt += time.Since(m0)
++						}
++					}
++					el := time.Since(st)
++					ns[k] = float64(el.Nanoseconds()) / N
++					if cache {
++						hit = 100 * float64(atomic.LoadUint64(&s.cacheHits)) / float64(atomic.LoadUint64(&s.matches))
++						maint = 100 * float64(mt) / float64(el)
++					}
++				}
++				pn := fmt.Sprint(P)
++				if P >= 1<<30 {
++					pn = "unique"
++				}
++				fmt.Printf("%-8s %-8d %-6v %10.0f %10.0f %8.2f %8.1f %10.1f\n", pn, K, zipf, ns[0], ns[1], ns[1]/ns[0], hit, maint)
++			}
++		}
++	}
++}
++
++// Experiment 3: long-running unique-subject stream. Does per-match cost or
++// sweep cost drift over time (map tombstones / no shrink)?
++func TestProjE3Drift(t *testing.T) {
++	projSkip(t)
++	s := pBuild(true, 10000, 1000, rand.New(rand.NewSource(2)))
++	r := rand.New(rand.NewSource(3))
++	const chunk = 1000000
++	fmt.Printf("E3: unique subjects stream, cache on. per-chunk ns/match and heap\n")
++	for c := 0; c < 10; c++ {
++		subs := make([]string, chunk)
++		for i := range subs {
++			subs[i] = fmt.Sprintf("u%d.r%d.d%d.m%d", r.Intn(1<<20), r.Intn(10), c*chunk+i, r.Intn(8))
++		}
++		st := time.Now()
++		for i := range subs {
++			s.Match(subs[i])
++		}
++		el := time.Since(st)
++		// time a hit lookup and iterate cost
++		s.Lock()
++		it := time.Now()
++		n := 0
++		for range s.cache {
++			n++
++		}
++		itT := time.Since(it)
++		s.Unlock()
++		var ms runtime.MemStats
++		runtime.ReadMemStats(&ms)
++		fmt.Printf("chunk %2d: %6.0f ns/match  cache=%4d  range-cache=%8v  heap=%6.1fMB  numGoroutine=%d\n",
++			c, float64(el.Nanoseconds())/chunk, n, itT, float64(ms.HeapAlloc)/1e6, runtime.NumGoroutine())
++	}
++}
++
++// Experiment 4: parallel publishers + a churner. Throughput of matches.
++func TestProjE4Parallel(t *testing.T) {
++	projSkip(t)
++	fmt.Printf("E4: %d procs, 2 publisher goroutines + 1 churner (wildcard sub every D)\n", runtime.GOMAXPROCS(0))
++	fmt.Printf("%-8s %-10s %12s %12s\n", "pool", "churnGap", "on Mops/s", "off Mops/s")
++	for _, P := range []int{1000, 1 << 30} {
++		for _, gap := range []time.Duration{0, 100 * time.Microsecond, 10 * time.Microsecond, time.Microsecond} {
++			var mops [2]float64
++			for k, cache := range []bool{true, false} {
++				s := pBuild(cache, 10000, 1000, rand.New(rand.NewSource(2)))
++				r0 := rand.New(rand.NewSource(5))
++				pool := make([]string, P%(1<<30))
++				for i := range pool {
++					pool[i] = pSubj(r0)
++				}
++				var stop atomic.Bool
++				var total atomic.Uint64
++				var wg sync.WaitGroup
++				for g := 0; g < 2; g++ {
++					wg.Add(1)
++					go func(g int) {
++						defer wg.Done()
++						r := rand.New(rand.NewSource(int64(g + 10)))
++						subs := make([]string, 1<<16)
++						for i := range subs {
++							if len(pool) > 0 {
++								subs[i] = pool[r.Intn(len(pool))]
++							} else {
++								subs[i] = pSubj(r)
++							}
++						}
++						n := uint64(0)
++						for !stop.Load() {
++							s.Match(subs[n&(1<<16-1)])
++							n++
++						}
++						total.Add(n)
++					}(g)
++				}
++				if gap > 0 {
++					wg.Add(1)
++					go func() {
++						defer wg.Done()
++						r := rand.New(rand.NewSource(99))
++						for !stop.Load() {
++							sb := newSub(pWild(r, 0))
++							s.Insert(sb)
++							s.Remove(sb)
++							t0 := time.Now()
++							for time.Since(t0) < gap {
++							}
++						}
++					}()
++				}
++				time.Sleep(1500 * time.Millisecond)
++				stop.Store(true)
++				wg.Wait()
++				mops[k] = float64(total.Load()) / 1.5 / 1e6
++			}
++			pn := fmt.Sprint(P)
++			if P >= 1<<30 {
++				pn = "unique"
++			}
++			fmt.Printf("%-8s %-10v %12.2f %12.2f\n", pn, gap, mops[0], mops[1])
++		}
++	}
++}
++
++// Experiment 5: is the cache map bloated? Compare range/scan cost of the live
++// cache map against a freshly built map holding the same keys.
++func TestProjE5MapBloat(t *testing.T) {
++	projSkip(t)
++	for _, workload := range []string{"unique", "pool1000+churn"} {
++		s := pBuild(true, 10000, 1000, rand.New(rand.NewSource(2)))
++		r := rand.New(rand.NewSource(3))
++		pool := make([]string, 1000)
++		for i := range pool {
++			pool[i] = pSubj(r)
++		}
++		for i := 0; i < 3000000; i++ {
++			if workload == "unique" {
++				s.Match(fmt.Sprintf("u%d.r%d.d%d.m%d", i, r.Intn(10), r.Intn(500), r.Intn(8)))
++			} else {
++				s.Match(pool[r.Intn(1000)])
++				if i%100 == 0 {
++					sb := newSub(pWild(r, 0))
++					s.Insert(sb)
++					s.Remove(sb)
++				}
++			}
++		}
++		time.Sleep(50 * time.Millisecond)
++		s.Lock()
++		fresh := make(map[string]*SublistResult, len(s.cache))
++		for k, v := range s.cache {
++			fresh[k] = v
++		}
++		pat := "app3.r2.*.m1"
++		timeScan := func(m map[string]*SublistResult) time.Duration {
++			best := time.Hour
++			for rep := 0; rep < 20; rep++ {
++				st := time.Now()
++				c := 0
++				for k := range m {
++					if matchLiteral(k, pat) {
++						c++
++					}
++				}
++				if d := time.Since(st); d < best {
++					best = d
++				}
++			}
++			return best
++		}
++		live, fr := timeScan(s.cache), timeScan(fresh)
++		n := len(s.cache)
++		s.Unlock()
++		fmt.Printf("E5 %-15s entries=%4d  scan live map=%9v (%5.1f ns/entry)  scan fresh map=%9v (%5.1f ns/entry)  ratio=%.1fx\n",
++			workload, n, live, float64(live.Nanoseconds())/float64(n), fr, float64(fr.Nanoseconds())/float64(n), float64(live)/float64(fr))
++	}
++}
++
++func projResKey(r *SublistResult) map[*subscription]int {
++	m := map[*subscription]int{}
++	for _, s := range r.psubs {
++		m[s]++
++	}
++	for _, q := range r.qsubs {
++		for _, s := range q {
++			m[s]++
++		}
++	}
++	return m
++}
++
++// Differential test: cached sublist (current slcMode) vs uncached reference.
++func TestProjDifferential(t *testing.T) {
++	for _, mode := range []string{"stock", "index", "flush", "hybrid", "part", "adaptive", "v2"} {
++		old := slcMode
++		slcMode = mode
++		r := rand.New(rand.NewSource(42))
++		s := NewSublistWithCache()
++		ref := NewSublistNoCache()
++		var live []*subscription
++		tok := func(n int) string { return fmt.Sprintf("t%d", r.Intn(n)) }
++		lit := func() string {
++			d := 1 + r.Intn(4)
++			x := tok(4)
++			for i := 1; i < d; i++ {
++				x += "." + tok(4)
++			}
++			return x
++		}
++		pat := func() string {
++			d := 1 + r.Intn(4)
++			parts := make([]string, d)
++			for i := range parts {
++				switch r.Intn(5) {
++				case 0:
++					parts[i] = "*"
++				default:
++					parts[i] = tok(4)
++				}
++			}
++			if r.Intn(4) == 0 {
++				parts[d-1] = ">"
++			}
++			x := parts[0]
++			for _, p := range parts[1:] {
++				x += "." + p
++			}
++			return x
++		}
++		checks := 0
++		for op := 0; op < 300000; op++ {
++			switch k := r.Intn(10); {
++			case k < 2:
++				var sb *subscription
++				if r.Intn(2) == 0 {
++					sb = newSub(lit())
++				} else {
++					sb = newSub(pat())
++				}
++				if r.Intn(5) == 0 {
++					sb.queue = []byte(fmt.Sprintf("q%d", r.Intn(2)))
++				}
++				s.Insert(sb)
++				ref.Insert(sb)
++				live = append(live, sb)
++			case k < 4 && len(live) > 0:
++				i := r.Intn(len(live))
++				sb := live[i]
++				live[i] = live[len(live)-1]
++				live = live[:len(live)-1]
++				if r.Intn(20) == 0 {
++					s.RemoveBatch([]*subscription{sb})
++				} else {
++					s.Remove(sb)
++				}
++				ref.Remove(sb)
++			default:
++				subj := lit()
++				if r.Intn(50) == 0 {
++					subj = fmt.Sprintf("u%d.x", op) // force sweeps
++				}
++				a, b := projResKey(s.Match(subj)), projResKey(ref.Match(subj))
++				if len(a) != len(b) {
++					t.Fatalf("mode %s op %d subj %s: got %d subs want %d", mode, op, subj, len(a), len(b))
++				}
++				for k, v := range b {
++					if a[k] != v {
++						t.Fatalf("mode %s op %d subj %s: mismatch", mode, op, subj)
++					}
++				}
++				checks++
++			}
++		}
++		if s.cidx != nil {
++			s.Lock()
++			if s.cidx.size() != len(s.cache) {
++				t.Fatalf("index size %d != cache size %d", s.cidx.size(), len(s.cache))
++			}
++			s.Unlock()
++		}
++		tr := uint64(0)
++		if s.ad != nil {
++			tr = s.ad.transitions
++		}
++		t.Logf("mode %s: %d match checks ok, live subs %d, adaptive transitions %d", mode, checks, len(live), tr)
++		slcMode = old
++	}
++}
++
++// Concurrent adaptive test: publishers match stable subjects while a churner
++// adds/removes wildcard subs in a disjoint namespace and the policy flips
++// states often (small epoch). Stable results must never change.
++func TestProjAdaptiveConcurrent(t *testing.T) {
++	for _, md := range []string{"adaptive", "v2"} {
++		t.Run(md, func(t *testing.T) { projAdaptiveConcurrent(t, md) })
++	}
++}
++
++func projAdaptiveConcurrent(t *testing.T, md string) {
++	old, oldE := slcMode, adEpoch
++	slcMode, adEpoch = md, 256
++	defer func() { slcMode, adEpoch = old, oldE }()
++	s := NewSublistWithCache()
++	want := map[string]int{}
++	for i := 0; i < 50; i++ {
++		subj := fmt.Sprintf("st.a%d.b%d", i%5, i)
++		s.Insert(newSub(subj))
++		want[subj]++
++	}
++	for i := 0; i < 5; i++ {
++		s.Insert(newSub(fmt.Sprintf("st.a%d.*", i)))
++	}
++	var stop atomic.Bool
++	var wg sync.WaitGroup
++	var bad atomic.Int64
++	for g := 0; g < 3; g++ {
++		wg.Add(1)
++		go func(g int) {
++			defer wg.Done()
++			r := rand.New(rand.NewSource(int64(g)))
++			for !stop.Load() {
++				var subj string
++				if r.Intn(3) == 0 {
++					subj = fmt.Sprintf("uniq.%d.%d", g, r.Int63()) // drives hit rate down
++				} else {
++					i := r.Intn(50)
++					subj = fmt.Sprintf("st.a%d.b%d", i%5, i)
++					res := s.Match(subj)
++					if len(res.psubs) != want[subj]+1 {
++						bad.Add(1)
++					}
++				}
++				s.Match(subj)
++			}
++		}(g)
++	}
++	wg.Add(1)
++	go func() {
++		defer wg.Done()
++		r := rand.New(rand.NewSource(9))
++		for !stop.Load() {
++			sb := newSub(fmt.Sprintf("ch.x%d.*", r.Intn(100)))
++			s.Insert(sb)
++			s.Remove(sb)
++		}
++	}()
++	time.Sleep(3 * time.Second)
++	stop.Store(true)
++	wg.Wait()
++	t.Logf("matches %d, transitions %d, final state %d, bad %d", s.matches, s.ad.transitions, s.ad.state, bad.Load())
++	if bad.Load() != 0 {
++		t.Fatalf("%d stale or wrong results", bad.Load())
++	}
++}
++
++// Experiment 6: hot pool + a fraction of one-time subjects (reply inboxes,
++// JetStream acks). 2 goroutines publish, no subscription churn. Subjects are
++// pre-generated, every one-time subject is distinct, 3 reps, median reported.
++func TestProjE6Mixed(t *testing.T) {
++	projSkip(t)
++	const per = 1 << 21
++	fmt.Printf("E6 mode=%q admit=%v: hot pool 1000 (zipf) + one-time fraction, 2 goroutines, median of 3\n", slcMode, slcAdmit)
++	r0 := rand.New(rand.NewSource(5))
++	pool := make([]string, 1000)
++	for i := range pool {
++		pool[i] = pSubj(r0)
++	}
++	for _, cache := range []bool{true, false} {
++		for _, u := range []float64{0, 0.1, 0.3, 0.5, 0.8} {
++			streams := make([][]string, 2)
++			for g := range streams {
++				r := rand.New(rand.NewSource(int64(g + 10)))
++				z := rand.NewZipf(r, 1.1, 1, 999)
++				st := make([]string, per)
++				for i := range st {
++					if r.Float64() < u {
++						st[i] = fmt.Sprintf("_INBOX.g%d.%d", g, i)
++					} else {
++						st[i] = pool[z.Uint64()]
++					}
++				}
++				streams[g] = st
++			}
++			var res []float64
++			var hr float64
++			for rep := 0; rep < 3; rep++ {
++				s := pBuild(cache, 10000, 1000, rand.New(rand.NewSource(2)))
++				var wg sync.WaitGroup
++				var total atomic.Uint64
++				var stop atomic.Bool
++				t0 := time.Now()
++				for g := 0; g < 2; g++ {
++					wg.Add(1)
++					go func(g int) {
++						defer wg.Done()
++						st := streams[g]
++						n := 0
++						for n < len(st) && !stop.Load() {
++							s.Match(st[n])
++							n++
++						}
++						stop.Store(true)
++						total.Add(uint64(n))
++					}(g)
++				}
++				wg.Wait()
++				res = append(res, float64(total.Load())/time.Since(t0).Seconds()/1e6)
++				if m := atomic.LoadUint64(&s.matches); m > 0 {
++					hr = 100 * float64(atomic.LoadUint64(&s.cacheHits)) / float64(m)
++				}
++			}
++			sort.Float64s(res)
++			fmt.Printf("  cache=%-5v onetime=%.1f  %6.2f Mops/s (min %.2f max %.2f)  hit=%5.1f%%\n", cache, u, res[1], res[0], res[2], hr)
++		}
++		if !cache {
++			break
++		}
++	}
++}
++
++// Experiment 7: raw scan cost, map iteration vs dense slice, 1024 keys.
++func TestProjE7DenseScan(t *testing.T) {
++	projSkip(t)
++	r := rand.New(rand.NewSource(1))
++	m := map[string]*SublistResult{}
++	for len(m) < 1024 {
++		m[pSubj(r)] = emptyResult
++	}
++	keys := make([]string, 0, 1024)
++	for k := range m {
++		keys = append(keys, k)
++	}
++	pat := "app3.r2.*.m1"
++	const reps = 20000
++	st := time.Now()
++	c := 0
++	for i := 0; i < reps; i++ {
++		for k := range m {
++			if matchLiteral(k, pat) {
++				c++
++			}
++		}
++	}
++	mt := time.Since(st)
++	st = time.Now()
++	for i := 0; i < reps; i++ {
++		for _, k := range keys {
++			if matchLiteral(k, pat) {
++				c++
++			}
++		}
++	}
++	dt := time.Since(st)
++	fmt.Printf("E7 scan 1024 keys: map %.1f ns/entry, dense slice %.1f ns/entry (%d)\n",
++		float64(mt.Nanoseconds())/reps/1024, float64(dt.Nanoseconds())/reps/1024, c)
++}
++
++func TestProjV2Calib(t *testing.T) {
++	projSkip(t)
++	v2Calibrate()
++	fmt.Printf("V2 calibration: cScan=%.1f ns/entry  cIdx=%.1f ns/insert-or-delete  cIdxQ=%.1f ns/indexed wildcard query\n", cScan, cIdx, cIdxQ)
++}
