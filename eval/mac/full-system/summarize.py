@@ -1,6 +1,9 @@
-"""Summarize exp/results: per workload, medians and paired ratios against a baseline arm."""
+"""Summarize results: per workload, medians and paired ratios against a baseline arm."""
 import json, statistics as st, sys
 from collections import defaultdict
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 def load(path):
     R = defaultdict(lambda: defaultdict(dict))
@@ -24,7 +27,7 @@ def table(path, base, arms):
         loss = max(x["loss"] for arm in c.values() for x in arm.values())
         print(row + f" | max loss {100*loss:.2f}%")
 
-table("exp/results/t1.jsonl", "STOCK", ["FULL", "LIVE"])
-table("exp/results/t1b.jsonl", "STOCK", ["FULL", "LIVE"])
-table("exp/results/t2.jsonl", "STOCK", ["FULL", "LIVE", "LIVE-noadmit"])
-table("exp/results/t3.jsonl", "LIVE", ["LIVE-noadmit", "LIVE-no-lockfree", "LIVE-no-optstore", "LIVE-no-selrb"])
+table(HERE + "/results/t1.jsonl", "STOCK", ["FULL", "LIVE"])
+table(HERE + "/results/t1b.jsonl", "STOCK", ["FULL", "LIVE"])
+table(HERE + "/results/t2.jsonl", "STOCK", ["FULL", "LIVE", "LIVE-noadmit"])
+table(HERE + "/results/t3.jsonl", "LIVE", ["LIVE-noadmit", "LIVE-no-lockfree", "LIVE-no-optstore", "LIVE-no-selrb"])

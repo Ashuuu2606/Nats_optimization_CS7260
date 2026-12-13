@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs tests 1, 1b, 2 and 3 in order. Each workload runs 3 blocks; within a
 # block every arm runs once, in an order rotated by one each block. One JSON
-# row per run is appended to exp/results/<test>.jsonl as it finishes.
-cd "$(dirname "$0")/.."
+# row per run is appended to results/<test>.jsonl as it finishes.
+cd "$(dirname "$0")"
 W="-warmup 5s -dur 10s"
 block() { # block <file> <label> "<arms>" <harness args...>
   local f=$1 label=$2; local -a arms=($3); shift 3
@@ -10,9 +10,9 @@ block() { # block <file> <label> "<arms>" <harness args...>
   for rep in 0 1 2; do
     for ((i = 0; i < n; i++)); do
       local a=${arms[$(( (i + rep) % n ))]}
-      if grep -q "\"label\":\"$label\",\"config\":\"$a\",\"rep\":$rep," "exp/results/$f.jsonl" 2>/dev/null; then continue; fi
-      ./exp/run1.sh "$a" "$label" "$rep" "$@" >> "exp/results/$f.jsonl"
-      echo "$(date +%T) $f $label $a rep$rep" >> exp/progress.log
+      if grep -q "\"label\":\"$label\",\"config\":\"$a\",\"rep\":$rep," "results/$f.jsonl" 2>/dev/null; then continue; fi
+      ./exp/run1.sh "$a" "$label" "$rep" "$@" >> "results/$f.jsonl"
+      echo "$(date +%T) $f $label $a rep$rep" >> progress.log
     done
   done
 }
@@ -47,4 +47,4 @@ AB="LIVE LIVE-noadmit LIVE-no-lockfree LIVE-no-optstore LIVE-no-selrb"
 block t3 "churn-896" "$AB" -traffic pub -conns 8 -subs 8 -lchurn 500 -pool 896 $W
 block t3 "wchurnmatch500-896" "$AB" -traffic pub -conns 8 -subs 8 -wchurn 500 -wchurnmatch -pool 896 $W
 block t3 "nosub-896" "$AB" -traffic pub -conns 8 -subs 0 -pool 896 $W
-echo "$(date +%T) DONE" >> exp/progress.log
+echo "$(date +%T) DONE" >> progress.log
