@@ -211,6 +211,9 @@ type subsz struct {
 	NumCandidatesChecked uint64  `json:"num_candidates_checked"`
 	NumWildcardMatches   uint64  `json:"num_wildcard_matches"`
 	NumEvictions         uint64  `json:"num_evictions"`
+	NumWriteLocks        uint64  `json:"num_write_locks"`
+	WriteLockWaitNanos   uint64  `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos   uint64  `json:"write_lock_held_ns"`
 }
 
 // memstats is the part of the server's Go runtime statistics, served by

@@ -1,0 +1,16 @@
+[32415] 2026/12/02 02:22:56.144391 [INF] Starting nats-server
+[32415] 2026/12/02 02:22:56.144469 [INF]   Version:  2.16.0-dev
+[32415] 2026/12/02 02:22:56.144475 [INF]   Git:      [not set]
+[32415] 2026/12/02 02:22:56.144478 [INF]   Name:     harness
+[32415] 2026/12/02 02:22:56.144480 [INF]   ID:       NBNMVAVOUNSIVSCHHE6BO4A5RU27LALLLIGPHBVFD5D2FVUMT7JG3LZG
+[32415] 2026/12/02 02:22:56.144491 [INF] Using configuration file: /var/folders/1y/vsy3gq193_bgclynclqwjtgw0000gn/T/harness2426896829/server.conf (sha256:8cc9d524d999b0758822941cfbd423b9bd6e3b3e907bde1cd13beee160e8af4d)
+[32415] 2026/12/02 02:22:56.144637 [INF] Starting http monitor on 127.0.0.1:8333
+[32415] 2026/12/02 02:22:56.144697 [INF] Listening for client connections on 127.0.0.1:4333
+[32415] 2026/12/02 02:22:56.144704 [INF] Server is ready
+[32415] 2026/12/02 02:22:58.144666 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[32415] 2026/12/02 02:23:05.144492 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[32415] 2026/12/02 02:23:10.144391 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[32415] 2026/12/02 02:23:16.144278 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[32415] 2026/12/02 02:23:28.355108 [INF] Trapped "interrupt" signal
+[32415] 2026/12/02 02:23:28.355175 [INF] Initiating Shutdown...
+[32415] 2026/12/02 02:23:28.355263 [INF] Server Exiting..

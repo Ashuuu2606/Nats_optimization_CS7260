@@ -1,0 +1,95 @@
+# Sublist memory layout and the stock baseline (no subscribers)
+#
+# Date:     2026-11-16
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9), plain `go build`
+# Binaries: stock      = main 865fba20 (upstream 64dda80 plus README)
+#           stock+pad  = the same with `_ [112]byte` appended to the Sublist
+#                        struct and no other change
+#           parta-off  = part-a-mechanisms 17eb5302, no NATS_SLC_* set
+# Method:   each binary runs as its own process (-p 4333 -a 127.0.0.1); four
+#           nats.go connections publish 4,000,000 messages of 16 bytes across
+#           512 subjects with no subscribers; Mmsgs/s is measured from the
+#           first publish to the last flush. Rounds are interleaved; one round
+#           is three runs, one per binary, in the order shown. The load
+#           generator source is at the end of this file.
+#
+# Summary:
+# - With no subscribers every message reaches the shared sublist, because a
+#   client's private cache never stores empty results, and each cache hit
+#   takes the read lock and updates two shared counters.
+# - Part A with every switch off is 11 to 14% faster than stock here (medians
+#   of the two tables below). Padding only stock's Sublist from 104 to 216
+#   bytes, which moves it to the same allocation size class as Part A's,
+#   closes about three quarters of that gap. The difference is therefore
+#   mostly the struct's size and placement, likely how the hot lock and
+#   counters fall on cache lines, rather than Part A's code paths; the
+#   experiment does not isolate the exact mechanism, and 3 to 5% remains
+#   unexplained.
+# - Two runs are outliers and were kept: stock at 8.22 in round 4 of the first
+#   table and parta-off at 11.66 in round 3 of the second.
+# - Comparisons of mechanisms should therefore use parta-off as the baseline,
+#   which shares the layout.
+#
+# Mmsgs/s
+round  stock   stock+pad  parta-off
+1      12.23   13.73      13.99
+2      12.27   13.50      13.84
+3      12.29   13.78      14.57
+4       8.22   12.75      14.21
+5      12.07   13.52      13.90
+
+# Earlier interleaved runs, stock and parta-off only
+round  stock   parta-off
+1      12.42   13.74
+2      12.22   13.77
+3      12.36   11.66
+4      12.20   13.67
+5      12.35   13.77
+
+# Load generator (package main, built against the repository's go.mod)
+# package main
+# 
+# import (
+# 	"flag"
+# 	"fmt"
+# 	"strconv"
+# 	"sync"
+# 	"time"
+# 
+# 	"github.com/nats-io/nats.go"
+# )
+# 
+# func main() {
+# 	url := flag.String("url", "nats://127.0.0.1:4333", "")
+# 	n := flag.Int("n", 4000000, "messages")
+# 	pubs := flag.Int("pubs", 4, "publishers")
+# 	flag.Parse()
+# 	subjects := make([]string, 512)
+# 	for i := range subjects {
+# 		subjects[i] = "svc.a" + strconv.Itoa(i%32) + ".b" + strconv.Itoa(i)
+# 	}
+# 	conns := make([]*nats.Conn, *pubs)
+# 	for i := range conns {
+# 		nc, err := nats.Connect(*url)
+# 		if err != nil {
+# 			panic(err)
+# 		}
+# 		conns[i] = nc
+# 	}
+# 	payload := make([]byte, 16)
+# 	start := time.Now()
+# 	var wg sync.WaitGroup
+# 	for p, nc := range conns {
+# 		wg.Add(1)
+# 		go func() {
+# 			defer wg.Done()
+# 			for i := p; i < *n; i += *pubs {
+# 				nc.Publish(subjects[i%len(subjects)], payload)
+# 			}
+# 			nc.Flush()
+# 		}()
+# 	}
+# 	wg.Wait()
+# 	fmt.Printf("%.2f\n", float64(*n)/time.Since(start).Seconds()/1e6)
+# }

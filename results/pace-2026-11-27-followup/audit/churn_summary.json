@@ -1,0 +1,42 @@
+[
+  {
+    "plan": "conns",
+    "kind": "lchurn",
+    "target": 10000,
+    "below_95pct_streams": 240,
+    "minimum_fraction": 0.6896408843111638,
+    "median_below_target_fraction": 0.7890724810946413
+  },
+  {
+    "plan": "conns-cross4",
+    "kind": "lchurn",
+    "target": 10000,
+    "below_95pct_streams": 233,
+    "minimum_fraction": 0.7172832120483754,
+    "median_below_target_fraction": 0.7892219252994666
+  },
+  {
+    "plan": "conns-same4",
+    "kind": "lchurn",
+    "target": 10000,
+    "below_95pct_streams": 240,
+    "minimum_fraction": 0.7145828117209218,
+    "median_below_target_fraction": 0.7838188582147603
+  },
+  {
+    "plan": "matched",
+    "kind": "lchurn",
+    "target": 10000,
+    "below_95pct_streams": 330,
+    "minimum_fraction": 0.374881170634909,
+    "median_below_target_fraction": 0.4331784052757872
+  },
+  {
+    "plan": "rrcontrols",
+    "kind": "wchurn",
+    "target": 20000,
+    "below_95pct_streams": 200,
+    "minimum_fraction": 0.49185236230236595,
+    "median_below_target_fraction": 0.5109199885561395
+  }
+]

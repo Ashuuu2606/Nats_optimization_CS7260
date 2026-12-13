@@ -1,0 +1,124 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4303698	       280.4 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4328258	       279.2 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4291185	       280.8 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4300543	       281.0 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4323322	       280.4 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4324578	       280.1 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4316232	       279.7 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4332768	       279.8 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4285556	       280.4 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=trie-10          	 4291020	       278.7 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  133168	      9044 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  139654	      8656 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  134110	      9049 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  138520	      8784 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  133795	      8984 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  134492	      8990 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  137622	      8828 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  130216	      9298 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  144686	      8337 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=trie-10          	  131498	      9250 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  133971	      9045 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  134684	      8946 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  134742	      9069 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  135246	      8970 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  130556	      9289 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  135541	      8906 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  136584	      8900 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  133225	      9131 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  133204	      9029 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=trie-10          	  141424	      8527 ns/op	    6112 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  131844	      9206 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  139545	      8743 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  131720	      9256 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  130473	      9336 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  133718	      9127 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  135296	      9027 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  140493	      8665 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  132806	      9215 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  143373	      8551 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=trie-10          	  136723	      8923 ns/op	    6736 B/op	     149 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6255	    197118 ns/op	       256.3 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6231	    196163 ns/op	       255.1 ns/miss	  204700 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6260	    195742 ns/op	       254.5 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6201	    196572 ns/op	       255.6 ns/miss	  204700 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6306	    196471 ns/op	       255.5 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6182	    195624 ns/op	       254.4 ns/miss	  204700 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6298	    196679 ns/op	       255.8 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6278	    196136 ns/op	       255.1 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6297	    195718 ns/op	       254.5 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=trie-10                       	    6256	    196224 ns/op	       255.2 ns/miss	  204699 B/op	    1571 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6964	    177717 ns/op	       231.1 ns/miss	  203810 B/op	    1563 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6853	    178332 ns/op	       231.9 ns/miss	  203587 B/op	    1562 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6837	    177061 ns/op	       230.2 ns/miss	  203745 B/op	    1563 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6952	    177421 ns/op	       230.7 ns/miss	  203653 B/op	    1562 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6915	    178130 ns/op	       231.6 ns/miss	  203815 B/op	    1563 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    7010	    177986 ns/op	       231.5 ns/miss	  203609 B/op	    1562 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6734	    178134 ns/op	       231.6 ns/miss	  203903 B/op	    1564 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6910	    177637 ns/op	       231.0 ns/miss	  203796 B/op	    1563 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6891	    178664 ns/op	       232.3 ns/miss	  203627 B/op	    1562 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=trie-10                       	    6848	    179289 ns/op	       233.1 ns/miss	  203670 B/op	    1562 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4226013	       279.7 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4247593	       279.4 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4337938	       277.5 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4343067	       278.1 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4352828	       278.6 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4351717	       277.9 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4366665	       278.5 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4178781	       281.7 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4288030	       279.9 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=none/config=eager-trie-10          	 4284406	       281.3 ns/op	     496 B/op	      11 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  147007	      8263 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  157004	      7790 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  161062	      7566 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  159656	      7647 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  160194	      7605 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  161126	      7513 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  155366	      7849 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  146169	      8354 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  147854	      8292 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=some/config=eager-trie-10          	  154224	      7908 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  145327	      8386 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  155612	      7845 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  154100	      7911 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  145274	      8367 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  147399	      8376 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  148902	      8177 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  148310	      8234 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  148311	      8281 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  154760	      7880 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=shared/match=lead/config=eager-trie-10          	  149823	      8153 ns/op	    6096 B/op	     144 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  145876	      8269 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  147498	      8246 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  145323	      8375 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  153418	      7960 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  161811	      7541 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  147202	      8220 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  139597	      8336 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  153986	      7941 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  149592	      8154 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=update/keys=spread/match=some/config=eager-trie-10          	  144776	      8409 ns/op	    6368 B/op	     147 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6700	    189415 ns/op	       246.3 ns/miss	  203977 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6504	    187552 ns/op	       243.9 ns/miss	  203970 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6583	    188949 ns/op	       245.7 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6656	    187600 ns/op	       244.0 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6601	    190319 ns/op	       247.5 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6472	    188355 ns/op	       244.9 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6541	    187612 ns/op	       244.0 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6513	    189618 ns/op	       246.6 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6553	    188786 ns/op	       245.5 ns/miss	  203970 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=eager-trie-10                       	    6470	    189327 ns/op	       246.2 ns/miss	  203978 B/op	    1567 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3580	    346061 ns/op	       450.0 ns/miss	  791653 B/op	    7710 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3625	    343205 ns/op	       446.3 ns/miss	  791535 B/op	    7708 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3606	    343632 ns/op	       446.9 ns/miss	  791635 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3626	    344512 ns/op	       448.0 ns/miss	  791583 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3616	    343518 ns/op	       446.7 ns/miss	  791637 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3631	    343475 ns/op	       446.7 ns/miss	  791603 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3620	    343382 ns/op	       446.5 ns/miss	  791639 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3638	    343026 ns/op	       446.1 ns/miss	  791567 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3648	    343294 ns/op	       446.4 ns/miss	  791635 B/op	    7709 allocs/op
+BenchmarkCacheIndex/op=miss/keys=spread/config=eager-trie-10                       	    3619	    343526 ns/op	       446.7 ns/miss	  791518 B/op	    7708 allocs/op

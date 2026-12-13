@@ -60,7 +60,7 @@ func mainWorkload() *workload {
 		traffic: *traffic, conns: *conns, inflight: *inflight, services: *services,
 		responders: *responders, oldReq: *oldReq, pool: *pool, onetime: *onetime,
 		subs: *subs, rate: *rate, zipf: *zipf, evConns: *evConns, evRate: *evRate,
-		evPool: *evPool, cnt: &cnt, lat: &latencies{},
+		evPool: *evPool, seed: *seed, cnt: &cnt, lat: &latencies{},
 	}
 	if *accounts {
 		w.acct = "A"
@@ -179,6 +179,21 @@ func picker(r *rand.Rand, n int, zipf float64) func() int {
 		return func() int { return int(z.Uint64()) }
 	}
 	return func() int { return r.Intn(n) }
+}
+
+// cyclicPicker returns a function that visits every index in [0, n) once per
+// cycle, in a seeded order starting at a seeded offset, so each subject's
+// reuse distance on one connection is exactly n.
+func cyclicPicker(r *rand.Rand, n int) func() int {
+	perm := r.Perm(n)
+	i := r.Intn(n)
+	return func() int {
+		v := perm[i]
+		if i++; i == n {
+			i = 0
+		}
+		return v
+	}
 }
 
 // pacer hands out send times at a fixed rate from its start, shared by the
@@ -341,7 +356,10 @@ func (w *workload) startPub(url string, wg *sync.WaitGroup, s pubSpec) {
 			const batch = 256
 			r := rand.New(rand.NewSource(w.seed + int64(c+100)))
 			var pick func() int
-			if s.pool > 0 {
+			switch {
+			case s.pool > 0 && *order == "cyclic":
+				pick = cyclicPicker(r, s.pool)
+			case s.pool > 0:
 				pick = picker(r, s.pool, w.zipf)
 			}
 			start, n, pending := time.Now(), 0, int64(0)
@@ -355,6 +373,11 @@ func (w *workload) startPub(url string, wg *sync.WaitGroup, s pubSpec) {
 				switch {
 				case s.onetime > 0 && hostile() && r.Float64() < s.onetime:
 					subj = "_INBOX." + strconv.Itoa(c) + "." + strconv.Itoa(n)
+					rt.unique(pub)
+				case newSubjects && *uniq == "seq":
+					// Publisher ID plus sequence number, above every pool
+					// index, so a new subject never repeats in the run.
+					subj = subject(s.prefix, 1<<40+c<<32+n)
 					rt.unique(pub)
 				case newSubjects:
 					subj = subject(s.prefix, r.Intn(1<<30))

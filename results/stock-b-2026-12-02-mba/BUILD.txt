@@ -1,0 +1,12 @@
+date: 2026-12-02T07:11:29Z
+host: Manits-MacBook-Air Apple M5 10 cpus 26.6
+toolchain: go version go1.26.9 darwin/arm64
+build: go build -o <bin> . (default release options, no -race, no -trimpath)
+stock_sha: 64dda80fdd87b41b2afcdc5faf5d846db6c189b0
+integrated_sha: 8135d59a56fe05ace0492afe50c2044d07b02355 (contains Part A df9044811529b4f5987ca37062bb095d5d2cfe44)
+harness_sha: 92ee618246e01c3dffc9fb61568390837e14d266
+sha256 nats-server-stock: bdb0aa04c742a0cd6a337652002de757f74e1487677b0880c6788f8a93443f66
+sha256 nats-server-integrated: f3df5a323384793fe46ba6c4020fd2924aafdda8eaad08200c6232f23b1a6d4c
+sha256 harness: 01211ea4f0f7bd582dcc9be612969f77d6e1c9a6145f5c89b64b590aa67f2a47
+note: harness_sha above was written before the W3 harness flags were committed. The harness binary used in every run
+      (sha256 4c493ec3bdf6a925...) is byte-identical to a rebuild of eval/harness at commit 1577c0aa (checked 2026-12-02).

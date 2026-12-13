@@ -1,0 +1,16 @@
+headline: 120/120 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 120}
+partA: 450/450 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 450}
+lockfree: 540/540 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 420, 'server': 120}
+onetime: 540/540 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 150, 'neither': 390}
+cores: 720/720 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 480, 'server': 240}
+phase: 140/140 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 140}
+jsmqtt: 480/480 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 379, 'server': 101}
+churn: 2300/2300 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 2300}
+full: 1950/1950 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 1498, 'server': 452}
+Part B: 57/57 trials
+Benchmark: 180/180 result rows; 360 affinity records
+NOTE: Part B is capped near 800k messages/s; compare CPU cost when throughput reaches that ceiling.
+NOTE: Part B's old harness records intended CPU pools and measures Linux CPU with whole-second ps resolution.
+NOTE: The benchmark's config=stock is Part A with switches off; use the matrix's stock for upstream comparisons.
+PASS: requested completeness, counter, metadata and CPU-mask checks passed.
+Next review confidence intervals, bottlenecks, applied churn, profiles and source versions before drawing conclusions.

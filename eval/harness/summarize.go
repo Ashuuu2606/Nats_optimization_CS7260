@@ -381,12 +381,13 @@ func writeCSV(args []string) {
 	defer w.Flush()
 	f := func(x float64) string { return strconv.FormatFloat(x, 'f', -1, 64) }
 	if series {
-		w.Write([]string{"label", "config", "rep", "t", "phase", "throughput", "in_msgs_per_s", "reqs_per_s", "sub_changes_per_s", "hit_rate", "server_cpu_pct"})
+		w.Write([]string{"label", "config", "rep", "t", "phase", "throughput", "in_msgs_per_s", "reqs_per_s", "sub_changes_per_s", "hit_rate", "server_cpu_pct", "num_write_locks", "write_lock_wait_ns", "write_lock_held_ns"})
 		for _, r := range readResults(args) {
 			thr, _, _ := throughput(r.Args)
 			for _, s := range r.Series {
 				t := thr(result{InMsgsPerS: s.InMsgsPerS, ReqsPerS: s.ReqsPerS, PubsPerS: s.PubsPerS})
-				w.Write([]string{r.Label, r.Config, strconv.Itoa(r.Rep), f(s.T), s.Phase, f(t), f(s.InMsgsPerS), f(s.ReqsPerS), f(s.SubChangesPerS), f(s.HitRate), f(s.ServerCPUPct)})
+				w.Write([]string{r.Label, r.Config, strconv.Itoa(r.Rep), f(s.T), s.Phase, f(t), f(s.InMsgsPerS), f(s.ReqsPerS), f(s.SubChangesPerS), f(s.HitRate), f(s.ServerCPUPct),
+					strconv.FormatUint(s.NumWriteLocks, 10), strconv.FormatUint(s.WriteLockWaitNanos, 10), strconv.FormatUint(s.WriteLockHeldNanos, 10)})
 			}
 		}
 		return
@@ -397,6 +398,7 @@ func writeCSV(args []string) {
 		"sub_changes_per_s", "server_cpu_pct", "harness_cpu_pct", "bound", "hit_rate", "hit_rate_src", "violations", "errors", "probe",
 		"server_cpu_ns_per_op", "server_cpu_ns_per_in_msg", "alloc_bytes_per_op", "mallocs_per_op", "gcs_per_s", "server_rss_mib", "server_heap_mib",
 		"lookups_per_s", "stores_per_s", "wildcard_updates_per_s", "wildcard_matches_per_s", "candidates_checked_per_s", "evictions_per_s",
+		"num_write_locks", "write_lock_wait_ns", "write_lock_held_ns",
 		"offered_per_s", "wchurn_per_s", "lchurn_per_s", "cchurn_per_s",
 		"b_throughput", "b_lat_p99_us", "b_hit_rate", "a_hit_rate"}
 	w.Write(append(head, argCols...))
@@ -408,6 +410,7 @@ func writeCSV(args []string) {
 			strconv.FormatInt(r.ProbeErrors+r.ReqErrors+r.CchurnError, 10), r.Args["probe"],
 			f(r.ServerCPUnsPerOp), f(r.ServerCPUnsPerInMsg), f(r.AllocBytesPerOp), f(r.MallocsPerOp), f(r.GCsPerS), f(r.ServerRSSMiB), f(r.ServerHeapMiB),
 			f(r.LookupsPerS), f(r.StoresPerS), f(r.WildcardUpdatesPerS), f(r.WildcardMatchesPerS), f(r.CandidatesCheckedPerS), f(r.EvictionsPerS),
+			strconv.FormatUint(r.NumWriteLocks, 10), strconv.FormatUint(r.WriteLockWaitNanos, 10), strconv.FormatUint(r.WriteLockHeldNanos, 10),
 			f(r.OfferedPerS), f(r.WchurnPerS), f(r.LchurnPerS), f(r.CchurnPerS), "", "", "", ""}
 		if len(r.Accounts) > 1 {
 			b := r.Accounts[1]

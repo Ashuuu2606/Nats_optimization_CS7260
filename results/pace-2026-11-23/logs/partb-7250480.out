@@ -1,0 +1,22 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-23-2026 03:53:41
+Job ID:    7250480
+User ID:   mkapoor35
+Account:   coc
+Job name:  partb-run
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+no Part B checkout at /home/hice1/mkapoor35/Nats_optimization_CS7260/../nats-part-b: run eval/pace/setup.sh
+---------------------------------------
+Begin Slurm Epilog: Nov-23-2026 03:53:42
+Job ID:        7250480
+User ID:       mkapoor35
+Account:       coc
+Job name:      partb-run
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=00:00:24,vmem=0,walltime=00:00:01,mem=3660K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-3-2
+---------------------------------------

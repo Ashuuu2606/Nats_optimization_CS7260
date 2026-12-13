@@ -34,6 +34,18 @@ Correctness rule: no message may ever be delivered using a stale match result.
 
 The feasibility material (code patch, scripts, raw logs, proposal, full written record) lives in the `feasibility/` folder on the `prototype` branch.
 
+## PACE evaluation results
+
+| Phase | Date | Results |
+| --- | --- | --- |
+| Phase 1: original evaluation | 2026-11-23 | [Run archive and reproduction](results/pace-2026-11-23/README.md), [results review](docs/part-c-results.md) |
+| **Phase 2: follow-up evaluation** | **2026-11-27** | **[Results, findings, validation and reproduction](results/pace-2026-11-27-followup/README.md)** |
+
+Phase 2 contains 12,530 Part C trials and 190 Part B trials using the updated
+mechanisms and policy, including the combined optimistic-store configuration,
+write-lock counters, probe-off comparisons and NUMA experiments. The phases use
+different source revisions and workload sets; their measurements are kept separate.
+
 ## Setup (macOS)
 
 ```bash
