@@ -1,0 +1,83 @@
+# Request/reply under subscription changes, and the clients' private caches
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Harness:  Part C's eval/harness at 1d02434a (part-c-results), binaries from
+#           its eval/build.sh: stock 865fba20, parta 1d02434a (Part A fd39439c)
+# Command:  harness -bin <binary> -warmup 2s -dur 5s -procs 4 with
+#             request/reply:  -traffic reqrep -inflight 32
+#             publishing:     -traffic pub -subs 8 -lchurn 10000 -probe 0
+#             rr with churn:  -traffic reqrep -inflight 32 -lchurn 10000 -probe 0
+#           and per configuration: -probe 0 (no probe), -nocache (stock with
+#           no_sublist_cache), -env NATS_SLC_ADMIT=1 (admit),
+#           -env NATS_SLC_LOCKFREE=1 (lockfree). Five repetitions, the
+#           configuration order rotated by one each repetition; the second
+#           request/reply run (rr-run2 in reqrep_raw.txt) was made separately.
+#
+# noflush is parta (1d02434a) with one line changed so that clients never
+# discard their private result cache: in processInboundClientMsg the condition
+# `genid == c.in.genid && c.in.results != nil` becomes `c.in.results != nil`.
+# It returns stale results after changes that affect them and exists only to
+# bound what keeping private caches across unrelated changes could gain. With
+# the lock-free path on, the settle check discards the private cache before
+# that condition, so noflush and lockfree cannot be combined.
+#
+# The correctness probe is on unless -probe 0. Each second it makes 100
+# subscribe and 100 unsubscribe calls on its own subjects, cycling through
+# literal, * and > patterns, which no workload subject matches.
+#
+# Medians of five, in thousands of inbound messages/s (requests plus replies).
+#
+# Request/reply (4 requesters x 32 in flight, 2 responders in one queue
+# group on 512 service subjects):
+#
+#   config             probe   no probe   shared lookups/s   stores/s   hits/lookup
+#   stock               475      567            -                -        -
+#   parta-off           498      614          397k             347k      0.125
+#   admit               633       -           484k              12k      0.320
+#   nocache             628      643            -                -        -
+#
+#   second run, probe on:
+#   parta-off           505                   401k             352k      0.123
+#   noflush             616                   308k             308k      0.001
+#   lockfree            499                   499k             378k      0.240
+#   nocache             654
+#
+# Publishing to 8 subscribers, target 10,000 unrelated literal subscribe and
+# unsubscribe pairs/s; the server applied 13.4k (parta-off) and 12.4-12.5k
+# (noflush, lockfree) changes/s:
+#
+#   parta-off 2,391   noflush 2,940 (+23%)   lockfree 2,976 (+24%)
+#
+# Request/reply with admission and 10,000 unrelated literal pairs/s (20.1-20.2k
+# changes/s applied), no probe:
+#
+#   admit 368   noflush-admit 398 (+8%; the ranges overlap: 351-409, 368-405)
+#
+# Summary:
+# - Without subscription changes, requesters answer every request from their
+#   private caches; only the unique reply subjects reach the shared cache, and
+#   every one of them is a miss that is matched and stored under the write
+#   lock and later swept (hits/lookup 0).
+# - Any subscription change in the account discards every client's private
+#   cache. The probe costs the cached builds 16 to 19% and no cache 2%. Its
+#   loss is the discarding alone: noflush with the probe (616) matches
+#   parta-off without it (614), and its shared lookups fall back to the
+#   replies. After each change, requests fall through to the shared cache,
+#   where reply subjects and the sweeps they trigger have displaced the 512
+#   service subjects: 12.5% of lookups hit, and each miss is matched and
+#   stored under the write lock.
+# - Admission keeps one-time reply subjects out, so the service subjects stay
+#   cached: stores fall from 347k to 12k/s and the cache matches no cache.
+# - The lock-free path does not help request/reply: after a change, requests
+#   go to the mirror, which misses for the same reason.
+# - Keeping private caches across unrelated changes gains at most 23% when
+#   publishing to subscribers under churn, where the lock-free path gains 24%,
+#   and recovers the probe's loss in request/reply, which admission recovers
+#   as well. In these workloads, finer-grained invalidation of private caches
+#   would add little over admission and the lock-free path.
+# - The counters were recorded on the M4 only; PACE's matrix has no Part A
+#   counters for stock. The loss is larger on PACE (request/reply with the
+#   probe at 0.54x of without it at four cores, 0.52x at eight, probe_controls
+#   rr-cores), as write-lock contention grows with cores.

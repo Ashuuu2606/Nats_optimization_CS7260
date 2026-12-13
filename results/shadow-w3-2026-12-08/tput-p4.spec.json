@@ -1,0 +1,1 @@
+{"arms": ["stock", "adaptive", "tuned", "fast", "off"], "off_below": 0.92, "keep_above": 0.98, "procs": 4, "server_cpus": "0-3", "client_cpus": "12-19", "host": "atl1-1-03-007-23-1.pace.gatech.edu"}

@@ -1,0 +1,78 @@
+# Write-lock counters, and what predicts whether the cache helps
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Server:   Part A at ff625997 plus the write-lock counters (this commit),
+#           all switches off. "cache" is that build as is, "nocache" the same
+#           build with no_sublist_cache, so both sides run the same binary.
+# Harness:  Part C's eval/harness at 1d02434a, -warmup 2s -dur 5s -procs 4,
+#           probe on unless noted, plus per workload:
+#             rr-probe        -traffic reqrep -inflight 32
+#             rr-noprobe      -traffic reqrep -inflight 32 -probe 0
+#             rr-lchurn5k     -traffic reqrep -inflight 32 -lchurn 5000
+#             pub-onetime10   -traffic pub -subs 0 -onetime 0.1
+#             pub-onetime50   -traffic pub -subs 0 -onetime 0.5
+#             pub8-wmatch1k   -traffic pub -subs 8 -wchurn 1000 -wchurnmatch
+#             pub8-wmatch5k   -traffic pub -subs 8 -wchurn 5000 -wchurnmatch
+#             pub8-lchurn5k   -traffic pub -subs 8 -lchurn 5000
+#             pub0            -traffic pub -subs 0
+#             pub8            -traffic pub -subs 8
+#           /subsz was read 3 s and 6 s after start, inside the measured
+#           window, for hits per lookup and the write-lock counters. Three
+#           repetitions; cache and nocache alternate which runs first.
+#           Raw rows: locks_raw.txt.
+#
+# Overhead: one write lock in 64 on average, at random gaps, is timed while
+# held and the total scaled up; a contended lock is timed while waiting.
+# Against ff625997, BenchmarkCacheDisconnect and BenchmarkCacheIndex/op=update
+# (stock, trie) show no significant change (10 interleaved runs each, every
+# p > 0.1, geomean +1.2% within +-7% noise); that run timed every 64th lock
+# rather than a random one. Timing every lock cost 19 to 24% on
+# BenchmarkCacheDisconnect, which stores 256 misses per operation.
+# Raw: locks_overhead_raw.txt. A timed lock also counts the clock read in
+# wunlock, tens of nanoseconds, so held times are a few percent high.
+# Below about 1k write locks/s (pub0, pub8, nocache rows), few locks are timed
+# in the 3 s window and held% is noise.
+#
+# held% and wait% are nanoseconds held or waited per second of wall time:
+# held% is the share of time the write lock was held, wait% the average
+# number of writers waiting for it, x100. Readers waiting behind a writer,
+# which is what lookups pay, are not counted. Medians of three.
+#
+#   workload        cache/nocache   range       hits   held%   wait%   write locks/s
+#   pub0                 1.57      1.57-1.58    1.00     0.3     0.1        0.1k
+#   pub8-lchurn5k        1.16      1.16-1.18    1.00     1.7     4.7       10.6k
+#   pub8                 1.02      1.01-1.03    1.00     1.3     0.1        0.5k
+#   rr-noprobe           0.94      0.92-0.96    0.00    10.9    17.5      270.0k
+#   pub8-wmatch1k        0.91      0.91-0.94    0.99     8.9    10.5       18.7k
+#   pub-onetime10        0.83      0.76-0.83    0.80    11.5   233.3     1151.6k
+#   rr-probe             0.78      0.77-0.79    0.13    18.2   191.7      315.7k
+#   rr-lchurn5k          0.72      0.71-0.73    0.23    16.9   226.0      279.2k
+#   pub-onetime50        0.64      0.61-0.64    0.24    27.8   287.9     3221.1k
+#   pub8-wmatch5k        0.28      0.27-0.28    0.84    29.1   207.6       92.2k
+#
+# Spearman rank correlation with cache/nocache over the ten workloads:
+#   hits per lookup  +0.57
+#   held share       -0.96
+#   wait share       -0.85
+#
+# Summary:
+# - The share of time the write lock is held ranks the ten workloads almost
+#   exactly by how much the cache helps or hurts; the hit rate ranks them
+#   weakly and in part the wrong way. With matching wildcard churn the cache
+#   answers 84% of lookups and is still 3.6x slower than no cache, holding
+#   the write lock 29% of the time; request/reply without the probe hits
+#   nothing and loses only 6%.
+# - Stored misses (request/reply, one-time subjects) and wildcard updates
+#   that rewrite cached results are what hold the lock. In wmatch5k about
+#   82k of the 92k write locks/s are misses stored after invalidation and
+#   about 10k are subscription changes. Each stored miss holds the lock for
+#   the full trie match, 380 to 630 ns per write lock in request/reply.
+# - With the cache off the counters only see subscription changes, so a
+#   policy that has switched the cache off cannot use them to decide when
+#   to switch it back on.
+# - Without a cache the same workloads take 0 to 10k write locks/s, only for
+#   subscription changes.
+# - These are one machine and one set of synthetic workloads, ranked over ten
+#   points; the correlation says which signal to use, not a threshold.

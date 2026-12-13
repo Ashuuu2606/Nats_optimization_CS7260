@@ -1,0 +1,1 @@
+{"arms": ["scan", "off"], "off_below": null, "keep_above": null, "procs": 4, "server_cpus": "0-3", "client_cpus": "12-19", "host": "atl1-1-03-007-28-2.pace.gatech.edu"}

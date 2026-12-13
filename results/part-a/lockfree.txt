@@ -1,0 +1,58 @@
+# Lock-free read path (NATS_SLC_LOCKFREE=1) vs stock
+#
+# Date:     2026-11-13
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   fc31d7f9
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheHit -cpu 1,2,4,8 -count=10 \
+#             > results/part-a/lockfree_raw.txt
+#           GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench 'BenchmarkCacheIndex/op=miss/keys=shared' -benchmem -count=10
+#             (stock and lockfree lines appended)
+#           benchstat -col /config results/part-a/lockfree_raw.txt
+#
+# CacheHit: GOMAXPROCS goroutines (the -N suffix) match 512 cached subjects;
+# every lookup hits and sec/op is wall time per lookup across all of them.
+# CacheIndex/op=miss: stored misses with synchronous sweeps, as in index.txt.
+#
+# Summary:
+# - Stock cache hits get slower as cores are added: 8.6 ns on one core,
+#   54 ns on two, 62 ns on four and 114 ns on eight per lookup, i.e. four
+#   cores give 7x less hit throughput than one. Every hit takes the sublist
+#   read lock and increments two shared counters, and those cache lines
+#   move between cores on every lookup.
+# - The lock-free path takes neither: 9.7, 5.0, 3.0 and 2.3 ns, which is 11x,
+#   21x and 48x stock at two, four and eight cores, and 13% slower on one.
+#   At eight cores the runs vary by 31%; the cause was not measured.
+# - Each stored miss costs 73 ns more (151 to 224 ns), for the mirror entry.
+#   At four or more cores the lock-free path pays off once hits outnumber
+#   stored misses by about 1.2 to 1; on one core it does not.
+# - These are sublist microbenchmarks. In the server each client also has a
+#   private result cache that absorbs hits until any subscription in the
+#   account changes; how often hits reach the sublist needs the Part C harness.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                                  │     stock     │               lockfree               │
+                                  │    sec/op     │    sec/op     vs base                │
+CacheHit                              8.620n ± 2%   9.731n ±  1%  +12.88% (p=0.000 n=10)
+CacheHit-2                           54.740n ± 1%   4.952n ±  3%  -90.95% (p=0.000 n=10)
+CacheHit-4                           62.100n ± 1%   2.958n ±  3%  -95.24% (p=0.000 n=10)
+CacheHit-8                          111.500n ± 0%   2.345n ± 31%  -97.90% (p=0.000 n=10)
+CacheIndex/op=miss/keys=shared-10     115.8µ ± 0%   171.9µ ±  0%  +48.46% (p=0.000 n=10)
+geomean                               206.8n        35.63n        -82.77%
+
+                                  │    stock    │              lockfree               │
+                                  │  sec/miss   │  sec/miss    vs base                │
+CacheIndex/op=miss/keys=shared-10   150.6n ± 0%   223.5n ± 0%  +48.41% (p=0.000 n=10)
+
+                                  │    stock     │               lockfree                │
+                                  │     B/op     │     B/op      vs base                 │
+CacheIndex/op=miss/keys=shared-10   42.08Ki ± 0%   98.15Ki ± 0%  +133.28% (p=0.000 n=10)
+
+                                  │    stock    │              lockfree               │
+                                  │  allocs/op  │  allocs/op   vs base                │
+CacheIndex/op=miss/keys=shared-10   1.538k ± 0%   2.309k ± 0%  +50.13% (p=0.000 n=10)

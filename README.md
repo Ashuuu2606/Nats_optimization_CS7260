@@ -84,12 +84,9 @@ ls feasibility/
 
 ## Interface between Part A and Part B
 
-Agree on this first and commit it to `main` so both parts can work in parallel:
+The contract is in [doc/NATS_AB_INTERFACE.md](doc/NATS_AB_INTERFACE.md) and its Go definitions are in `server/match_cache_policy.go`, both on the shared branch `Part-A/B-Interface`. Both development branches are rebased onto it.
 
-- A cache index interface with `insert(subject)`, `remove(subject)`, `match(pattern, fn)` and `size()`.
-- A shared counters struct: matches, cache hits, cache stores, evictions, wildcard updates, entries scanned.
-
-Part B can start with a two-state policy (cache on vs off, both already in stock NATS) and add the index as a third state once Part A merges it.
+Part B starts with a two-state policy (cache off, or on with wildcard scans) and adds further mechanisms as Part A delivers them.
 
 ## Useful upstream references
 

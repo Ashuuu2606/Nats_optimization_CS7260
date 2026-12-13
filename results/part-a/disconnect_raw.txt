@@ -1,0 +1,66 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  290356	      3992 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  314956	      3965 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  313278	      3968 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  313612	      3961 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  290019	      3981 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  314131	      3975 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  313058	      3984 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  314326	      3970 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  312781	      3990 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=stock-10         	  316514	      3958 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  312961	      3989 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  312944	      3983 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  308596	      3976 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  313964	      3980 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  313851	      3994 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  312889	      3984 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  314137	      3989 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  311940	      3987 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  314502	      3978 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb-10         	  314294	      3982 ns/op	   12030 B/op	      81 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  741996	      1734 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  753792	      1717 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  750622	      1704 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  750834	      1707 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  744368	      1720 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  744910	      1722 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  745292	      1717 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  759757	      1717 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  733922	      1718 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=16/config=selrb+trie-10    	  743881	      1729 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   29214	     41138 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   28861	     41245 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   28998	     41208 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   29077	     41018 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   29011	     41209 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   28944	     41333 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   28776	     41420 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   28968	     41265 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   29061	     41121 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=stock-10        	   29025	     41129 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29222	     41138 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29174	     41122 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   28812	     41230 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   28942	     41210 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29170	     41048 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29143	     41018 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   28978	     41157 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29214	     40959 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   28933	     41237 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb-10        	   29188	     41016 ns/op	   50939 B/op	     569 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  323907	      3773 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  323376	      3816 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  327721	      3752 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  324144	      3784 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  322762	      3804 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  324955	      3778 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  320950	      3801 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  326594	      3772 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  324001	      3789 ns/op	    9495 B/op	      42 allocs/op
+BenchmarkCacheDisconnect/lookups=256/config=selrb+trie-10   	  319431	      3820 ns/op	    9494 B/op	      42 allocs/op
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	75.017s

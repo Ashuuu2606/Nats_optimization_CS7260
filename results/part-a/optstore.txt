@@ -1,0 +1,61 @@
+# Optimistic store (NATS_SLC_OPTSTORE=1)
+#
+# Date:     2026-11-24
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64
+# Server:   Part A at this commit. "base" is that build with the listed
+#           switches, "opt" the same build with NATS_SLC_OPTSTORE=1 added.
+# Harness:  Part C's eval/harness at 1d02434a, -warmup 2s -dur 5s -procs 4,
+#           probe on unless noted, plus per workload:
+#             rr-probe             -traffic reqrep -inflight 32
+#             rr-noprobe           -traffic reqrep -inflight 32 -probe 0
+#             pub-onetime10        -traffic pub -subs 0 -onetime 0.1
+#             pub-onetime50        -traffic pub -subs 0 -onetime 0.5
+#             pub8-wmatch5k        -traffic pub -subs 8 -wchurn 5000 -wchurnmatch
+#             rr-probe-admit       rr-probe with NATS_SLC_ADMIT=1
+#             pub-onetime50-admit  pub-onetime50 with NATS_SLC_ADMIT=1
+#           /subsz read 3 s and 6 s after start for the write-lock counters.
+#           base and opt alternate which runs first. Raw rows, labelled by
+#           run: optstore_raw.txt.
+#
+# A stored miss normally takes the write lock before matching, so the whole
+# trie match blocks every lookup that is not answered by the lock-free
+# mirror. With optimistic store, a lookup that misses keeps the read lock it
+# checked the cache under, matches under it, and takes the write lock only to
+# store; the result is not stored if the subscription generation changed in
+# between. A miss takes at most two lock rounds, as in stock.
+#
+# A first version released the read lock after the cache check and took it
+# again to match (run separate-read-lock, five repetitions, committed in
+# 6b99aac6). It was 5% slower with one-time subjects (0.95, ranges 0.94-0.98
+# and 0.93-0.97), where a match takes under 100 ns. It measured 1.37
+# (1.27-1.43) on wmatch5k and 1.00 on pub-onetime50-admit; the ranges
+# overlap those below, so those differences may be noise.
+#
+# Medians of the per-repetition opt/base ratios. Run single-read-lock-a has
+# five repetitions per workload and was noisy (one-time throughput 10 to 20%
+# below other runs, single repetitions at 0.65 and 1.50), so the three
+# one-time workloads were repeated in run single-read-lock-b with nine.
+#
+#   workload              opt/base   range        run   held/lock base -> opt   held% base -> opt
+#   pub8-wmatch5k           1.29    1.28-1.39      a        3,493 -> 3,315 ns     32.1 -> 32.0
+#   rr-probe                1.09    1.03-1.14      a          612 ->   242 ns     18.7 ->  7.8
+#   rr-probe-admit          1.02    1.00-1.18      a        1,947 ->   787 ns      1.6 ->  0.8
+#   rr-noprobe              1.01    0.99-1.07      a          448 ->   228 ns     11.2 ->  5.5
+#   pub-onetime50-admit     1.07    1.04-1.08      b
+#   pub-onetime10           1.02    1.01-1.06      b
+#   pub-onetime50           1.01    1.00-1.03      b
+#
+# Summary:
+# - Matching under the read lock halves the time a stored miss holds the
+#   write lock in request/reply (612 to 242 ns) and gains 9% there with the
+#   probe, and 29% with 8 subscribers and matching wildcard churn, where
+#   misses are stored again after every invalidation.
+# - Keeping the cache check's read lock for the match removes the first
+#   version's 5% loss on one-time subjects; no workload is slower in the
+#   median (gains of 1 to 2% are within noise), and with admission one-time
+#   publishing gains 7%.
+# - In wmatch5k the held time per lock barely changes, since it is dominated
+#   by wildcard updates that rewrite cached results; the gain there comes from
+#   stored misses no longer blocking lookups during their match. Why the
+#   one-time workloads gain slightly was not measured.

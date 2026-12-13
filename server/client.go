@@ -495,6 +495,7 @@ type readCache struct {
 	// These are for clients who are bound to a single account.
 	genid   uint64
 	results map[string]*SublistResult
+	settled uint32 // see settling
 
 	// This is for routes and gateways to have their own L1 as well that is account aware.
 	pacache map[string]*perAccountCache
@@ -4530,7 +4531,9 @@ func (c *client) processInboundClientMsg(msg []byte) (bool, bool) {
 	var ok bool
 
 	genid := atomic.LoadUint64(genidAddr)
-	if genid == c.in.genid && c.in.results != nil {
+	if acc.sl.lockFreeOn() && c.in.settling(genid) {
+		r, ok = acc.sl.MatchBytes(c.pa.subject), true
+	} else if genid == c.in.genid && c.in.results != nil {
 		r, ok = c.in.results[string(c.pa.subject)]
 	} else {
 		// Reset our L1 completely.

@@ -1,0 +1,22 @@
+[375074] 2026/12/08 17:38:13.920359 [INF] Starting nats-server
+[375074] 2026/12/08 17:38:13.920396 [INF]   Version:  2.16.0-dev
+[375074] 2026/12/08 17:38:13.920399 [INF]   Git:      [86431ea]
+[375074] 2026/12/08 17:38:13.920401 [INF]   Name:     harness
+[375074] 2026/12/08 17:38:13.920403 [INF]   ID:       NDEFNKDKSIYFQDF37FIUCTPVF3K2355VCQER3PCER47PIQ5EDVMQP6FD
+[375074] 2026/12/08 17:38:13.920412 [INF] Using configuration file: /tmp/harness1164612674/server.conf (sha256:32e29e4b2f03435b272deb1ba0b603eb29e9c0dea234ad3fc70344a7ceb75b14)
+[375074] 2026/12/08 17:38:13.920783 [INF] Starting http monitor on 127.0.0.1:19495
+[375074] 2026/12/08 17:38:13.920927 [INF] Listening for client connections on 127.0.0.1:15495
+[375074] 2026/12/08 17:38:13.920934 [INF] Server is ready
+[375074] 2026/12/08 17:38:15.921007 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[375074] 2026/12/08 17:38:21.921920 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[375074] 2026/12/08 17:38:27.921114 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[375074] 2026/12/08 17:38:33.921121 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[375074] 2026/12/08 17:38:38.922002 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[375074] 2026/12/08 17:38:44.921618 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[375074] 2026/12/08 17:38:50.921036 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[375074] 2026/12/08 17:38:56.921033 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[375074] 2026/12/08 17:39:01.921069 [INF] Match cache policy for account "$G": OnScan -> Off (probe ended without sustained reuse)
+[375074] 2026/12/08 17:39:08.921962 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[375074] 2026/12/08 17:39:45.977059 [INF] Trapped "interrupt" signal
+[375074] 2026/12/08 17:39:45.977136 [INF] Initiating Shutdown...
+[375074] 2026/12/08 17:39:45.977313 [INF] Server Exiting..

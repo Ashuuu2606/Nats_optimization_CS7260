@@ -1,0 +1,31 @@
+[3735821] 2026/12/08 22:31:08.695518 [INF] Starting nats-server
+[3735821] 2026/12/08 22:31:08.695560 [INF]   Version:  2.16.0-dev
+[3735821] 2026/12/08 22:31:08.695563 [INF]   Git:      [86431ea]
+[3735821] 2026/12/08 22:31:08.695565 [INF]   Name:     harness
+[3735821] 2026/12/08 22:31:08.695566 [INF]   ID:       NBPVJMYN7PVE6EQF65D4K7SUC2G2LDDTYJH27S4RSDRM5SMGJOV4IVO5
+[3735821] 2026/12/08 22:31:08.695578 [INF] Using configuration file: /tmp/harness1692134138/server.conf (sha256:32e29e4b2f03435b272deb1ba0b603eb29e9c0dea234ad3fc70344a7ceb75b14)
+[3735821] 2026/12/08 22:31:08.695956 [INF] Starting http monitor on 127.0.0.1:19495
+[3735821] 2026/12/08 22:31:08.696104 [INF] Listening for client connections on 127.0.0.1:15495
+[3735821] 2026/12/08 22:31:08.696110 [INF] Server is ready
+[3735821] 2026/12/08 22:31:10.696172 [INF] Match cache policy for account "$G": Off version=1 (consecutive low-reuse intervals)
+[3735821] 2026/12/08 22:31:10.696188 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[3735821] 2026/12/08 22:31:16.696399 [INF] Match cache shadow gate for account "$G": veto version=1 samples=49193 estimated_reuse=0.003171
+[3735821] 2026/12/08 22:31:22.696177 [INF] Match cache shadow gate for account "$G": veto version=1 samples=49598 estimated_reuse=0.000000
+[3735821] 2026/12/08 22:31:27.696197 [INF] Match cache shadow gate for account "$G": fallback probe version=1 samples=49371 estimated_reuse=0.000000
+[3735821] 2026/12/08 22:31:27.696234 [INF] Match cache policy for account "$G": OnScan version=2 (probe subject reuse)
+[3735821] 2026/12/08 22:31:27.696237 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3735821] 2026/12/08 22:31:29.697184 [INF] Match cache policy for account "$G": Off version=3 (probe aborted on low reuse)
+[3735821] 2026/12/08 22:31:29.697200 [INF] Match cache policy for account "$G": OnScan -> Off (probe aborted on low reuse)
+[3735821] 2026/12/08 22:31:35.696176 [INF] Match cache shadow gate for account "$G": veto version=3 samples=49130 estimated_reuse=0.003628
+[3735821] 2026/12/08 22:31:41.696560 [INF] Match cache shadow gate for account "$G": veto version=3 samples=49013 estimated_reuse=0.005973
+[3735821] 2026/12/08 22:31:47.696209 [INF] Match cache shadow gate for account "$G": fallback probe version=3 samples=49515 estimated_reuse=0.000000
+[3735821] 2026/12/08 22:31:47.696249 [INF] Match cache policy for account "$G": OnScan version=4 (probe subject reuse)
+[3735821] 2026/12/08 22:31:47.696252 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3735821] 2026/12/08 22:31:49.696165 [INF] Match cache policy for account "$G": Off version=5 (probe aborted on low reuse)
+[3735821] 2026/12/08 22:31:49.696184 [INF] Match cache policy for account "$G": OnScan -> Off (probe aborted on low reuse)
+[3735821] 2026/12/08 22:31:56.696215 [INF] Match cache shadow gate for account "$G": fallback probe version=5 samples=35548 estimated_reuse=0.920765
+[3735821] 2026/12/08 22:31:56.696253 [INF] Match cache policy for account "$G": OnScan version=6 (probe subject reuse)
+[3735821] 2026/12/08 22:31:56.696256 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3735821] 2026/12/08 22:32:40.749533 [INF] Trapped "interrupt" signal
+[3735821] 2026/12/08 22:32:40.749624 [INF] Initiating Shutdown...
+[3735821] 2026/12/08 22:32:40.749800 [INF] Server Exiting..
