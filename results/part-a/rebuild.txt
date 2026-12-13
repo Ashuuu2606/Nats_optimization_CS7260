@@ -1,0 +1,61 @@
+# Map rebuild after sweep (NATS_SLC_REBUILD=1) vs stock
+#
+# Date:     2026-11-06
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   e65136ec
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench 'BenchmarkCache(Rebuild|Sweep)' -benchmem -count=10 \
+#             > results/part-a/rebuild_raw.txt
+#           benchstat -col /config results/part-a/rebuild_raw.txt
+#
+# CacheRebuild: 4,000,000 one-time subjects overflow and sweep the cache
+# repeatedly; the cache is then filled to 1,024 entries and a non-matching
+# wildcard is subscribed and unsubscribed, each a full scan. sec/op is the
+# pair; sec/entry divides it by the 2,048 entries scanned, so it includes the
+# fixed cost of the trie update.
+# CacheSweep: one cycle of refilling the cache from 256 to 1,025 entries and
+# sweeping it back, so it includes regrowth of the rebuilt map.
+#
+# Summary:
+# - After churn, a wildcard subscribe plus unsubscribe takes 21.1 us on the
+#   long-lived map and 14.7 us on the rebuilt one (-30%; 10.3 vs 7.2 ns per
+#   cached entry). Stock varies between runs (8.3 to 14.2 ns per entry);
+#   rebuild does not (1%).
+# - Rebuild adds 6.9 us (+23%) and 53 KiB of allocation to each refill and
+#   sweep cycle. Sizing the new map for the 256 survivors instead of the
+#   1,024 limit cost +27 us and 93 KiB per cycle because the map regrew.
+# - The saving per wildcard pair (6.3 us) about equals the added cycle cost,
+#   so rebuild pays off above roughly one wildcard subscribe and unsubscribe
+#   per sweep. This is a candidate input for the Part B policy.
+# - The project brief reports 70 vs 10.3 ns per entry (7.3x) for the prototype
+#   on a 2-core VM; on this machine and Go version the effect is 1.4x.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                │    stock     │               rebuild               │
+                │    sec/op    │   sec/op     vs base                │
+CacheRebuild-10   21.06µ ± 31%   14.74µ ± 1%  -30.00% (p=0.000 n=10)
+CacheSweep-10     29.51µ ±  1%   36.39µ ± 0%  +23.29% (p=0.000 n=10)
+geomean           24.93µ         23.16µ        -7.10%
+
+                │     stock     │               rebuild               │
+                │   sec/entry   │  sec/entry   vs base                │
+CacheRebuild-10   10.285n ± 31%   7.197n ± 1%  -30.02% (p=0.000 n=10)
+
+                │   stock    │                    rebuild                    │
+                │    B/op    │      B/op       vs base                       │
+CacheRebuild-10   496.0 ± 0%       496.0 ± 0%             ~ (p=1.000 n=10) ¹
+CacheSweep-10     2.000 ± 0%   54659.000 ± 0%  +2732850.00% (p=0.000 n=10)
+geomean           31.50          5.085Ki         +16431.64%
+¹ all samples are equal
+
+                │    stock     │            rebuild             │
+                │  allocs/op   │ allocs/op   vs base            │
+CacheRebuild-10   11.00 ± 0%     11.00 ± 0%  ~ (p=1.000 n=10) ¹
+CacheSweep-10     0.000 ± 0%     6.000 ± 0%  ? (p=0.000 n=10)
+geomean                      ²   8.124       ?
+¹ all samples are equal
+² summaries must be >0 to compute geomean

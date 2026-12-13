@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+
+\usepackage{titlesec}
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{3pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\,$\mu$s}
+\newtheorem*{claim}{Claim}
+
+\begin{document}
+\begin{center}
+{\LARGE Workload-Aware Maintenance of the Subject-Match Cache\\[2pt] in the NATS Message Broker}\\[6pt]
+{\large CS 7260 Project Proposal, Fall 2026}
+\end{center}
+\vspace{2pt}
+
+%=====================================================================
+\section{Problem and Motivation}
+
+NATS is a widely deployed open-source publish/subscribe broker \cite{nats}. Messages carry dot-separated subjects such as \code{app3.r2.d17.m1}, and subscriptions are patterns in which \code{*} matches one token and \code{>} matches the rest. Finding the subscriptions for each message is the pub/sub version of packet classification: wildcard rules, a stream of concrete keys, and a lookup on every message's critical path \cite{gupta2001,varghese}. Like a router's flow cache, the server keeps recent results (up to 1,024 subjects per account) in front of its subscription trie, and that cache is maintained in three costly ways. Every cache miss takes the sublist write lock to store its result, even for a subject that will never appear again. Every wildcard subscribe or unsubscribe scans the entire cache under that lock, which costs about 66\us\ per subscribe plus unsubscribe with a full cache, against about 1\us\ with the cache off. And every client disconnect clears the cache. A comment in \code{server/sublist.go} says the cache ``should be more dynamic at some point based on cache thrashing,'' but the only control today is a static option that turns it off server-wide.
+
+\paragraph{Why these cases are common (Amdahl).} Both bad cases come from normal NATS features. Every reply in request-reply goes to a fresh subject \code{\_INBOX.<prefix>.<random>}, and every JetStream acknowledgement goes to a fresh \code{\$JS.ACK.\ldots} subject. These subjects miss once and are never used again, yet they fill the cache and trigger sweeps that evict hot entries at random. Each JetStream consumer adds two wildcard subscriptions when it is created and removes them when it is deleted, and MQTT \code{\#} filters also become wildcards. We profiled the real server with every message delivered. Cache-related sublist work was 14.6 percent of server CPU for request-reply, 24 percent under connection churn, 32.5 percent when half the subjects are one-time, and 51 percent with 1,000 wildcard changes per second. NATS users have reported this cache as a CPU and latency problem since 2018 \cite{issue710,issue941,issue8070}.
+
+\paragraph{Research question.} Can a broker decide online what to cache and how to keep it valid, so that it stays close to the best fixed configuration in every workload without the operator knowing that workload in advance?
+
+%=====================================================================
+\section{Proposed Approach}
+
+We keep the subscription trie and the client protocol unchanged and work inside \code{server/sublist.go}.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Admission control.} A subject enters the cache only on its second miss within a window, tracked by a 64\,Kbit doorkeeper filter in the spirit of TinyLFU \cite{tinylfu}. One-time subjects then match under the read lock and never pollute the cache.
+\item \textbf{An inverse index over cached subjects.} A wildcard change needs to know which cached subjects match a pattern, which is the inverse of the trie's question. We index cached subjects by token so that \code{app3.r2.*.m1} touches only the entries under \code{app3}. We have built a full token trie and a cheaper first-token partition.
+\item \textbf{Selective invalidation.} A disconnecting client removes only the entries its subscriptions touch, and the cache map is rebuilt at its live size after a sweep.
+\item \textbf{A cost-model policy.} Costs are calibrated once per machine: a scanned entry costs about 20\,ns, an index update 105\,ns and an indexed query 1.1 to 1.6\us. Each epoch the policy compares the measured scan work against the index upkeep it would add and switches only after a 1.25$\times$ margin holds for two epochs. While the cache is off, a hash-sampled ghost set estimates the hit rate it would have \cite{shards}.
+\end{enumerate}
+
+\noindent Correctness is strict: no publish may use a stale result. Every change happens under the existing write lock and bumps the generation counter that client-side caches already check.
+
+%=====================================================================
+\section{Related Work}
+
+Packet classification studies matching keys against wildcard rules \cite{gupta2001,varghese}. Open vSwitch revalidates its whole megaflow cache against a global sequence number after rule changes \cite{ovs}, and CacheFlow tracks rule dependencies when caching rules in hardware \cite{cacheflow}. Content-based pub/sub systems index subscriptions to speed up matching \cite{aguilera1999}, and caching in that literature usually means storing messages for late subscribers. TinyLFU \cite{tinylfu} introduced doorkeeper admission for general caches. We found no prior work that indexes cached match results for invalidation, or that adapts admission and maintenance together inside a broker.
+
+%=====================================================================
+\section{Preliminary Results and Feasibility}
+
+We built nats-server from source (commit \code{64dda80}, Go 1.26.9) and implemented every mechanism on one branch, each selected at startup. The server was pinned to one core of a 2-core 2.1\,GHz VM and a \code{nats.go} load generator to the other. At the component level, a selective wildcard update with a full cache drops from 66\us\ to 3.5\us\ with the trie. With two threads and 30 to 50 percent one-time subjects, admission control raises sublist throughput 2.0 to 2.1$\times$ over the stock cache and 1.7 to 2.1$\times$ over no cache. Table~\ref{tab:e2e} shows whole-server throughput.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Workload (no delivery) & Stock & Cache off & Best fixed & Adaptive & Adaptive \\
+ & & & choice & policy & vs stock \\
+\midrule
+1K subjects, no churn & 2.94 & 1.76 & 2.94 (stock) & 2.99 & 1.02$\times$ \\
+1K subjects, 10K wildcard changes/s & 1.08 & 1.57 & 2.40 (index) & 2.47 & 2.29$\times$ \\
+800K subjects, no churn & 1.12 & 1.47 & 1.47 (off) & 1.37 & 1.22$\times$ \\
+800K subjects, 1K changes/s & 0.90 & 1.54 & 1.54 (off) & 1.47 & 1.64$\times$ \\
+Phases alternating every 4\,s & 1.89 & 1.70 & 2.12 (admission) & 2.18 & 1.15$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Million published messages per second on one core, median of 3 runs. ``Adaptive'' is our threshold-based prototype. The cost-model version lands within 0.81 to 1.05 of the best fixed choice.}
+\label{tab:e2e}
+\end{table}
+
+With every message delivered, gains follow Amdahl. On real request-reply traffic, admission cuts server CPU per message by 12 percent (11.5 percent more requests per second), against a ceiling of 1.17$\times$ implied by the 14.6 percent profile share. The combined mechanisms add 10 percent throughput at 200 connections per second, and wildcard churn with delivery still yields 1.4 to 2.5$\times$. Every mechanism passes a randomized differential test against an uncached reference (180,249 checks each), a concurrent test with up to 303 policy switches and no wrong results, and the upstream sublist tests under the race detector. The exceptions are three tests that assert the first lookup fills the cache, which admission changes by design.
+
+\paragraph{Risks.} All results so far come from one core of a small VM with up to 34 percent variance between sessions. The cost-model policy is not yet better than hand-set thresholds, because admission still costs 12 to 15 percent more than no cache when nothing repeats. We also have no production trace of churn rates. Constant-factor fixes (rebuilding the map, scanning a dense key array, which is 2.25$\times$ cheaper per entry) form a strong baseline that our algorithms must beat.
+
+%=====================================================================
+\section{Evaluation Plan}
+
+We will compare the stock server, cache off, the best fixed configuration per workload, the constant-factor baseline, each mechanism alone, and both policies. Workloads are request-reply services, JetStream consumers with acknowledgements and consumer churn, MQTT clients reconnecting with wildcard filters, a sweep of wildcard churn from 0 to 10,000 changes per second, and phase-changing mixes. Each runs with message delivery on 1, 4, 8 and 16 cores, where write-lock contention should grow. We report component-level operation cost, server throughput, CPU per message, p99 latency and memory over at least 5 runs on a dedicated machine, together with each workload's Amdahl ceiling from profiling. The project succeeds if it reaches at least 1.5$\times$ at the component level and end to end under wildcard churn, at least 70 percent of the profiled ceiling elsewhere, and no more than 3 percent regression on stable workloads, with no wrong results.
+
+%=====================================================================
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{0pt}
+
+\bibitem{nats} NATS server. \url{https://github.com/nats-io/nats-server}, file \code{server/sublist.go}, commit \code{64dda80}.
+
+\bibitem{gupta2001} P.~Gupta and N.~McKeown. Algorithms for packet classification. \emph{IEEE Network}, 15(2), 2001.
+
+\bibitem{varghese} G.~Varghese. \emph{Network Algorithmics}. Morgan Kaufmann, 2005.
+
+\bibitem{issue710} NATS issue \#710, Scalability with high cardinality of subscriptions, 2018. \url{https://github.com/nats-io/nats-server/issues/710}
+
+\bibitem{issue941} NATS issue \#941, Performance issues with locks and sublist cache, 2019. \url{https://github.com/nats-io/nats-server/issues/941}
+
+\bibitem{issue8070} NATS issues \#8070 and \#8077, sublist cache sweep CPU, 2026. \url{https://github.com/nats-io/nats-server/issues/8070}
+
+\bibitem{tinylfu} G.~Einziger, R.~Friedman and B.~Manes. TinyLFU: A highly efficient cache admission policy. \emph{ACM Transactions on Storage}, 13(4), 2017.
+
+\bibitem{shards} C.~Waldspurger, N.~Park, A.~Garthwaite and I.~Ahmad. Efficient MRC construction with SHARDS. In \emph{Proc.\ USENIX FAST}, 2015.
+
+\bibitem{ovs} B.~Pfaff et al. The design and implementation of Open vSwitch. In \emph{Proc.\ USENIX NSDI}, 2015.
+
+\bibitem{cacheflow} N.~Katta, O.~Alipourfard, J.~Rexford and D.~Walker. CacheFlow: Dependency-aware rule-caching for software-defined networks. In \emph{Proc.\ ACM SOSR}, 2016.
+
+\bibitem{aguilera1999} M.~K.~Aguilera, R.~E.~Strom, D.~C.~Sturman, M.~Astley and T.~D.~Chandra. Matching events in a content-based subscription system. In \emph{Proc.\ ACM PODC}, 1999.
+
+\end{thebibliography}
+
+\end{document}

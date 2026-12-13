@@ -1,0 +1,2471 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 04:51:21
+Job ID:    7376546
+User ID:   mkapoor35
+Account:   coc
+Job name:  partc-matrix
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-03-007-26-2, job 7376546, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+# allowed CPUs: 0-23 (24 hardware threads, 24 physical cores)
+# NUMA node 0: 12 cores, first threads 0-11
+# NUMA node 1: 12 cores, first threads 12-23
+server CPUs: 0-7  harness CPUs: 12-19
+=== matched (04:51)
+matched: stock saturation from results/part-c/2026-11-23_IntelRXeonRGold6226CPU2.70GHz-24c_full.jsonl
+burn-in 60s
+calibrating
+[1/2190] rep=1 rr-sat stock
+[2/2190] rep=1 rr-sat parta-off
+[3/2190] rep=1 rr-sat parta-off-noprobe
+[4/2190] rep=1 rr-sat nocache
+[5/2190] rep=1 rr-sat nocache-noprobe
+[6/2190] rep=1 rr-sat lockfree
+[7/2190] rep=1 rr-sat lockfree-noprobe
+[8/2190] rep=1 rr-sat admit
+[9/2190] rep=1 rr-sat admit-noprobe
+[10/2190] rep=1 rr-sat admit+lockfree
+[11/2190] rep=1 rr-sat admit+lockfree-noprobe
+[12/2190] rep=1 rr-sat admit+trie+selrb+lockfree
+[13/2190] rep=1 rr-sat admit+trie+selrb+lockfree-noprobe
+[14/2190] rep=1 rr-sat admit+trie+selrb+lockfree+optstore
+[15/2190] rep=1 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[16/2190] rep=1 rr-sat stock-noprobe
+[17/2190] rep=1 rr-sat parta-nocache
+[18/2190] rep=1 rr-sat parta-nocache-noprobe
+[19/2190] rep=1 rr-sat policy
+[20/2190] rep=1 rr-sat policy-noprobe
+[21/2190] rep=1 rr-load@0.5 stock
+[22/2190] rep=1 rr-load@0.5 parta-off
+[23/2190] rep=1 rr-load@0.5 parta-off-noprobe
+[24/2190] rep=1 rr-load@0.5 nocache
+[25/2190] rep=1 rr-load@0.5 nocache-noprobe
+[26/2190] rep=1 rr-load@0.5 lockfree
+[27/2190] rep=1 rr-load@0.5 lockfree-noprobe
+[28/2190] rep=1 rr-load@0.5 admit
+[29/2190] rep=1 rr-load@0.5 admit-noprobe
+[30/2190] rep=1 rr-load@0.5 admit+lockfree
+[31/2190] rep=1 rr-load@0.5 admit+lockfree-noprobe
+[32/2190] rep=1 rr-load@0.5 admit+trie+selrb+lockfree
+[33/2190] rep=1 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[34/2190] rep=1 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[35/2190] rep=1 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[36/2190] rep=1 rr-load@0.5 stock-noprobe
+[37/2190] rep=1 rr-load@0.5 parta-nocache
+[38/2190] rep=1 rr-load@0.5 parta-nocache-noprobe
+[39/2190] rep=1 rr-load@0.5 policy
+[40/2190] rep=1 rr-load@0.5 policy-noprobe
+[41/2190] rep=1 rr-load@0.8 stock
+[42/2190] rep=1 rr-load@0.8 parta-off
+[43/2190] rep=1 rr-load@0.8 parta-off-noprobe
+[44/2190] rep=1 rr-load@0.8 nocache
+[45/2190] rep=1 rr-load@0.8 nocache-noprobe
+[46/2190] rep=1 rr-load@0.8 lockfree
+[47/2190] rep=1 rr-load@0.8 lockfree-noprobe
+[48/2190] rep=1 rr-load@0.8 admit
+[49/2190] rep=1 rr-load@0.8 admit-noprobe
+[50/2190] rep=1 rr-load@0.8 admit+lockfree
+[51/2190] rep=1 rr-load@0.8 admit+lockfree-noprobe
+[52/2190] rep=1 rr-load@0.8 admit+trie+selrb+lockfree
+[53/2190] rep=1 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[54/2190] rep=1 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[55/2190] rep=1 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[56/2190] rep=1 rr-load@0.8 stock-noprobe
+[57/2190] rep=1 rr-load@0.8 parta-nocache
+[58/2190] rep=1 rr-load@0.8 parta-nocache-noprobe
+[59/2190] rep=1 rr-load@0.8 policy
+[60/2190] rep=1 rr-load@0.8 policy-noprobe
+[61/2190] rep=1 rr-wchurn1k-sat stock
+[62/2190] rep=1 rr-wchurn1k-sat parta-off
+[63/2190] rep=1 rr-wchurn1k-sat parta-off-noprobe
+[64/2190] rep=1 rr-wchurn1k-sat nocache
+[65/2190] rep=1 rr-wchurn1k-sat nocache-noprobe
+[66/2190] rep=1 rr-wchurn1k-sat lockfree
+[67/2190] rep=1 rr-wchurn1k-sat lockfree-noprobe
+[68/2190] rep=1 rr-wchurn1k-sat admit
+[69/2190] rep=1 rr-wchurn1k-sat admit-noprobe
+[70/2190] rep=1 rr-wchurn1k-sat admit+lockfree
+[71/2190] rep=1 rr-wchurn1k-sat admit+lockfree-noprobe
+[72/2190] rep=1 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[73/2190] rep=1 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[74/2190] rep=1 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[75/2190] rep=1 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[76/2190] rep=1 rr-wchurn1k-sat stock-noprobe
+[77/2190] rep=1 rr-wchurn1k-sat parta-nocache
+[78/2190] rep=1 rr-wchurn1k-sat parta-nocache-noprobe
+[79/2190] rep=1 rr-wchurn1k-sat policy
+[80/2190] rep=1 rr-wchurn1k-sat policy-noprobe
+[81/2190] rep=1 rr-wchurn1k-load@0.5 stock
+[82/2190] rep=1 rr-wchurn1k-load@0.5 parta-off
+[83/2190] rep=1 rr-wchurn1k-load@0.5 parta-off-noprobe
+[84/2190] rep=1 rr-wchurn1k-load@0.5 nocache
+[85/2190] rep=1 rr-wchurn1k-load@0.5 nocache-noprobe
+[86/2190] rep=1 rr-wchurn1k-load@0.5 lockfree
+[87/2190] rep=1 rr-wchurn1k-load@0.5 lockfree-noprobe
+[88/2190] rep=1 rr-wchurn1k-load@0.5 admit
+[89/2190] rep=1 rr-wchurn1k-load@0.5 admit-noprobe
+[90/2190] rep=1 rr-wchurn1k-load@0.5 admit+lockfree
+[91/2190] rep=1 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[92/2190] rep=1 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[93/2190] rep=1 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[94/2190] rep=1 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[95/2190] rep=1 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[96/2190] rep=1 rr-wchurn1k-load@0.5 stock-noprobe
+[97/2190] rep=1 rr-wchurn1k-load@0.5 parta-nocache
+[98/2190] rep=1 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[99/2190] rep=1 rr-wchurn1k-load@0.5 policy
+[100/2190] rep=1 rr-wchurn1k-load@0.5 policy-noprobe
+[101/2190] rep=1 rr-wchurn1k-load@0.8 stock
+[102/2190] rep=1 rr-wchurn1k-load@0.8 parta-off
+[103/2190] rep=1 rr-wchurn1k-load@0.8 parta-off-noprobe
+[104/2190] rep=1 rr-wchurn1k-load@0.8 nocache
+[105/2190] rep=1 rr-wchurn1k-load@0.8 nocache-noprobe
+[106/2190] rep=1 rr-wchurn1k-load@0.8 lockfree
+[107/2190] rep=1 rr-wchurn1k-load@0.8 lockfree-noprobe
+[108/2190] rep=1 rr-wchurn1k-load@0.8 admit
+[109/2190] rep=1 rr-wchurn1k-load@0.8 admit-noprobe
+[110/2190] rep=1 rr-wchurn1k-load@0.8 admit+lockfree
+[111/2190] rep=1 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[112/2190] rep=1 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[113/2190] rep=1 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[114/2190] rep=1 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[115/2190] rep=1 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[116/2190] rep=1 rr-wchurn1k-load@0.8 stock-noprobe
+[117/2190] rep=1 rr-wchurn1k-load@0.8 parta-nocache
+[118/2190] rep=1 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[119/2190] rep=1 rr-wchurn1k-load@0.8 policy
+[120/2190] rep=1 rr-wchurn1k-load@0.8 policy-noprobe
+[121/2190] rep=1 pub-nosub-sat stock
+[122/2190] rep=1 pub-nosub-sat parta-off
+[123/2190] rep=1 pub-nosub-sat nocache
+[124/2190] rep=1 pub-nosub-sat lockfree
+[125/2190] rep=1 pub-nosub-sat admit
+[126/2190] rep=1 pub-nosub-sat admit+lockfree
+[127/2190] rep=1 pub-nosub-sat admit+trie+selrb+lockfree
+[128/2190] rep=1 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[129/2190] rep=1 pub-nosub-sat stock-noprobe
+[130/2190] rep=1 pub-nosub-sat parta-nocache
+[131/2190] rep=1 pub-nosub-sat policy
+[132/2190] rep=1 pub-nosub-load@0.5 stock
+[133/2190] rep=1 pub-nosub-load@0.5 parta-off
+[134/2190] rep=1 pub-nosub-load@0.5 nocache
+[135/2190] rep=1 pub-nosub-load@0.5 lockfree
+[136/2190] rep=1 pub-nosub-load@0.5 admit
+[137/2190] rep=1 pub-nosub-load@0.5 admit+lockfree
+[138/2190] rep=1 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[139/2190] rep=1 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[140/2190] rep=1 pub-nosub-load@0.5 stock-noprobe
+[141/2190] rep=1 pub-nosub-load@0.5 parta-nocache
+[142/2190] rep=1 pub-nosub-load@0.5 policy
+[143/2190] rep=1 pub-nosub-load@0.8 stock
+[144/2190] rep=1 pub-nosub-load@0.8 parta-off
+[145/2190] rep=1 pub-nosub-load@0.8 nocache
+[146/2190] rep=1 pub-nosub-load@0.8 lockfree
+[147/2190] rep=1 pub-nosub-load@0.8 admit
+[148/2190] rep=1 pub-nosub-load@0.8 admit+lockfree
+[149/2190] rep=1 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[150/2190] rep=1 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[151/2190] rep=1 pub-nosub-load@0.8 stock-noprobe
+[152/2190] rep=1 pub-nosub-load@0.8 parta-nocache
+[153/2190] rep=1 pub-nosub-load@0.8 policy
+[154/2190] rep=1 pub-onetime50-sat stock
+[155/2190] rep=1 pub-onetime50-sat parta-off
+[156/2190] rep=1 pub-onetime50-sat nocache
+[157/2190] rep=1 pub-onetime50-sat lockfree
+[158/2190] rep=1 pub-onetime50-sat admit
+[159/2190] rep=1 pub-onetime50-sat admit+lockfree
+[160/2190] rep=1 pub-onetime50-sat admit+trie+selrb+lockfree
+[161/2190] rep=1 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[162/2190] rep=1 pub-onetime50-sat stock-noprobe
+[163/2190] rep=1 pub-onetime50-sat parta-nocache
+[164/2190] rep=1 pub-onetime50-sat policy
+[165/2190] rep=1 pub-onetime50-load@0.5 stock
+[166/2190] rep=1 pub-onetime50-load@0.5 parta-off
+[167/2190] rep=1 pub-onetime50-load@0.5 nocache
+[168/2190] rep=1 pub-onetime50-load@0.5 lockfree
+[169/2190] rep=1 pub-onetime50-load@0.5 admit
+[170/2190] rep=1 pub-onetime50-load@0.5 admit+lockfree
+[171/2190] rep=1 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[172/2190] rep=1 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[173/2190] rep=1 pub-onetime50-load@0.5 stock-noprobe
+[174/2190] rep=1 pub-onetime50-load@0.5 parta-nocache
+[175/2190] rep=1 pub-onetime50-load@0.5 policy
+[176/2190] rep=1 pub-onetime50-load@0.8 stock
+[177/2190] rep=1 pub-onetime50-load@0.8 parta-off
+[178/2190] rep=1 pub-onetime50-load@0.8 nocache
+[179/2190] rep=1 pub-onetime50-load@0.8 lockfree
+[180/2190] rep=1 pub-onetime50-load@0.8 admit
+[181/2190] rep=1 pub-onetime50-load@0.8 admit+lockfree
+[182/2190] rep=1 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[183/2190] rep=1 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[184/2190] rep=1 pub-onetime50-load@0.8 stock-noprobe
+[185/2190] rep=1 pub-onetime50-load@0.8 parta-nocache
+[186/2190] rep=1 pub-onetime50-load@0.8 policy
+[187/2190] rep=1 pub-8sub-lchurn10k-sat stock
+[188/2190] rep=1 pub-8sub-lchurn10k-sat parta-off
+[189/2190] rep=1 pub-8sub-lchurn10k-sat nocache
+[190/2190] rep=1 pub-8sub-lchurn10k-sat lockfree
+[191/2190] rep=1 pub-8sub-lchurn10k-sat admit
+[192/2190] rep=1 pub-8sub-lchurn10k-sat admit+lockfree
+[193/2190] rep=1 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[194/2190] rep=1 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[195/2190] rep=1 pub-8sub-lchurn10k-sat stock-noprobe
+[196/2190] rep=1 pub-8sub-lchurn10k-sat parta-nocache
+[197/2190] rep=1 pub-8sub-lchurn10k-sat policy
+[198/2190] rep=1 pub-8sub-lchurn10k-load@0.5 stock
+[199/2190] rep=1 pub-8sub-lchurn10k-load@0.5 parta-off
+[200/2190] rep=1 pub-8sub-lchurn10k-load@0.5 nocache
+[201/2190] rep=1 pub-8sub-lchurn10k-load@0.5 lockfree
+[202/2190] rep=1 pub-8sub-lchurn10k-load@0.5 admit
+[203/2190] rep=1 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[204/2190] rep=1 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[205/2190] rep=1 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[206/2190] rep=1 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[207/2190] rep=1 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[208/2190] rep=1 pub-8sub-lchurn10k-load@0.5 policy
+[209/2190] rep=1 pub-8sub-lchurn10k-load@0.8 stock
+[210/2190] rep=1 pub-8sub-lchurn10k-load@0.8 parta-off
+[211/2190] rep=1 pub-8sub-lchurn10k-load@0.8 nocache
+[212/2190] rep=1 pub-8sub-lchurn10k-load@0.8 lockfree
+[213/2190] rep=1 pub-8sub-lchurn10k-load@0.8 admit
+[214/2190] rep=1 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[215/2190] rep=1 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[216/2190] rep=1 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[217/2190] rep=1 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[218/2190] rep=1 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[219/2190] rep=1 pub-8sub-lchurn10k-load@0.8 policy
+[220/2190] rep=2 rr-sat parta-off
+[221/2190] rep=2 rr-sat parta-off-noprobe
+[222/2190] rep=2 rr-sat nocache
+[223/2190] rep=2 rr-sat nocache-noprobe
+[224/2190] rep=2 rr-sat lockfree
+[225/2190] rep=2 rr-sat lockfree-noprobe
+[226/2190] rep=2 rr-sat admit
+[227/2190] rep=2 rr-sat admit-noprobe
+[228/2190] rep=2 rr-sat admit+lockfree
+[229/2190] rep=2 rr-sat admit+lockfree-noprobe
+[230/2190] rep=2 rr-sat admit+trie+selrb+lockfree
+[231/2190] rep=2 rr-sat admit+trie+selrb+lockfree-noprobe
+[232/2190] rep=2 rr-sat admit+trie+selrb+lockfree+optstore
+[233/2190] rep=2 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[234/2190] rep=2 rr-sat stock-noprobe
+[235/2190] rep=2 rr-sat parta-nocache
+[236/2190] rep=2 rr-sat parta-nocache-noprobe
+[237/2190] rep=2 rr-sat policy
+[238/2190] rep=2 rr-sat policy-noprobe
+[239/2190] rep=2 rr-sat stock
+[240/2190] rep=2 rr-load@0.5 parta-off
+[241/2190] rep=2 rr-load@0.5 parta-off-noprobe
+[242/2190] rep=2 rr-load@0.5 nocache
+[243/2190] rep=2 rr-load@0.5 nocache-noprobe
+[244/2190] rep=2 rr-load@0.5 lockfree
+[245/2190] rep=2 rr-load@0.5 lockfree-noprobe
+[246/2190] rep=2 rr-load@0.5 admit
+[247/2190] rep=2 rr-load@0.5 admit-noprobe
+[248/2190] rep=2 rr-load@0.5 admit+lockfree
+[249/2190] rep=2 rr-load@0.5 admit+lockfree-noprobe
+[250/2190] rep=2 rr-load@0.5 admit+trie+selrb+lockfree
+[251/2190] rep=2 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[252/2190] rep=2 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[253/2190] rep=2 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[254/2190] rep=2 rr-load@0.5 stock-noprobe
+[255/2190] rep=2 rr-load@0.5 parta-nocache
+[256/2190] rep=2 rr-load@0.5 parta-nocache-noprobe
+[257/2190] rep=2 rr-load@0.5 policy
+[258/2190] rep=2 rr-load@0.5 policy-noprobe
+[259/2190] rep=2 rr-load@0.5 stock
+[260/2190] rep=2 rr-load@0.8 parta-off
+[261/2190] rep=2 rr-load@0.8 parta-off-noprobe
+[262/2190] rep=2 rr-load@0.8 nocache
+[263/2190] rep=2 rr-load@0.8 nocache-noprobe
+[264/2190] rep=2 rr-load@0.8 lockfree
+[265/2190] rep=2 rr-load@0.8 lockfree-noprobe
+[266/2190] rep=2 rr-load@0.8 admit
+[267/2190] rep=2 rr-load@0.8 admit-noprobe
+[268/2190] rep=2 rr-load@0.8 admit+lockfree
+[269/2190] rep=2 rr-load@0.8 admit+lockfree-noprobe
+[270/2190] rep=2 rr-load@0.8 admit+trie+selrb+lockfree
+[271/2190] rep=2 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[272/2190] rep=2 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[273/2190] rep=2 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[274/2190] rep=2 rr-load@0.8 stock-noprobe
+[275/2190] rep=2 rr-load@0.8 parta-nocache
+[276/2190] rep=2 rr-load@0.8 parta-nocache-noprobe
+[277/2190] rep=2 rr-load@0.8 policy
+[278/2190] rep=2 rr-load@0.8 policy-noprobe
+[279/2190] rep=2 rr-load@0.8 stock
+[280/2190] rep=2 rr-wchurn1k-sat parta-off
+[281/2190] rep=2 rr-wchurn1k-sat parta-off-noprobe
+[282/2190] rep=2 rr-wchurn1k-sat nocache
+[283/2190] rep=2 rr-wchurn1k-sat nocache-noprobe
+[284/2190] rep=2 rr-wchurn1k-sat lockfree
+[285/2190] rep=2 rr-wchurn1k-sat lockfree-noprobe
+[286/2190] rep=2 rr-wchurn1k-sat admit
+[287/2190] rep=2 rr-wchurn1k-sat admit-noprobe
+[288/2190] rep=2 rr-wchurn1k-sat admit+lockfree
+[289/2190] rep=2 rr-wchurn1k-sat admit+lockfree-noprobe
+[290/2190] rep=2 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[291/2190] rep=2 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[292/2190] rep=2 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[293/2190] rep=2 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[294/2190] rep=2 rr-wchurn1k-sat stock-noprobe
+[295/2190] rep=2 rr-wchurn1k-sat parta-nocache
+[296/2190] rep=2 rr-wchurn1k-sat parta-nocache-noprobe
+[297/2190] rep=2 rr-wchurn1k-sat policy
+[298/2190] rep=2 rr-wchurn1k-sat policy-noprobe
+[299/2190] rep=2 rr-wchurn1k-sat stock
+[300/2190] rep=2 rr-wchurn1k-load@0.5 parta-off
+[301/2190] rep=2 rr-wchurn1k-load@0.5 parta-off-noprobe
+[302/2190] rep=2 rr-wchurn1k-load@0.5 nocache
+[303/2190] rep=2 rr-wchurn1k-load@0.5 nocache-noprobe
+[304/2190] rep=2 rr-wchurn1k-load@0.5 lockfree
+[305/2190] rep=2 rr-wchurn1k-load@0.5 lockfree-noprobe
+[306/2190] rep=2 rr-wchurn1k-load@0.5 admit
+[307/2190] rep=2 rr-wchurn1k-load@0.5 admit-noprobe
+[308/2190] rep=2 rr-wchurn1k-load@0.5 admit+lockfree
+[309/2190] rep=2 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[310/2190] rep=2 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[311/2190] rep=2 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[312/2190] rep=2 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[313/2190] rep=2 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[314/2190] rep=2 rr-wchurn1k-load@0.5 stock-noprobe
+[315/2190] rep=2 rr-wchurn1k-load@0.5 parta-nocache
+[316/2190] rep=2 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[317/2190] rep=2 rr-wchurn1k-load@0.5 policy
+[318/2190] rep=2 rr-wchurn1k-load@0.5 policy-noprobe
+[319/2190] rep=2 rr-wchurn1k-load@0.5 stock
+[320/2190] rep=2 rr-wchurn1k-load@0.8 parta-off
+[321/2190] rep=2 rr-wchurn1k-load@0.8 parta-off-noprobe
+[322/2190] rep=2 rr-wchurn1k-load@0.8 nocache
+[323/2190] rep=2 rr-wchurn1k-load@0.8 nocache-noprobe
+[324/2190] rep=2 rr-wchurn1k-load@0.8 lockfree
+[325/2190] rep=2 rr-wchurn1k-load@0.8 lockfree-noprobe
+[326/2190] rep=2 rr-wchurn1k-load@0.8 admit
+[327/2190] rep=2 rr-wchurn1k-load@0.8 admit-noprobe
+[328/2190] rep=2 rr-wchurn1k-load@0.8 admit+lockfree
+[329/2190] rep=2 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[330/2190] rep=2 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[331/2190] rep=2 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[332/2190] rep=2 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[333/2190] rep=2 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[334/2190] rep=2 rr-wchurn1k-load@0.8 stock-noprobe
+[335/2190] rep=2 rr-wchurn1k-load@0.8 parta-nocache
+[336/2190] rep=2 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[337/2190] rep=2 rr-wchurn1k-load@0.8 policy
+[338/2190] rep=2 rr-wchurn1k-load@0.8 policy-noprobe
+[339/2190] rep=2 rr-wchurn1k-load@0.8 stock
+[340/2190] rep=2 pub-nosub-sat parta-off
+[341/2190] rep=2 pub-nosub-sat nocache
+[342/2190] rep=2 pub-nosub-sat lockfree
+[343/2190] rep=2 pub-nosub-sat admit
+[344/2190] rep=2 pub-nosub-sat admit+lockfree
+[345/2190] rep=2 pub-nosub-sat admit+trie+selrb+lockfree
+[346/2190] rep=2 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[347/2190] rep=2 pub-nosub-sat stock-noprobe
+[348/2190] rep=2 pub-nosub-sat parta-nocache
+[349/2190] rep=2 pub-nosub-sat policy
+[350/2190] rep=2 pub-nosub-sat stock
+[351/2190] rep=2 pub-nosub-load@0.5 parta-off
+[352/2190] rep=2 pub-nosub-load@0.5 nocache
+[353/2190] rep=2 pub-nosub-load@0.5 lockfree
+[354/2190] rep=2 pub-nosub-load@0.5 admit
+[355/2190] rep=2 pub-nosub-load@0.5 admit+lockfree
+[356/2190] rep=2 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[357/2190] rep=2 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[358/2190] rep=2 pub-nosub-load@0.5 stock-noprobe
+[359/2190] rep=2 pub-nosub-load@0.5 parta-nocache
+[360/2190] rep=2 pub-nosub-load@0.5 policy
+[361/2190] rep=2 pub-nosub-load@0.5 stock
+[362/2190] rep=2 pub-nosub-load@0.8 parta-off
+[363/2190] rep=2 pub-nosub-load@0.8 nocache
+[364/2190] rep=2 pub-nosub-load@0.8 lockfree
+[365/2190] rep=2 pub-nosub-load@0.8 admit
+[366/2190] rep=2 pub-nosub-load@0.8 admit+lockfree
+[367/2190] rep=2 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[368/2190] rep=2 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[369/2190] rep=2 pub-nosub-load@0.8 stock-noprobe
+[370/2190] rep=2 pub-nosub-load@0.8 parta-nocache
+[371/2190] rep=2 pub-nosub-load@0.8 policy
+[372/2190] rep=2 pub-nosub-load@0.8 stock
+[373/2190] rep=2 pub-onetime50-sat parta-off
+[374/2190] rep=2 pub-onetime50-sat nocache
+[375/2190] rep=2 pub-onetime50-sat lockfree
+[376/2190] rep=2 pub-onetime50-sat admit
+[377/2190] rep=2 pub-onetime50-sat admit+lockfree
+[378/2190] rep=2 pub-onetime50-sat admit+trie+selrb+lockfree
+[379/2190] rep=2 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[380/2190] rep=2 pub-onetime50-sat stock-noprobe
+[381/2190] rep=2 pub-onetime50-sat parta-nocache
+[382/2190] rep=2 pub-onetime50-sat policy
+[383/2190] rep=2 pub-onetime50-sat stock
+[384/2190] rep=2 pub-onetime50-load@0.5 parta-off
+[385/2190] rep=2 pub-onetime50-load@0.5 nocache
+[386/2190] rep=2 pub-onetime50-load@0.5 lockfree
+[387/2190] rep=2 pub-onetime50-load@0.5 admit
+[388/2190] rep=2 pub-onetime50-load@0.5 admit+lockfree
+[389/2190] rep=2 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[390/2190] rep=2 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[391/2190] rep=2 pub-onetime50-load@0.5 stock-noprobe
+[392/2190] rep=2 pub-onetime50-load@0.5 parta-nocache
+[393/2190] rep=2 pub-onetime50-load@0.5 policy
+[394/2190] rep=2 pub-onetime50-load@0.5 stock
+[395/2190] rep=2 pub-onetime50-load@0.8 parta-off
+[396/2190] rep=2 pub-onetime50-load@0.8 nocache
+[397/2190] rep=2 pub-onetime50-load@0.8 lockfree
+[398/2190] rep=2 pub-onetime50-load@0.8 admit
+[399/2190] rep=2 pub-onetime50-load@0.8 admit+lockfree
+[400/2190] rep=2 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[401/2190] rep=2 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[402/2190] rep=2 pub-onetime50-load@0.8 stock-noprobe
+[403/2190] rep=2 pub-onetime50-load@0.8 parta-nocache
+[404/2190] rep=2 pub-onetime50-load@0.8 policy
+[405/2190] rep=2 pub-onetime50-load@0.8 stock
+[406/2190] rep=2 pub-8sub-lchurn10k-sat parta-off
+[407/2190] rep=2 pub-8sub-lchurn10k-sat nocache
+[408/2190] rep=2 pub-8sub-lchurn10k-sat lockfree
+[409/2190] rep=2 pub-8sub-lchurn10k-sat admit
+[410/2190] rep=2 pub-8sub-lchurn10k-sat admit+lockfree
+[411/2190] rep=2 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[412/2190] rep=2 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[413/2190] rep=2 pub-8sub-lchurn10k-sat stock-noprobe
+[414/2190] rep=2 pub-8sub-lchurn10k-sat parta-nocache
+[415/2190] rep=2 pub-8sub-lchurn10k-sat policy
+[416/2190] rep=2 pub-8sub-lchurn10k-sat stock
+[417/2190] rep=2 pub-8sub-lchurn10k-load@0.5 parta-off
+[418/2190] rep=2 pub-8sub-lchurn10k-load@0.5 nocache
+[419/2190] rep=2 pub-8sub-lchurn10k-load@0.5 lockfree
+[420/2190] rep=2 pub-8sub-lchurn10k-load@0.5 admit
+[421/2190] rep=2 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[422/2190] rep=2 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[423/2190] rep=2 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[424/2190] rep=2 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[425/2190] rep=2 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[426/2190] rep=2 pub-8sub-lchurn10k-load@0.5 policy
+[427/2190] rep=2 pub-8sub-lchurn10k-load@0.5 stock
+[428/2190] rep=2 pub-8sub-lchurn10k-load@0.8 parta-off
+[429/2190] rep=2 pub-8sub-lchurn10k-load@0.8 nocache
+[430/2190] rep=2 pub-8sub-lchurn10k-load@0.8 lockfree
+[431/2190] rep=2 pub-8sub-lchurn10k-load@0.8 admit
+[432/2190] rep=2 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[433/2190] rep=2 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[434/2190] rep=2 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[435/2190] rep=2 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[436/2190] rep=2 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[437/2190] rep=2 pub-8sub-lchurn10k-load@0.8 policy
+[438/2190] rep=2 pub-8sub-lchurn10k-load@0.8 stock
+[439/2190] rep=3 rr-sat parta-off-noprobe
+[440/2190] rep=3 rr-sat nocache
+[441/2190] rep=3 rr-sat nocache-noprobe
+[442/2190] rep=3 rr-sat lockfree
+[443/2190] rep=3 rr-sat lockfree-noprobe
+[444/2190] rep=3 rr-sat admit
+[445/2190] rep=3 rr-sat admit-noprobe
+[446/2190] rep=3 rr-sat admit+lockfree
+[447/2190] rep=3 rr-sat admit+lockfree-noprobe
+[448/2190] rep=3 rr-sat admit+trie+selrb+lockfree
+[449/2190] rep=3 rr-sat admit+trie+selrb+lockfree-noprobe
+[450/2190] rep=3 rr-sat admit+trie+selrb+lockfree+optstore
+[451/2190] rep=3 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[452/2190] rep=3 rr-sat stock-noprobe
+[453/2190] rep=3 rr-sat parta-nocache
+[454/2190] rep=3 rr-sat parta-nocache-noprobe
+[455/2190] rep=3 rr-sat policy
+[456/2190] rep=3 rr-sat policy-noprobe
+[457/2190] rep=3 rr-sat stock
+[458/2190] rep=3 rr-sat parta-off
+[459/2190] rep=3 rr-load@0.5 parta-off-noprobe
+[460/2190] rep=3 rr-load@0.5 nocache
+[461/2190] rep=3 rr-load@0.5 nocache-noprobe
+[462/2190] rep=3 rr-load@0.5 lockfree
+[463/2190] rep=3 rr-load@0.5 lockfree-noprobe
+[464/2190] rep=3 rr-load@0.5 admit
+[465/2190] rep=3 rr-load@0.5 admit-noprobe
+[466/2190] rep=3 rr-load@0.5 admit+lockfree
+[467/2190] rep=3 rr-load@0.5 admit+lockfree-noprobe
+[468/2190] rep=3 rr-load@0.5 admit+trie+selrb+lockfree
+[469/2190] rep=3 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[470/2190] rep=3 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[471/2190] rep=3 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[472/2190] rep=3 rr-load@0.5 stock-noprobe
+[473/2190] rep=3 rr-load@0.5 parta-nocache
+[474/2190] rep=3 rr-load@0.5 parta-nocache-noprobe
+[475/2190] rep=3 rr-load@0.5 policy
+[476/2190] rep=3 rr-load@0.5 policy-noprobe
+[477/2190] rep=3 rr-load@0.5 stock
+[478/2190] rep=3 rr-load@0.5 parta-off
+[479/2190] rep=3 rr-load@0.8 parta-off-noprobe
+[480/2190] rep=3 rr-load@0.8 nocache
+[481/2190] rep=3 rr-load@0.8 nocache-noprobe
+[482/2190] rep=3 rr-load@0.8 lockfree
+[483/2190] rep=3 rr-load@0.8 lockfree-noprobe
+[484/2190] rep=3 rr-load@0.8 admit
+[485/2190] rep=3 rr-load@0.8 admit-noprobe
+[486/2190] rep=3 rr-load@0.8 admit+lockfree
+[487/2190] rep=3 rr-load@0.8 admit+lockfree-noprobe
+[488/2190] rep=3 rr-load@0.8 admit+trie+selrb+lockfree
+[489/2190] rep=3 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[490/2190] rep=3 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[491/2190] rep=3 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[492/2190] rep=3 rr-load@0.8 stock-noprobe
+[493/2190] rep=3 rr-load@0.8 parta-nocache
+[494/2190] rep=3 rr-load@0.8 parta-nocache-noprobe
+[495/2190] rep=3 rr-load@0.8 policy
+[496/2190] rep=3 rr-load@0.8 policy-noprobe
+[497/2190] rep=3 rr-load@0.8 stock
+[498/2190] rep=3 rr-load@0.8 parta-off
+[499/2190] rep=3 rr-wchurn1k-sat parta-off-noprobe
+[500/2190] rep=3 rr-wchurn1k-sat nocache
+[501/2190] rep=3 rr-wchurn1k-sat nocache-noprobe
+[502/2190] rep=3 rr-wchurn1k-sat lockfree
+[503/2190] rep=3 rr-wchurn1k-sat lockfree-noprobe
+[504/2190] rep=3 rr-wchurn1k-sat admit
+[505/2190] rep=3 rr-wchurn1k-sat admit-noprobe
+[506/2190] rep=3 rr-wchurn1k-sat admit+lockfree
+[507/2190] rep=3 rr-wchurn1k-sat admit+lockfree-noprobe
+[508/2190] rep=3 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[509/2190] rep=3 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[510/2190] rep=3 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[511/2190] rep=3 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[512/2190] rep=3 rr-wchurn1k-sat stock-noprobe
+[513/2190] rep=3 rr-wchurn1k-sat parta-nocache
+[514/2190] rep=3 rr-wchurn1k-sat parta-nocache-noprobe
+[515/2190] rep=3 rr-wchurn1k-sat policy
+[516/2190] rep=3 rr-wchurn1k-sat policy-noprobe
+[517/2190] rep=3 rr-wchurn1k-sat stock
+[518/2190] rep=3 rr-wchurn1k-sat parta-off
+[519/2190] rep=3 rr-wchurn1k-load@0.5 parta-off-noprobe
+[520/2190] rep=3 rr-wchurn1k-load@0.5 nocache
+[521/2190] rep=3 rr-wchurn1k-load@0.5 nocache-noprobe
+[522/2190] rep=3 rr-wchurn1k-load@0.5 lockfree
+[523/2190] rep=3 rr-wchurn1k-load@0.5 lockfree-noprobe
+[524/2190] rep=3 rr-wchurn1k-load@0.5 admit
+[525/2190] rep=3 rr-wchurn1k-load@0.5 admit-noprobe
+[526/2190] rep=3 rr-wchurn1k-load@0.5 admit+lockfree
+[527/2190] rep=3 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[528/2190] rep=3 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[529/2190] rep=3 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[530/2190] rep=3 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[531/2190] rep=3 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[532/2190] rep=3 rr-wchurn1k-load@0.5 stock-noprobe
+[533/2190] rep=3 rr-wchurn1k-load@0.5 parta-nocache
+[534/2190] rep=3 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[535/2190] rep=3 rr-wchurn1k-load@0.5 policy
+[536/2190] rep=3 rr-wchurn1k-load@0.5 policy-noprobe
+[537/2190] rep=3 rr-wchurn1k-load@0.5 stock
+[538/2190] rep=3 rr-wchurn1k-load@0.5 parta-off
+[539/2190] rep=3 rr-wchurn1k-load@0.8 parta-off-noprobe
+[540/2190] rep=3 rr-wchurn1k-load@0.8 nocache
+[541/2190] rep=3 rr-wchurn1k-load@0.8 nocache-noprobe
+[542/2190] rep=3 rr-wchurn1k-load@0.8 lockfree
+[543/2190] rep=3 rr-wchurn1k-load@0.8 lockfree-noprobe
+[544/2190] rep=3 rr-wchurn1k-load@0.8 admit
+[545/2190] rep=3 rr-wchurn1k-load@0.8 admit-noprobe
+[546/2190] rep=3 rr-wchurn1k-load@0.8 admit+lockfree
+[547/2190] rep=3 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[548/2190] rep=3 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[549/2190] rep=3 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[550/2190] rep=3 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[551/2190] rep=3 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[552/2190] rep=3 rr-wchurn1k-load@0.8 stock-noprobe
+[553/2190] rep=3 rr-wchurn1k-load@0.8 parta-nocache
+[554/2190] rep=3 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[555/2190] rep=3 rr-wchurn1k-load@0.8 policy
+[556/2190] rep=3 rr-wchurn1k-load@0.8 policy-noprobe
+[557/2190] rep=3 rr-wchurn1k-load@0.8 stock
+[558/2190] rep=3 rr-wchurn1k-load@0.8 parta-off
+[559/2190] rep=3 pub-nosub-sat nocache
+[560/2190] rep=3 pub-nosub-sat lockfree
+[561/2190] rep=3 pub-nosub-sat admit
+[562/2190] rep=3 pub-nosub-sat admit+lockfree
+[563/2190] rep=3 pub-nosub-sat admit+trie+selrb+lockfree
+[564/2190] rep=3 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[565/2190] rep=3 pub-nosub-sat stock-noprobe
+[566/2190] rep=3 pub-nosub-sat parta-nocache
+[567/2190] rep=3 pub-nosub-sat policy
+[568/2190] rep=3 pub-nosub-sat stock
+[569/2190] rep=3 pub-nosub-sat parta-off
+[570/2190] rep=3 pub-nosub-load@0.5 nocache
+[571/2190] rep=3 pub-nosub-load@0.5 lockfree
+[572/2190] rep=3 pub-nosub-load@0.5 admit
+[573/2190] rep=3 pub-nosub-load@0.5 admit+lockfree
+[574/2190] rep=3 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[575/2190] rep=3 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[576/2190] rep=3 pub-nosub-load@0.5 stock-noprobe
+[577/2190] rep=3 pub-nosub-load@0.5 parta-nocache
+[578/2190] rep=3 pub-nosub-load@0.5 policy
+[579/2190] rep=3 pub-nosub-load@0.5 stock
+[580/2190] rep=3 pub-nosub-load@0.5 parta-off
+[581/2190] rep=3 pub-nosub-load@0.8 nocache
+[582/2190] rep=3 pub-nosub-load@0.8 lockfree
+[583/2190] rep=3 pub-nosub-load@0.8 admit
+[584/2190] rep=3 pub-nosub-load@0.8 admit+lockfree
+[585/2190] rep=3 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[586/2190] rep=3 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[587/2190] rep=3 pub-nosub-load@0.8 stock-noprobe
+[588/2190] rep=3 pub-nosub-load@0.8 parta-nocache
+[589/2190] rep=3 pub-nosub-load@0.8 policy
+[590/2190] rep=3 pub-nosub-load@0.8 stock
+[591/2190] rep=3 pub-nosub-load@0.8 parta-off
+[592/2190] rep=3 pub-onetime50-sat nocache
+[593/2190] rep=3 pub-onetime50-sat lockfree
+[594/2190] rep=3 pub-onetime50-sat admit
+[595/2190] rep=3 pub-onetime50-sat admit+lockfree
+[596/2190] rep=3 pub-onetime50-sat admit+trie+selrb+lockfree
+[597/2190] rep=3 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[598/2190] rep=3 pub-onetime50-sat stock-noprobe
+[599/2190] rep=3 pub-onetime50-sat parta-nocache
+[600/2190] rep=3 pub-onetime50-sat policy
+[601/2190] rep=3 pub-onetime50-sat stock
+[602/2190] rep=3 pub-onetime50-sat parta-off
+[603/2190] rep=3 pub-onetime50-load@0.5 nocache
+[604/2190] rep=3 pub-onetime50-load@0.5 lockfree
+[605/2190] rep=3 pub-onetime50-load@0.5 admit
+[606/2190] rep=3 pub-onetime50-load@0.5 admit+lockfree
+[607/2190] rep=3 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[608/2190] rep=3 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[609/2190] rep=3 pub-onetime50-load@0.5 stock-noprobe
+[610/2190] rep=3 pub-onetime50-load@0.5 parta-nocache
+[611/2190] rep=3 pub-onetime50-load@0.5 policy
+[612/2190] rep=3 pub-onetime50-load@0.5 stock
+[613/2190] rep=3 pub-onetime50-load@0.5 parta-off
+[614/2190] rep=3 pub-onetime50-load@0.8 nocache
+[615/2190] rep=3 pub-onetime50-load@0.8 lockfree
+[616/2190] rep=3 pub-onetime50-load@0.8 admit
+[617/2190] rep=3 pub-onetime50-load@0.8 admit+lockfree
+[618/2190] rep=3 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[619/2190] rep=3 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[620/2190] rep=3 pub-onetime50-load@0.8 stock-noprobe
+[621/2190] rep=3 pub-onetime50-load@0.8 parta-nocache
+[622/2190] rep=3 pub-onetime50-load@0.8 policy
+[623/2190] rep=3 pub-onetime50-load@0.8 stock
+[624/2190] rep=3 pub-onetime50-load@0.8 parta-off
+[625/2190] rep=3 pub-8sub-lchurn10k-sat nocache
+[626/2190] rep=3 pub-8sub-lchurn10k-sat lockfree
+[627/2190] rep=3 pub-8sub-lchurn10k-sat admit
+[628/2190] rep=3 pub-8sub-lchurn10k-sat admit+lockfree
+[629/2190] rep=3 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[630/2190] rep=3 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[631/2190] rep=3 pub-8sub-lchurn10k-sat stock-noprobe
+[632/2190] rep=3 pub-8sub-lchurn10k-sat parta-nocache
+[633/2190] rep=3 pub-8sub-lchurn10k-sat policy
+[634/2190] rep=3 pub-8sub-lchurn10k-sat stock
+[635/2190] rep=3 pub-8sub-lchurn10k-sat parta-off
+[636/2190] rep=3 pub-8sub-lchurn10k-load@0.5 nocache
+[637/2190] rep=3 pub-8sub-lchurn10k-load@0.5 lockfree
+[638/2190] rep=3 pub-8sub-lchurn10k-load@0.5 admit
+[639/2190] rep=3 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[640/2190] rep=3 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[641/2190] rep=3 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[642/2190] rep=3 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[643/2190] rep=3 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[644/2190] rep=3 pub-8sub-lchurn10k-load@0.5 policy
+[645/2190] rep=3 pub-8sub-lchurn10k-load@0.5 stock
+[646/2190] rep=3 pub-8sub-lchurn10k-load@0.5 parta-off
+[647/2190] rep=3 pub-8sub-lchurn10k-load@0.8 nocache
+[648/2190] rep=3 pub-8sub-lchurn10k-load@0.8 lockfree
+[649/2190] rep=3 pub-8sub-lchurn10k-load@0.8 admit
+[650/2190] rep=3 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[651/2190] rep=3 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[652/2190] rep=3 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[653/2190] rep=3 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[654/2190] rep=3 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[655/2190] rep=3 pub-8sub-lchurn10k-load@0.8 policy
+[656/2190] rep=3 pub-8sub-lchurn10k-load@0.8 stock
+[657/2190] rep=3 pub-8sub-lchurn10k-load@0.8 parta-off
+[658/2190] rep=4 rr-sat nocache
+[659/2190] rep=4 rr-sat nocache-noprobe
+[660/2190] rep=4 rr-sat lockfree
+[661/2190] rep=4 rr-sat lockfree-noprobe
+[662/2190] rep=4 rr-sat admit
+[663/2190] rep=4 rr-sat admit-noprobe
+[664/2190] rep=4 rr-sat admit+lockfree
+[665/2190] rep=4 rr-sat admit+lockfree-noprobe
+[666/2190] rep=4 rr-sat admit+trie+selrb+lockfree
+[667/2190] rep=4 rr-sat admit+trie+selrb+lockfree-noprobe
+[668/2190] rep=4 rr-sat admit+trie+selrb+lockfree+optstore
+[669/2190] rep=4 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[670/2190] rep=4 rr-sat stock-noprobe
+[671/2190] rep=4 rr-sat parta-nocache
+[672/2190] rep=4 rr-sat parta-nocache-noprobe
+[673/2190] rep=4 rr-sat policy
+[674/2190] rep=4 rr-sat policy-noprobe
+[675/2190] rep=4 rr-sat stock
+[676/2190] rep=4 rr-sat parta-off
+[677/2190] rep=4 rr-sat parta-off-noprobe
+[678/2190] rep=4 rr-load@0.5 nocache
+[679/2190] rep=4 rr-load@0.5 nocache-noprobe
+[680/2190] rep=4 rr-load@0.5 lockfree
+[681/2190] rep=4 rr-load@0.5 lockfree-noprobe
+[682/2190] rep=4 rr-load@0.5 admit
+[683/2190] rep=4 rr-load@0.5 admit-noprobe
+[684/2190] rep=4 rr-load@0.5 admit+lockfree
+[685/2190] rep=4 rr-load@0.5 admit+lockfree-noprobe
+[686/2190] rep=4 rr-load@0.5 admit+trie+selrb+lockfree
+[687/2190] rep=4 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[688/2190] rep=4 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[689/2190] rep=4 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[690/2190] rep=4 rr-load@0.5 stock-noprobe
+[691/2190] rep=4 rr-load@0.5 parta-nocache
+[692/2190] rep=4 rr-load@0.5 parta-nocache-noprobe
+[693/2190] rep=4 rr-load@0.5 policy
+[694/2190] rep=4 rr-load@0.5 policy-noprobe
+[695/2190] rep=4 rr-load@0.5 stock
+[696/2190] rep=4 rr-load@0.5 parta-off
+[697/2190] rep=4 rr-load@0.5 parta-off-noprobe
+[698/2190] rep=4 rr-load@0.8 nocache
+[699/2190] rep=4 rr-load@0.8 nocache-noprobe
+[700/2190] rep=4 rr-load@0.8 lockfree
+[701/2190] rep=4 rr-load@0.8 lockfree-noprobe
+[702/2190] rep=4 rr-load@0.8 admit
+[703/2190] rep=4 rr-load@0.8 admit-noprobe
+[704/2190] rep=4 rr-load@0.8 admit+lockfree
+[705/2190] rep=4 rr-load@0.8 admit+lockfree-noprobe
+[706/2190] rep=4 rr-load@0.8 admit+trie+selrb+lockfree
+[707/2190] rep=4 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[708/2190] rep=4 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[709/2190] rep=4 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[710/2190] rep=4 rr-load@0.8 stock-noprobe
+[711/2190] rep=4 rr-load@0.8 parta-nocache
+[712/2190] rep=4 rr-load@0.8 parta-nocache-noprobe
+[713/2190] rep=4 rr-load@0.8 policy
+[714/2190] rep=4 rr-load@0.8 policy-noprobe
+[715/2190] rep=4 rr-load@0.8 stock
+[716/2190] rep=4 rr-load@0.8 parta-off
+[717/2190] rep=4 rr-load@0.8 parta-off-noprobe
+[718/2190] rep=4 rr-wchurn1k-sat nocache
+[719/2190] rep=4 rr-wchurn1k-sat nocache-noprobe
+[720/2190] rep=4 rr-wchurn1k-sat lockfree
+[721/2190] rep=4 rr-wchurn1k-sat lockfree-noprobe
+[722/2190] rep=4 rr-wchurn1k-sat admit
+[723/2190] rep=4 rr-wchurn1k-sat admit-noprobe
+[724/2190] rep=4 rr-wchurn1k-sat admit+lockfree
+[725/2190] rep=4 rr-wchurn1k-sat admit+lockfree-noprobe
+[726/2190] rep=4 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[727/2190] rep=4 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[728/2190] rep=4 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[729/2190] rep=4 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[730/2190] rep=4 rr-wchurn1k-sat stock-noprobe
+[731/2190] rep=4 rr-wchurn1k-sat parta-nocache
+[732/2190] rep=4 rr-wchurn1k-sat parta-nocache-noprobe
+[733/2190] rep=4 rr-wchurn1k-sat policy
+[734/2190] rep=4 rr-wchurn1k-sat policy-noprobe
+[735/2190] rep=4 rr-wchurn1k-sat stock
+[736/2190] rep=4 rr-wchurn1k-sat parta-off
+[737/2190] rep=4 rr-wchurn1k-sat parta-off-noprobe
+[738/2190] rep=4 rr-wchurn1k-load@0.5 nocache
+[739/2190] rep=4 rr-wchurn1k-load@0.5 nocache-noprobe
+[740/2190] rep=4 rr-wchurn1k-load@0.5 lockfree
+[741/2190] rep=4 rr-wchurn1k-load@0.5 lockfree-noprobe
+[742/2190] rep=4 rr-wchurn1k-load@0.5 admit
+[743/2190] rep=4 rr-wchurn1k-load@0.5 admit-noprobe
+[744/2190] rep=4 rr-wchurn1k-load@0.5 admit+lockfree
+[745/2190] rep=4 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[746/2190] rep=4 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[747/2190] rep=4 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[748/2190] rep=4 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[749/2190] rep=4 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[750/2190] rep=4 rr-wchurn1k-load@0.5 stock-noprobe
+[751/2190] rep=4 rr-wchurn1k-load@0.5 parta-nocache
+[752/2190] rep=4 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[753/2190] rep=4 rr-wchurn1k-load@0.5 policy
+[754/2190] rep=4 rr-wchurn1k-load@0.5 policy-noprobe
+[755/2190] rep=4 rr-wchurn1k-load@0.5 stock
+[756/2190] rep=4 rr-wchurn1k-load@0.5 parta-off
+[757/2190] rep=4 rr-wchurn1k-load@0.5 parta-off-noprobe
+[758/2190] rep=4 rr-wchurn1k-load@0.8 nocache
+[759/2190] rep=4 rr-wchurn1k-load@0.8 nocache-noprobe
+[760/2190] rep=4 rr-wchurn1k-load@0.8 lockfree
+[761/2190] rep=4 rr-wchurn1k-load@0.8 lockfree-noprobe
+[762/2190] rep=4 rr-wchurn1k-load@0.8 admit
+[763/2190] rep=4 rr-wchurn1k-load@0.8 admit-noprobe
+[764/2190] rep=4 rr-wchurn1k-load@0.8 admit+lockfree
+[765/2190] rep=4 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[766/2190] rep=4 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[767/2190] rep=4 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[768/2190] rep=4 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[769/2190] rep=4 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[770/2190] rep=4 rr-wchurn1k-load@0.8 stock-noprobe
+[771/2190] rep=4 rr-wchurn1k-load@0.8 parta-nocache
+[772/2190] rep=4 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[773/2190] rep=4 rr-wchurn1k-load@0.8 policy
+[774/2190] rep=4 rr-wchurn1k-load@0.8 policy-noprobe
+[775/2190] rep=4 rr-wchurn1k-load@0.8 stock
+[776/2190] rep=4 rr-wchurn1k-load@0.8 parta-off
+[777/2190] rep=4 rr-wchurn1k-load@0.8 parta-off-noprobe
+[778/2190] rep=4 pub-nosub-sat lockfree
+[779/2190] rep=4 pub-nosub-sat admit
+[780/2190] rep=4 pub-nosub-sat admit+lockfree
+[781/2190] rep=4 pub-nosub-sat admit+trie+selrb+lockfree
+[782/2190] rep=4 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[783/2190] rep=4 pub-nosub-sat stock-noprobe
+[784/2190] rep=4 pub-nosub-sat parta-nocache
+[785/2190] rep=4 pub-nosub-sat policy
+[786/2190] rep=4 pub-nosub-sat stock
+[787/2190] rep=4 pub-nosub-sat parta-off
+[788/2190] rep=4 pub-nosub-sat nocache
+[789/2190] rep=4 pub-nosub-load@0.5 lockfree
+[790/2190] rep=4 pub-nosub-load@0.5 admit
+[791/2190] rep=4 pub-nosub-load@0.5 admit+lockfree
+[792/2190] rep=4 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[793/2190] rep=4 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[794/2190] rep=4 pub-nosub-load@0.5 stock-noprobe
+[795/2190] rep=4 pub-nosub-load@0.5 parta-nocache
+[796/2190] rep=4 pub-nosub-load@0.5 policy
+[797/2190] rep=4 pub-nosub-load@0.5 stock
+[798/2190] rep=4 pub-nosub-load@0.5 parta-off
+[799/2190] rep=4 pub-nosub-load@0.5 nocache
+[800/2190] rep=4 pub-nosub-load@0.8 lockfree
+[801/2190] rep=4 pub-nosub-load@0.8 admit
+[802/2190] rep=4 pub-nosub-load@0.8 admit+lockfree
+[803/2190] rep=4 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[804/2190] rep=4 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[805/2190] rep=4 pub-nosub-load@0.8 stock-noprobe
+[806/2190] rep=4 pub-nosub-load@0.8 parta-nocache
+[807/2190] rep=4 pub-nosub-load@0.8 policy
+[808/2190] rep=4 pub-nosub-load@0.8 stock
+[809/2190] rep=4 pub-nosub-load@0.8 parta-off
+[810/2190] rep=4 pub-nosub-load@0.8 nocache
+[811/2190] rep=4 pub-onetime50-sat lockfree
+[812/2190] rep=4 pub-onetime50-sat admit
+[813/2190] rep=4 pub-onetime50-sat admit+lockfree
+[814/2190] rep=4 pub-onetime50-sat admit+trie+selrb+lockfree
+[815/2190] rep=4 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[816/2190] rep=4 pub-onetime50-sat stock-noprobe
+[817/2190] rep=4 pub-onetime50-sat parta-nocache
+[818/2190] rep=4 pub-onetime50-sat policy
+[819/2190] rep=4 pub-onetime50-sat stock
+[820/2190] rep=4 pub-onetime50-sat parta-off
+[821/2190] rep=4 pub-onetime50-sat nocache
+[822/2190] rep=4 pub-onetime50-load@0.5 lockfree
+[823/2190] rep=4 pub-onetime50-load@0.5 admit
+[824/2190] rep=4 pub-onetime50-load@0.5 admit+lockfree
+[825/2190] rep=4 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[826/2190] rep=4 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[827/2190] rep=4 pub-onetime50-load@0.5 stock-noprobe
+[828/2190] rep=4 pub-onetime50-load@0.5 parta-nocache
+[829/2190] rep=4 pub-onetime50-load@0.5 policy
+[830/2190] rep=4 pub-onetime50-load@0.5 stock
+[831/2190] rep=4 pub-onetime50-load@0.5 parta-off
+[832/2190] rep=4 pub-onetime50-load@0.5 nocache
+[833/2190] rep=4 pub-onetime50-load@0.8 lockfree
+[834/2190] rep=4 pub-onetime50-load@0.8 admit
+[835/2190] rep=4 pub-onetime50-load@0.8 admit+lockfree
+[836/2190] rep=4 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[837/2190] rep=4 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[838/2190] rep=4 pub-onetime50-load@0.8 stock-noprobe
+[839/2190] rep=4 pub-onetime50-load@0.8 parta-nocache
+[840/2190] rep=4 pub-onetime50-load@0.8 policy
+[841/2190] rep=4 pub-onetime50-load@0.8 stock
+[842/2190] rep=4 pub-onetime50-load@0.8 parta-off
+[843/2190] rep=4 pub-onetime50-load@0.8 nocache
+[844/2190] rep=4 pub-8sub-lchurn10k-sat lockfree
+[845/2190] rep=4 pub-8sub-lchurn10k-sat admit
+[846/2190] rep=4 pub-8sub-lchurn10k-sat admit+lockfree
+[847/2190] rep=4 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[848/2190] rep=4 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[849/2190] rep=4 pub-8sub-lchurn10k-sat stock-noprobe
+[850/2190] rep=4 pub-8sub-lchurn10k-sat parta-nocache
+[851/2190] rep=4 pub-8sub-lchurn10k-sat policy
+[852/2190] rep=4 pub-8sub-lchurn10k-sat stock
+[853/2190] rep=4 pub-8sub-lchurn10k-sat parta-off
+[854/2190] rep=4 pub-8sub-lchurn10k-sat nocache
+[855/2190] rep=4 pub-8sub-lchurn10k-load@0.5 lockfree
+[856/2190] rep=4 pub-8sub-lchurn10k-load@0.5 admit
+[857/2190] rep=4 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[858/2190] rep=4 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[859/2190] rep=4 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[860/2190] rep=4 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[861/2190] rep=4 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[862/2190] rep=4 pub-8sub-lchurn10k-load@0.5 policy
+[863/2190] rep=4 pub-8sub-lchurn10k-load@0.5 stock
+[864/2190] rep=4 pub-8sub-lchurn10k-load@0.5 parta-off
+[865/2190] rep=4 pub-8sub-lchurn10k-load@0.5 nocache
+[866/2190] rep=4 pub-8sub-lchurn10k-load@0.8 lockfree
+[867/2190] rep=4 pub-8sub-lchurn10k-load@0.8 admit
+[868/2190] rep=4 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[869/2190] rep=4 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[870/2190] rep=4 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[871/2190] rep=4 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[872/2190] rep=4 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[873/2190] rep=4 pub-8sub-lchurn10k-load@0.8 policy
+[874/2190] rep=4 pub-8sub-lchurn10k-load@0.8 stock
+[875/2190] rep=4 pub-8sub-lchurn10k-load@0.8 parta-off
+[876/2190] rep=4 pub-8sub-lchurn10k-load@0.8 nocache
+[877/2190] rep=5 rr-sat nocache-noprobe
+[878/2190] rep=5 rr-sat lockfree
+[879/2190] rep=5 rr-sat lockfree-noprobe
+[880/2190] rep=5 rr-sat admit
+[881/2190] rep=5 rr-sat admit-noprobe
+[882/2190] rep=5 rr-sat admit+lockfree
+[883/2190] rep=5 rr-sat admit+lockfree-noprobe
+[884/2190] rep=5 rr-sat admit+trie+selrb+lockfree
+[885/2190] rep=5 rr-sat admit+trie+selrb+lockfree-noprobe
+[886/2190] rep=5 rr-sat admit+trie+selrb+lockfree+optstore
+[887/2190] rep=5 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[888/2190] rep=5 rr-sat stock-noprobe
+[889/2190] rep=5 rr-sat parta-nocache
+[890/2190] rep=5 rr-sat parta-nocache-noprobe
+[891/2190] rep=5 rr-sat policy
+[892/2190] rep=5 rr-sat policy-noprobe
+[893/2190] rep=5 rr-sat stock
+[894/2190] rep=5 rr-sat parta-off
+[895/2190] rep=5 rr-sat parta-off-noprobe
+[896/2190] rep=5 rr-sat nocache
+[897/2190] rep=5 rr-load@0.5 nocache-noprobe
+[898/2190] rep=5 rr-load@0.5 lockfree
+[899/2190] rep=5 rr-load@0.5 lockfree-noprobe
+[900/2190] rep=5 rr-load@0.5 admit
+[901/2190] rep=5 rr-load@0.5 admit-noprobe
+[902/2190] rep=5 rr-load@0.5 admit+lockfree
+[903/2190] rep=5 rr-load@0.5 admit+lockfree-noprobe
+[904/2190] rep=5 rr-load@0.5 admit+trie+selrb+lockfree
+[905/2190] rep=5 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[906/2190] rep=5 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[907/2190] rep=5 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[908/2190] rep=5 rr-load@0.5 stock-noprobe
+[909/2190] rep=5 rr-load@0.5 parta-nocache
+[910/2190] rep=5 rr-load@0.5 parta-nocache-noprobe
+[911/2190] rep=5 rr-load@0.5 policy
+[912/2190] rep=5 rr-load@0.5 policy-noprobe
+[913/2190] rep=5 rr-load@0.5 stock
+[914/2190] rep=5 rr-load@0.5 parta-off
+[915/2190] rep=5 rr-load@0.5 parta-off-noprobe
+[916/2190] rep=5 rr-load@0.5 nocache
+[917/2190] rep=5 rr-load@0.8 nocache-noprobe
+[918/2190] rep=5 rr-load@0.8 lockfree
+[919/2190] rep=5 rr-load@0.8 lockfree-noprobe
+[920/2190] rep=5 rr-load@0.8 admit
+[921/2190] rep=5 rr-load@0.8 admit-noprobe
+[922/2190] rep=5 rr-load@0.8 admit+lockfree
+[923/2190] rep=5 rr-load@0.8 admit+lockfree-noprobe
+[924/2190] rep=5 rr-load@0.8 admit+trie+selrb+lockfree
+[925/2190] rep=5 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[926/2190] rep=5 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[927/2190] rep=5 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[928/2190] rep=5 rr-load@0.8 stock-noprobe
+[929/2190] rep=5 rr-load@0.8 parta-nocache
+[930/2190] rep=5 rr-load@0.8 parta-nocache-noprobe
+[931/2190] rep=5 rr-load@0.8 policy
+[932/2190] rep=5 rr-load@0.8 policy-noprobe
+[933/2190] rep=5 rr-load@0.8 stock
+[934/2190] rep=5 rr-load@0.8 parta-off
+[935/2190] rep=5 rr-load@0.8 parta-off-noprobe
+[936/2190] rep=5 rr-load@0.8 nocache
+[937/2190] rep=5 rr-wchurn1k-sat nocache-noprobe
+[938/2190] rep=5 rr-wchurn1k-sat lockfree
+[939/2190] rep=5 rr-wchurn1k-sat lockfree-noprobe
+[940/2190] rep=5 rr-wchurn1k-sat admit
+[941/2190] rep=5 rr-wchurn1k-sat admit-noprobe
+[942/2190] rep=5 rr-wchurn1k-sat admit+lockfree
+[943/2190] rep=5 rr-wchurn1k-sat admit+lockfree-noprobe
+[944/2190] rep=5 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[945/2190] rep=5 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[946/2190] rep=5 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[947/2190] rep=5 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[948/2190] rep=5 rr-wchurn1k-sat stock-noprobe
+[949/2190] rep=5 rr-wchurn1k-sat parta-nocache
+[950/2190] rep=5 rr-wchurn1k-sat parta-nocache-noprobe
+[951/2190] rep=5 rr-wchurn1k-sat policy
+[952/2190] rep=5 rr-wchurn1k-sat policy-noprobe
+[953/2190] rep=5 rr-wchurn1k-sat stock
+[954/2190] rep=5 rr-wchurn1k-sat parta-off
+[955/2190] rep=5 rr-wchurn1k-sat parta-off-noprobe
+[956/2190] rep=5 rr-wchurn1k-sat nocache
+[957/2190] rep=5 rr-wchurn1k-load@0.5 nocache-noprobe
+[958/2190] rep=5 rr-wchurn1k-load@0.5 lockfree
+[959/2190] rep=5 rr-wchurn1k-load@0.5 lockfree-noprobe
+[960/2190] rep=5 rr-wchurn1k-load@0.5 admit
+[961/2190] rep=5 rr-wchurn1k-load@0.5 admit-noprobe
+[962/2190] rep=5 rr-wchurn1k-load@0.5 admit+lockfree
+[963/2190] rep=5 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[964/2190] rep=5 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[965/2190] rep=5 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[966/2190] rep=5 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[967/2190] rep=5 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[968/2190] rep=5 rr-wchurn1k-load@0.5 stock-noprobe
+[969/2190] rep=5 rr-wchurn1k-load@0.5 parta-nocache
+[970/2190] rep=5 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[971/2190] rep=5 rr-wchurn1k-load@0.5 policy
+[972/2190] rep=5 rr-wchurn1k-load@0.5 policy-noprobe
+[973/2190] rep=5 rr-wchurn1k-load@0.5 stock
+[974/2190] rep=5 rr-wchurn1k-load@0.5 parta-off
+[975/2190] rep=5 rr-wchurn1k-load@0.5 parta-off-noprobe
+[976/2190] rep=5 rr-wchurn1k-load@0.5 nocache
+[977/2190] rep=5 rr-wchurn1k-load@0.8 nocache-noprobe
+[978/2190] rep=5 rr-wchurn1k-load@0.8 lockfree
+[979/2190] rep=5 rr-wchurn1k-load@0.8 lockfree-noprobe
+[980/2190] rep=5 rr-wchurn1k-load@0.8 admit
+[981/2190] rep=5 rr-wchurn1k-load@0.8 admit-noprobe
+[982/2190] rep=5 rr-wchurn1k-load@0.8 admit+lockfree
+[983/2190] rep=5 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[984/2190] rep=5 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[985/2190] rep=5 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[986/2190] rep=5 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[987/2190] rep=5 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[988/2190] rep=5 rr-wchurn1k-load@0.8 stock-noprobe
+[989/2190] rep=5 rr-wchurn1k-load@0.8 parta-nocache
+[990/2190] rep=5 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[991/2190] rep=5 rr-wchurn1k-load@0.8 policy
+[992/2190] rep=5 rr-wchurn1k-load@0.8 policy-noprobe
+[993/2190] rep=5 rr-wchurn1k-load@0.8 stock
+[994/2190] rep=5 rr-wchurn1k-load@0.8 parta-off
+[995/2190] rep=5 rr-wchurn1k-load@0.8 parta-off-noprobe
+[996/2190] rep=5 rr-wchurn1k-load@0.8 nocache
+[997/2190] rep=5 pub-nosub-sat admit
+[998/2190] rep=5 pub-nosub-sat admit+lockfree
+[999/2190] rep=5 pub-nosub-sat admit+trie+selrb+lockfree
+[1000/2190] rep=5 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[1001/2190] rep=5 pub-nosub-sat stock-noprobe
+[1002/2190] rep=5 pub-nosub-sat parta-nocache
+[1003/2190] rep=5 pub-nosub-sat policy
+[1004/2190] rep=5 pub-nosub-sat stock
+[1005/2190] rep=5 pub-nosub-sat parta-off
+[1006/2190] rep=5 pub-nosub-sat nocache
+[1007/2190] rep=5 pub-nosub-sat lockfree
+[1008/2190] rep=5 pub-nosub-load@0.5 admit
+[1009/2190] rep=5 pub-nosub-load@0.5 admit+lockfree
+[1010/2190] rep=5 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[1011/2190] rep=5 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[1012/2190] rep=5 pub-nosub-load@0.5 stock-noprobe
+[1013/2190] rep=5 pub-nosub-load@0.5 parta-nocache
+[1014/2190] rep=5 pub-nosub-load@0.5 policy
+[1015/2190] rep=5 pub-nosub-load@0.5 stock
+[1016/2190] rep=5 pub-nosub-load@0.5 parta-off
+[1017/2190] rep=5 pub-nosub-load@0.5 nocache
+[1018/2190] rep=5 pub-nosub-load@0.5 lockfree
+[1019/2190] rep=5 pub-nosub-load@0.8 admit
+[1020/2190] rep=5 pub-nosub-load@0.8 admit+lockfree
+[1021/2190] rep=5 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[1022/2190] rep=5 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[1023/2190] rep=5 pub-nosub-load@0.8 stock-noprobe
+[1024/2190] rep=5 pub-nosub-load@0.8 parta-nocache
+[1025/2190] rep=5 pub-nosub-load@0.8 policy
+[1026/2190] rep=5 pub-nosub-load@0.8 stock
+[1027/2190] rep=5 pub-nosub-load@0.8 parta-off
+[1028/2190] rep=5 pub-nosub-load@0.8 nocache
+[1029/2190] rep=5 pub-nosub-load@0.8 lockfree
+[1030/2190] rep=5 pub-onetime50-sat admit
+[1031/2190] rep=5 pub-onetime50-sat admit+lockfree
+[1032/2190] rep=5 pub-onetime50-sat admit+trie+selrb+lockfree
+[1033/2190] rep=5 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[1034/2190] rep=5 pub-onetime50-sat stock-noprobe
+[1035/2190] rep=5 pub-onetime50-sat parta-nocache
+[1036/2190] rep=5 pub-onetime50-sat policy
+[1037/2190] rep=5 pub-onetime50-sat stock
+[1038/2190] rep=5 pub-onetime50-sat parta-off
+[1039/2190] rep=5 pub-onetime50-sat nocache
+[1040/2190] rep=5 pub-onetime50-sat lockfree
+[1041/2190] rep=5 pub-onetime50-load@0.5 admit
+[1042/2190] rep=5 pub-onetime50-load@0.5 admit+lockfree
+[1043/2190] rep=5 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[1044/2190] rep=5 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[1045/2190] rep=5 pub-onetime50-load@0.5 stock-noprobe
+[1046/2190] rep=5 pub-onetime50-load@0.5 parta-nocache
+[1047/2190] rep=5 pub-onetime50-load@0.5 policy
+[1048/2190] rep=5 pub-onetime50-load@0.5 stock
+[1049/2190] rep=5 pub-onetime50-load@0.5 parta-off
+[1050/2190] rep=5 pub-onetime50-load@0.5 nocache
+[1051/2190] rep=5 pub-onetime50-load@0.5 lockfree
+[1052/2190] rep=5 pub-onetime50-load@0.8 admit
+[1053/2190] rep=5 pub-onetime50-load@0.8 admit+lockfree
+[1054/2190] rep=5 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[1055/2190] rep=5 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[1056/2190] rep=5 pub-onetime50-load@0.8 stock-noprobe
+[1057/2190] rep=5 pub-onetime50-load@0.8 parta-nocache
+[1058/2190] rep=5 pub-onetime50-load@0.8 policy
+[1059/2190] rep=5 pub-onetime50-load@0.8 stock
+[1060/2190] rep=5 pub-onetime50-load@0.8 parta-off
+[1061/2190] rep=5 pub-onetime50-load@0.8 nocache
+[1062/2190] rep=5 pub-onetime50-load@0.8 lockfree
+[1063/2190] rep=5 pub-8sub-lchurn10k-sat admit
+[1064/2190] rep=5 pub-8sub-lchurn10k-sat admit+lockfree
+[1065/2190] rep=5 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[1066/2190] rep=5 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[1067/2190] rep=5 pub-8sub-lchurn10k-sat stock-noprobe
+[1068/2190] rep=5 pub-8sub-lchurn10k-sat parta-nocache
+[1069/2190] rep=5 pub-8sub-lchurn10k-sat policy
+[1070/2190] rep=5 pub-8sub-lchurn10k-sat stock
+[1071/2190] rep=5 pub-8sub-lchurn10k-sat parta-off
+[1072/2190] rep=5 pub-8sub-lchurn10k-sat nocache
+[1073/2190] rep=5 pub-8sub-lchurn10k-sat lockfree
+[1074/2190] rep=5 pub-8sub-lchurn10k-load@0.5 admit
+[1075/2190] rep=5 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[1076/2190] rep=5 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[1077/2190] rep=5 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1078/2190] rep=5 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[1079/2190] rep=5 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[1080/2190] rep=5 pub-8sub-lchurn10k-load@0.5 policy
+[1081/2190] rep=5 pub-8sub-lchurn10k-load@0.5 stock
+[1082/2190] rep=5 pub-8sub-lchurn10k-load@0.5 parta-off
+[1083/2190] rep=5 pub-8sub-lchurn10k-load@0.5 nocache
+[1084/2190] rep=5 pub-8sub-lchurn10k-load@0.5 lockfree
+[1085/2190] rep=5 pub-8sub-lchurn10k-load@0.8 admit
+[1086/2190] rep=5 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[1087/2190] rep=5 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[1088/2190] rep=5 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1089/2190] rep=5 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[1090/2190] rep=5 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[1091/2190] rep=5 pub-8sub-lchurn10k-load@0.8 policy
+[1092/2190] rep=5 pub-8sub-lchurn10k-load@0.8 stock
+[1093/2190] rep=5 pub-8sub-lchurn10k-load@0.8 parta-off
+[1094/2190] rep=5 pub-8sub-lchurn10k-load@0.8 nocache
+[1095/2190] rep=5 pub-8sub-lchurn10k-load@0.8 lockfree
+[1096/2190] rep=6 rr-sat lockfree
+[1097/2190] rep=6 rr-sat lockfree-noprobe
+[1098/2190] rep=6 rr-sat admit
+[1099/2190] rep=6 rr-sat admit-noprobe
+[1100/2190] rep=6 rr-sat admit+lockfree
+[1101/2190] rep=6 rr-sat admit+lockfree-noprobe
+[1102/2190] rep=6 rr-sat admit+trie+selrb+lockfree
+[1103/2190] rep=6 rr-sat admit+trie+selrb+lockfree-noprobe
+[1104/2190] rep=6 rr-sat admit+trie+selrb+lockfree+optstore
+[1105/2190] rep=6 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1106/2190] rep=6 rr-sat stock-noprobe
+[1107/2190] rep=6 rr-sat parta-nocache
+[1108/2190] rep=6 rr-sat parta-nocache-noprobe
+[1109/2190] rep=6 rr-sat policy
+[1110/2190] rep=6 rr-sat policy-noprobe
+[1111/2190] rep=6 rr-sat stock
+[1112/2190] rep=6 rr-sat parta-off
+[1113/2190] rep=6 rr-sat parta-off-noprobe
+[1114/2190] rep=6 rr-sat nocache
+[1115/2190] rep=6 rr-sat nocache-noprobe
+[1116/2190] rep=6 rr-load@0.5 lockfree
+[1117/2190] rep=6 rr-load@0.5 lockfree-noprobe
+[1118/2190] rep=6 rr-load@0.5 admit
+[1119/2190] rep=6 rr-load@0.5 admit-noprobe
+[1120/2190] rep=6 rr-load@0.5 admit+lockfree
+[1121/2190] rep=6 rr-load@0.5 admit+lockfree-noprobe
+[1122/2190] rep=6 rr-load@0.5 admit+trie+selrb+lockfree
+[1123/2190] rep=6 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1124/2190] rep=6 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[1125/2190] rep=6 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1126/2190] rep=6 rr-load@0.5 stock-noprobe
+[1127/2190] rep=6 rr-load@0.5 parta-nocache
+[1128/2190] rep=6 rr-load@0.5 parta-nocache-noprobe
+[1129/2190] rep=6 rr-load@0.5 policy
+[1130/2190] rep=6 rr-load@0.5 policy-noprobe
+[1131/2190] rep=6 rr-load@0.5 stock
+[1132/2190] rep=6 rr-load@0.5 parta-off
+[1133/2190] rep=6 rr-load@0.5 parta-off-noprobe
+[1134/2190] rep=6 rr-load@0.5 nocache
+[1135/2190] rep=6 rr-load@0.5 nocache-noprobe
+[1136/2190] rep=6 rr-load@0.8 lockfree
+[1137/2190] rep=6 rr-load@0.8 lockfree-noprobe
+[1138/2190] rep=6 rr-load@0.8 admit
+[1139/2190] rep=6 rr-load@0.8 admit-noprobe
+[1140/2190] rep=6 rr-load@0.8 admit+lockfree
+[1141/2190] rep=6 rr-load@0.8 admit+lockfree-noprobe
+[1142/2190] rep=6 rr-load@0.8 admit+trie+selrb+lockfree
+[1143/2190] rep=6 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1144/2190] rep=6 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[1145/2190] rep=6 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1146/2190] rep=6 rr-load@0.8 stock-noprobe
+[1147/2190] rep=6 rr-load@0.8 parta-nocache
+[1148/2190] rep=6 rr-load@0.8 parta-nocache-noprobe
+[1149/2190] rep=6 rr-load@0.8 policy
+[1150/2190] rep=6 rr-load@0.8 policy-noprobe
+[1151/2190] rep=6 rr-load@0.8 stock
+[1152/2190] rep=6 rr-load@0.8 parta-off
+[1153/2190] rep=6 rr-load@0.8 parta-off-noprobe
+[1154/2190] rep=6 rr-load@0.8 nocache
+[1155/2190] rep=6 rr-load@0.8 nocache-noprobe
+[1156/2190] rep=6 rr-wchurn1k-sat lockfree
+[1157/2190] rep=6 rr-wchurn1k-sat lockfree-noprobe
+[1158/2190] rep=6 rr-wchurn1k-sat admit
+[1159/2190] rep=6 rr-wchurn1k-sat admit-noprobe
+[1160/2190] rep=6 rr-wchurn1k-sat admit+lockfree
+[1161/2190] rep=6 rr-wchurn1k-sat admit+lockfree-noprobe
+[1162/2190] rep=6 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[1163/2190] rep=6 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[1164/2190] rep=6 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[1165/2190] rep=6 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1166/2190] rep=6 rr-wchurn1k-sat stock-noprobe
+[1167/2190] rep=6 rr-wchurn1k-sat parta-nocache
+[1168/2190] rep=6 rr-wchurn1k-sat parta-nocache-noprobe
+[1169/2190] rep=6 rr-wchurn1k-sat policy
+[1170/2190] rep=6 rr-wchurn1k-sat policy-noprobe
+[1171/2190] rep=6 rr-wchurn1k-sat stock
+[1172/2190] rep=6 rr-wchurn1k-sat parta-off
+[1173/2190] rep=6 rr-wchurn1k-sat parta-off-noprobe
+[1174/2190] rep=6 rr-wchurn1k-sat nocache
+[1175/2190] rep=6 rr-wchurn1k-sat nocache-noprobe
+[1176/2190] rep=6 rr-wchurn1k-load@0.5 lockfree
+[1177/2190] rep=6 rr-wchurn1k-load@0.5 lockfree-noprobe
+[1178/2190] rep=6 rr-wchurn1k-load@0.5 admit
+[1179/2190] rep=6 rr-wchurn1k-load@0.5 admit-noprobe
+[1180/2190] rep=6 rr-wchurn1k-load@0.5 admit+lockfree
+[1181/2190] rep=6 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[1182/2190] rep=6 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[1183/2190] rep=6 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1184/2190] rep=6 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1185/2190] rep=6 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1186/2190] rep=6 rr-wchurn1k-load@0.5 stock-noprobe
+[1187/2190] rep=6 rr-wchurn1k-load@0.5 parta-nocache
+[1188/2190] rep=6 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[1189/2190] rep=6 rr-wchurn1k-load@0.5 policy
+[1190/2190] rep=6 rr-wchurn1k-load@0.5 policy-noprobe
+[1191/2190] rep=6 rr-wchurn1k-load@0.5 stock
+[1192/2190] rep=6 rr-wchurn1k-load@0.5 parta-off
+[1193/2190] rep=6 rr-wchurn1k-load@0.5 parta-off-noprobe
+[1194/2190] rep=6 rr-wchurn1k-load@0.5 nocache
+[1195/2190] rep=6 rr-wchurn1k-load@0.5 nocache-noprobe
+[1196/2190] rep=6 rr-wchurn1k-load@0.8 lockfree
+[1197/2190] rep=6 rr-wchurn1k-load@0.8 lockfree-noprobe
+[1198/2190] rep=6 rr-wchurn1k-load@0.8 admit
+[1199/2190] rep=6 rr-wchurn1k-load@0.8 admit-noprobe
+[1200/2190] rep=6 rr-wchurn1k-load@0.8 admit+lockfree
+[1201/2190] rep=6 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[1202/2190] rep=6 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[1203/2190] rep=6 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1204/2190] rep=6 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1205/2190] rep=6 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1206/2190] rep=6 rr-wchurn1k-load@0.8 stock-noprobe
+[1207/2190] rep=6 rr-wchurn1k-load@0.8 parta-nocache
+[1208/2190] rep=6 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[1209/2190] rep=6 rr-wchurn1k-load@0.8 policy
+[1210/2190] rep=6 rr-wchurn1k-load@0.8 policy-noprobe
+[1211/2190] rep=6 rr-wchurn1k-load@0.8 stock
+[1212/2190] rep=6 rr-wchurn1k-load@0.8 parta-off
+[1213/2190] rep=6 rr-wchurn1k-load@0.8 parta-off-noprobe
+[1214/2190] rep=6 rr-wchurn1k-load@0.8 nocache
+[1215/2190] rep=6 rr-wchurn1k-load@0.8 nocache-noprobe
+[1216/2190] rep=6 pub-nosub-sat admit+lockfree
+[1217/2190] rep=6 pub-nosub-sat admit+trie+selrb+lockfree
+[1218/2190] rep=6 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[1219/2190] rep=6 pub-nosub-sat stock-noprobe
+[1220/2190] rep=6 pub-nosub-sat parta-nocache
+[1221/2190] rep=6 pub-nosub-sat policy
+[1222/2190] rep=6 pub-nosub-sat stock
+[1223/2190] rep=6 pub-nosub-sat parta-off
+[1224/2190] rep=6 pub-nosub-sat nocache
+[1225/2190] rep=6 pub-nosub-sat lockfree
+[1226/2190] rep=6 pub-nosub-sat admit
+[1227/2190] rep=6 pub-nosub-load@0.5 admit+lockfree
+[1228/2190] rep=6 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[1229/2190] rep=6 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[1230/2190] rep=6 pub-nosub-load@0.5 stock-noprobe
+[1231/2190] rep=6 pub-nosub-load@0.5 parta-nocache
+[1232/2190] rep=6 pub-nosub-load@0.5 policy
+[1233/2190] rep=6 pub-nosub-load@0.5 stock
+[1234/2190] rep=6 pub-nosub-load@0.5 parta-off
+[1235/2190] rep=6 pub-nosub-load@0.5 nocache
+[1236/2190] rep=6 pub-nosub-load@0.5 lockfree
+[1237/2190] rep=6 pub-nosub-load@0.5 admit
+[1238/2190] rep=6 pub-nosub-load@0.8 admit+lockfree
+[1239/2190] rep=6 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[1240/2190] rep=6 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[1241/2190] rep=6 pub-nosub-load@0.8 stock-noprobe
+[1242/2190] rep=6 pub-nosub-load@0.8 parta-nocache
+[1243/2190] rep=6 pub-nosub-load@0.8 policy
+[1244/2190] rep=6 pub-nosub-load@0.8 stock
+[1245/2190] rep=6 pub-nosub-load@0.8 parta-off
+[1246/2190] rep=6 pub-nosub-load@0.8 nocache
+[1247/2190] rep=6 pub-nosub-load@0.8 lockfree
+[1248/2190] rep=6 pub-nosub-load@0.8 admit
+[1249/2190] rep=6 pub-onetime50-sat admit+lockfree
+[1250/2190] rep=6 pub-onetime50-sat admit+trie+selrb+lockfree
+[1251/2190] rep=6 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[1252/2190] rep=6 pub-onetime50-sat stock-noprobe
+[1253/2190] rep=6 pub-onetime50-sat parta-nocache
+[1254/2190] rep=6 pub-onetime50-sat policy
+[1255/2190] rep=6 pub-onetime50-sat stock
+[1256/2190] rep=6 pub-onetime50-sat parta-off
+[1257/2190] rep=6 pub-onetime50-sat nocache
+[1258/2190] rep=6 pub-onetime50-sat lockfree
+[1259/2190] rep=6 pub-onetime50-sat admit
+[1260/2190] rep=6 pub-onetime50-load@0.5 admit+lockfree
+[1261/2190] rep=6 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[1262/2190] rep=6 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[1263/2190] rep=6 pub-onetime50-load@0.5 stock-noprobe
+[1264/2190] rep=6 pub-onetime50-load@0.5 parta-nocache
+[1265/2190] rep=6 pub-onetime50-load@0.5 policy
+[1266/2190] rep=6 pub-onetime50-load@0.5 stock
+[1267/2190] rep=6 pub-onetime50-load@0.5 parta-off
+[1268/2190] rep=6 pub-onetime50-load@0.5 nocache
+[1269/2190] rep=6 pub-onetime50-load@0.5 lockfree
+[1270/2190] rep=6 pub-onetime50-load@0.5 admit
+[1271/2190] rep=6 pub-onetime50-load@0.8 admit+lockfree
+[1272/2190] rep=6 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[1273/2190] rep=6 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[1274/2190] rep=6 pub-onetime50-load@0.8 stock-noprobe
+[1275/2190] rep=6 pub-onetime50-load@0.8 parta-nocache
+[1276/2190] rep=6 pub-onetime50-load@0.8 policy
+[1277/2190] rep=6 pub-onetime50-load@0.8 stock
+[1278/2190] rep=6 pub-onetime50-load@0.8 parta-off
+[1279/2190] rep=6 pub-onetime50-load@0.8 nocache
+[1280/2190] rep=6 pub-onetime50-load@0.8 lockfree
+[1281/2190] rep=6 pub-onetime50-load@0.8 admit
+[1282/2190] rep=6 pub-8sub-lchurn10k-sat admit+lockfree
+[1283/2190] rep=6 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[1284/2190] rep=6 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[1285/2190] rep=6 pub-8sub-lchurn10k-sat stock-noprobe
+[1286/2190] rep=6 pub-8sub-lchurn10k-sat parta-nocache
+[1287/2190] rep=6 pub-8sub-lchurn10k-sat policy
+[1288/2190] rep=6 pub-8sub-lchurn10k-sat stock
+[1289/2190] rep=6 pub-8sub-lchurn10k-sat parta-off
+[1290/2190] rep=6 pub-8sub-lchurn10k-sat nocache
+[1291/2190] rep=6 pub-8sub-lchurn10k-sat lockfree
+[1292/2190] rep=6 pub-8sub-lchurn10k-sat admit
+[1293/2190] rep=6 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[1294/2190] rep=6 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[1295/2190] rep=6 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1296/2190] rep=6 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[1297/2190] rep=6 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[1298/2190] rep=6 pub-8sub-lchurn10k-load@0.5 policy
+[1299/2190] rep=6 pub-8sub-lchurn10k-load@0.5 stock
+[1300/2190] rep=6 pub-8sub-lchurn10k-load@0.5 parta-off
+[1301/2190] rep=6 pub-8sub-lchurn10k-load@0.5 nocache
+[1302/2190] rep=6 pub-8sub-lchurn10k-load@0.5 lockfree
+[1303/2190] rep=6 pub-8sub-lchurn10k-load@0.5 admit
+[1304/2190] rep=6 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[1305/2190] rep=6 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[1306/2190] rep=6 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1307/2190] rep=6 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[1308/2190] rep=6 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[1309/2190] rep=6 pub-8sub-lchurn10k-load@0.8 policy
+[1310/2190] rep=6 pub-8sub-lchurn10k-load@0.8 stock
+[1311/2190] rep=6 pub-8sub-lchurn10k-load@0.8 parta-off
+[1312/2190] rep=6 pub-8sub-lchurn10k-load@0.8 nocache
+[1313/2190] rep=6 pub-8sub-lchurn10k-load@0.8 lockfree
+[1314/2190] rep=6 pub-8sub-lchurn10k-load@0.8 admit
+[1315/2190] rep=7 rr-sat lockfree-noprobe
+[1316/2190] rep=7 rr-sat admit
+[1317/2190] rep=7 rr-sat admit-noprobe
+[1318/2190] rep=7 rr-sat admit+lockfree
+[1319/2190] rep=7 rr-sat admit+lockfree-noprobe
+[1320/2190] rep=7 rr-sat admit+trie+selrb+lockfree
+[1321/2190] rep=7 rr-sat admit+trie+selrb+lockfree-noprobe
+[1322/2190] rep=7 rr-sat admit+trie+selrb+lockfree+optstore
+[1323/2190] rep=7 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1324/2190] rep=7 rr-sat stock-noprobe
+[1325/2190] rep=7 rr-sat parta-nocache
+[1326/2190] rep=7 rr-sat parta-nocache-noprobe
+[1327/2190] rep=7 rr-sat policy
+[1328/2190] rep=7 rr-sat policy-noprobe
+[1329/2190] rep=7 rr-sat stock
+[1330/2190] rep=7 rr-sat parta-off
+[1331/2190] rep=7 rr-sat parta-off-noprobe
+[1332/2190] rep=7 rr-sat nocache
+[1333/2190] rep=7 rr-sat nocache-noprobe
+[1334/2190] rep=7 rr-sat lockfree
+[1335/2190] rep=7 rr-load@0.5 lockfree-noprobe
+[1336/2190] rep=7 rr-load@0.5 admit
+[1337/2190] rep=7 rr-load@0.5 admit-noprobe
+[1338/2190] rep=7 rr-load@0.5 admit+lockfree
+[1339/2190] rep=7 rr-load@0.5 admit+lockfree-noprobe
+[1340/2190] rep=7 rr-load@0.5 admit+trie+selrb+lockfree
+[1341/2190] rep=7 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1342/2190] rep=7 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[1343/2190] rep=7 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1344/2190] rep=7 rr-load@0.5 stock-noprobe
+[1345/2190] rep=7 rr-load@0.5 parta-nocache
+[1346/2190] rep=7 rr-load@0.5 parta-nocache-noprobe
+[1347/2190] rep=7 rr-load@0.5 policy
+[1348/2190] rep=7 rr-load@0.5 policy-noprobe
+[1349/2190] rep=7 rr-load@0.5 stock
+[1350/2190] rep=7 rr-load@0.5 parta-off
+[1351/2190] rep=7 rr-load@0.5 parta-off-noprobe
+[1352/2190] rep=7 rr-load@0.5 nocache
+[1353/2190] rep=7 rr-load@0.5 nocache-noprobe
+[1354/2190] rep=7 rr-load@0.5 lockfree
+[1355/2190] rep=7 rr-load@0.8 lockfree-noprobe
+[1356/2190] rep=7 rr-load@0.8 admit
+[1357/2190] rep=7 rr-load@0.8 admit-noprobe
+[1358/2190] rep=7 rr-load@0.8 admit+lockfree
+[1359/2190] rep=7 rr-load@0.8 admit+lockfree-noprobe
+[1360/2190] rep=7 rr-load@0.8 admit+trie+selrb+lockfree
+[1361/2190] rep=7 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1362/2190] rep=7 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[1363/2190] rep=7 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1364/2190] rep=7 rr-load@0.8 stock-noprobe
+[1365/2190] rep=7 rr-load@0.8 parta-nocache
+[1366/2190] rep=7 rr-load@0.8 parta-nocache-noprobe
+[1367/2190] rep=7 rr-load@0.8 policy
+[1368/2190] rep=7 rr-load@0.8 policy-noprobe
+[1369/2190] rep=7 rr-load@0.8 stock
+[1370/2190] rep=7 rr-load@0.8 parta-off
+[1371/2190] rep=7 rr-load@0.8 parta-off-noprobe
+[1372/2190] rep=7 rr-load@0.8 nocache
+[1373/2190] rep=7 rr-load@0.8 nocache-noprobe
+[1374/2190] rep=7 rr-load@0.8 lockfree
+[1375/2190] rep=7 rr-wchurn1k-sat lockfree-noprobe
+[1376/2190] rep=7 rr-wchurn1k-sat admit
+[1377/2190] rep=7 rr-wchurn1k-sat admit-noprobe
+[1378/2190] rep=7 rr-wchurn1k-sat admit+lockfree
+[1379/2190] rep=7 rr-wchurn1k-sat admit+lockfree-noprobe
+[1380/2190] rep=7 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[1381/2190] rep=7 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[1382/2190] rep=7 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[1383/2190] rep=7 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1384/2190] rep=7 rr-wchurn1k-sat stock-noprobe
+[1385/2190] rep=7 rr-wchurn1k-sat parta-nocache
+[1386/2190] rep=7 rr-wchurn1k-sat parta-nocache-noprobe
+[1387/2190] rep=7 rr-wchurn1k-sat policy
+[1388/2190] rep=7 rr-wchurn1k-sat policy-noprobe
+[1389/2190] rep=7 rr-wchurn1k-sat stock
+[1390/2190] rep=7 rr-wchurn1k-sat parta-off
+[1391/2190] rep=7 rr-wchurn1k-sat parta-off-noprobe
+[1392/2190] rep=7 rr-wchurn1k-sat nocache
+[1393/2190] rep=7 rr-wchurn1k-sat nocache-noprobe
+[1394/2190] rep=7 rr-wchurn1k-sat lockfree
+[1395/2190] rep=7 rr-wchurn1k-load@0.5 lockfree-noprobe
+[1396/2190] rep=7 rr-wchurn1k-load@0.5 admit
+[1397/2190] rep=7 rr-wchurn1k-load@0.5 admit-noprobe
+[1398/2190] rep=7 rr-wchurn1k-load@0.5 admit+lockfree
+[1399/2190] rep=7 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[1400/2190] rep=7 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[1401/2190] rep=7 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1402/2190] rep=7 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1403/2190] rep=7 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1404/2190] rep=7 rr-wchurn1k-load@0.5 stock-noprobe
+[1405/2190] rep=7 rr-wchurn1k-load@0.5 parta-nocache
+[1406/2190] rep=7 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[1407/2190] rep=7 rr-wchurn1k-load@0.5 policy
+[1408/2190] rep=7 rr-wchurn1k-load@0.5 policy-noprobe
+[1409/2190] rep=7 rr-wchurn1k-load@0.5 stock
+[1410/2190] rep=7 rr-wchurn1k-load@0.5 parta-off
+[1411/2190] rep=7 rr-wchurn1k-load@0.5 parta-off-noprobe
+[1412/2190] rep=7 rr-wchurn1k-load@0.5 nocache
+[1413/2190] rep=7 rr-wchurn1k-load@0.5 nocache-noprobe
+[1414/2190] rep=7 rr-wchurn1k-load@0.5 lockfree
+[1415/2190] rep=7 rr-wchurn1k-load@0.8 lockfree-noprobe
+[1416/2190] rep=7 rr-wchurn1k-load@0.8 admit
+[1417/2190] rep=7 rr-wchurn1k-load@0.8 admit-noprobe
+[1418/2190] rep=7 rr-wchurn1k-load@0.8 admit+lockfree
+[1419/2190] rep=7 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[1420/2190] rep=7 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[1421/2190] rep=7 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1422/2190] rep=7 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1423/2190] rep=7 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1424/2190] rep=7 rr-wchurn1k-load@0.8 stock-noprobe
+[1425/2190] rep=7 rr-wchurn1k-load@0.8 parta-nocache
+[1426/2190] rep=7 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[1427/2190] rep=7 rr-wchurn1k-load@0.8 policy
+[1428/2190] rep=7 rr-wchurn1k-load@0.8 policy-noprobe
+[1429/2190] rep=7 rr-wchurn1k-load@0.8 stock
+[1430/2190] rep=7 rr-wchurn1k-load@0.8 parta-off
+[1431/2190] rep=7 rr-wchurn1k-load@0.8 parta-off-noprobe
+[1432/2190] rep=7 rr-wchurn1k-load@0.8 nocache
+[1433/2190] rep=7 rr-wchurn1k-load@0.8 nocache-noprobe
+[1434/2190] rep=7 rr-wchurn1k-load@0.8 lockfree
+[1435/2190] rep=7 pub-nosub-sat admit+trie+selrb+lockfree
+[1436/2190] rep=7 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[1437/2190] rep=7 pub-nosub-sat stock-noprobe
+[1438/2190] rep=7 pub-nosub-sat parta-nocache
+[1439/2190] rep=7 pub-nosub-sat policy
+[1440/2190] rep=7 pub-nosub-sat stock
+[1441/2190] rep=7 pub-nosub-sat parta-off
+[1442/2190] rep=7 pub-nosub-sat nocache
+[1443/2190] rep=7 pub-nosub-sat lockfree
+[1444/2190] rep=7 pub-nosub-sat admit
+[1445/2190] rep=7 pub-nosub-sat admit+lockfree
+[1446/2190] rep=7 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[1447/2190] rep=7 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[1448/2190] rep=7 pub-nosub-load@0.5 stock-noprobe
+[1449/2190] rep=7 pub-nosub-load@0.5 parta-nocache
+[1450/2190] rep=7 pub-nosub-load@0.5 policy
+[1451/2190] rep=7 pub-nosub-load@0.5 stock
+[1452/2190] rep=7 pub-nosub-load@0.5 parta-off
+[1453/2190] rep=7 pub-nosub-load@0.5 nocache
+[1454/2190] rep=7 pub-nosub-load@0.5 lockfree
+[1455/2190] rep=7 pub-nosub-load@0.5 admit
+[1456/2190] rep=7 pub-nosub-load@0.5 admit+lockfree
+[1457/2190] rep=7 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[1458/2190] rep=7 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[1459/2190] rep=7 pub-nosub-load@0.8 stock-noprobe
+[1460/2190] rep=7 pub-nosub-load@0.8 parta-nocache
+[1461/2190] rep=7 pub-nosub-load@0.8 policy
+[1462/2190] rep=7 pub-nosub-load@0.8 stock
+[1463/2190] rep=7 pub-nosub-load@0.8 parta-off
+[1464/2190] rep=7 pub-nosub-load@0.8 nocache
+[1465/2190] rep=7 pub-nosub-load@0.8 lockfree
+[1466/2190] rep=7 pub-nosub-load@0.8 admit
+[1467/2190] rep=7 pub-nosub-load@0.8 admit+lockfree
+[1468/2190] rep=7 pub-onetime50-sat admit+trie+selrb+lockfree
+[1469/2190] rep=7 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[1470/2190] rep=7 pub-onetime50-sat stock-noprobe
+[1471/2190] rep=7 pub-onetime50-sat parta-nocache
+[1472/2190] rep=7 pub-onetime50-sat policy
+[1473/2190] rep=7 pub-onetime50-sat stock
+[1474/2190] rep=7 pub-onetime50-sat parta-off
+[1475/2190] rep=7 pub-onetime50-sat nocache
+[1476/2190] rep=7 pub-onetime50-sat lockfree
+[1477/2190] rep=7 pub-onetime50-sat admit
+[1478/2190] rep=7 pub-onetime50-sat admit+lockfree
+[1479/2190] rep=7 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[1480/2190] rep=7 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[1481/2190] rep=7 pub-onetime50-load@0.5 stock-noprobe
+[1482/2190] rep=7 pub-onetime50-load@0.5 parta-nocache
+[1483/2190] rep=7 pub-onetime50-load@0.5 policy
+[1484/2190] rep=7 pub-onetime50-load@0.5 stock
+[1485/2190] rep=7 pub-onetime50-load@0.5 parta-off
+[1486/2190] rep=7 pub-onetime50-load@0.5 nocache
+[1487/2190] rep=7 pub-onetime50-load@0.5 lockfree
+[1488/2190] rep=7 pub-onetime50-load@0.5 admit
+[1489/2190] rep=7 pub-onetime50-load@0.5 admit+lockfree
+[1490/2190] rep=7 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[1491/2190] rep=7 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[1492/2190] rep=7 pub-onetime50-load@0.8 stock-noprobe
+[1493/2190] rep=7 pub-onetime50-load@0.8 parta-nocache
+[1494/2190] rep=7 pub-onetime50-load@0.8 policy
+[1495/2190] rep=7 pub-onetime50-load@0.8 stock
+[1496/2190] rep=7 pub-onetime50-load@0.8 parta-off
+[1497/2190] rep=7 pub-onetime50-load@0.8 nocache
+[1498/2190] rep=7 pub-onetime50-load@0.8 lockfree
+[1499/2190] rep=7 pub-onetime50-load@0.8 admit
+[1500/2190] rep=7 pub-onetime50-load@0.8 admit+lockfree
+[1501/2190] rep=7 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[1502/2190] rep=7 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[1503/2190] rep=7 pub-8sub-lchurn10k-sat stock-noprobe
+[1504/2190] rep=7 pub-8sub-lchurn10k-sat parta-nocache
+[1505/2190] rep=7 pub-8sub-lchurn10k-sat policy
+[1506/2190] rep=7 pub-8sub-lchurn10k-sat stock
+[1507/2190] rep=7 pub-8sub-lchurn10k-sat parta-off
+[1508/2190] rep=7 pub-8sub-lchurn10k-sat nocache
+[1509/2190] rep=7 pub-8sub-lchurn10k-sat lockfree
+[1510/2190] rep=7 pub-8sub-lchurn10k-sat admit
+[1511/2190] rep=7 pub-8sub-lchurn10k-sat admit+lockfree
+[1512/2190] rep=7 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[1513/2190] rep=7 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1514/2190] rep=7 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[1515/2190] rep=7 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[1516/2190] rep=7 pub-8sub-lchurn10k-load@0.5 policy
+[1517/2190] rep=7 pub-8sub-lchurn10k-load@0.5 stock
+[1518/2190] rep=7 pub-8sub-lchurn10k-load@0.5 parta-off
+[1519/2190] rep=7 pub-8sub-lchurn10k-load@0.5 nocache
+[1520/2190] rep=7 pub-8sub-lchurn10k-load@0.5 lockfree
+[1521/2190] rep=7 pub-8sub-lchurn10k-load@0.5 admit
+[1522/2190] rep=7 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[1523/2190] rep=7 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[1524/2190] rep=7 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1525/2190] rep=7 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[1526/2190] rep=7 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[1527/2190] rep=7 pub-8sub-lchurn10k-load@0.8 policy
+[1528/2190] rep=7 pub-8sub-lchurn10k-load@0.8 stock
+[1529/2190] rep=7 pub-8sub-lchurn10k-load@0.8 parta-off
+[1530/2190] rep=7 pub-8sub-lchurn10k-load@0.8 nocache
+[1531/2190] rep=7 pub-8sub-lchurn10k-load@0.8 lockfree
+[1532/2190] rep=7 pub-8sub-lchurn10k-load@0.8 admit
+[1533/2190] rep=7 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[1534/2190] rep=8 rr-sat admit
+[1535/2190] rep=8 rr-sat admit-noprobe
+[1536/2190] rep=8 rr-sat admit+lockfree
+[1537/2190] rep=8 rr-sat admit+lockfree-noprobe
+[1538/2190] rep=8 rr-sat admit+trie+selrb+lockfree
+[1539/2190] rep=8 rr-sat admit+trie+selrb+lockfree-noprobe
+[1540/2190] rep=8 rr-sat admit+trie+selrb+lockfree+optstore
+[1541/2190] rep=8 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1542/2190] rep=8 rr-sat stock-noprobe
+[1543/2190] rep=8 rr-sat parta-nocache
+[1544/2190] rep=8 rr-sat parta-nocache-noprobe
+[1545/2190] rep=8 rr-sat policy
+[1546/2190] rep=8 rr-sat policy-noprobe
+[1547/2190] rep=8 rr-sat stock
+[1548/2190] rep=8 rr-sat parta-off
+[1549/2190] rep=8 rr-sat parta-off-noprobe
+[1550/2190] rep=8 rr-sat nocache
+[1551/2190] rep=8 rr-sat nocache-noprobe
+[1552/2190] rep=8 rr-sat lockfree
+[1553/2190] rep=8 rr-sat lockfree-noprobe
+[1554/2190] rep=8 rr-load@0.5 admit
+[1555/2190] rep=8 rr-load@0.5 admit-noprobe
+[1556/2190] rep=8 rr-load@0.5 admit+lockfree
+[1557/2190] rep=8 rr-load@0.5 admit+lockfree-noprobe
+[1558/2190] rep=8 rr-load@0.5 admit+trie+selrb+lockfree
+[1559/2190] rep=8 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1560/2190] rep=8 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[1561/2190] rep=8 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1562/2190] rep=8 rr-load@0.5 stock-noprobe
+[1563/2190] rep=8 rr-load@0.5 parta-nocache
+[1564/2190] rep=8 rr-load@0.5 parta-nocache-noprobe
+[1565/2190] rep=8 rr-load@0.5 policy
+[1566/2190] rep=8 rr-load@0.5 policy-noprobe
+[1567/2190] rep=8 rr-load@0.5 stock
+[1568/2190] rep=8 rr-load@0.5 parta-off
+[1569/2190] rep=8 rr-load@0.5 parta-off-noprobe
+[1570/2190] rep=8 rr-load@0.5 nocache
+[1571/2190] rep=8 rr-load@0.5 nocache-noprobe
+[1572/2190] rep=8 rr-load@0.5 lockfree
+[1573/2190] rep=8 rr-load@0.5 lockfree-noprobe
+[1574/2190] rep=8 rr-load@0.8 admit
+[1575/2190] rep=8 rr-load@0.8 admit-noprobe
+[1576/2190] rep=8 rr-load@0.8 admit+lockfree
+[1577/2190] rep=8 rr-load@0.8 admit+lockfree-noprobe
+[1578/2190] rep=8 rr-load@0.8 admit+trie+selrb+lockfree
+[1579/2190] rep=8 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1580/2190] rep=8 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[1581/2190] rep=8 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1582/2190] rep=8 rr-load@0.8 stock-noprobe
+[1583/2190] rep=8 rr-load@0.8 parta-nocache
+[1584/2190] rep=8 rr-load@0.8 parta-nocache-noprobe
+[1585/2190] rep=8 rr-load@0.8 policy
+[1586/2190] rep=8 rr-load@0.8 policy-noprobe
+[1587/2190] rep=8 rr-load@0.8 stock
+[1588/2190] rep=8 rr-load@0.8 parta-off
+[1589/2190] rep=8 rr-load@0.8 parta-off-noprobe
+[1590/2190] rep=8 rr-load@0.8 nocache
+[1591/2190] rep=8 rr-load@0.8 nocache-noprobe
+[1592/2190] rep=8 rr-load@0.8 lockfree
+[1593/2190] rep=8 rr-load@0.8 lockfree-noprobe
+[1594/2190] rep=8 rr-wchurn1k-sat admit
+[1595/2190] rep=8 rr-wchurn1k-sat admit-noprobe
+[1596/2190] rep=8 rr-wchurn1k-sat admit+lockfree
+[1597/2190] rep=8 rr-wchurn1k-sat admit+lockfree-noprobe
+[1598/2190] rep=8 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[1599/2190] rep=8 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[1600/2190] rep=8 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[1601/2190] rep=8 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1602/2190] rep=8 rr-wchurn1k-sat stock-noprobe
+[1603/2190] rep=8 rr-wchurn1k-sat parta-nocache
+[1604/2190] rep=8 rr-wchurn1k-sat parta-nocache-noprobe
+[1605/2190] rep=8 rr-wchurn1k-sat policy
+[1606/2190] rep=8 rr-wchurn1k-sat policy-noprobe
+[1607/2190] rep=8 rr-wchurn1k-sat stock
+[1608/2190] rep=8 rr-wchurn1k-sat parta-off
+[1609/2190] rep=8 rr-wchurn1k-sat parta-off-noprobe
+[1610/2190] rep=8 rr-wchurn1k-sat nocache
+[1611/2190] rep=8 rr-wchurn1k-sat nocache-noprobe
+[1612/2190] rep=8 rr-wchurn1k-sat lockfree
+[1613/2190] rep=8 rr-wchurn1k-sat lockfree-noprobe
+[1614/2190] rep=8 rr-wchurn1k-load@0.5 admit
+[1615/2190] rep=8 rr-wchurn1k-load@0.5 admit-noprobe
+[1616/2190] rep=8 rr-wchurn1k-load@0.5 admit+lockfree
+[1617/2190] rep=8 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[1618/2190] rep=8 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[1619/2190] rep=8 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1620/2190] rep=8 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1621/2190] rep=8 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1622/2190] rep=8 rr-wchurn1k-load@0.5 stock-noprobe
+[1623/2190] rep=8 rr-wchurn1k-load@0.5 parta-nocache
+[1624/2190] rep=8 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[1625/2190] rep=8 rr-wchurn1k-load@0.5 policy
+[1626/2190] rep=8 rr-wchurn1k-load@0.5 policy-noprobe
+[1627/2190] rep=8 rr-wchurn1k-load@0.5 stock
+[1628/2190] rep=8 rr-wchurn1k-load@0.5 parta-off
+[1629/2190] rep=8 rr-wchurn1k-load@0.5 parta-off-noprobe
+[1630/2190] rep=8 rr-wchurn1k-load@0.5 nocache
+[1631/2190] rep=8 rr-wchurn1k-load@0.5 nocache-noprobe
+[1632/2190] rep=8 rr-wchurn1k-load@0.5 lockfree
+[1633/2190] rep=8 rr-wchurn1k-load@0.5 lockfree-noprobe
+[1634/2190] rep=8 rr-wchurn1k-load@0.8 admit
+[1635/2190] rep=8 rr-wchurn1k-load@0.8 admit-noprobe
+[1636/2190] rep=8 rr-wchurn1k-load@0.8 admit+lockfree
+[1637/2190] rep=8 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[1638/2190] rep=8 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[1639/2190] rep=8 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1640/2190] rep=8 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1641/2190] rep=8 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1642/2190] rep=8 rr-wchurn1k-load@0.8 stock-noprobe
+[1643/2190] rep=8 rr-wchurn1k-load@0.8 parta-nocache
+[1644/2190] rep=8 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[1645/2190] rep=8 rr-wchurn1k-load@0.8 policy
+[1646/2190] rep=8 rr-wchurn1k-load@0.8 policy-noprobe
+[1647/2190] rep=8 rr-wchurn1k-load@0.8 stock
+[1648/2190] rep=8 rr-wchurn1k-load@0.8 parta-off
+[1649/2190] rep=8 rr-wchurn1k-load@0.8 parta-off-noprobe
+[1650/2190] rep=8 rr-wchurn1k-load@0.8 nocache
+[1651/2190] rep=8 rr-wchurn1k-load@0.8 nocache-noprobe
+[1652/2190] rep=8 rr-wchurn1k-load@0.8 lockfree
+[1653/2190] rep=8 rr-wchurn1k-load@0.8 lockfree-noprobe
+[1654/2190] rep=8 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[1655/2190] rep=8 pub-nosub-sat stock-noprobe
+[1656/2190] rep=8 pub-nosub-sat parta-nocache
+[1657/2190] rep=8 pub-nosub-sat policy
+[1658/2190] rep=8 pub-nosub-sat stock
+[1659/2190] rep=8 pub-nosub-sat parta-off
+[1660/2190] rep=8 pub-nosub-sat nocache
+[1661/2190] rep=8 pub-nosub-sat lockfree
+[1662/2190] rep=8 pub-nosub-sat admit
+[1663/2190] rep=8 pub-nosub-sat admit+lockfree
+[1664/2190] rep=8 pub-nosub-sat admit+trie+selrb+lockfree
+[1665/2190] rep=8 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[1666/2190] rep=8 pub-nosub-load@0.5 stock-noprobe
+[1667/2190] rep=8 pub-nosub-load@0.5 parta-nocache
+[1668/2190] rep=8 pub-nosub-load@0.5 policy
+[1669/2190] rep=8 pub-nosub-load@0.5 stock
+[1670/2190] rep=8 pub-nosub-load@0.5 parta-off
+[1671/2190] rep=8 pub-nosub-load@0.5 nocache
+[1672/2190] rep=8 pub-nosub-load@0.5 lockfree
+[1673/2190] rep=8 pub-nosub-load@0.5 admit
+[1674/2190] rep=8 pub-nosub-load@0.5 admit+lockfree
+[1675/2190] rep=8 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[1676/2190] rep=8 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[1677/2190] rep=8 pub-nosub-load@0.8 stock-noprobe
+[1678/2190] rep=8 pub-nosub-load@0.8 parta-nocache
+[1679/2190] rep=8 pub-nosub-load@0.8 policy
+[1680/2190] rep=8 pub-nosub-load@0.8 stock
+[1681/2190] rep=8 pub-nosub-load@0.8 parta-off
+[1682/2190] rep=8 pub-nosub-load@0.8 nocache
+[1683/2190] rep=8 pub-nosub-load@0.8 lockfree
+[1684/2190] rep=8 pub-nosub-load@0.8 admit
+[1685/2190] rep=8 pub-nosub-load@0.8 admit+lockfree
+[1686/2190] rep=8 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[1687/2190] rep=8 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[1688/2190] rep=8 pub-onetime50-sat stock-noprobe
+[1689/2190] rep=8 pub-onetime50-sat parta-nocache
+[1690/2190] rep=8 pub-onetime50-sat policy
+[1691/2190] rep=8 pub-onetime50-sat stock
+[1692/2190] rep=8 pub-onetime50-sat parta-off
+[1693/2190] rep=8 pub-onetime50-sat nocache
+[1694/2190] rep=8 pub-onetime50-sat lockfree
+[1695/2190] rep=8 pub-onetime50-sat admit
+[1696/2190] rep=8 pub-onetime50-sat admit+lockfree
+[1697/2190] rep=8 pub-onetime50-sat admit+trie+selrb+lockfree
+[1698/2190] rep=8 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[1699/2190] rep=8 pub-onetime50-load@0.5 stock-noprobe
+[1700/2190] rep=8 pub-onetime50-load@0.5 parta-nocache
+[1701/2190] rep=8 pub-onetime50-load@0.5 policy
+[1702/2190] rep=8 pub-onetime50-load@0.5 stock
+[1703/2190] rep=8 pub-onetime50-load@0.5 parta-off
+[1704/2190] rep=8 pub-onetime50-load@0.5 nocache
+[1705/2190] rep=8 pub-onetime50-load@0.5 lockfree
+[1706/2190] rep=8 pub-onetime50-load@0.5 admit
+[1707/2190] rep=8 pub-onetime50-load@0.5 admit+lockfree
+[1708/2190] rep=8 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[1709/2190] rep=8 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[1710/2190] rep=8 pub-onetime50-load@0.8 stock-noprobe
+[1711/2190] rep=8 pub-onetime50-load@0.8 parta-nocache
+[1712/2190] rep=8 pub-onetime50-load@0.8 policy
+[1713/2190] rep=8 pub-onetime50-load@0.8 stock
+[1714/2190] rep=8 pub-onetime50-load@0.8 parta-off
+[1715/2190] rep=8 pub-onetime50-load@0.8 nocache
+[1716/2190] rep=8 pub-onetime50-load@0.8 lockfree
+[1717/2190] rep=8 pub-onetime50-load@0.8 admit
+[1718/2190] rep=8 pub-onetime50-load@0.8 admit+lockfree
+[1719/2190] rep=8 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[1720/2190] rep=8 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[1721/2190] rep=8 pub-8sub-lchurn10k-sat stock-noprobe
+[1722/2190] rep=8 pub-8sub-lchurn10k-sat parta-nocache
+[1723/2190] rep=8 pub-8sub-lchurn10k-sat policy
+[1724/2190] rep=8 pub-8sub-lchurn10k-sat stock
+[1725/2190] rep=8 pub-8sub-lchurn10k-sat parta-off
+[1726/2190] rep=8 pub-8sub-lchurn10k-sat nocache
+[1727/2190] rep=8 pub-8sub-lchurn10k-sat lockfree
+[1728/2190] rep=8 pub-8sub-lchurn10k-sat admit
+[1729/2190] rep=8 pub-8sub-lchurn10k-sat admit+lockfree
+[1730/2190] rep=8 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[1731/2190] rep=8 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1732/2190] rep=8 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[1733/2190] rep=8 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[1734/2190] rep=8 pub-8sub-lchurn10k-load@0.5 policy
+[1735/2190] rep=8 pub-8sub-lchurn10k-load@0.5 stock
+[1736/2190] rep=8 pub-8sub-lchurn10k-load@0.5 parta-off
+[1737/2190] rep=8 pub-8sub-lchurn10k-load@0.5 nocache
+[1738/2190] rep=8 pub-8sub-lchurn10k-load@0.5 lockfree
+[1739/2190] rep=8 pub-8sub-lchurn10k-load@0.5 admit
+[1740/2190] rep=8 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[1741/2190] rep=8 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[1742/2190] rep=8 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1743/2190] rep=8 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[1744/2190] rep=8 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[1745/2190] rep=8 pub-8sub-lchurn10k-load@0.8 policy
+[1746/2190] rep=8 pub-8sub-lchurn10k-load@0.8 stock
+[1747/2190] rep=8 pub-8sub-lchurn10k-load@0.8 parta-off
+[1748/2190] rep=8 pub-8sub-lchurn10k-load@0.8 nocache
+[1749/2190] rep=8 pub-8sub-lchurn10k-load@0.8 lockfree
+[1750/2190] rep=8 pub-8sub-lchurn10k-load@0.8 admit
+[1751/2190] rep=8 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[1752/2190] rep=8 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[1753/2190] rep=9 rr-sat admit-noprobe
+[1754/2190] rep=9 rr-sat admit+lockfree
+[1755/2190] rep=9 rr-sat admit+lockfree-noprobe
+[1756/2190] rep=9 rr-sat admit+trie+selrb+lockfree
+[1757/2190] rep=9 rr-sat admit+trie+selrb+lockfree-noprobe
+[1758/2190] rep=9 rr-sat admit+trie+selrb+lockfree+optstore
+[1759/2190] rep=9 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1760/2190] rep=9 rr-sat stock-noprobe
+[1761/2190] rep=9 rr-sat parta-nocache
+[1762/2190] rep=9 rr-sat parta-nocache-noprobe
+[1763/2190] rep=9 rr-sat policy
+[1764/2190] rep=9 rr-sat policy-noprobe
+[1765/2190] rep=9 rr-sat stock
+[1766/2190] rep=9 rr-sat parta-off
+[1767/2190] rep=9 rr-sat parta-off-noprobe
+[1768/2190] rep=9 rr-sat nocache
+[1769/2190] rep=9 rr-sat nocache-noprobe
+[1770/2190] rep=9 rr-sat lockfree
+[1771/2190] rep=9 rr-sat lockfree-noprobe
+[1772/2190] rep=9 rr-sat admit
+[1773/2190] rep=9 rr-load@0.5 admit-noprobe
+[1774/2190] rep=9 rr-load@0.5 admit+lockfree
+[1775/2190] rep=9 rr-load@0.5 admit+lockfree-noprobe
+[1776/2190] rep=9 rr-load@0.5 admit+trie+selrb+lockfree
+[1777/2190] rep=9 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1778/2190] rep=9 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[1779/2190] rep=9 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1780/2190] rep=9 rr-load@0.5 stock-noprobe
+[1781/2190] rep=9 rr-load@0.5 parta-nocache
+[1782/2190] rep=9 rr-load@0.5 parta-nocache-noprobe
+[1783/2190] rep=9 rr-load@0.5 policy
+[1784/2190] rep=9 rr-load@0.5 policy-noprobe
+[1785/2190] rep=9 rr-load@0.5 stock
+[1786/2190] rep=9 rr-load@0.5 parta-off
+[1787/2190] rep=9 rr-load@0.5 parta-off-noprobe
+[1788/2190] rep=9 rr-load@0.5 nocache
+[1789/2190] rep=9 rr-load@0.5 nocache-noprobe
+[1790/2190] rep=9 rr-load@0.5 lockfree
+[1791/2190] rep=9 rr-load@0.5 lockfree-noprobe
+[1792/2190] rep=9 rr-load@0.5 admit
+[1793/2190] rep=9 rr-load@0.8 admit-noprobe
+[1794/2190] rep=9 rr-load@0.8 admit+lockfree
+[1795/2190] rep=9 rr-load@0.8 admit+lockfree-noprobe
+[1796/2190] rep=9 rr-load@0.8 admit+trie+selrb+lockfree
+[1797/2190] rep=9 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1798/2190] rep=9 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[1799/2190] rep=9 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1800/2190] rep=9 rr-load@0.8 stock-noprobe
+[1801/2190] rep=9 rr-load@0.8 parta-nocache
+[1802/2190] rep=9 rr-load@0.8 parta-nocache-noprobe
+[1803/2190] rep=9 rr-load@0.8 policy
+[1804/2190] rep=9 rr-load@0.8 policy-noprobe
+[1805/2190] rep=9 rr-load@0.8 stock
+[1806/2190] rep=9 rr-load@0.8 parta-off
+[1807/2190] rep=9 rr-load@0.8 parta-off-noprobe
+[1808/2190] rep=9 rr-load@0.8 nocache
+[1809/2190] rep=9 rr-load@0.8 nocache-noprobe
+[1810/2190] rep=9 rr-load@0.8 lockfree
+[1811/2190] rep=9 rr-load@0.8 lockfree-noprobe
+[1812/2190] rep=9 rr-load@0.8 admit
+[1813/2190] rep=9 rr-wchurn1k-sat admit-noprobe
+[1814/2190] rep=9 rr-wchurn1k-sat admit+lockfree
+[1815/2190] rep=9 rr-wchurn1k-sat admit+lockfree-noprobe
+[1816/2190] rep=9 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[1817/2190] rep=9 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[1818/2190] rep=9 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[1819/2190] rep=9 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1820/2190] rep=9 rr-wchurn1k-sat stock-noprobe
+[1821/2190] rep=9 rr-wchurn1k-sat parta-nocache
+[1822/2190] rep=9 rr-wchurn1k-sat parta-nocache-noprobe
+[1823/2190] rep=9 rr-wchurn1k-sat policy
+[1824/2190] rep=9 rr-wchurn1k-sat policy-noprobe
+[1825/2190] rep=9 rr-wchurn1k-sat stock
+[1826/2190] rep=9 rr-wchurn1k-sat parta-off
+[1827/2190] rep=9 rr-wchurn1k-sat parta-off-noprobe
+[1828/2190] rep=9 rr-wchurn1k-sat nocache
+[1829/2190] rep=9 rr-wchurn1k-sat nocache-noprobe
+[1830/2190] rep=9 rr-wchurn1k-sat lockfree
+[1831/2190] rep=9 rr-wchurn1k-sat lockfree-noprobe
+[1832/2190] rep=9 rr-wchurn1k-sat admit
+[1833/2190] rep=9 rr-wchurn1k-load@0.5 admit-noprobe
+[1834/2190] rep=9 rr-wchurn1k-load@0.5 admit+lockfree
+[1835/2190] rep=9 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[1836/2190] rep=9 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[1837/2190] rep=9 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1838/2190] rep=9 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1839/2190] rep=9 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1840/2190] rep=9 rr-wchurn1k-load@0.5 stock-noprobe
+[1841/2190] rep=9 rr-wchurn1k-load@0.5 parta-nocache
+[1842/2190] rep=9 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[1843/2190] rep=9 rr-wchurn1k-load@0.5 policy
+[1844/2190] rep=9 rr-wchurn1k-load@0.5 policy-noprobe
+[1845/2190] rep=9 rr-wchurn1k-load@0.5 stock
+[1846/2190] rep=9 rr-wchurn1k-load@0.5 parta-off
+[1847/2190] rep=9 rr-wchurn1k-load@0.5 parta-off-noprobe
+[1848/2190] rep=9 rr-wchurn1k-load@0.5 nocache
+[1849/2190] rep=9 rr-wchurn1k-load@0.5 nocache-noprobe
+[1850/2190] rep=9 rr-wchurn1k-load@0.5 lockfree
+[1851/2190] rep=9 rr-wchurn1k-load@0.5 lockfree-noprobe
+[1852/2190] rep=9 rr-wchurn1k-load@0.5 admit
+[1853/2190] rep=9 rr-wchurn1k-load@0.8 admit-noprobe
+[1854/2190] rep=9 rr-wchurn1k-load@0.8 admit+lockfree
+[1855/2190] rep=9 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[1856/2190] rep=9 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[1857/2190] rep=9 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[1858/2190] rep=9 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1859/2190] rep=9 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[1860/2190] rep=9 rr-wchurn1k-load@0.8 stock-noprobe
+[1861/2190] rep=9 rr-wchurn1k-load@0.8 parta-nocache
+[1862/2190] rep=9 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[1863/2190] rep=9 rr-wchurn1k-load@0.8 policy
+[1864/2190] rep=9 rr-wchurn1k-load@0.8 policy-noprobe
+[1865/2190] rep=9 rr-wchurn1k-load@0.8 stock
+[1866/2190] rep=9 rr-wchurn1k-load@0.8 parta-off
+[1867/2190] rep=9 rr-wchurn1k-load@0.8 parta-off-noprobe
+[1868/2190] rep=9 rr-wchurn1k-load@0.8 nocache
+[1869/2190] rep=9 rr-wchurn1k-load@0.8 nocache-noprobe
+[1870/2190] rep=9 rr-wchurn1k-load@0.8 lockfree
+[1871/2190] rep=9 rr-wchurn1k-load@0.8 lockfree-noprobe
+[1872/2190] rep=9 rr-wchurn1k-load@0.8 admit
+[1873/2190] rep=9 pub-nosub-sat stock-noprobe
+[1874/2190] rep=9 pub-nosub-sat parta-nocache
+[1875/2190] rep=9 pub-nosub-sat policy
+[1876/2190] rep=9 pub-nosub-sat stock
+[1877/2190] rep=9 pub-nosub-sat parta-off
+[1878/2190] rep=9 pub-nosub-sat nocache
+[1879/2190] rep=9 pub-nosub-sat lockfree
+[1880/2190] rep=9 pub-nosub-sat admit
+[1881/2190] rep=9 pub-nosub-sat admit+lockfree
+[1882/2190] rep=9 pub-nosub-sat admit+trie+selrb+lockfree
+[1883/2190] rep=9 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[1884/2190] rep=9 pub-nosub-load@0.5 stock-noprobe
+[1885/2190] rep=9 pub-nosub-load@0.5 parta-nocache
+[1886/2190] rep=9 pub-nosub-load@0.5 policy
+[1887/2190] rep=9 pub-nosub-load@0.5 stock
+[1888/2190] rep=9 pub-nosub-load@0.5 parta-off
+[1889/2190] rep=9 pub-nosub-load@0.5 nocache
+[1890/2190] rep=9 pub-nosub-load@0.5 lockfree
+[1891/2190] rep=9 pub-nosub-load@0.5 admit
+[1892/2190] rep=9 pub-nosub-load@0.5 admit+lockfree
+[1893/2190] rep=9 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[1894/2190] rep=9 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[1895/2190] rep=9 pub-nosub-load@0.8 stock-noprobe
+[1896/2190] rep=9 pub-nosub-load@0.8 parta-nocache
+[1897/2190] rep=9 pub-nosub-load@0.8 policy
+[1898/2190] rep=9 pub-nosub-load@0.8 stock
+[1899/2190] rep=9 pub-nosub-load@0.8 parta-off
+[1900/2190] rep=9 pub-nosub-load@0.8 nocache
+[1901/2190] rep=9 pub-nosub-load@0.8 lockfree
+[1902/2190] rep=9 pub-nosub-load@0.8 admit
+[1903/2190] rep=9 pub-nosub-load@0.8 admit+lockfree
+[1904/2190] rep=9 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[1905/2190] rep=9 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[1906/2190] rep=9 pub-onetime50-sat stock-noprobe
+[1907/2190] rep=9 pub-onetime50-sat parta-nocache
+[1908/2190] rep=9 pub-onetime50-sat policy
+[1909/2190] rep=9 pub-onetime50-sat stock
+[1910/2190] rep=9 pub-onetime50-sat parta-off
+[1911/2190] rep=9 pub-onetime50-sat nocache
+[1912/2190] rep=9 pub-onetime50-sat lockfree
+[1913/2190] rep=9 pub-onetime50-sat admit
+[1914/2190] rep=9 pub-onetime50-sat admit+lockfree
+[1915/2190] rep=9 pub-onetime50-sat admit+trie+selrb+lockfree
+[1916/2190] rep=9 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[1917/2190] rep=9 pub-onetime50-load@0.5 stock-noprobe
+[1918/2190] rep=9 pub-onetime50-load@0.5 parta-nocache
+[1919/2190] rep=9 pub-onetime50-load@0.5 policy
+[1920/2190] rep=9 pub-onetime50-load@0.5 stock
+[1921/2190] rep=9 pub-onetime50-load@0.5 parta-off
+[1922/2190] rep=9 pub-onetime50-load@0.5 nocache
+[1923/2190] rep=9 pub-onetime50-load@0.5 lockfree
+[1924/2190] rep=9 pub-onetime50-load@0.5 admit
+[1925/2190] rep=9 pub-onetime50-load@0.5 admit+lockfree
+[1926/2190] rep=9 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[1927/2190] rep=9 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[1928/2190] rep=9 pub-onetime50-load@0.8 stock-noprobe
+[1929/2190] rep=9 pub-onetime50-load@0.8 parta-nocache
+[1930/2190] rep=9 pub-onetime50-load@0.8 policy
+[1931/2190] rep=9 pub-onetime50-load@0.8 stock
+[1932/2190] rep=9 pub-onetime50-load@0.8 parta-off
+[1933/2190] rep=9 pub-onetime50-load@0.8 nocache
+[1934/2190] rep=9 pub-onetime50-load@0.8 lockfree
+[1935/2190] rep=9 pub-onetime50-load@0.8 admit
+[1936/2190] rep=9 pub-onetime50-load@0.8 admit+lockfree
+[1937/2190] rep=9 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[1938/2190] rep=9 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[1939/2190] rep=9 pub-8sub-lchurn10k-sat stock-noprobe
+[1940/2190] rep=9 pub-8sub-lchurn10k-sat parta-nocache
+[1941/2190] rep=9 pub-8sub-lchurn10k-sat policy
+[1942/2190] rep=9 pub-8sub-lchurn10k-sat stock
+[1943/2190] rep=9 pub-8sub-lchurn10k-sat parta-off
+[1944/2190] rep=9 pub-8sub-lchurn10k-sat nocache
+[1945/2190] rep=9 pub-8sub-lchurn10k-sat lockfree
+[1946/2190] rep=9 pub-8sub-lchurn10k-sat admit
+[1947/2190] rep=9 pub-8sub-lchurn10k-sat admit+lockfree
+[1948/2190] rep=9 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[1949/2190] rep=9 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[1950/2190] rep=9 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[1951/2190] rep=9 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[1952/2190] rep=9 pub-8sub-lchurn10k-load@0.5 policy
+[1953/2190] rep=9 pub-8sub-lchurn10k-load@0.5 stock
+[1954/2190] rep=9 pub-8sub-lchurn10k-load@0.5 parta-off
+[1955/2190] rep=9 pub-8sub-lchurn10k-load@0.5 nocache
+[1956/2190] rep=9 pub-8sub-lchurn10k-load@0.5 lockfree
+[1957/2190] rep=9 pub-8sub-lchurn10k-load@0.5 admit
+[1958/2190] rep=9 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[1959/2190] rep=9 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[1960/2190] rep=9 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[1961/2190] rep=9 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[1962/2190] rep=9 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[1963/2190] rep=9 pub-8sub-lchurn10k-load@0.8 policy
+[1964/2190] rep=9 pub-8sub-lchurn10k-load@0.8 stock
+[1965/2190] rep=9 pub-8sub-lchurn10k-load@0.8 parta-off
+[1966/2190] rep=9 pub-8sub-lchurn10k-load@0.8 nocache
+[1967/2190] rep=9 pub-8sub-lchurn10k-load@0.8 lockfree
+[1968/2190] rep=9 pub-8sub-lchurn10k-load@0.8 admit
+[1969/2190] rep=9 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[1970/2190] rep=9 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[1971/2190] rep=9 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[1972/2190] rep=10 rr-sat admit+lockfree
+[1973/2190] rep=10 rr-sat admit+lockfree-noprobe
+[1974/2190] rep=10 rr-sat admit+trie+selrb+lockfree
+[1975/2190] rep=10 rr-sat admit+trie+selrb+lockfree-noprobe
+[1976/2190] rep=10 rr-sat admit+trie+selrb+lockfree+optstore
+[1977/2190] rep=10 rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[1978/2190] rep=10 rr-sat stock-noprobe
+[1979/2190] rep=10 rr-sat parta-nocache
+[1980/2190] rep=10 rr-sat parta-nocache-noprobe
+[1981/2190] rep=10 rr-sat policy
+[1982/2190] rep=10 rr-sat policy-noprobe
+[1983/2190] rep=10 rr-sat stock
+[1984/2190] rep=10 rr-sat parta-off
+[1985/2190] rep=10 rr-sat parta-off-noprobe
+[1986/2190] rep=10 rr-sat nocache
+[1987/2190] rep=10 rr-sat nocache-noprobe
+[1988/2190] rep=10 rr-sat lockfree
+[1989/2190] rep=10 rr-sat lockfree-noprobe
+[1990/2190] rep=10 rr-sat admit
+[1991/2190] rep=10 rr-sat admit-noprobe
+[1992/2190] rep=10 rr-load@0.5 admit+lockfree
+[1993/2190] rep=10 rr-load@0.5 admit+lockfree-noprobe
+[1994/2190] rep=10 rr-load@0.5 admit+trie+selrb+lockfree
+[1995/2190] rep=10 rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[1996/2190] rep=10 rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[1997/2190] rep=10 rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[1998/2190] rep=10 rr-load@0.5 stock-noprobe
+[1999/2190] rep=10 rr-load@0.5 parta-nocache
+[2000/2190] rep=10 rr-load@0.5 parta-nocache-noprobe
+[2001/2190] rep=10 rr-load@0.5 policy
+[2002/2190] rep=10 rr-load@0.5 policy-noprobe
+[2003/2190] rep=10 rr-load@0.5 stock
+[2004/2190] rep=10 rr-load@0.5 parta-off
+[2005/2190] rep=10 rr-load@0.5 parta-off-noprobe
+[2006/2190] rep=10 rr-load@0.5 nocache
+[2007/2190] rep=10 rr-load@0.5 nocache-noprobe
+[2008/2190] rep=10 rr-load@0.5 lockfree
+[2009/2190] rep=10 rr-load@0.5 lockfree-noprobe
+[2010/2190] rep=10 rr-load@0.5 admit
+[2011/2190] rep=10 rr-load@0.5 admit-noprobe
+[2012/2190] rep=10 rr-load@0.8 admit+lockfree
+[2013/2190] rep=10 rr-load@0.8 admit+lockfree-noprobe
+[2014/2190] rep=10 rr-load@0.8 admit+trie+selrb+lockfree
+[2015/2190] rep=10 rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[2016/2190] rep=10 rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[2017/2190] rep=10 rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[2018/2190] rep=10 rr-load@0.8 stock-noprobe
+[2019/2190] rep=10 rr-load@0.8 parta-nocache
+[2020/2190] rep=10 rr-load@0.8 parta-nocache-noprobe
+[2021/2190] rep=10 rr-load@0.8 policy
+[2022/2190] rep=10 rr-load@0.8 policy-noprobe
+[2023/2190] rep=10 rr-load@0.8 stock
+[2024/2190] rep=10 rr-load@0.8 parta-off
+[2025/2190] rep=10 rr-load@0.8 parta-off-noprobe
+[2026/2190] rep=10 rr-load@0.8 nocache
+[2027/2190] rep=10 rr-load@0.8 nocache-noprobe
+[2028/2190] rep=10 rr-load@0.8 lockfree
+[2029/2190] rep=10 rr-load@0.8 lockfree-noprobe
+[2030/2190] rep=10 rr-load@0.8 admit
+[2031/2190] rep=10 rr-load@0.8 admit-noprobe
+[2032/2190] rep=10 rr-wchurn1k-sat admit+lockfree
+[2033/2190] rep=10 rr-wchurn1k-sat admit+lockfree-noprobe
+[2034/2190] rep=10 rr-wchurn1k-sat admit+trie+selrb+lockfree
+[2035/2190] rep=10 rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[2036/2190] rep=10 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[2037/2190] rep=10 rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[2038/2190] rep=10 rr-wchurn1k-sat stock-noprobe
+[2039/2190] rep=10 rr-wchurn1k-sat parta-nocache
+[2040/2190] rep=10 rr-wchurn1k-sat parta-nocache-noprobe
+[2041/2190] rep=10 rr-wchurn1k-sat policy
+[2042/2190] rep=10 rr-wchurn1k-sat policy-noprobe
+[2043/2190] rep=10 rr-wchurn1k-sat stock
+[2044/2190] rep=10 rr-wchurn1k-sat parta-off
+[2045/2190] rep=10 rr-wchurn1k-sat parta-off-noprobe
+[2046/2190] rep=10 rr-wchurn1k-sat nocache
+[2047/2190] rep=10 rr-wchurn1k-sat nocache-noprobe
+[2048/2190] rep=10 rr-wchurn1k-sat lockfree
+[2049/2190] rep=10 rr-wchurn1k-sat lockfree-noprobe
+[2050/2190] rep=10 rr-wchurn1k-sat admit
+[2051/2190] rep=10 rr-wchurn1k-sat admit-noprobe
+[2052/2190] rep=10 rr-wchurn1k-load@0.5 admit+lockfree
+[2053/2190] rep=10 rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[2054/2190] rep=10 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[2055/2190] rep=10 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[2056/2190] rep=10 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[2057/2190] rep=10 rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[2058/2190] rep=10 rr-wchurn1k-load@0.5 stock-noprobe
+[2059/2190] rep=10 rr-wchurn1k-load@0.5 parta-nocache
+[2060/2190] rep=10 rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[2061/2190] rep=10 rr-wchurn1k-load@0.5 policy
+[2062/2190] rep=10 rr-wchurn1k-load@0.5 policy-noprobe
+[2063/2190] rep=10 rr-wchurn1k-load@0.5 stock
+[2064/2190] rep=10 rr-wchurn1k-load@0.5 parta-off
+[2065/2190] rep=10 rr-wchurn1k-load@0.5 parta-off-noprobe
+[2066/2190] rep=10 rr-wchurn1k-load@0.5 nocache
+[2067/2190] rep=10 rr-wchurn1k-load@0.5 nocache-noprobe
+[2068/2190] rep=10 rr-wchurn1k-load@0.5 lockfree
+[2069/2190] rep=10 rr-wchurn1k-load@0.5 lockfree-noprobe
+[2070/2190] rep=10 rr-wchurn1k-load@0.5 admit
+[2071/2190] rep=10 rr-wchurn1k-load@0.5 admit-noprobe
+[2072/2190] rep=10 rr-wchurn1k-load@0.8 admit+lockfree
+[2073/2190] rep=10 rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[2074/2190] rep=10 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[2075/2190] rep=10 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[2076/2190] rep=10 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[2077/2190] rep=10 rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[2078/2190] rep=10 rr-wchurn1k-load@0.8 stock-noprobe
+[2079/2190] rep=10 rr-wchurn1k-load@0.8 parta-nocache
+[2080/2190] rep=10 rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[2081/2190] rep=10 rr-wchurn1k-load@0.8 policy
+[2082/2190] rep=10 rr-wchurn1k-load@0.8 policy-noprobe
+[2083/2190] rep=10 rr-wchurn1k-load@0.8 stock
+[2084/2190] rep=10 rr-wchurn1k-load@0.8 parta-off
+[2085/2190] rep=10 rr-wchurn1k-load@0.8 parta-off-noprobe
+[2086/2190] rep=10 rr-wchurn1k-load@0.8 nocache
+[2087/2190] rep=10 rr-wchurn1k-load@0.8 nocache-noprobe
+[2088/2190] rep=10 rr-wchurn1k-load@0.8 lockfree
+[2089/2190] rep=10 rr-wchurn1k-load@0.8 lockfree-noprobe
+[2090/2190] rep=10 rr-wchurn1k-load@0.8 admit
+[2091/2190] rep=10 rr-wchurn1k-load@0.8 admit-noprobe
+[2092/2190] rep=10 pub-nosub-sat parta-nocache
+[2093/2190] rep=10 pub-nosub-sat policy
+[2094/2190] rep=10 pub-nosub-sat stock
+[2095/2190] rep=10 pub-nosub-sat parta-off
+[2096/2190] rep=10 pub-nosub-sat nocache
+[2097/2190] rep=10 pub-nosub-sat lockfree
+[2098/2190] rep=10 pub-nosub-sat admit
+[2099/2190] rep=10 pub-nosub-sat admit+lockfree
+[2100/2190] rep=10 pub-nosub-sat admit+trie+selrb+lockfree
+[2101/2190] rep=10 pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[2102/2190] rep=10 pub-nosub-sat stock-noprobe
+[2103/2190] rep=10 pub-nosub-load@0.5 parta-nocache
+[2104/2190] rep=10 pub-nosub-load@0.5 policy
+[2105/2190] rep=10 pub-nosub-load@0.5 stock
+[2106/2190] rep=10 pub-nosub-load@0.5 parta-off
+[2107/2190] rep=10 pub-nosub-load@0.5 nocache
+[2108/2190] rep=10 pub-nosub-load@0.5 lockfree
+[2109/2190] rep=10 pub-nosub-load@0.5 admit
+[2110/2190] rep=10 pub-nosub-load@0.5 admit+lockfree
+[2111/2190] rep=10 pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[2112/2190] rep=10 pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[2113/2190] rep=10 pub-nosub-load@0.5 stock-noprobe
+[2114/2190] rep=10 pub-nosub-load@0.8 parta-nocache
+[2115/2190] rep=10 pub-nosub-load@0.8 policy
+[2116/2190] rep=10 pub-nosub-load@0.8 stock
+[2117/2190] rep=10 pub-nosub-load@0.8 parta-off
+[2118/2190] rep=10 pub-nosub-load@0.8 nocache
+[2119/2190] rep=10 pub-nosub-load@0.8 lockfree
+[2120/2190] rep=10 pub-nosub-load@0.8 admit
+[2121/2190] rep=10 pub-nosub-load@0.8 admit+lockfree
+[2122/2190] rep=10 pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[2123/2190] rep=10 pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[2124/2190] rep=10 pub-nosub-load@0.8 stock-noprobe
+[2125/2190] rep=10 pub-onetime50-sat parta-nocache
+[2126/2190] rep=10 pub-onetime50-sat policy
+[2127/2190] rep=10 pub-onetime50-sat stock
+[2128/2190] rep=10 pub-onetime50-sat parta-off
+[2129/2190] rep=10 pub-onetime50-sat nocache
+[2130/2190] rep=10 pub-onetime50-sat lockfree
+[2131/2190] rep=10 pub-onetime50-sat admit
+[2132/2190] rep=10 pub-onetime50-sat admit+lockfree
+[2133/2190] rep=10 pub-onetime50-sat admit+trie+selrb+lockfree
+[2134/2190] rep=10 pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[2135/2190] rep=10 pub-onetime50-sat stock-noprobe
+[2136/2190] rep=10 pub-onetime50-load@0.5 parta-nocache
+[2137/2190] rep=10 pub-onetime50-load@0.5 policy
+[2138/2190] rep=10 pub-onetime50-load@0.5 stock
+[2139/2190] rep=10 pub-onetime50-load@0.5 parta-off
+[2140/2190] rep=10 pub-onetime50-load@0.5 nocache
+[2141/2190] rep=10 pub-onetime50-load@0.5 lockfree
+[2142/2190] rep=10 pub-onetime50-load@0.5 admit
+[2143/2190] rep=10 pub-onetime50-load@0.5 admit+lockfree
+[2144/2190] rep=10 pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[2145/2190] rep=10 pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[2146/2190] rep=10 pub-onetime50-load@0.5 stock-noprobe
+[2147/2190] rep=10 pub-onetime50-load@0.8 parta-nocache
+[2148/2190] rep=10 pub-onetime50-load@0.8 policy
+[2149/2190] rep=10 pub-onetime50-load@0.8 stock
+[2150/2190] rep=10 pub-onetime50-load@0.8 parta-off
+[2151/2190] rep=10 pub-onetime50-load@0.8 nocache
+[2152/2190] rep=10 pub-onetime50-load@0.8 lockfree
+[2153/2190] rep=10 pub-onetime50-load@0.8 admit
+[2154/2190] rep=10 pub-onetime50-load@0.8 admit+lockfree
+[2155/2190] rep=10 pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[2156/2190] rep=10 pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[2157/2190] rep=10 pub-onetime50-load@0.8 stock-noprobe
+[2158/2190] rep=10 pub-8sub-lchurn10k-sat parta-nocache
+[2159/2190] rep=10 pub-8sub-lchurn10k-sat policy
+[2160/2190] rep=10 pub-8sub-lchurn10k-sat stock
+[2161/2190] rep=10 pub-8sub-lchurn10k-sat parta-off
+[2162/2190] rep=10 pub-8sub-lchurn10k-sat nocache
+[2163/2190] rep=10 pub-8sub-lchurn10k-sat lockfree
+[2164/2190] rep=10 pub-8sub-lchurn10k-sat admit
+[2165/2190] rep=10 pub-8sub-lchurn10k-sat admit+lockfree
+[2166/2190] rep=10 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[2167/2190] rep=10 pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[2168/2190] rep=10 pub-8sub-lchurn10k-sat stock-noprobe
+[2169/2190] rep=10 pub-8sub-lchurn10k-load@0.5 parta-nocache
+[2170/2190] rep=10 pub-8sub-lchurn10k-load@0.5 policy
+[2171/2190] rep=10 pub-8sub-lchurn10k-load@0.5 stock
+[2172/2190] rep=10 pub-8sub-lchurn10k-load@0.5 parta-off
+[2173/2190] rep=10 pub-8sub-lchurn10k-load@0.5 nocache
+[2174/2190] rep=10 pub-8sub-lchurn10k-load@0.5 lockfree
+[2175/2190] rep=10 pub-8sub-lchurn10k-load@0.5 admit
+[2176/2190] rep=10 pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[2177/2190] rep=10 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[2178/2190] rep=10 pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[2179/2190] rep=10 pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[2180/2190] rep=10 pub-8sub-lchurn10k-load@0.8 parta-nocache
+[2181/2190] rep=10 pub-8sub-lchurn10k-load@0.8 policy
+[2182/2190] rep=10 pub-8sub-lchurn10k-load@0.8 stock
+[2183/2190] rep=10 pub-8sub-lchurn10k-load@0.8 parta-off
+[2184/2190] rep=10 pub-8sub-lchurn10k-load@0.8 nocache
+[2185/2190] rep=10 pub-8sub-lchurn10k-load@0.8 lockfree
+[2186/2190] rep=10 pub-8sub-lchurn10k-load@0.8 admit
+[2187/2190] rep=10 pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[2188/2190] rep=10 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[2189/2190] rep=10 pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[2190/2190] rep=10 pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[profile] rr-sat stock
+[profile] rr-sat parta-off
+[profile] rr-sat parta-off-noprobe
+[profile] rr-sat nocache
+[profile] rr-sat nocache-noprobe
+[profile] rr-sat lockfree
+[profile] rr-sat lockfree-noprobe
+[profile] rr-sat admit
+[profile] rr-sat admit-noprobe
+[profile] rr-sat admit+lockfree
+[profile] rr-sat admit+lockfree-noprobe
+[profile] rr-sat admit+trie+selrb+lockfree
+[profile] rr-sat admit+trie+selrb+lockfree-noprobe
+[profile] rr-sat admit+trie+selrb+lockfree+optstore
+[profile] rr-sat admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-sat stock-noprobe
+[profile] rr-sat parta-nocache
+[profile] rr-sat parta-nocache-noprobe
+[profile] rr-sat policy
+[profile] rr-sat policy-noprobe
+[profile] rr-load@0.5 stock
+[profile] rr-load@0.5 parta-off
+[profile] rr-load@0.5 parta-off-noprobe
+[profile] rr-load@0.5 nocache
+[profile] rr-load@0.5 nocache-noprobe
+[profile] rr-load@0.5 lockfree
+[profile] rr-load@0.5 lockfree-noprobe
+[profile] rr-load@0.5 admit
+[profile] rr-load@0.5 admit-noprobe
+[profile] rr-load@0.5 admit+lockfree
+[profile] rr-load@0.5 admit+lockfree-noprobe
+[profile] rr-load@0.5 admit+trie+selrb+lockfree
+[profile] rr-load@0.5 admit+trie+selrb+lockfree-noprobe
+[profile] rr-load@0.5 admit+trie+selrb+lockfree+optstore
+[profile] rr-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-load@0.5 stock-noprobe
+[profile] rr-load@0.5 parta-nocache
+[profile] rr-load@0.5 parta-nocache-noprobe
+[profile] rr-load@0.5 policy
+[profile] rr-load@0.5 policy-noprobe
+[profile] rr-load@0.8 stock
+[profile] rr-load@0.8 parta-off
+[profile] rr-load@0.8 parta-off-noprobe
+[profile] rr-load@0.8 nocache
+[profile] rr-load@0.8 nocache-noprobe
+[profile] rr-load@0.8 lockfree
+[profile] rr-load@0.8 lockfree-noprobe
+[profile] rr-load@0.8 admit
+[profile] rr-load@0.8 admit-noprobe
+[profile] rr-load@0.8 admit+lockfree
+[profile] rr-load@0.8 admit+lockfree-noprobe
+[profile] rr-load@0.8 admit+trie+selrb+lockfree
+[profile] rr-load@0.8 admit+trie+selrb+lockfree-noprobe
+[profile] rr-load@0.8 admit+trie+selrb+lockfree+optstore
+[profile] rr-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-load@0.8 stock-noprobe
+[profile] rr-load@0.8 parta-nocache
+[profile] rr-load@0.8 parta-nocache-noprobe
+[profile] rr-load@0.8 policy
+[profile] rr-load@0.8 policy-noprobe
+[profile] rr-wchurn1k-sat stock
+[profile] rr-wchurn1k-sat parta-off
+[profile] rr-wchurn1k-sat parta-off-noprobe
+[profile] rr-wchurn1k-sat nocache
+[profile] rr-wchurn1k-sat nocache-noprobe
+[profile] rr-wchurn1k-sat lockfree
+[profile] rr-wchurn1k-sat lockfree-noprobe
+[profile] rr-wchurn1k-sat admit
+[profile] rr-wchurn1k-sat admit-noprobe
+[profile] rr-wchurn1k-sat admit+lockfree
+[profile] rr-wchurn1k-sat admit+lockfree-noprobe
+[profile] rr-wchurn1k-sat admit+trie+selrb+lockfree
+[profile] rr-wchurn1k-sat admit+trie+selrb+lockfree-noprobe
+[profile] rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore
+[profile] rr-wchurn1k-sat admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-wchurn1k-sat stock-noprobe
+[profile] rr-wchurn1k-sat parta-nocache
+[profile] rr-wchurn1k-sat parta-nocache-noprobe
+[profile] rr-wchurn1k-sat policy
+[profile] rr-wchurn1k-sat policy-noprobe
+[profile] rr-wchurn1k-load@0.5 stock
+[profile] rr-wchurn1k-load@0.5 parta-off
+[profile] rr-wchurn1k-load@0.5 parta-off-noprobe
+[profile] rr-wchurn1k-load@0.5 nocache
+[profile] rr-wchurn1k-load@0.5 nocache-noprobe
+[profile] rr-wchurn1k-load@0.5 lockfree
+[profile] rr-wchurn1k-load@0.5 lockfree-noprobe
+[profile] rr-wchurn1k-load@0.5 admit
+[profile] rr-wchurn1k-load@0.5 admit-noprobe
+[profile] rr-wchurn1k-load@0.5 admit+lockfree
+[profile] rr-wchurn1k-load@0.5 admit+lockfree-noprobe
+[profile] rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree
+[profile] rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree-noprobe
+[profile] rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore
+[profile] rr-wchurn1k-load@0.5 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-wchurn1k-load@0.5 stock-noprobe
+[profile] rr-wchurn1k-load@0.5 parta-nocache
+[profile] rr-wchurn1k-load@0.5 parta-nocache-noprobe
+[profile] rr-wchurn1k-load@0.5 policy
+[profile] rr-wchurn1k-load@0.5 policy-noprobe
+[profile] rr-wchurn1k-load@0.8 stock
+[profile] rr-wchurn1k-load@0.8 parta-off
+[profile] rr-wchurn1k-load@0.8 parta-off-noprobe
+[profile] rr-wchurn1k-load@0.8 nocache
+[profile] rr-wchurn1k-load@0.8 nocache-noprobe
+[profile] rr-wchurn1k-load@0.8 lockfree
+[profile] rr-wchurn1k-load@0.8 lockfree-noprobe
+[profile] rr-wchurn1k-load@0.8 admit
+[profile] rr-wchurn1k-load@0.8 admit-noprobe
+[profile] rr-wchurn1k-load@0.8 admit+lockfree
+[profile] rr-wchurn1k-load@0.8 admit+lockfree-noprobe
+[profile] rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree
+[profile] rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree-noprobe
+[profile] rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore
+[profile] rr-wchurn1k-load@0.8 admit+trie+selrb+lockfree+optstore-noprobe
+[profile] rr-wchurn1k-load@0.8 stock-noprobe
+[profile] rr-wchurn1k-load@0.8 parta-nocache
+[profile] rr-wchurn1k-load@0.8 parta-nocache-noprobe
+[profile] rr-wchurn1k-load@0.8 policy
+[profile] rr-wchurn1k-load@0.8 policy-noprobe
+[profile] pub-nosub-sat stock
+[profile] pub-nosub-sat parta-off
+[profile] pub-nosub-sat nocache
+[profile] pub-nosub-sat lockfree
+[profile] pub-nosub-sat admit
+[profile] pub-nosub-sat admit+lockfree
+[profile] pub-nosub-sat admit+trie+selrb+lockfree
+[profile] pub-nosub-sat admit+trie+selrb+lockfree+optstore
+[profile] pub-nosub-sat stock-noprobe
+[profile] pub-nosub-sat parta-nocache
+[profile] pub-nosub-sat policy
+[profile] pub-nosub-load@0.5 stock
+[profile] pub-nosub-load@0.5 parta-off
+[profile] pub-nosub-load@0.5 nocache
+[profile] pub-nosub-load@0.5 lockfree
+[profile] pub-nosub-load@0.5 admit
+[profile] pub-nosub-load@0.5 admit+lockfree
+[profile] pub-nosub-load@0.5 admit+trie+selrb+lockfree
+[profile] pub-nosub-load@0.5 admit+trie+selrb+lockfree+optstore
+[profile] pub-nosub-load@0.5 stock-noprobe
+[profile] pub-nosub-load@0.5 parta-nocache
+[profile] pub-nosub-load@0.5 policy
+[profile] pub-nosub-load@0.8 stock
+[profile] pub-nosub-load@0.8 parta-off
+[profile] pub-nosub-load@0.8 nocache
+[profile] pub-nosub-load@0.8 lockfree
+[profile] pub-nosub-load@0.8 admit
+[profile] pub-nosub-load@0.8 admit+lockfree
+[profile] pub-nosub-load@0.8 admit+trie+selrb+lockfree
+[profile] pub-nosub-load@0.8 admit+trie+selrb+lockfree+optstore
+[profile] pub-nosub-load@0.8 stock-noprobe
+[profile] pub-nosub-load@0.8 parta-nocache
+[profile] pub-nosub-load@0.8 policy
+[profile] pub-onetime50-sat stock
+[profile] pub-onetime50-sat parta-off
+[profile] pub-onetime50-sat nocache
+[profile] pub-onetime50-sat lockfree
+[profile] pub-onetime50-sat admit
+[profile] pub-onetime50-sat admit+lockfree
+[profile] pub-onetime50-sat admit+trie+selrb+lockfree
+[profile] pub-onetime50-sat admit+trie+selrb+lockfree+optstore
+[profile] pub-onetime50-sat stock-noprobe
+[profile] pub-onetime50-sat parta-nocache
+[profile] pub-onetime50-sat policy
+[profile] pub-onetime50-load@0.5 stock
+[profile] pub-onetime50-load@0.5 parta-off
+[profile] pub-onetime50-load@0.5 nocache
+[profile] pub-onetime50-load@0.5 lockfree
+[profile] pub-onetime50-load@0.5 admit
+[profile] pub-onetime50-load@0.5 admit+lockfree
+[profile] pub-onetime50-load@0.5 admit+trie+selrb+lockfree
+[profile] pub-onetime50-load@0.5 admit+trie+selrb+lockfree+optstore
+[profile] pub-onetime50-load@0.5 stock-noprobe
+[profile] pub-onetime50-load@0.5 parta-nocache
+[profile] pub-onetime50-load@0.5 policy
+[profile] pub-onetime50-load@0.8 stock
+[profile] pub-onetime50-load@0.8 parta-off
+[profile] pub-onetime50-load@0.8 nocache
+[profile] pub-onetime50-load@0.8 lockfree
+[profile] pub-onetime50-load@0.8 admit
+[profile] pub-onetime50-load@0.8 admit+lockfree
+[profile] pub-onetime50-load@0.8 admit+trie+selrb+lockfree
+[profile] pub-onetime50-load@0.8 admit+trie+selrb+lockfree+optstore
+[profile] pub-onetime50-load@0.8 stock-noprobe
+[profile] pub-onetime50-load@0.8 parta-nocache
+[profile] pub-onetime50-load@0.8 policy
+[profile] pub-8sub-lchurn10k-sat stock
+[profile] pub-8sub-lchurn10k-sat parta-off
+[profile] pub-8sub-lchurn10k-sat nocache
+[profile] pub-8sub-lchurn10k-sat lockfree
+[profile] pub-8sub-lchurn10k-sat admit
+[profile] pub-8sub-lchurn10k-sat admit+lockfree
+[profile] pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree
+[profile] pub-8sub-lchurn10k-sat admit+trie+selrb+lockfree+optstore
+[profile] pub-8sub-lchurn10k-sat stock-noprobe
+[profile] pub-8sub-lchurn10k-sat parta-nocache
+[profile] pub-8sub-lchurn10k-sat policy
+[profile] pub-8sub-lchurn10k-load@0.5 stock
+[profile] pub-8sub-lchurn10k-load@0.5 parta-off
+[profile] pub-8sub-lchurn10k-load@0.5 nocache
+[profile] pub-8sub-lchurn10k-load@0.5 lockfree
+[profile] pub-8sub-lchurn10k-load@0.5 admit
+[profile] pub-8sub-lchurn10k-load@0.5 admit+lockfree
+[profile] pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree
+[profile] pub-8sub-lchurn10k-load@0.5 admit+trie+selrb+lockfree+optstore
+[profile] pub-8sub-lchurn10k-load@0.5 stock-noprobe
+[profile] pub-8sub-lchurn10k-load@0.5 parta-nocache
+[profile] pub-8sub-lchurn10k-load@0.5 policy
+[profile] pub-8sub-lchurn10k-load@0.8 stock
+[profile] pub-8sub-lchurn10k-load@0.8 parta-off
+[profile] pub-8sub-lchurn10k-load@0.8 nocache
+[profile] pub-8sub-lchurn10k-load@0.8 lockfree
+[profile] pub-8sub-lchurn10k-load@0.8 admit
+[profile] pub-8sub-lchurn10k-load@0.8 admit+lockfree
+[profile] pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree
+[profile] pub-8sub-lchurn10k-load@0.8 admit+trie+selrb+lockfree+optstore
+[profile] pub-8sub-lchurn10k-load@0.8 stock-noprobe
+[profile] pub-8sub-lchurn10k-load@0.8 parta-nocache
+[profile] pub-8sub-lchurn10k-load@0.8 policy
+wrote results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched.jsonl, results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched.md and results/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched.csv
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub0-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pub8-lchurn10k-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_rr-conns.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_rr-wchurn1k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-nosub-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-onetime50-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pub-8sub-lchurn10k-load.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-wchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_rr-cchurn.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_stock.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_vs_parta-off.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc512.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub0-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pub8-zipf-pool16384.png
+results/part-c/plots/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_rr-zipf-svc16384.png
+done 09:44
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 09:44:56
+Job ID:        7376546
+User ID:       mkapoor35
+Account:       coc
+Job name:      partc-matrix
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=4-21:26:24,vmem=0,walltime=04:53:36,mem=489200K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-007-26-2
+---------------------------------------

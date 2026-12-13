@@ -1,0 +1,45 @@
+02:23:42 RATE=80000 per connection (640000 msgs/s total)
+02:23:42 pilot block 896 pos 0 PLAIN-DIAG seed 900
+   -> exit 0, complete True, policy log lines 0
+02:25:19 blocks block 1 pos 0 LIVE seed 1001
+   -> exit 0, complete True, policy log lines 8
+02:26:56 blocks block 1 pos 1 SAME-ON seed 1001
+   -> exit 0, complete True, policy log lines 0
+02:28:33 blocks block 1 pos 2 FULL seed 1001
+   -> exit 0, complete True, policy log lines 0
+02:30:10 blocks block 1 pos 3 STOCK seed 1001
+   -> exit 0, complete True, policy log lines 0
+02:31:48 blocks block 2 pos 0 SAME-ON seed 1002
+   -> exit 0, complete True, policy log lines 0
+02:33:25 blocks block 2 pos 1 FULL seed 1002
+   -> exit 0, complete True, policy log lines 0
+02:35:02 blocks block 2 pos 2 STOCK seed 1002
+   -> exit 0, complete True, policy log lines 0
+02:36:39 blocks block 2 pos 3 LIVE seed 1002
+   -> exit 0, complete True, policy log lines 8
+02:38:16 blocks block 3 pos 0 FULL seed 1003
+   -> exit 0, complete True, policy log lines 0
+02:39:53 blocks block 3 pos 1 STOCK seed 1003
+   -> exit 0, complete True, policy log lines 0
+02:41:31 blocks block 3 pos 2 LIVE seed 1003
+   -> exit 0, complete True, policy log lines 10
+02:43:08 blocks block 3 pos 3 SAME-ON seed 1003
+   -> exit 0, complete True, policy log lines 0
+resume or extend: OUT=results/stock-b-2026-12-02-mba RATE=80000 BLOCKS=<n> FIRST_BLOCK=<next> eval/stockb/w3.sh blocks
+02:44:45 probe block 0 pos 0 LIVE seed 2000
+   -> exit 0, complete True, policy log lines 8
+02:46:22 probe block 0 pos 0 STOCK seed 2000
+   -> exit 0, complete True, policy log lines 0
+02:47:59 probe block 0 pos 0 SAME-ON seed 2000
+   -> exit 0, complete True, policy log lines 0
+02:49:36 probe block 0 pos 0 FULL seed 2000
+   -> exit 0, complete True, policy log lines 0
+Traceback (most recent call last):
+  File "/Users/manitkapoor/projects/nats-stock-b/eval/stockb/analyze.py", line 234, in <module>
+    main()
+  File "/Users/manitkapoor/projects/nats-stock-b/eval/stockb/analyze.py", line 224, in main
+    sw = "; ".join(f"{t:.1f} {f}->{to}" for t, f, to, _ in switches(row)) or "none"
+  File "/Users/manitkapoor/projects/nats-stock-b/eval/stockb/analyze.py", line 43, in switches
+    w0 = datetime.fromisoformat(ws).timestamp()
+ValueError: Invalid isoformat string: '2026-12-02T02:44:47.48617-05:00'
+02:51:14 ALL DONE

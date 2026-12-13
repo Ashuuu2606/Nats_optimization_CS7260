@@ -1,0 +1,11 @@
+workload,held_share,hit_rate,cache_vs_nocache
+pub-onetime10,0.115,0.802,0.831
+pub-onetime50,0.278,0.242,0.639
+pub0,0.003,1.0,1.575
+pub8-lchurn5k,0.017,1.0,1.161
+pub8-wmatch1k,0.089,0.987,0.911
+pub8-wmatch5k,0.291,0.837,0.278
+pub8,0.013,0.999,1.018
+rr-lchurn5k,0.169,0.233,0.722
+rr-noprobe,0.109,0.0,0.938
+rr-probe,0.182,0.132,0.782

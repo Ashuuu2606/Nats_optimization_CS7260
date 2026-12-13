@@ -1,0 +1,13 @@
+[375299] 2026/12/08 17:44:22.374298 [INF] Starting nats-server
+[375299] 2026/12/08 17:44:22.374341 [INF]   Version:  2.16.0-dev
+[375299] 2026/12/08 17:44:22.374345 [INF]   Git:      [86431ea]
+[375299] 2026/12/08 17:44:22.374346 [INF]   Name:     harness
+[375299] 2026/12/08 17:44:22.374348 [INF]   ID:       NCV46GG6AMJ3M733W3ZGE3BDU4WYT3I3CVXIHFOLDTDC6HYQULDA3Q2M
+[375299] 2026/12/08 17:44:22.374359 [INF] Using configuration file: /tmp/harness249420961/server.conf (sha256:32e29e4b2f03435b272deb1ba0b603eb29e9c0dea234ad3fc70344a7ceb75b14)
+[375299] 2026/12/08 17:44:22.374787 [INF] Starting http monitor on 127.0.0.1:19495
+[375299] 2026/12/08 17:44:22.374933 [INF] Listening for client connections on 127.0.0.1:15495
+[375299] 2026/12/08 17:44:22.374940 [INF] Server is ready
+[375299] 2026/12/08 17:45:09.426163 [INF] benchmark manual switch to OnScan
+[375299] 2026/12/08 17:45:54.428031 [INF] Trapped "interrupt" signal
+[375299] 2026/12/08 17:45:54.428112 [INF] Initiating Shutdown...
+[375299] 2026/12/08 17:45:54.428471 [INF] Server Exiting..

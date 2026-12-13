@@ -2527,6 +2527,7 @@ func (s *Server) Start() {
 	// currently configured or not (since it can be enabled/disabled with
 	// configuration reload).
 	s.startGoRoutine(s.delayedAPIResponder)
+	s.startMatchCachePolicy(opts)
 
 	// Start OCSP Stapling monitoring for TLS certificates if enabled. Hook TLS handshake for
 	// OCSP check on peers (LEAF and CLIENT kind) if enabled.

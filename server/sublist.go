@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 	"unicode/utf8"
 )
 
@@ -70,14 +71,30 @@ type Sublist struct {
 	sync.RWMutex
 	genid     uint64
 	matches   uint64
-	cacheHits uint64
+	matchHits uint64 // Match and MatchBytes calls answered from the cache
+	cacheHits uint64 // HasInterest and NumInterest calls answered from the cache
 	inserts   uint64
 	removes   uint64
 	root      *level
 	cache     map[string]*SublistResult
+	cstats    cacheCounters
+	admit     *admitFilter
+	rebuild   bool
+	cidx      cacheIndex
 	ccSweep   int32
 	notify    *notifyMaps
 	count     uint32
+
+	// modeVersion advances on every cache mode change. adaptive is false for
+	// sublists created without a cache, which opt out of mode changes.
+	modeVersion uint64
+	adaptive    bool
+
+	selectiveRemove bool
+	optStore        bool                        // match stored misses under the read lock
+	sweepTo         int                         // entries a sweep leaves, slCacheSweep unless set
+	lfc             *lfCache                    // lock-free mirror of cache, if enabled
+	shadow          atomic.Pointer[shadowCache] // samples lookups while the cache is off
 }
 
 // notifyMaps holds maps of arrays of channels for notifications
@@ -120,7 +137,9 @@ func newLevel() *level {
 // NewSublist will create a default sublist with caching enabled per the flag.
 func NewSublist(enableCache bool) *Sublist {
 	if enableCache {
-		return &Sublist{root: newLevel(), cache: make(map[string]*SublistResult)}
+		s := &Sublist{root: newLevel(), cache: make(map[string]*SublistResult), adaptive: true}
+		s.initCacheMechanisms()
+		return s
 	}
 	return &Sublist{root: newLevel()}
 }
@@ -374,7 +393,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	// copy the subject since we hold this and this might be part of a large byte slice.
 	subject := string(sub.subject)
 
-	s.Lock()
+	locked := s.wlock()
 
 	var sfwc, haswc, isnew bool
 	var n *node
@@ -383,7 +402,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	for t := range strings.SplitSeq(subject, tsep) {
 		lt := len(t)
 		if lt == 0 || sfwc {
-			s.Unlock()
+			s.wunlock(locked)
 			return ErrInvalidSubject
 		}
 
@@ -450,6 +469,9 @@ func (s *Sublist) Insert(sub *subscription) error {
 
 	s.count++
 	s.inserts++
+	if haswc {
+		s.cstats.wildcardUpdates++
+	}
 
 	s.addToCache(subject, sub)
 	atomic.AddUint64(&s.genid, 1)
@@ -457,7 +479,7 @@ func (s *Sublist) Insert(sub *subscription) error {
 	if s.notify != nil && isnew && !haswc && len(s.notify.insert) > 0 {
 		s.chkForInsertNotification(subject, string(sub.queue))
 	}
-	s.Unlock()
+	s.wunlock(locked)
 
 	return nil
 }
@@ -499,13 +521,23 @@ func (s *Sublist) addToCache(subject string, sub *subscription) {
 	// If literal we can direct match.
 	if subjectIsLiteral(subject) {
 		if r := s.cache[subject]; r != nil {
-			s.cache[subject] = r.addSubToResult(sub)
+			s.cacheSet(subject, r.addSubToResult(sub))
+		}
+		return
+	}
+	s.cstats.candidatesChecked += uint64(len(s.cache))
+	if s.cidx != nil {
+		matched := s.cidx.match(subject)
+		s.cstats.wildcardMatches += uint64(len(matched))
+		for _, key := range matched {
+			s.cacheSet(key, s.cache[key].addSubToResult(sub))
 		}
 		return
 	}
 	for key, r := range s.cache {
 		if matchLiteral(key, subject) {
-			s.cache[key] = r.addSubToResult(sub)
+			s.cstats.wildcardMatches++
+			s.cacheSet(key, r.addSubToResult(sub))
 		}
 	}
 }
@@ -518,13 +550,23 @@ func (s *Sublist) removeFromCache(subject string) {
 	}
 	// If literal we can direct match.
 	if subjectIsLiteral(subject) {
-		delete(s.cache, subject)
+		s.dropFromCache(subject)
 		return
 	}
 	// Wildcard here.
+	s.cstats.candidatesChecked += uint64(len(s.cache))
+	if s.cidx != nil {
+		matched := s.cidx.match(subject)
+		s.cstats.wildcardMatches += uint64(len(matched))
+		for _, key := range matched {
+			s.dropFromCache(key)
+		}
+		return
+	}
 	for key := range s.cache {
 		if matchLiteral(key, subject) {
-			delete(s.cache, key)
+			s.cstats.wildcardMatches++
+			s.dropFromCache(key)
 		}
 	}
 }
@@ -562,19 +604,41 @@ func (s *Sublist) matchNoLock(subject string) *SublistResult {
 }
 
 func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *SublistResult {
+	// Lookups that hit the lock-free mirror take neither the sublist lock nor
+	// a shared counter. They count as both a match and a hit.
+	if c := s.lfc; c != nil && doLock {
+		if r, ok := c.get(subject); ok {
+			c.hits.add()
+			return r
+		}
+	}
 	atomic.AddUint64(&s.matches, 1)
+	if !doLock {
+		s.cstats.lockedMatches++
+	}
 
-	// Check cache first.
+	// Check cache first. With optStore and the cache on, a miss keeps the
+	// read lock to match.
 	if doLock {
 		s.RLock()
 	}
 	cacheEnabled := s.cache != nil
 	r, ok := s.cache[subject]
-	if doLock {
+	ver := s.modeVersion
+	rlocked := doLock && cacheEnabled && !ok && s.optStore
+	if doLock && !rlocked {
 		s.RUnlock()
 	}
+	if !cacheEnabled && doLock {
+		if sh := s.shadow.Load(); sh != nil && sh.on.Load() {
+			sh.lookup(subject)
+		}
+	}
 	if ok {
-		atomic.AddUint64(&s.cacheHits, 1)
+		atomic.AddUint64(&s.matchHits, 1)
+		if !doLock {
+			s.cstats.lockedHits++
+		}
 		return r
 	}
 
@@ -584,6 +648,9 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	for i := 0; i < len(subject); i++ {
 		if subject[i] == btsep {
 			if i-start == 0 {
+				if rlocked {
+					s.RUnlock()
+				}
 				return emptyResult
 			}
 			tokens = append(tokens, subject[start:i])
@@ -591,6 +658,9 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 		}
 	}
 	if start >= len(subject) {
+		if rlocked {
+			s.RUnlock()
+		}
 		return emptyResult
 	}
 	tokens = append(tokens, subject[start:])
@@ -598,13 +668,23 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	// FIXME(dlc) - Make shared pool between sublist and client readLoop?
 	result := &SublistResult{}
 
-	// Get result from the main structure and place into the shared cache.
-	// Hold the read lock to avoid race between match and store.
-	var n int
+	// Decide admission before taking the write lock, so a miss that will not
+	// be stored only needs the read lock.
+	willCache := cacheEnabled
+	if willCache && s.admit != nil && !s.admit.admit(subject) {
+		willCache = false
+	}
 
-	if doLock {
-		if cacheEnabled {
-			s.Lock()
+	// Get result from the main structure and place into the shared cache.
+	// A result to store is matched under the write lock, unless optStore is
+	// set.
+	var n int
+	var locked time.Time
+	wlocked := doLock && willCache && !s.optStore
+
+	if doLock && !rlocked {
+		if wlocked {
+			locked = s.wlock()
 		} else {
 			s.RLock()
 		}
@@ -615,24 +695,43 @@ func (s *Sublist) match(subject string, doLock bool, doCopyOnCache bool) *Sublis
 	if len(result.psubs) == 0 && len(result.qsubs) == 0 {
 		result = emptyResult
 	}
-	if cacheEnabled {
+	// With optStore the match ran under the read lock, and the result is
+	// stored only if no subscription has changed since.
+	if doLock && willCache && !wlocked {
+		gen := atomic.LoadUint64(&s.genid)
+		s.RUnlock()
+		locked, wlocked = s.wlock(), true
+		willCache = atomic.LoadUint64(&s.genid) == gen
+	}
+	// Store only into the cache instance checked above. A mode change since
+	// then has replaced or removed it.
+	if willCache && s.modeVersion == ver {
 		if doCopyOnCache {
 			subject = copyString(subject)
 		}
-		s.cache[subject] = result
+		before := len(s.cache)
+		s.cacheSet(subject, result)
 		n = len(s.cache)
+		if n > before {
+			if s.cidx != nil {
+				s.cidx.insert(subject)
+			}
+			if doLock {
+				s.cstats.stores++
+			}
+		}
 	}
 	if doLock {
-		if cacheEnabled {
-			s.Unlock()
+		if wlocked {
+			s.wunlock(locked)
 		} else {
 			s.RUnlock()
 		}
 	}
 
 	// Reduce the cache count if we have exceeded our set maximum.
-	if cacheEnabled && n > slCacheMax && atomic.CompareAndSwapInt32(&s.ccSweep, 0, 1) {
-		go s.reduceCacheCount()
+	if willCache && n > slCacheMax && atomic.CompareAndSwapInt32(&s.ccSweep, 0, 1) {
+		go s.reduceCacheCount(ver)
 	}
 
 	return result
@@ -688,19 +787,48 @@ func (s *Sublist) hasInterest(subject string, doLock bool, np, nq *int) bool {
 	return matchLevelForAny(s.root, tokens, np, nq)
 }
 
-// Remove entries in the cache until we are under the maximum.
+// Remove entries in the cache until we are under the maximum, at random or,
+// under lfu eviction, the least hit first. A sweep scheduled at mode version
+// ver does not apply to a cache that has replaced that one, unless the new
+// cache is over the limit as well: its own sweep could not be scheduled while
+// this one was pending.
 // TODO(dlc) this could be smarter now that its not inline.
-func (s *Sublist) reduceCacheCount() {
+func (s *Sublist) reduceCacheCount(ver uint64) {
 	defer atomic.StoreInt32(&s.ccSweep, 0)
-	// If we are over the cache limit randomly drop until under the limit.
-	s.Lock()
-	for key := range s.cache {
-		delete(s.cache, key)
-		if len(s.cache) <= slCacheSweep {
-			break
+	// If we are over the cache limit drop entries until under the limit.
+	locked := s.wlock()
+	if s.modeVersion != ver && len(s.cache) <= slCacheMax {
+		s.wunlock(locked)
+		return
+	}
+	n := len(s.cache)
+	if s.lfc != nil && s.lfc.lfu {
+		// A batch removal may have emptied the cache since this was scheduled.
+		for _, key := range s.lfc.victims(max(n-s.sweepTo, 0)) {
+			delete(s.cache, key)
+		}
+	} else {
+		for key := range s.cache {
+			delete(s.cache, key)
+			if len(s.cache) <= s.sweepTo {
+				break
+			}
 		}
 	}
-	s.Unlock()
+	s.cstats.evictions += uint64(n - len(s.cache))
+	if s.cidx != nil {
+		s.cidx.reset()
+		for key := range s.cache {
+			s.cidx.insert(key)
+		}
+	}
+	if s.lfc != nil {
+		s.lfc.retain(s.cache)
+	}
+	if s.rebuild {
+		s.cache = rebuiltCache(s.cache)
+	}
+	s.wunlock(locked)
 }
 
 // Helper function for auto-expanding remote qsubs.
@@ -714,10 +842,10 @@ func (s *Sublist) UpdateRemoteQSub(sub *subscription) {
 	// We could search to make sure we find it, but probably not worth
 	// it unless we are thrashing the cache. Just remove from our L2 and update
 	// the genid so L1 will be flushed.
-	s.Lock()
+	locked := s.wlock()
 	s.removeFromCache(string(sub.subject))
 	atomic.AddUint64(&s.genid, 1)
-	s.Unlock()
+	s.wunlock(locked)
 }
 
 // This will add in a node's results to the total results.
@@ -862,8 +990,7 @@ func (s *Sublist) remove(sub *subscription, shouldLock bool, doCacheUpdates bool
 	subject := string(sub.subject)
 
 	if shouldLock {
-		s.Lock()
-		defer s.Unlock()
+		defer s.wunlock(s.wlock())
 	}
 
 	var sfwc, haswc bool
@@ -910,6 +1037,9 @@ func (s *Sublist) remove(sub *subscription, shouldLock bool, doCacheUpdates bool
 
 	s.count--
 	s.removes++
+	if haswc {
+		s.cstats.wildcardUpdates++
+	}
 
 	for i := len(levels) - 1; i >= 0; i-- {
 		l, n, t := levels[i].l, levels[i].n, levels[i].t
@@ -940,29 +1070,36 @@ func (s *Sublist) RemoveBatch(subs []*subscription) error {
 		return nil
 	}
 
-	s.Lock()
-	defer s.Unlock()
+	defer s.wunlock(s.wlock())
 
 	// TODO(dlc) - We could try to be smarter here for a client going away but the account
 	// has a large number of subscriptions compared to this client. Quick and dirty testing
 	// though said just disabling all the time best for now.
 
-	// Turn off our cache if enabled.
+	// Turn off our cache if enabled, unless the batch is cheap enough to
+	// invalidate only the entries it affects.
 	wasEnabled := s.cache != nil
-	s.cache = nil
+	selective := wasEnabled && s.selectiveRemoveOK(subs)
+	if !selective {
+		s.cache = nil
+	}
 	// We will try to remove all subscriptions but will report the first that caused
 	// an error. In other words, we don't bail out at the first error which would
 	// possibly leave a bunch of subscriptions that could have been removed.
 	var err error
 	for _, sub := range subs {
-		if lerr := s.remove(sub, false, false); lerr != nil && err == nil {
+		if lerr := s.remove(sub, false, selective); lerr != nil && err == nil {
 			err = lerr
 		}
 	}
-	// Turn caching back on here.
+	// Turn caching back on here if it was turned off.
 	atomic.AddUint64(&s.genid, 1)
-	if wasEnabled {
+	if wasEnabled && !selective {
 		s.cache = make(map[string]*SublistResult)
+		s.resetCacheIndex()
+		if s.lfc != nil {
+			s.lfc.reset()
+		}
 	}
 	return err
 }
@@ -1065,6 +1202,19 @@ type SublistStats struct {
 	totFanout    int
 	cacheCnt     int
 	cacheHits    uint64
+
+	// Cache counters from doc/NATS_AB_INTERFACE.md. Unlike CacheHitRate,
+	// NumHits/NumLookups counts only Match calls, not interest checks.
+	NumLookups           uint64 `json:"num_lookups"`
+	NumHits              uint64 `json:"num_hits"`
+	NumStores            uint64 `json:"num_stores"`
+	NumWildcardUpdates   uint64 `json:"num_wildcard_updates"`
+	NumCandidatesChecked uint64 `json:"num_candidates_checked"`
+	NumWildcardMatches   uint64 `json:"num_wildcard_matches"`
+	NumEvictions         uint64 `json:"num_evictions"`
+	NumWriteLocks        uint64 `json:"num_write_locks"`
+	WriteLockWaitNanos   uint64 `json:"write_lock_wait_ns"`
+	WriteLockHeldNanos   uint64 `json:"write_lock_held_ns"`
 }
 
 func (s *SublistStats) add(stat *SublistStats) {
@@ -1074,6 +1224,16 @@ func (s *SublistStats) add(stat *SublistStats) {
 	s.NumRemoves += stat.NumRemoves
 	s.NumMatches += stat.NumMatches
 	s.cacheHits += stat.cacheHits
+	s.NumLookups += stat.NumLookups
+	s.NumHits += stat.NumHits
+	s.NumStores += stat.NumStores
+	s.NumWildcardUpdates += stat.NumWildcardUpdates
+	s.NumCandidatesChecked += stat.NumCandidatesChecked
+	s.NumWildcardMatches += stat.NumWildcardMatches
+	s.NumEvictions += stat.NumEvictions
+	s.NumWriteLocks += stat.NumWriteLocks
+	s.WriteLockWaitNanos += stat.WriteLockWaitNanos
+	s.WriteLockHeldNanos += stat.WriteLockHeldNanos
 	if s.MaxFanout < stat.MaxFanout {
 		s.MaxFanout = stat.MaxFanout
 	}
@@ -1104,10 +1264,20 @@ func (s *Sublist) Stats() *SublistStats {
 
 	st.NumCache = uint32(cc)
 	st.NumMatches = atomic.LoadUint64(&s.matches)
-	st.cacheHits = atomic.LoadUint64(&s.cacheHits)
+	st.cacheHits = atomic.LoadUint64(&s.matchHits) + atomic.LoadUint64(&s.cacheHits)
+	if s.lfc != nil {
+		h := s.lfc.hits.load()
+		st.cacheHits += h
+		st.NumMatches += h
+	}
 	if st.NumMatches > 0 {
 		st.CacheHitRate = float64(st.cacheHits) / float64(st.NumMatches)
 	}
+	c := s.snapshotMatchCache().Counters
+	st.NumLookups, st.NumHits, st.NumStores = c.Lookups, c.Hits, c.Stores
+	st.NumWildcardUpdates, st.NumCandidatesChecked, st.NumEvictions = c.WildcardUpdates, c.CandidatesChecked, c.Evictions
+	st.NumWildcardMatches = c.WildcardMatches
+	st.NumWriteLocks, st.WriteLockWaitNanos, st.WriteLockHeldNanos = c.WriteLocks, c.WriteLockWait, c.WriteLockHeld
 
 	// whip through cache for fanout stats, this can be off if cache is full and doing evictions.
 	// If this is called frequently, which it should not be, this could hurt performance.

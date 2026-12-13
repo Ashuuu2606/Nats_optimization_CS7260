@@ -1,0 +1,16 @@
+phase4s  rep=1 on/stock in_msgs/s=2154236 cpu%=98
+phase4s  rep=1 off/stock in_msgs/s=1785820 cpu%=98
+phase4s  rep=1 on/part in_msgs/s=2159658 cpu%=97
+phase4s  rep=1 on/adaptive in_msgs/s=2482340 cpu%=96
+phase4s  rep=2 on/stock in_msgs/s=2087814 cpu%=96
+phase4s  rep=2 off/stock in_msgs/s=1803866 cpu%=100
+phase4s  rep=2 on/part in_msgs/s=2103226 cpu%=99
+phase4s  rep=2 on/adaptive in_msgs/s=2413949 cpu%=97
+phase4s -deliver rep=1 on/stock in_msgs/s=798499 cpu%=89
+phase4s -deliver rep=1 off/stock in_msgs/s=850533 cpu%=93
+phase4s -deliver rep=1 on/part in_msgs/s=811364 cpu%=88
+phase4s -deliver rep=1 on/adaptive in_msgs/s=901288 cpu%=88
+phase4s -deliver rep=2 on/stock in_msgs/s=812726 cpu%=83
+phase4s -deliver rep=2 off/stock in_msgs/s=826156 cpu%=93
+phase4s -deliver rep=2 on/part in_msgs/s=779855 cpu%=86
+phase4s -deliver rep=2 on/adaptive in_msgs/s=865820 cpu%=77

@@ -1,0 +1,318 @@
+{
+  "integrated_mac": {
+    "stock": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+    "server": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+    "baseline_rule": "8135d59a56fe05ace0492afe50c2044d07b02355",
+    "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+    "harness": "1577c0aa37736571a17ab0121128808544e7df40",
+    "go": "1.26.9",
+    "server_flags": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1",
+    "binary_sha256": {
+      "load": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "nats": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "stock": "97b95dcce18dc00e2b3a17a2f3c7ea8562e7f875d3036fb79c47a61a3462a757"
+    },
+    "build_target": [
+      "darwin",
+      "arm64"
+    ],
+    "cpu_source": "Linux /proc user+system ticks; macOS ps only for smoke"
+  },
+  "linux_amd64_cross_compile_only": {
+    "stock": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+    "server": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+    "baseline_rule": "8135d59a56fe05ace0492afe50c2044d07b02355",
+    "part_a": "df9044811529b4f5987ca37062bb095d5d2cfe44",
+    "harness": "1577c0aa37736571a17ab0121128808544e7df40",
+    "go": "1.26.9",
+    "server_flags": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1",
+    "binary_sha256": {
+      "load": "6b2a45f012aaab91c9b9e9e3074e54db7a78e8b49c00d4cb326b953c33fafcbe",
+      "nats": "d9dae369fcb722043a9f13a5546263446fab68d0bff6933c8116342916a51232",
+      "stock": "1d9d707cd510fff8022d43e9318f8e8de22a7f1c11c1fa668b1d13a98cf069c5"
+    },
+    "build_target": [
+      "linux",
+      "amd64"
+    ],
+    "cpu_source": "Linux /proc user+system ticks; macOS ps only for smoke"
+  },
+  "race_tests": [
+    "TestMatchCacheControllerRecoversFromOff",
+    "TestMatchCacheControllerIdleOff",
+    "TestMatchCacheControllerProbeDeadline",
+    "TestMatchCacheControllerModeVersionResetsEvidence",
+    "TestMatchCacheControllerAccountMatcher",
+    "TestMatchCacheControllerAccountOptOut",
+    "TestMatchCacheControllerExplicitIndexTakesPrecedence",
+    "TestMatchCacheShadowGate",
+    "TestMatchCacheShadowGateColdAndZeroLookups",
+    "TestMatchCacheShadowGateNextTickJitter",
+    "TestCacheShadow",
+    "TestCacheShadowSwitch",
+    "TestCacheModeSwitch",
+    "TestCacheConcurrentSwitches"
+  ],
+  "pre_fix_shadow_smoke": {
+    "issues": [
+      "gate veto or smoke recovery unverified"
+    ],
+    "events": [
+      "[78412] 2026/12/08 01:30:34.091857 [INF] Match cache policy for account \"$G\": Off version=1 (consecutive low-reuse intervals)",
+      "[78412] 2026/12/08 01:30:34.091888 [INF] Match cache policy for account \"$G\": OnScan -> Off (consecutive low-reuse intervals)",
+      "[78412] 2026/12/08 01:30:41.091720 [INF] Match cache shadow gate for account \"$G\": fallback probe version=1 samples=0 estimated_reuse=-1.000000",
+      "[78412] 2026/12/08 01:30:41.091785 [INF] Match cache policy for account \"$G\": OnScan version=2 (probe subject reuse)",
+      "[78412] 2026/12/08 01:30:41.091789 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)",
+      "[78412] 2026/12/08 01:30:46.091762 [INF] Match cache policy for account \"$G\": Off version=3 (probe ended without sustained reuse)",
+      "[78412] 2026/12/08 01:30:46.091785 [INF] Match cache policy for account \"$G\": OnScan -> Off (probe ended without sustained reuse)",
+      "[78412] 2026/12/08 01:30:53.091808 [INF] Match cache shadow gate for account \"$G\": fallback probe version=3 samples=0 estimated_reuse=-1.000000",
+      "[78412] 2026/12/08 01:30:53.091853 [INF] Match cache policy for account \"$G\": OnScan version=4 (probe subject reuse)",
+      "[78412] 2026/12/08 01:30:53.091858 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)",
+      "[78412] 2026/12/08 01:30:58.091864 [INF] Match cache policy for account \"$G\": Off version=5 (probe ended without sustained reuse)",
+      "[78412] 2026/12/08 01:30:58.094280 [INF] Match cache policy for account \"$G\": OnScan -> Off (probe ended without sustained reuse)",
+      "[78412] 2026/12/08 01:31:04.091838 [INF] Match cache shadow gate for account \"$G\": fallback probe version=5 samples=18169 estimated_reuse=0.999895",
+      "[78412] 2026/12/08 01:31:04.091876 [INF] Match cache policy for account \"$G\": OnScan version=6 (probe subject reuse)",
+      "[78412] 2026/12/08 01:31:04.091880 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)"
+    ]
+  },
+  "smoke": [
+    {
+      "arm": "shadow",
+      "target_account": "$G",
+      "server_sha": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4",
+        "NATS_SLC_ADMIT=1",
+        "NATS_SLC_LOCKFREE=1",
+        "NATS_SLC_OPTSTORE=1",
+        "NATS_SLC_SELRB=1",
+        "NATS_SLC_POLICY=1",
+        "NATS_SLC_POLICY_SHADOW=1"
+      ],
+      "w3_mode_start": {
+        "Mode": 0,
+        "ModeVersion": 1
+      },
+      "w3_mode_end": {
+        "Mode": 1,
+        "ModeVersion": 4
+      },
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:33:59.705646-05:00"
+        }
+      ],
+      "w3_drained_recv": 7361616,
+      "w3_drained_pubs": 7361616,
+      "probe_iters": 920,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": [
+        "[78612] 2026/12/08 01:33:37.659595 [INF] Match cache policy for account \"$G\": Off version=1 (consecutive low-reuse intervals)",
+        "[78612] 2026/12/08 01:33:37.659621 [INF] Match cache policy for account \"$G\": OnScan -> Off (consecutive low-reuse intervals)",
+        "[78612] 2026/12/08 01:33:43.659561 [INF] Match cache shadow gate for account \"$G\": veto version=1 samples=20044 estimated_reuse=0.000000",
+        "[78612] 2026/12/08 01:33:49.659556 [INF] Match cache shadow gate for account \"$G\": veto version=1 samples=19804 estimated_reuse=0.011109",
+        "[78612] 2026/12/08 01:33:54.659602 [INF] Match cache shadow gate for account \"$G\": fallback probe version=1 samples=19936 estimated_reuse=0.004390",
+        "[78612] 2026/12/08 01:33:54.659651 [INF] Match cache policy for account \"$G\": OnScan version=2 (probe subject reuse)",
+        "[78612] 2026/12/08 01:33:54.659656 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)",
+        "[78612] 2026/12/08 01:33:59.659647 [INF] Match cache policy for account \"$G\": Off version=3 (probe ended without sustained reuse)",
+        "[78612] 2026/12/08 01:33:59.659666 [INF] Match cache policy for account \"$G\": OnScan -> Off (probe ended without sustained reuse)",
+        "[78612] 2026/12/08 01:34:05.659686 [INF] Match cache shadow gate for account \"$G\": fallback probe version=3 samples=17790 estimated_reuse=0.999687",
+        "[78612] 2026/12/08 01:34:05.659733 [INF] Match cache policy for account \"$G\": OnScan version=4 (probe subject reuse)",
+        "[78612] 2026/12/08 01:34:05.659738 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)"
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "target_account": "$G",
+      "server_sha": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4",
+        "NATS_SLC_ADMIT=1",
+        "NATS_SLC_LOCKFREE=1",
+        "NATS_SLC_OPTSTORE=1",
+        "NATS_SLC_SELRB=1",
+        "NATS_SLC_POLICY=1"
+      ],
+      "w3_mode_start": {
+        "Mode": 0,
+        "ModeVersion": 1
+      },
+      "w3_mode_end": {
+        "Mode": 1,
+        "ModeVersion": 4
+      },
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:34:35.779397-05:00"
+        }
+      ],
+      "w3_drained_recv": 4161135,
+      "w3_drained_pubs": 4161135,
+      "probe_iters": 520,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": [
+        "[78683] 2026/12/08 01:34:23.723883 [INF] Match cache policy for account \"$G\": OnScan -> Off (consecutive low-reuse intervals)",
+        "[78683] 2026/12/08 01:34:29.723909 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)",
+        "[78683] 2026/12/08 01:34:34.723953 [INF] Match cache policy for account \"$G\": OnScan -> Off (probe ended without sustained reuse)",
+        "[78683] 2026/12/08 01:34:40.726699 [INF] Match cache policy for account \"$G\": Off -> OnScan (probe subject reuse)"
+      ]
+    },
+    {
+      "arm": "manual",
+      "target_account": "$G",
+      "server_sha": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4",
+        "NATS_SLC_ADMIT=1",
+        "NATS_SLC_LOCKFREE=1",
+        "NATS_SLC_OPTSTORE=1",
+        "NATS_SLC_SELRB=1",
+        "NATS_SLC_BENCH_START=off",
+        "NATS_SLC_BENCH_MANUAL=1"
+      ],
+      "w3_mode_start": {
+        "Mode": 0,
+        "ModeVersion": 1
+      },
+      "w3_mode_end": {
+        "Mode": 1,
+        "ModeVersion": 2
+      },
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:34:53.855107-05:00",
+          "switched": {
+            "Mode": 1,
+            "ModeVersion": 2
+          }
+        }
+      ],
+      "w3_drained_recv": 1601088,
+      "w3_drained_pubs": 1601088,
+      "probe_iters": 200,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": [
+        "[79107] 2026/12/08 01:34:53.855045 [INF] benchmark manual switch to OnScan"
+      ]
+    },
+    {
+      "arm": "off",
+      "target_account": "$G",
+      "server_sha": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4",
+        "NATS_SLC_ADMIT=1",
+        "NATS_SLC_LOCKFREE=1",
+        "NATS_SLC_OPTSTORE=1",
+        "NATS_SLC_SELRB=1"
+      ],
+      "w3_mode_start": {
+        "Mode": 0,
+        "ModeVersion": 0
+      },
+      "w3_mode_end": {
+        "Mode": 0,
+        "ModeVersion": 0
+      },
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:35:03.925219-05:00"
+        }
+      ],
+      "w3_drained_recv": 1601066,
+      "w3_drained_pubs": 1601066,
+      "probe_iters": 200,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": []
+    },
+    {
+      "arm": "scan",
+      "target_account": "$G",
+      "server_sha": "6e27498c2b1a11f92d84beb98d522f1358a8d0e3",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "42b6e9eb3c271f40060885d906ee47c634ab12fefabbfe01f400c79858e80b4c",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4",
+        "NATS_SLC_ADMIT=1",
+        "NATS_SLC_LOCKFREE=1",
+        "NATS_SLC_OPTSTORE=1",
+        "NATS_SLC_SELRB=1"
+      ],
+      "w3_mode_start": {
+        "Mode": 1,
+        "ModeVersion": 0
+      },
+      "w3_mode_end": {
+        "Mode": 1,
+        "ModeVersion": 0
+      },
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:35:13.995773-05:00"
+        }
+      ],
+      "w3_drained_recv": 1601078,
+      "w3_drained_pubs": 1601078,
+      "probe_iters": 200,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": []
+    },
+    {
+      "arm": "stock",
+      "target_account": "$G",
+      "server_sha": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+      "harness_sha": "1577c0aa37736571a17ab0121128808544e7df40",
+      "server_sha256": "97b95dcce18dc00e2b3a17a2f3c7ea8562e7f875d3036fb79c47a61a3462a757",
+      "harness_sha256": "6a8d99db97274ce0ab838151ce718f9db44b3d198688d5b381a33885ef3ea5a2",
+      "w3_effective_env": [
+        "GOMAXPROCS=4"
+      ],
+      "w3_mode_start": null,
+      "w3_mode_end": null,
+      "w3_flips": [
+        {
+          "wall": "2026-12-08T01:35:24.584428-05:00"
+        }
+      ],
+      "stock_mode_evidence": {
+        "default_cache_entries_end": 984
+      },
+      "w3_drained_recv": 1601187,
+      "w3_drained_pubs": 1601187,
+      "probe_iters": 200,
+      "probe_errors": 0,
+      "probe_stale": 0,
+      "probe_missed": 0,
+      "delivery_missing": 0,
+      "events": []
+    }
+  ]
+}

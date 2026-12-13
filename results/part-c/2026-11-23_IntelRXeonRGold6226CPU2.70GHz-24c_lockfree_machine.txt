@@ -1,0 +1,107 @@
+# Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz, 24 CPUs (2 sockets, 12 cores per socket, 1 threads per core), 187 GiB, Red Hat Enterprise Linux 9.8 (Plow), kernel 5.14.0-687.64.1.el9_8.x86_64, host atl1-1-02-010-1-2, Slurm job 7250477
+# date: 2026-11-23 05:12 EST
+# SERVER_CPUS=0-7 CLIENT_CPUS=12-19
+Linux atl1-1-02-010-1-2.pace.gatech.edu 5.14.0-687.64.1.el9_8.x86_64 #1 SMP PREEMPT_DYNAMIC Sat Oct 31 18:14:31 EDT 2026 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  24
+On-line CPU(s) list:                     0-23
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+CPU family:                              6
+Model:                                   85
+Thread(s) per core:                      1
+Core(s) per socket:                      12
+Socket(s):                               2
+Stepping:                                7
+CPU(s) scaling MHz:                      72%
+CPU max MHz:                             2700.0000
+CPU min MHz:                             1200.0000
+BogoMIPS:                                5400.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req vnmi pku ospke avx512_vnni md_clear flush_l1d arch_capabilities
+Virtualization:                          VT-x
+L1d cache:                               768 KiB (24 instances)
+L1i cache:                               768 KiB (24 instances)
+L2 cache:                                24 MiB (24 instances)
+L3 cache:                                38.5 MiB (2 instances)
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-11
+NUMA node1 CPU(s):                       12-23
+Vulnerability Gather data sampling:      Vulnerable
+Vulnerability Indirect target selection: Vulnerable
+Vulnerability Itlb multihit:             KVM: Vulnerable
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Vulnerable
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+Vulnerability Spectre v2:                Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Vulnerable; BHI: Vulnerable
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Mitigation; TSX disabled
+Vulnerability Vmscape:                   Vulnerable
+available: 2 nodes (0-1)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11
+node 0 size: 94778 MB
+node 0 free: 73447 MB
+node 1 cpus: 12 13 14 15 16 17 18 19 20 21 22 23
+node 1 size: 96761 MB
+node 1 free: 81160 MB
+node distances:
+node     0    1 
+   0:   10   21 
+   1:   21   10 
+cgroup cpuset: 0-23
+own affinity: pid 1055855's current affinity list: 0-23
+governor: performance
+ulimit -n: 131072
+SLURM_CLUSTER_NAME=ice-slurm
+SLURM_CONF=/var/lib/slurm/slurmd/conf-cache/slurm.conf
+SLURM_CPUS_ON_NODE=24
+SLURM_EXPORT_ENV=ALL,REPS=10,DUR=5s,PLANS=headline partA lockfree onetime cores phase jsmqtt
+SLURM_GET_USER_ENV=1
+SLURM_GTIDS=0
+SLURM_JOB_ACCOUNT=coc
+SLURM_JOB_CPUS_PER_NODE=24
+SLURM_JOB_END_TIME=1795463197
+SLURM_JOB_EXCLUSIVE=NODE
+SLURM_JOB_GID=2626
+SLURM_JOB_ID=7250477
+SLURM_JOBID=7250477
+SLURM_JOB_NAME=partc-matrix
+SLURM_JOB_NODELIST=atl1-1-02-010-1-2
+SLURM_JOB_NUM_NODES=1
+SLURM_JOB_OVERSUBSCRIBE=NO
+SLURM_JOB_PARTITION=coc-cpu
+SLURM_JOB_QOS=coc-ice
+SLURM_JOB_SLUID=s8FXM83S0QM700
+SLURM_JOB_START_TIME=1795423597
+SLURM_JOB_UID=1047776
+SLURM_JOB_USER=mkapoor35
+SLURM_LOCALID=0
+SLURM_MEM_PER_CPU=4096
+SLURM_MPI_TYPE=pmix_v4
+SLURM_NNODES=1
+SLURM_NODEID=0
+SLURM_NODELIST=atl1-1-02-010-1-2
+SLURM_OOM_KILL_STEP=0
+SLURM_PMIX_TMPDIR=/tmp
+SLURM_PRIO_PROCESS=0
+SLURM_PROCID=0
+SLURM_ROOT=/opt/slurm/current
+SLURM_SCRIPT_CONTEXT=prolog_task
+SLURM_STEP_ID=-5
+SLURM_STEPID=-5
+SLURM_SUBMIT_DIR=/home/hice1/mkapoor35/Nats_optimization_CS7260
+SLURM_SUBMIT_HOST=login-ice-gnr-1.pace.gatech.edu
+SLURM_TASK_PID=1029620
+SLURM_TASKS_PER_NODE=24
+SLURM_TOPOLOGY_ADDR=clx-atl1-1-02-013-3-cs8500-ib-sw-1...clx-atl1-1-02-013-3-cs8500-ib-sw-1-L02.atl1-1-02-010-1-2
+SLURM_TOPOLOGY_ADDR_PATTERN=switch.switch.switch.switch.node

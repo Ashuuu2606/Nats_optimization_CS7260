@@ -1,0 +1,36 @@
+# Sweep target (NATS_SLC_SWEEP) vs the stock target of 256, BenchmarkCacheSweepTarget
+#
+# Date:     2026-11-13
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   61bc0b06
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheSweepTarget -count=10 \
+#             > results/part-a/sweep_raw.txt
+#           benchstat -col /sweep results/part-a/sweep_raw.txt
+#
+# One goroutine matches subjects drawn from a Zipf distribution (s=1.1, v=1)
+# over 4,096 subjects; the cache holds 1,024, sweeps run in the background as
+# in the server, and the stock random eviction is unchanged.
+#
+# Summary:
+# - Raising the target from 256 to 896 raises the hit rate from 78.4% to
+#   80.8% but makes each lookup 13% slower, because sweeps become frequent.
+#   512 gains one point of hit rate at no measurable cost.
+# - A cache that always held the 1,024 most popular subjects would hit 89.6%
+#   (computed from the distribution). The gap of about 9 points comes mostly
+#   from random eviction and partly from the cache running below its limit
+#   between sweeps, and bounds what a better replacement policy (Step 7)
+#   could gain on this workload.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                    │     256     │              512              │                768                 │                 896                 │
+                    │   sec/op    │   sec/op     vs base          │   sec/op     vs base               │   sec/op     vs base                │
+CacheSweepTarget-10   50.62n ± 1%   50.45n ± 1%  ~ (p=0.671 n=10)   52.48n ± 2%  +3.66% (p=0.000 n=10)   57.36n ± 1%  +13.29% (p=0.000 n=10)
+
+                    │     256     │                512                 │                768                 │                896                 │
+                    │  hit-rate   │  hit-rate    vs base               │  hit-rate    vs base               │  hit-rate    vs base               │
+CacheSweepTarget-10   784.4m ± 0%   795.0m ± 0%  +1.34% (p=0.000 n=10)   803.9m ± 0%  +2.49% (p=0.000 n=10)   807.6m ± 0%  +2.96% (p=0.000 n=10)

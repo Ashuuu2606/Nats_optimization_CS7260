@@ -1,0 +1,50 @@
+PASS: execution, completeness, correctness, artifacts, source pins, and Part C affinity checks.
+Source commit: cb90e58bb5d91529d91f47b0cd2b1ec986990a73
+Policy and Part B: 8135d59a56fe05ace0492afe50c2044d07b02355
+Part A merge: df9044811529b4f5987ca37062bb095d5d2cfe44
+Stock: 865fba20886603c031ce8eaff6ab82771c21033e
+
+Job          ID       State      Trials
+matched      7376546  COMPLETED  2190
+zipf         7376547  COMPLETED  2520
+accmix       7376548  COMPLETED  1720
+conns8       7376549  COMPLETED  900
+numa         7376550  COMPLETED  1800
+rrcontrols   7376551  COMPLETED  3400
+partb        7376552  COMPLETED  190
+
+matched: 2190/2190 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 2012, 'server': 178}
+zipf: 2520/2520 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 399, 'neither': 2121}
+accounts: 840/840 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 800, 'server': 40}
+mixed: 880/880 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 880}
+conns: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 740, 'server': 160}
+conns-same4: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 280, 'neither': 620}
+conns-cross4: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 240, 'neither': 660}
+rrcontrols: 3400/3400 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 3400}
+Part B: 190/190 trials
+
+Measured error counters: 0 (probe missed/stale/errors, delivery loss, request/churn errors, slow consumers).
+Missing, duplicate, or unexpected measured trials: 0.
+Job log failures, calibration/profile/reuse failures: 0.
+All matrix measurements use Intel Xeon Gold 6226 and Go 1.26.9.
+Part C actual server/client CPU masks match requests, do not overlap, and NUMA same/cross placements are correct.
+New five-switch configuration: 1330 measured trials; exact environment verified.
+Lock counters: present in every Part C result, per-account results, and CSV; CSV values match JSON exactly.
+Upstream-stock lock counters are zero; combined configuration counters are nonzero.
+Unmeasured profiles: 1253 trials, 3759 nonempty gzip files with valid CRCs.
+Calibration: 55 records; all four modes and six costs per mode are present and finite.
+Reuse: 29 passes with nonempty reuse histograms.
+Unmeasured profile/reuse error counters: 0.
+Part B: 190/190 trials, ten repeats, uncapped rate, pinned policy source and toolchain verified.
+
+INTERPRETATION CAVEATS
+50 of 1460 matched offered-load trials achieved less than 98% of the target.
+All misses occur at the 80% target: pub-nosub (admit, nocache, parta-nocache, parta-off, policy) and pub-onetime50 (lockfree).
+All 50% target trials meet the 98% achieved-load threshold.
+Exclude missed targets from claims comparing CPU efficiency at equal achieved load; details in audit/extra_validation.json.
+1243 per-trial churn streams achieved less than 95% of their requested rate; compare measured churn rates, not requested labels.
+Part B intentionally uses its historical harness: only intended CPU pools are recorded, actual per-process affinity is not recorded there, and Linux CPU accounting uses whole-second ps resolution.
+The newly added lock counters are recorded by the current Part C harness; the historical Part B harness does not export them.
+
+Profiles remain on PACE in the original result directories. This local bundle includes measurements, CSVs, tables, manifests, calibration/reuse/profile JSON summaries, and logs.
+This audit validates execution and data integrity; it does not establish statistical speedups.

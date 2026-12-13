@@ -1,0 +1,46 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheRebuild/config=stock-10         	   57783	     20697 ns/op	        10.11 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   66163	     17373 ns/op	         8.483 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   70386	     17077 ns/op	         8.338 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   41659	     29010 ns/op	        14.17 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   43179	     27539 ns/op	        13.45 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   58870	     20461 ns/op	         9.991 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   58233	     20203 ns/op	         9.865 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   54304	     22171 ns/op	        10.83 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   55078	     21813 ns/op	        10.65 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=stock-10         	   56820	     21413 ns/op	        10.46 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   80533	     14769 ns/op	         7.211 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81624	     14733 ns/op	         7.194 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81276	     14693 ns/op	         7.174 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   80990	     14662 ns/op	         7.159 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   80563	     14871 ns/op	         7.261 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81970	     14592 ns/op	         7.125 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81122	     14686 ns/op	         7.171 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81330	     14781 ns/op	         7.217 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   80763	     14851 ns/op	         7.251 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheRebuild/config=rebuild-10       	   81664	     14745 ns/op	         7.200 ns/entry	     496 B/op	      11 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40624	     29398 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40231	     29777 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40482	     29428 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40424	     29438 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40059	     29915 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40130	     29860 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40063	     30366 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40677	     29318 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40572	     29354 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=stock-10           	   40644	     29586 ns/op	       2 B/op	       0 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   32628	     36616 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33135	     36423 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33174	     36354 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33046	     36396 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   32958	     36380 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33022	     36357 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33055	     36443 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33002	     36393 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33075	     36345 ns/op	   54659 B/op	       6 allocs/op
+BenchmarkCacheSweep/config=rebuild-10         	   33063	     36311 ns/op	   54659 B/op	       6 allocs/op
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	63.582s

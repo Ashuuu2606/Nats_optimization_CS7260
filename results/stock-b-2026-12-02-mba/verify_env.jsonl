@@ -1,0 +1,5 @@
+{"arm": "PLAIN-DIAG", "pid": 31563, "bin": "eval/bin/nats-server-integrated", "server_env": ""}
+{"arm": "STOCK", "pid": 31643, "bin": "eval/bin/nats-server-stock", "server_env": ""}
+{"arm": "LIVE", "pid": 31704, "bin": "eval/bin/nats-server-integrated", "server_env": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_POLICY=1,NATS_SLC_SELRB=1"}
+{"arm": "SAME-ON", "pid": 31755, "bin": "eval/bin/nats-server-integrated", "server_env": "NATS_SLC_ADMIT=1,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1"}
+{"arm": "FULL", "pid": 31805, "bin": "eval/bin/nats-server-integrated", "server_env": "NATS_SLC_ADMIT=1,NATS_SLC_INDEX=trie,NATS_SLC_LOCKFREE=1,NATS_SLC_OPTSTORE=1,NATS_SLC_SELRB=1"}

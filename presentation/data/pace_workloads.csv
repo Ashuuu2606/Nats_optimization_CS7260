@@ -1,0 +1,17 @@
+workload,unit,stock,stock_cache_off,ours,ours_vs_stock,stock_off_vs_stock,plan,label
+"Publish, no subscribers, 16 conns",msg/s,5196408,3099802,25385260,4.86,0.6,conns,pub0-conns@16
+"Publish, no subscribers, 4 conns",msg/s,5511447,3286992,14325300,2.61,0.6,conns,pub0-conns@4
+"Publish, 512 subjects (Zipf 1.1)",msg/s,5500084,3341414,13904826,2.52,0.62,zipf,pub0-zipf-pool512@1.1
+"Publish, 8 subs + 10k sub changes/s",msg/s,1812869,1613782,2636210,1.46,0.89,conns,pub8-lchurn10k-conns@8
+"Publish, 16,384 subjects (Zipf 1.5)",msg/s,3036026,3196232,4634210,1.53,1.06,zipf,pub0-zipf-pool16384@1.5
+"Publish, 8 subs, 512 subjects",msg/s,1902827,1861751,1945939,1.02,0.98,zipf,pub8-zipf-pool512@1.1
+Request/reply,req/s,156219,296607,300554,1.93,1.9,rrcontrols,rr
+Request/reply + 1k wildcard changes/s,req/s,133316,271377,285286,2.13,2.04,rrcontrols,rr-wchurn1k
+"Request/reply, 16 conns",req/s,139621,406810,392910,2.79,2.91,conns,rr-conns@16
+Request/reply + 10k wildcard changes/s,req/s,56179,61726,62303,1.11,1.1,rrcontrols,rr-wchurn10k
+"Request/reply, old-style replies",req/s,86183,84972,104756,1.21,0.98,rrcontrols,rr-oldreq
+Mixed microservice traffic,req/s,178163,293433,287163,1.61,1.64,mixed,mixed
+"Publish, 50% one-time subjects",msg/s,1542509,3330464,2780440,1.81,2.15,matched,pub-onetime50-sat
+"Request/reply, 16,384 services",req/s,128650,296712,222492,1.73,2.31,zipf,rr-zipf-svc16384@0
+"Publish, 16,384 subjects (Zipf 1.1)",msg/s,2135686,3405940,1784203,0.84,1.6,zipf,pub0-zipf-pool16384@1.1
+"Publish, 16,384 subjects (uniform)",msg/s,1405681,3312218,1116316,0.8,2.36,zipf,pub0-zipf-pool16384@0

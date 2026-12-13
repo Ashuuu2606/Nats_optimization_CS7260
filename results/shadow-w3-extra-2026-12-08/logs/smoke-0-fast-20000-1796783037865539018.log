@@ -1,0 +1,23 @@
+[3732315] 2026/12/08 21:23:57.888877 [INF] Starting nats-server
+[3732315] 2026/12/08 21:23:57.888920 [INF]   Version:  2.16.0-dev
+[3732315] 2026/12/08 21:23:57.888924 [INF]   Git:      [86431ea]
+[3732315] 2026/12/08 21:23:57.888925 [INF]   Name:     harness
+[3732315] 2026/12/08 21:23:57.888928 [INF]   ID:       NBY42MDW5XQS2UWWYMQRSH4CHSPFFCGF7XLQH43LVHTDTPIN5ADOPO75
+[3732315] 2026/12/08 21:23:57.888939 [INF] Using configuration file: /tmp/harness2756884719/server.conf (sha256:32e29e4b2f03435b272deb1ba0b603eb29e9c0dea234ad3fc70344a7ceb75b14)
+[3732315] 2026/12/08 21:23:57.889449 [INF] Starting http monitor on 127.0.0.1:19495
+[3732315] 2026/12/08 21:23:57.889601 [INF] Listening for client connections on 127.0.0.1:15495
+[3732315] 2026/12/08 21:23:57.889608 [INF] Server is ready
+[3732315] 2026/12/08 21:23:59.890688 [INF] Match cache policy for account "$G": Off version=1 (consecutive low-reuse intervals)
+[3732315] 2026/12/08 21:23:59.890702 [INF] Match cache policy for account "$G": OnScan -> Off (consecutive low-reuse intervals)
+[3732315] 2026/12/08 21:24:05.889810 [INF] Match cache shadow gate for account "$G": veto version=1 samples=19780 estimated_reuse=0.012167
+[3732315] 2026/12/08 21:24:10.890134 [INF] Match cache shadow gate for account "$G": veto version=1 samples=19998 estimated_reuse=0.000812
+[3732315] 2026/12/08 21:24:16.890513 [INF] Match cache shadow gate for account "$G": fallback probe version=1 samples=19910 estimated_reuse=0.005781
+[3732315] 2026/12/08 21:24:16.890554 [INF] Match cache policy for account "$G": OnScan version=2 (probe subject reuse)
+[3732315] 2026/12/08 21:24:16.890558 [INF] Match cache policy for account "$G": Off -> OnScan (probe subject reuse)
+[3732315] 2026/12/08 21:24:18.890017 [INF] Match cache policy for account "$G": Off version=3 (probe aborted on low reuse)
+[3732315] 2026/12/08 21:24:18.890034 [INF] Match cache policy for account "$G": OnScan -> Off (probe aborted on low reuse)
+[3732315] 2026/12/08 21:24:23.889830 [INF] Match cache policy for account "$G": OnScan version=4 (shadow shows reuse)
+[3732315] 2026/12/08 21:24:23.889851 [INF] Match cache policy for account "$G": Off -> OnScan (shadow shows reuse)
+[3732315] 2026/12/08 21:24:43.942097 [INF] Trapped "interrupt" signal
+[3732315] 2026/12/08 21:24:43.942168 [INF] Initiating Shutdown...
+[3732315] 2026/12/08 21:24:43.942402 [INF] Server Exiting..

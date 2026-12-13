@@ -1,0 +1,42 @@
+# Switching a full cache between scanning and an index, BenchmarkCacheModeSwitch
+#
+# Date:     2026-11-16
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commit:   2a935579
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench BenchmarkCacheModeSwitch -benchmem -count=10 \
+#             > results/part-a/modes_raw.txt
+#           benchstat results/part-a/modes_raw.txt
+#
+# Each operation switches a cache of 1,024 subjects from OnScan to OnDense or
+# OnTrie, which builds the index under the sublist write lock, and back to
+# OnScan, which drops it.
+#
+# Summary:
+# - A round trip takes 53.6 us to the dense index and 94.6 us to the trie;
+#   lookups that need the lock wait that long, lock-free hits do not.
+# - A policy switching once per measurement interval of a second or more
+#   spends well under 0.1% of the time in switches.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+                            │ results/part-a/modes_raw.txt │
+                            │            sec/op            │
+CacheModeSwitch/to=dense-10                    53.58µ ± 1%
+CacheModeSwitch/to=trie-10                     94.56µ ± 0%
+geomean                                        71.18µ
+
+                            │ results/part-a/modes_raw.txt │
+                            │             B/op             │
+CacheModeSwitch/to=dense-10                   164.9Ki ± 0%
+CacheModeSwitch/to=trie-10                    146.4Ki ± 0%
+geomean                                       155.4Ki
+
+                            │ results/part-a/modes_raw.txt │
+                            │          allocs/op           │
+CacheModeSwitch/to=dense-10                     35.00 ± 0%
+CacheModeSwitch/to=trie-10                      342.0 ± 0%
+geomean                                         109.4

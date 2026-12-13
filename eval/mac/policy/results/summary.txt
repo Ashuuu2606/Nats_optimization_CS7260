@@ -1,0 +1,45 @@
+
+== W3, 4 paired blocks: server CPU ns per delivered message (median)
+
+arm           whole one-time repeated  vs stock  vs off   vs on vs adapt  share  on s
+STOCK          1967     2584     1374 +0.0% 0/4 -26.1% 0/4 -24.3% 0/4 -28.2% 0/4  -690%   nan
+OFF            1558     1647     1473 +20.7% 4/4 +0.0% 0/4 +1.7% 3/4 -2.8% 0/4     0%   nan
+ON             1585     1816     1354 +19.5% 4/4 -1.7% 1/4 +0.0% 0/4 -3.2% 0/4   -46%   nan
+ADAPT          1531     1709     1353 +22.0% 4/4 +2.7% 4/4 +3.1% 4/4 +0.0% 0/4    66%  19.5
+GATE           1523     1684     1362 +22.4% 4/4 +3.2% 4/4 +3.6% 4/4 +0.6% 4/4    76%   9.0
+ABORT          1515     1667     1362 +23.2% 4/4 +2.8% 4/4 +4.5% 4/4 +0.8% 3/4    77%  10.0
+GATE-ABORT     1522     1674     1370 +22.6% 4/4 +2.3% 3/4 +4.0% 4/4 +1.1% 3/4    62%   4.0
+TUNED          1557     1690     1425 +21.4% 4/4 +1.5% 2/4 +1.4% 4/4 -1.7% 1/4    28%   4.0
+oracle         1504   (fixed Off for the one-time half, fixed On for the repeated half)
+
+vs columns: median paired CPU saving and wins. share: of the oracle's saving over fixed Off.
+on s: seconds with the cache on during the 45 s one-time half (lower is better).
+
+== Throughput: median ratio over paired blocks (wins/blocks)
+
+workload                   stock   LIVE/stock  TUNED/stock  OFF/stock  TUNED/LIVE hit LIVE
+nosub-896                 11197k    2.32x 3/3    2.19x 3/3  0.69x 0/3   0.95x 0/3     1.00
+nosub-1152                 6949k    1.46x 3/3    1.50x 3/3  1.10x 3/3   1.02x 2/3     0.86
+nosub-1280                 5673k    0.98x 1/3    1.23x 3/3  1.32x 3/3   1.25x 3/3     0.63
+nosub-1536                 4973k    0.85x 0/3    1.35x 3/3  1.49x 3/3   1.58x 3/3     0.47
+nosub-2048                 4893k    0.78x 0/3    1.35x 3/3  1.53x 3/3   1.78x 3/3     0.34
+nosub-4096                 4122k    0.74x 0/3    1.63x 3/3  1.81x 3/3   2.18x 3/3     0.17
+nosub-16384                3859k    1.41x 3/3    1.73x 3/3  1.92x 3/3   1.23x 3/3     0.01
+nosub-zipf1.1-2048         5792k    1.16x 3/3    1.16x 3/3  1.19x 3/3   1.01x 3/3     0.86
+nosub-zipf1.1-16384        5158k    1.07x 3/3    1.23x 3/3  1.30x 3/3   1.15x 3/3     0.72
+nosub-zipf1.3-8192         6107k    1.24x 3/3    1.24x 3/3  1.12x 3/3   1.00x 2/3     0.89
+churn-512                  2980k    1.09x 3/3    1.07x 3/3  0.90x 0/3   1.00x 1/3     1.00
+churn-896                  2771k    1.16x 3/3    1.15x 3/3  0.92x 0/3   1.01x 2/3     1.00
+churn-2048                  609k    1.22x 3/3    3.59x 3/3  3.86x 3/3   2.95x 3/3     0.34
+churn-4096                  602k    1.09x 3/3    3.55x 3/3  3.87x 3/3   3.26x 3/3     0.17
+churn-16384                 598k    2.54x 3/3    3.48x 3/3  3.80x 3/3   1.37x 3/3     0.01
+steady-896                 3115k    0.99x 1/3    0.98x 0/3  0.93x 0/3   0.99x 1/3     1.00
+steady-2048                 678k    1.13x 3/3    3.59x 3/3  3.89x 3/3   3.18x 3/3     0.31
+wchurnmatch500-896         2305k    1.35x 3/3    1.35x 3/3  1.08x 3/3   1.00x 1/3     1.00
+wchurnmatch2000-896         795k    3.37x 3/3    3.37x 3/3  2.80x 3/3   1.00x 2/3     0.98
+nosub-2048-c4              4475k    0.82x 0/3    1.49x 3/3  1.65x 3/3   1.82x 3/3     0.34
+nosub-2048-c16             4905k    0.85x 0/3    1.35x 3/3  1.48x 3/3   1.59x 3/3     0.37
+reqrep                      234k    1.06x 3/3    1.06x 3/3  1.07x 3/3   1.00x 1/3     0.00
+reqrep-lchurn200            190k    1.29x 3/3    1.34x 3/3  1.34x 3/3   1.04x 3/3     0.48
+phase20s-896               1802k    1.40x 3/3    1.46x 3/3  1.47x 3/3   1.04x 3/3     0.39
+phase60s-896               1828k    1.36x 3/3    1.43x 3/3  1.44x 3/3   1.06x 3/3     0.41

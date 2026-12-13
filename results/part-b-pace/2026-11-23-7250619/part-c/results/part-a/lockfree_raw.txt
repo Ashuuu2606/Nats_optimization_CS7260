@@ -1,0 +1,106 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheHit/config=stock           	139326500	         8.756 ns/op
+BenchmarkCacheHit/config=stock           	140117436	         8.896 ns/op
+BenchmarkCacheHit/config=stock           	138200743	         8.419 ns/op
+BenchmarkCacheHit/config=stock           	137529780	         8.636 ns/op
+BenchmarkCacheHit/config=stock           	138705592	         8.600 ns/op
+BenchmarkCacheHit/config=stock           	136827872	         8.650 ns/op
+BenchmarkCacheHit/config=stock           	139417554	         8.605 ns/op
+BenchmarkCacheHit/config=stock           	141536514	         8.497 ns/op
+BenchmarkCacheHit/config=stock           	138816240	         8.288 ns/op
+BenchmarkCacheHit/config=stock           	137245280	         8.785 ns/op
+BenchmarkCacheHit/config=stock-2         	21697071	        54.74 ns/op
+BenchmarkCacheHit/config=stock-2         	21942589	        54.97 ns/op
+BenchmarkCacheHit/config=stock-2         	22024848	        54.95 ns/op
+BenchmarkCacheHit/config=stock-2         	21573194	        54.66 ns/op
+BenchmarkCacheHit/config=stock-2         	21454015	        54.19 ns/op
+BenchmarkCacheHit/config=stock-2         	21428554	        55.18 ns/op
+BenchmarkCacheHit/config=stock-2         	21544726	        54.74 ns/op
+BenchmarkCacheHit/config=stock-2         	22071568	        55.40 ns/op
+BenchmarkCacheHit/config=stock-2         	22282639	        54.57 ns/op
+BenchmarkCacheHit/config=stock-2         	21649153	        53.99 ns/op
+BenchmarkCacheHit/config=stock-4         	19403241	        62.09 ns/op
+BenchmarkCacheHit/config=stock-4         	19137331	        62.22 ns/op
+BenchmarkCacheHit/config=stock-4         	19115191	        62.69 ns/op
+BenchmarkCacheHit/config=stock-4         	19146529	        62.05 ns/op
+BenchmarkCacheHit/config=stock-4         	19404980	        62.08 ns/op
+BenchmarkCacheHit/config=stock-4         	18818080	        62.08 ns/op
+BenchmarkCacheHit/config=stock-4         	19367176	        62.11 ns/op
+BenchmarkCacheHit/config=stock-4         	16150405	        62.09 ns/op
+BenchmarkCacheHit/config=stock-4         	19136656	        62.15 ns/op
+BenchmarkCacheHit/config=stock-4         	19179592	        63.58 ns/op
+BenchmarkCacheHit/config=stock-8         	10754108	       111.5 ns/op
+BenchmarkCacheHit/config=stock-8         	10698189	       112.1 ns/op
+BenchmarkCacheHit/config=stock-8         	10732356	       111.6 ns/op
+BenchmarkCacheHit/config=stock-8         	10708480	       111.7 ns/op
+BenchmarkCacheHit/config=stock-8         	10701580	       111.4 ns/op
+BenchmarkCacheHit/config=stock-8         	10731484	       111.5 ns/op
+BenchmarkCacheHit/config=stock-8         	10701903	       112.0 ns/op
+BenchmarkCacheHit/config=stock-8         	10715712	       111.5 ns/op
+BenchmarkCacheHit/config=stock-8         	10763996	       111.5 ns/op
+BenchmarkCacheHit/config=stock-8         	10750700	       111.4 ns/op
+BenchmarkCacheHit/config=lockfree        	120051181	         9.771 ns/op
+BenchmarkCacheHit/config=lockfree        	124601372	         9.865 ns/op
+BenchmarkCacheHit/config=lockfree        	121363933	         9.714 ns/op
+BenchmarkCacheHit/config=lockfree        	127581312	         9.860 ns/op
+BenchmarkCacheHit/config=lockfree        	123757551	         9.671 ns/op
+BenchmarkCacheHit/config=lockfree        	121502960	         9.728 ns/op
+BenchmarkCacheHit/config=lockfree        	122475937	         9.554 ns/op
+BenchmarkCacheHit/config=lockfree        	123973116	         9.675 ns/op
+BenchmarkCacheHit/config=lockfree        	123355410	         9.734 ns/op
+BenchmarkCacheHit/config=lockfree        	120899582	         9.743 ns/op
+BenchmarkCacheHit/config=lockfree-2      	244448182	         4.890 ns/op
+BenchmarkCacheHit/config=lockfree-2      	239425020	         5.024 ns/op
+BenchmarkCacheHit/config=lockfree-2      	242050388	         4.967 ns/op
+BenchmarkCacheHit/config=lockfree-2      	248975504	         4.917 ns/op
+BenchmarkCacheHit/config=lockfree-2      	240806762	         4.763 ns/op
+BenchmarkCacheHit/config=lockfree-2      	239465174	         4.960 ns/op
+BenchmarkCacheHit/config=lockfree-2      	241292421	         4.944 ns/op
+BenchmarkCacheHit/config=lockfree-2      	238251354	         4.988 ns/op
+BenchmarkCacheHit/config=lockfree-2      	236195907	         4.807 ns/op
+BenchmarkCacheHit/config=lockfree-2      	240662724	         5.038 ns/op
+BenchmarkCacheHit/config=lockfree-4      	475798461	         2.766 ns/op
+BenchmarkCacheHit/config=lockfree-4      	427295644	         2.921 ns/op
+BenchmarkCacheHit/config=lockfree-4      	409597844	         2.878 ns/op
+BenchmarkCacheHit/config=lockfree-4      	410366307	         2.932 ns/op
+BenchmarkCacheHit/config=lockfree-4      	415281792	         4.448 ns/op
+BenchmarkCacheHit/config=lockfree-4      	410731090	         3.030 ns/op
+BenchmarkCacheHit/config=lockfree-4      	421519384	         2.923 ns/op
+BenchmarkCacheHit/config=lockfree-4      	408587949	         2.996 ns/op
+BenchmarkCacheHit/config=lockfree-4      	407503966	         2.983 ns/op
+BenchmarkCacheHit/config=lockfree-4      	421832330	         3.046 ns/op
+BenchmarkCacheHit/config=lockfree-8      	627988396	         2.333 ns/op
+BenchmarkCacheHit/config=lockfree-8      	609715005	         3.068 ns/op
+BenchmarkCacheHit/config=lockfree-8      	620983659	         1.959 ns/op
+BenchmarkCacheHit/config=lockfree-8      	616244926	         1.961 ns/op
+BenchmarkCacheHit/config=lockfree-8      	482479783	         2.421 ns/op
+BenchmarkCacheHit/config=lockfree-8      	607485307	         2.356 ns/op
+BenchmarkCacheHit/config=lockfree-8      	507280622	         1.984 ns/op
+BenchmarkCacheHit/config=lockfree-8      	616773404	         3.180 ns/op
+BenchmarkCacheHit/config=lockfree-8      	602249652	         1.975 ns/op
+BenchmarkCacheHit/config=lockfree-8      	485516274	         2.413 ns/op
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	140.801s
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115532 ns/op	       150.2 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    116427 ns/op	       151.4 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    116252 ns/op	       151.2 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    116126 ns/op	       151.0 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115698 ns/op	       150.5 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115860 ns/op	       150.7 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    114812 ns/op	       149.3 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115555 ns/op	       150.3 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115322 ns/op	       150.0 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=stock-10         	   10000	    115989 ns/op	       150.8 ns/miss	   43085 B/op	    1538 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6975	    171895 ns/op	       223.5 ns/miss	  100509 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    7113	    172279 ns/op	       224.0 ns/miss	  100509 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6726	    171876 ns/op	       223.5 ns/miss	  100511 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6892	    172728 ns/op	       224.6 ns/miss	  100510 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6948	    171903 ns/op	       223.5 ns/miss	  100501 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    7221	    171390 ns/op	       222.9 ns/miss	  100508 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6901	    171482 ns/op	       223.0 ns/miss	  100510 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6981	    172017 ns/op	       223.7 ns/miss	  100509 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    6896	    171152 ns/op	       222.6 ns/miss	  100510 B/op	    2309 allocs/op
+BenchmarkCacheIndex/op=miss/keys=shared/config=lockfree-10      	    7029	    171334 ns/op	       222.8 ns/miss	  100509 B/op	    2309 allocs/op

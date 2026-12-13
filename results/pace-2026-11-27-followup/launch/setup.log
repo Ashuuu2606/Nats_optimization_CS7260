@@ -1,0 +1,7 @@
+go: go version go1.26.9 linux/amd64
+Part B checkout: /home/hice1/mkapoor35/nats-part-b-followup-20261127-cb90e58b at 8135d59a
+stock: 865fba20  parta: cb90e58b  policy: 8135d59a+df904481  go version go1.26.9 linux/amd64
+WARNING: You are using pip version 21.3.1; however, version 26.0.1 is available.
+You should consider upgrading via the '/home/hice1/mkapoor35/nats-part-c-followup-20261127-cb90e58b/eval/.venv/bin/python3 -m pip install --upgrade pip' command.
+
+Next: eval/pace/check.sh (if not done), then submit the runs; see eval/pace/README.md.

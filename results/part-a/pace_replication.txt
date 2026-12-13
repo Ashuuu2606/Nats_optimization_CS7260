@@ -1,0 +1,58 @@
+# Part A findings on PACE's Xeon (Part C Phase 2)
+#
+# Data:     Part C's Phase 2 run, the eight plan files
+#           results/pace-2026-11-27-followup/part-c/*_<plan>.jsonl on
+#           branch part-c-results at 92ee6182 (measured from cb90e58b, Part A
+#           df904481). Intel Xeon Gold 6226, exclusive nodes, server and harness
+#           on separate cores, ten repetitions, four or eight server cores.
+#           Plans: conns, conns-cross4, conns-same4, matched (saturation rows
+#           only), mixed, rrcontrols, zipf.
+# Command:  python3 results/part-a/pace_replication.py <dir with those files>
+#           Two-account runs and rate-capped (-load@) runs are left out, since
+#           their throughput does not depend on the configuration. Ratios are
+#           medians of per-repetition throughput ratios; "Off" is
+#           parta-nocache, the same binary with no_sublist_cache, and the
+#           probe setting matches on both sides. Throughput is requests/s
+#           for request/reply and mixed traffic, messages/s otherwise. The 71
+#           rows are workload and placement combinations: 9 of the workloads
+#           run in three core placements (conns, conns-cross4, conns-same4).
+#
+#   parta-off          vs parta-nocache          all      n=71  Spearman: held -0.78  hits/lookup +0.79
+#   parta-off          vs parta-nocache          rr/mixed n=38  Spearman: held -0.08  hits/lookup -0.01
+#   parta-off-noprobe  vs parta-nocache-noprobe  all      n=38  Spearman: held -0.35  hits/lookup -0.03
+#   parta-off-noprobe  vs parta-nocache-noprobe  rr/mixed n=38  Spearman: held -0.35  hits/lookup -0.03
+#   combined+optstore vs Off   n=71 median 1.02  better>2% 32  within2% 26  worse>2% 13  min 0.29 (zipf/pub8-zipf-pool16384@0)  max 7.43 (conns/pub0-conns@16)
+#      below 0.98: zipf/pub8-zipf-pool16384@0 0.29, zipf/pub0-zipf-pool16384@0 0.31, zipf/pub8-zipf-pool16384@1.1 0.44, zipf/pub0-zipf-pool16384@1.1 0.51, zipf/rr-zipf-svc16384@0 0.75, matched/pub-onetime50-sat 0.79, zipf/rr-zipf-svc16384@1.1 0.92, zipf/pub8-zipf-pool16384@1.5 0.93, conns-cross4/rr-conns@16 0.93, conns-same4/rr-conns@16 0.94, conns/rr-conns@16 0.97, mixed/mixed-cchurn200 0.98, conns/rr-conns@8 0.98
+#   same, probe off            n=38 median 0.98  better>2%  6  within2% 19  worse>2% 13  min 0.73 (zipf/rr-zipf-svc16384@0)  max 1.47 (mixed/mixed-oldreq)
+#   optstore on combined       n=26 median 1.00  better>2%  3  within2% 23  worse>2%  0  min 0.99 (mixed/mixed-wchurn1k)  max 1.06 (mixed/mixed-oldreq)
+#      above 1.02: matched/pub-onetime50-sat 1.05, rrcontrols/rr-oldreq 1.06, mixed/mixed-oldreq 1.06
+#
+# Against the Mac results:
+# - Over all 71 rows with the probe on, write-lock held time ranks the plain
+#   cache's effect against no cache about as well as on the Mac (-0.78; Mac
+#   -0.96 over 10), but the hit rate ranks it as well (+0.79). Both come from
+#   one split: publishing, where nearly every lookup hits, little time is
+#   spent under the write lock and the cache wins, against request/reply,
+#   where few hit, the lock is held 10 to 40% of the time and the cache loses.
+#   Within the 38 request/reply and mixed rows neither signal ranks the
+#   workloads, with the probe on (-0.08, -0.01) or off (-0.35, -0.03). Held
+#   time is a signal to read next to the hit rate, not a replacement for it.
+#   The Mac's contrast between the two came from workloads such as matching
+#   wildcard churn, where a high hit rate and heavy write-locking coincide;
+#   Phase 2 has no matching wildcard churn and few such workloads (one is
+#   pub0-zipf-pool16384@1.1: 68% hits, the lock held 17%, 0.60x).
+# - Optimistic store on top of the other mechanisms is within 2% in 23 of 26
+#   rows and about 5% faster in three, in every repetition: old-request
+#   subjects (rr-oldreq, mixed-oldreq) and one-time subjects at saturation.
+#   On the Mac it added 0 to 4%.
+# - The combination of all five mechanisms is faster than Off in 32 of 71
+#   rows, within 2% in 26 and slower in 13, from 7.4x faster without
+#   subscribers on 16 connections to 3.4x slower. Its largest losses are the
+#   pools of 16,384 subjects with Zipf exponents 0 and 1.1 (0.29x to 0.51x):
+#   there 17 to 27% of lookups are stored, 100k to 300k entries are evicted
+#   per second and the write lock is held 12 to 29% of the time, so admission
+#   lets through misses that then churn the 1,024-entry cache. With exponent
+#   1.5 the same pool without subscribers is 1.33x faster than Off.
+# - The plain cache (parta-off) is already 0.44 to 0.50x of Off in
+#   request/reply at four server cores, against 0.78x on the Mac at four, and
+#   0.33x on 16 connections, holding the write lock 16 to 19% of the time.

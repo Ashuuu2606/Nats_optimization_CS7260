@@ -1,0 +1,218 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 05:09:46
+Job ID:    7376552
+User ID:   mkapoor35
+Account:   coc
+Job name:  partb-run
+Partition: coc-cpu
+QOS:       coc-ice
+---------------------------------------
+node atl1-1-03-007-21-2, job 7376552, Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz
+server CPUs: 0-7  harness CPUs: 12-19
+repeats 10, rate per connection 0
+patching file eval/harness/main.go
+patching file eval/harness/server.go
+patching file eval/harness/workload.go
+phase-5 0 stock 925301
+phase-5 0 part-a-scan 888892
+phase-5 0 integrated-scan 911596
+phase-5 0 adaptive 1035665
+phase-5 0 off 1228343
+phase-5 1 part-a-scan 914434
+phase-5 1 integrated-scan 831334
+phase-5 1 adaptive 1075542
+phase-5 1 off 1236858
+phase-5 1 stock 951231
+phase-5 2 integrated-scan 916974
+phase-5 2 adaptive 1059457
+phase-5 2 off 1222048
+phase-5 2 stock 925500
+phase-5 2 part-a-scan 890523
+phase-5 3 adaptive 1068584
+phase-5 3 off 1247626
+phase-5 3 stock 922830
+phase-5 3 part-a-scan 887472
+phase-5 3 integrated-scan 857836
+phase-5 4 off 1247931
+phase-5 4 stock 913262
+phase-5 4 part-a-scan 942767
+phase-5 4 integrated-scan 868874
+phase-5 4 adaptive 1030161
+phase-5 5 stock 958170
+phase-5 5 part-a-scan 892004
+phase-5 5 integrated-scan 912778
+phase-5 5 adaptive 1075933
+phase-5 5 off 1245589
+phase-5 6 part-a-scan 903308
+phase-5 6 integrated-scan 838066
+phase-5 6 adaptive 1059588
+phase-5 6 off 1222261
+phase-5 6 stock 888788
+phase-5 7 integrated-scan 882096
+phase-5 7 adaptive 1062871
+phase-5 7 off 1253646
+phase-5 7 stock 930385
+phase-5 7 part-a-scan 880075
+phase-5 8 adaptive 1048568
+phase-5 8 off 1239074
+phase-5 8 stock 913793
+phase-5 8 part-a-scan 913562
+phase-5 8 integrated-scan 848140
+phase-5 9 off 1249314
+phase-5 9 stock 883869
+phase-5 9 part-a-scan 943210
+phase-5 9 integrated-scan 835055
+phase-5 9 adaptive 1057512
+phase-15 0 stock 975118
+phase-15 0 part-a-scan 995728
+phase-15 0 integrated-scan 982640
+phase-15 0 adaptive 1120950
+phase-15 0 off 1240586
+phase-15 1 part-a-scan 1006790
+phase-15 1 integrated-scan 978951
+phase-15 1 adaptive 1106435
+phase-15 1 off 1241897
+phase-15 1 stock 984128
+phase-15 2 integrated-scan 971409
+phase-15 2 adaptive 1125670
+phase-15 2 off 1237263
+phase-15 2 stock 999119
+phase-15 2 part-a-scan 1005324
+phase-15 3 adaptive 1131962
+phase-15 3 off 1233777
+phase-15 3 stock 982770
+phase-15 3 part-a-scan 984118
+phase-15 3 integrated-scan 975956
+phase-15 4 off 1239775
+phase-15 4 stock 975963
+phase-15 4 part-a-scan 989187
+phase-15 4 integrated-scan 996331
+phase-15 4 adaptive 1106326
+phase-15 5 stock 999215
+phase-15 5 part-a-scan 992306
+phase-15 5 integrated-scan 942395
+phase-15 5 adaptive 1133480
+phase-15 5 off 1216380
+phase-15 6 part-a-scan 966706
+phase-15 6 integrated-scan 986464
+phase-15 6 adaptive 1135848
+phase-15 6 off 1234221
+phase-15 6 stock 972508
+phase-15 7 integrated-scan 976069
+phase-15 7 adaptive 1107552
+phase-15 7 off 1245974
+phase-15 7 stock 968770
+phase-15 7 part-a-scan 972379
+phase-15 8 adaptive 1146814
+phase-15 8 off 1224121
+phase-15 8 stock 969694
+phase-15 8 part-a-scan 979130
+phase-15 8 integrated-scan 955217
+phase-15 9 off 1191812
+phase-15 9 stock 994073
+phase-15 9 part-a-scan 1008110
+phase-15 9 integrated-scan 963037
+phase-15 9 adaptive 1118257
+phase-8 0 stock 946598
+phase-8 0 part-a-scan 962098
+phase-8 0 integrated-scan 976188
+phase-8 0 adaptive 1191740
+phase-8 0 off 1246494
+phase-8 1 part-a-scan 988972
+phase-8 1 integrated-scan 963095
+phase-8 1 adaptive 1140723
+phase-8 1 off 1230411
+phase-8 1 stock 989517
+phase-8 2 integrated-scan 987090
+phase-8 2 adaptive 1105853
+phase-8 2 off 1196650
+phase-8 2 stock 953435
+phase-8 2 part-a-scan 950070
+phase-8 3 adaptive 1182210
+phase-8 3 off 1235466
+phase-8 3 stock 998400
+phase-8 3 part-a-scan 995590
+phase-8 3 integrated-scan 933105
+phase-8 4 off 1225483
+phase-8 4 stock 944928
+phase-8 4 part-a-scan 958768
+phase-8 4 integrated-scan 933803
+phase-8 4 adaptive 1141311
+phase-8 5 stock 964400
+phase-8 5 part-a-scan 962815
+phase-8 5 integrated-scan 934230
+phase-8 5 adaptive 1172958
+phase-8 5 off 1221723
+phase-8 6 part-a-scan 958831
+phase-8 6 integrated-scan 948936
+phase-8 6 adaptive 1177142
+phase-8 6 off 1240082
+phase-8 6 stock 987764
+phase-8 7 integrated-scan 971150
+phase-8 7 adaptive 1198444
+phase-8 7 off 1236732
+phase-8 7 stock 981095
+phase-8 7 part-a-scan 989165
+phase-8 8 adaptive 1132211
+phase-8 8 off 1240511
+phase-8 8 stock 975024
+phase-8 8 part-a-scan 991463
+phase-8 8 integrated-scan 950696
+phase-8 9 off 1242367
+phase-8 9 stock 997375
+phase-8 9 part-a-scan 936443
+phase-8 9 integrated-scan 979361
+phase-8 9 adaptive 1173737
+indexed-churn 0 off 1224437
+indexed-churn 0 integrated-scan 973911
+indexed-churn 0 dense 1000303
+indexed-churn 0 trie 1035584
+indexed-churn 1 integrated-scan 966402
+indexed-churn 1 dense 1008075
+indexed-churn 1 trie 1028774
+indexed-churn 1 off 1207734
+indexed-churn 2 dense 1007362
+indexed-churn 2 trie 1040548
+indexed-churn 2 off 1236833
+indexed-churn 2 integrated-scan 949527
+indexed-churn 3 trie 1032026
+indexed-churn 3 off 1226809
+indexed-churn 3 integrated-scan 961436
+indexed-churn 3 dense 994734
+indexed-churn 4 off 1229562
+indexed-churn 4 integrated-scan 964548
+indexed-churn 4 dense 1002465
+indexed-churn 4 trie 1033061
+indexed-churn 5 integrated-scan 962226
+indexed-churn 5 dense 997372
+indexed-churn 5 trie 1030815
+indexed-churn 5 off 1215921
+indexed-churn 6 dense 1003499
+indexed-churn 6 trie 1033686
+indexed-churn 6 off 1222907
+indexed-churn 6 integrated-scan 965118
+indexed-churn 7 trie 1041093
+indexed-churn 7 off 1208186
+indexed-churn 7 integrated-scan 957102
+indexed-churn 7 dense 986344
+indexed-churn 8 off 1234193
+indexed-churn 8 integrated-scan 949512
+indexed-churn 8 dense 989815
+indexed-churn 8 trie 1026544
+indexed-churn 9 integrated-scan 953807
+indexed-churn 9 dense 986040
+indexed-churn 9 trie 1022532
+indexed-churn 9 off 1207930
+wrote results/part-b-pace/2026-11-27-7376552-rate0
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 07:26:05
+Job ID:        7376552
+User ID:       mkapoor35
+Account:       coc
+Job name:      partb-run
+Resources:     cpu=24,mem=96G,node=1
+Rsrc Used:     cput=2-06:31:36,vmem=0,walltime=02:16:19,mem=1798112K,energy_used=0
+Partition:     coc-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-007-21-2
+---------------------------------------

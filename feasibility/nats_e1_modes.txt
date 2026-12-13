@@ -1,0 +1,54 @@
+##### stock
+E1: wildcard insert+remove pair cost (ns), 10k literal + 1k wc subs
+cacheC   pattern        cache-on    cache-off matchesPerOp
+0        selective          1150         1106          0.0
+64       selective          4306         1005          0.0
+256      selective         15738         1071          0.1
+512      selective         34223          938          0.2
+1024     selective         66021         1099          0.3
+0        app.>               556          940          0.0
+64       app.>              8266          500          3.2
+256      app.>             18409          657         12.7
+512      app.>             37612          546         25.6
+1024     app.>             71088          934         50.7
+0        *.*.*.m            1764         1557          0.0
+64       *.*.*.m            9996         1126          8.0
+256      *.*.*.m           33629         2179         32.0
+512      *.*.*.m           61012         1163         64.1
+1024     *.*.*.m          124750         2070        129.2
+##### index
+E1: wildcard insert+remove pair cost (ns), 10k literal + 1k wc subs
+cacheC   pattern        cache-on    cache-off matchesPerOp
+0        selective          1752         1836          0.0
+64       selective          1563         2226          0.0
+256      selective          1762         2131          0.1
+512      selective          2597         1835          0.2
+1024     selective          3337         1010          0.3
+0        app.>              1012          486          0.0
+64       app.>              4383          544          3.2
+256      app.>             13744          503         12.7
+512      app.>             25773          760         25.6
+1024     app.>             50378          657         50.7
+0        *.*.*.m            1291         2020          0.0
+64       *.*.*.m           24481         1116          8.0
+256      *.*.*.m           76187         1152         32.0
+512      *.*.*.m          128714         1136         64.1
+1024     *.*.*.m          249438         1116        129.2
+##### flush
+E1: wildcard insert+remove pair cost (ns), 10k literal + 1k wc subs
+cacheC   pattern        cache-on    cache-off matchesPerOp
+0        selective          1486         1476          0.0
+64       selective          1711          963          0.0
+256      selective          2020          964          0.1
+512      selective          2203         1370          0.2
+1024     selective          2719         1129          0.3
+0        app.>               630         1645          0.0
+64       app.>              1111          972          3.2
+256      app.>              1339          537         12.8
+512      app.>              1532          542         25.6
+1024     app.>              2006          554         51.2
+0        *.*.*.m            1322         1233          0.0
+64       *.*.*.m            2315         1191          8.0
+256      *.*.*.m            2445         1296         32.1
+512      *.*.*.m            2595         2154         64.0
+1024     *.*.*.m            3081         1097        127.9

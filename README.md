@@ -3,96 +3,66 @@
 CS 7260 (Network Algorithmics), Georgia Tech, Fall 2026
 Team: Ashutosh Bharadwaj, Krteyu Pillai, Manit Kapoor
 
-This repository is a private copy of [nats-server](https://github.com/nats-io/nats-server), pinned at upstream commit `64dda80` (October 9, 2026). The original NATS README is preserved as [README-NATS.md](README-NATS.md).
+This repository is a copy of [nats-server](https://github.com/nats-io/nats-server) at upstream commit `64dda80` (October 9, 2026) with our changes to its subject-match cache. The original NATS README is kept as [README-NATS.md](README-NATS.md).
 
-## What the project is about
+**Final presentation:** [presentation/final_deck.pdf](presentation/final_deck.pdf).
 
-For every published message, NATS must find all subscriptions whose patterns match the message subject (`*` matches one token, `>` matches the rest). The server keeps a small cache of recent match results (up to 1,024 subjects per account) in front of its subscription trie, in `server/sublist.go`. Keeping that cache correct is expensive:
+## The project in one paragraph
 
-- A cache miss takes the sublist write lock to store its result, even for subjects that never recur (request-reply inboxes, JetStream acks).
-- Adding or removing a wildcard subscription scans every cached subject under that lock.
-- A client disconnect clears the whole cache.
+For every published message, NATS finds all subscriptions whose patterns match the message's subject, and it caches recent results in a small shared cache (1,024 subjects per account). On a dedicated Xeon server this cache made NATS slower than no cache in 42 of 71 workloads. We built five mechanisms that remove its main costs (lock-free reads, admission control, a trie index of cached subjects, selective invalidation and an optimistic store), which make the cache 1.92x faster than stock in the median over those workloads. We then built a per-account policy that turns the cache off when it does not pay, with a sampled shadow cache, early abort of failed trials and thresholds calibrated per machine. Over 25 throughput workloads on the Xeon it beats stock NATS in all 25, by up to 4.9x, and stays within 12% of the better of cache on and cache off in every workload.
 
-We are building and evaluating:
+## Where things are
 
-1. **Admission control** that keeps one-time subjects out of the cache.
-2. **An inverse index** over cached subjects, so a wildcard change touches only the entries it can affect.
-3. **Selective invalidation** on client disconnect.
-4. **An online policy** that chooses between scanning, indexing and bypassing the cache using costs calibrated on the host.
+| Path | What it holds |
+| --- | --- |
+| `server/sublist*.go`, `server/sublist_cache*.go` | The five mechanisms and the cache's counters and modes |
+| `server/match_cache_*.go` | The adaptive policy, the shadow veto, probe abort and calibrated thresholds |
+| `docs/part-a.md` | Design and measurements of the mechanisms |
+| `docs/part-b-findings.md` | Design and measurements of the policy |
+| `docs/part-c.md`, `docs/part-c-results.md` | The evaluation harness and the first PACE results |
+| `docs/PACE_SHADOW_HANDOFF.md` | Runbook for the final PACE experiments |
+| `doc/NATS_AB_INTERFACE.md` | Interface between the mechanisms and the policy |
+| `eval/harness/` | Load generator used for every experiment |
+| `eval/pace/` | PACE (Xeon) launchers, including the final runner `eval/pace/shadow/` |
+| `eval/mac/full-system/`, `eval/mac/policy/` | Laptop (Apple M4) experiments for the full system and the policy changes |
+| `eval/part-b/`, `eval/stockb/` | Policy experiments and the fixed-load test |
+| `results/` | Raw results. The final Xeon runs are `results/shadow-w3-*-2026-12-08/` and `results/shadow-tput8-2026-12-08/` |
+| `presentation/` | Final slides, figures and the data behind them |
+| `feasibility/` | Proposal, feasibility prototype (as a patch) and its results |
 
-Correctness rule: no message may ever be delivered using a stale match result.
+## Build and test
+
+```bash
+# Go 1.26.9 (the repo pins it; Go downloads it automatically)
+go build ./...
+go test ./server/ -race -count=1 -run 'TestSublist|TestCache|TestMatchCache|TestReuseThreshold'
+```
+
+Every mechanism and policy change is off by default and selected by an environment variable, so the same binary runs stock behaviour and every configuration we compare. The switches are listed in `docs/part-a.md` and in `docs/PACE_SHADOW_HANDOFF.md`. For example, our final configuration is:
+
+```bash
+NATS_SLC_ADMIT=1 NATS_SLC_LOCKFREE=1 NATS_SLC_OPTSTORE=1 NATS_SLC_SELRB=1 \
+NATS_SLC_POLICY=1 NATS_SLC_POLICY_SHADOW=1 NATS_SLC_POLICY_ABORT=1 \
+NATS_SLC_POLICY_OFF_BELOW=0.92 NATS_SLC_POLICY_KEEP_ABOVE=0.98 ./nats-server
+```
+
+The two thresholds are for the Xeon we used. On another machine, measure them first with `eval/pace/shadow/sweep.py <out> calibrate`.
+
+## Reproducing the results
+
+- **Final Xeon results** (throughput sweep and fixed-load test): `docs/PACE_SHADOW_HANDOFF.md`, using `eval/pace/shadow/run.py` and `sweep.py`.
+- **Mechanisms over 71 workloads**: `results/pace-2026-11-27-followup/README.md`.
 
 ## Branches
 
-| Branch | Purpose | Owner |
-| --- | --- | --- |
-| `main` | Stock nats-server at `64dda80`, plus merged team work. Changes only through reviewed pull requests | Everyone |
-| `prototype` | Feasibility prototype and all results from October 2026. Reference only, do not merge | Ashutosh |
-| `part-a-mechanisms` | Admission control, inverse index, selective invalidation in `server/sublist.go` | Ashutosh |
-| `part-b-policy` | Online policy: epoch counters, cost calibration, hit-rate sampling, hysteresis | Krteyu |
-| `part-c-eval` | Workloads (request-reply, JetStream, MQTT, churn sweeps) and measurement scripts | Manit |
+All work is merged into `main`. The development branches are kept for history:
 
-The feasibility material (code patch, scripts, raw logs, proposal, full written record) lives in the `feasibility/` folder on the `prototype` branch.
-
-## Setup (macOS)
-
-```bash
-# 1. Install Go (Homebrew). The repo pins Go 1.26.9 and Go downloads it automatically.
-brew install go
-
-# 2. Clone and pick your branch
-git clone https://github.com/Ashuuu2606/Nats_optimization_CS7260.git
-cd Nats_optimization_CS7260
-git checkout part-a-mechanisms     # Ashutosh
-# git checkout part-b-policy       # Krteyu
-# git checkout part-c-eval         # Manit
-
-# 3. Build and run the sublist tests (first run downloads the toolchain)
-go build ./...
-go test ./server/ -run TestSublist -count=1
-```
-
-You should see `ok  github.com/nats-io/nats-server/v2/server`. On Linux, install Go from https://go.dev/dl instead of Homebrew.
-
-To look at the prototype:
-
-```bash
-git checkout prototype
-ls feasibility/
-```
-
-## Working agreement
-
-1. Work only on your own branch. Pull `main` into it regularly:
-   ```bash
-   git checkout <your-branch>
-   git pull origin main
-   ```
-2. Commit small, push often:
-   ```bash
-   git add -A
-   git commit -m "short description"
-   git push
-   ```
-3. Merge into `main` only through a pull request on GitHub, reviewed by one teammate.
-4. Every change to `server/sublist.go` must pass, before review:
-   ```bash
-   go test ./server/ -race -run TestSublist -count=1
-   ```
-5. New mechanisms go behind a switch (environment variable or option) so stock behavior stays available for comparison.
-6. Benchmark results go in `results/` with the date, machine (CPU, cores) and exact command in the file name or header.
-
-## Interface between Part A and Part B
-
-Agree on this first and commit it to `main` so both parts can work in parallel:
-
-- A cache index interface with `insert(subject)`, `remove(subject)`, `match(pattern, fn)` and `size()`.
-- A shared counters struct: matches, cache hits, cache stores, evictions, wildcard updates, entries scanned.
-
-Part B can start with a two-state policy (cache on vs off, both already in stock NATS) and add the index as a third state once Part A merges it.
-
-## Useful upstream references
-
-- `server/sublist.go`: `match`, `addToCache`, `removeFromCache`, `reduceCacheCount`, `RemoveBatch`
-- `server/client.go`: `processInboundClientMsg` (per-client L1 result cache), `clearAccountSubs`
-- Server option `no_sublist_cache: true` disables the cache entirely (useful baseline)
+| Branch | What it was |
+| --- | --- |
+| `part-a-mechanisms` | The five mechanisms (Ashutosh) |
+| `part-b-policy`, `part-b-shadow-pilot`, `part-b-mac-results`, `part-b-pace-followup`, `part-b-pace-shadow-handoff` | The policy, the shadow veto and its experiments (Krteyu) |
+| `part-c-results`, `exp/stock-b-manit-mba`, `part-b-pace-w3-results` | The harness, PACE evaluation and final Xeon runs (Manit) |
+| `exp/stock-a-mac`, `exp/policy-probe`, `part-b-pace-merged` | Full-system laptop runs, policy improvements and the merged final build (Ashutosh) |
+| `Part-A/B-Interface` | Interface contract between the mechanisms and the policy |
+| `presentation` | Slides and their figures |
+| `prototype` | Feasibility prototype from October 2026 |

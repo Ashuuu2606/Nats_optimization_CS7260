@@ -1,0 +1,168 @@
+11:26:46 nosub-896 STOCK 0
+11:27:11 nosub-896 LIVE 0
+11:27:36 nosub-896 TUNED 0
+11:28:02 nosub-896 LIVE 1
+11:28:27 nosub-896 TUNED 1
+11:28:52 nosub-896 STOCK 1
+11:29:17 nosub-896 TUNED 2
+11:29:42 nosub-896 STOCK 2
+11:30:08 nosub-896 LIVE 2
+11:30:33 nosub-896 STOCK 3
+11:30:58 nosub-896 LIVE 3
+11:31:23 nosub-896 TUNED 3
+11:31:48 nosub-896 LIVE 4
+11:32:13 nosub-896 TUNED 4
+11:32:39 nosub-896 STOCK 4
+11:33:04 nosub-896 TUNED 5
+11:33:29 nosub-896 STOCK 5
+11:33:54 nosub-896 LIVE 5
+11:34:20 nosub-1152 STOCK 0
+11:34:45 nosub-1152 LIVE 0
+11:35:10 nosub-1152 T70 0
+11:35:35 nosub-1152 TUNED 0
+11:36:00 nosub-1152 T80 0
+11:36:25 nosub-1152 LIVE 1
+11:36:50 nosub-1152 T70 1
+11:37:15 nosub-1152 TUNED 1
+11:37:41 nosub-1152 T80 1
+11:38:06 nosub-1152 STOCK 1
+11:38:31 nosub-1152 T70 2
+11:38:56 nosub-1152 TUNED 2
+11:39:21 nosub-1152 T80 2
+11:39:46 nosub-1152 STOCK 2
+11:40:11 nosub-1152 LIVE 2
+11:40:37 nosub-1280 STOCK 0
+11:41:02 nosub-1280 LIVE 0
+11:41:27 nosub-1280 T70 0
+11:41:52 nosub-1280 TUNED 0
+11:42:17 nosub-1280 T80 0
+11:42:42 nosub-1280 LIVE 1
+11:43:08 nosub-1280 T70 1
+11:43:33 nosub-1280 TUNED 1
+11:43:58 nosub-1280 T80 1
+11:44:23 nosub-1280 STOCK 1
+11:44:48 nosub-1280 T70 2
+11:45:13 nosub-1280 TUNED 2
+11:45:38 nosub-1280 T80 2
+11:46:04 nosub-1280 STOCK 2
+11:46:29 nosub-1280 LIVE 2
+11:46:54 nosub-1536 STOCK 0
+11:47:19 nosub-1536 LIVE 0
+11:47:44 nosub-1536 T70 0
+11:48:09 nosub-1536 TUNED 0
+11:48:35 nosub-1536 T80 0
+11:49:00 nosub-1536 LIVE 1
+11:49:25 nosub-1536 T70 1
+11:49:50 nosub-1536 TUNED 1
+11:50:15 nosub-1536 T80 1
+11:50:40 nosub-1536 STOCK 1
+11:51:05 nosub-1536 T70 2
+11:51:31 nosub-1536 TUNED 2
+11:51:56 nosub-1536 T80 2
+11:52:21 nosub-1536 STOCK 2
+11:52:46 nosub-1536 LIVE 2
+11:53:11 nosub-zipf1.1-2048 STOCK 0
+11:53:36 nosub-zipf1.1-2048 LIVE 0
+11:54:02 nosub-zipf1.1-2048 T70 0
+11:54:27 nosub-zipf1.1-2048 TUNED 0
+11:54:52 nosub-zipf1.1-2048 T80 0
+11:55:17 nosub-zipf1.1-2048 LIVE 1
+11:55:42 nosub-zipf1.1-2048 T70 1
+11:56:07 nosub-zipf1.1-2048 TUNED 1
+11:56:32 nosub-zipf1.1-2048 T80 1
+11:56:57 nosub-zipf1.1-2048 STOCK 1
+11:57:23 nosub-zipf1.1-2048 T70 2
+11:57:48 nosub-zipf1.1-2048 TUNED 2
+11:58:13 nosub-zipf1.1-2048 T80 2
+11:58:38 nosub-zipf1.1-2048 STOCK 2
+11:59:03 nosub-zipf1.1-2048 LIVE 2
+11:59:28 nosub-zipf1.1-16384 STOCK 0
+11:59:54 nosub-zipf1.1-16384 LIVE 0
+12:00:19 nosub-zipf1.1-16384 T70 0
+12:00:44 nosub-zipf1.1-16384 TUNED 0
+12:01:09 nosub-zipf1.1-16384 T80 0
+12:01:34 nosub-zipf1.1-16384 LIVE 1
+12:01:59 nosub-zipf1.1-16384 T70 1
+12:02:24 nosub-zipf1.1-16384 TUNED 1
+12:02:50 nosub-zipf1.1-16384 T80 1
+12:03:15 nosub-zipf1.1-16384 STOCK 1
+12:03:40 nosub-zipf1.1-16384 T70 2
+12:04:05 nosub-zipf1.1-16384 TUNED 2
+12:04:30 nosub-zipf1.1-16384 T80 2
+12:04:55 nosub-zipf1.1-16384 STOCK 2
+12:05:21 nosub-zipf1.1-16384 LIVE 2
+12:05:46 nosub-zipf1.3-8192 STOCK 0
+12:06:11 nosub-zipf1.3-8192 LIVE 0
+12:06:36 nosub-zipf1.3-8192 T70 0
+12:07:01 nosub-zipf1.3-8192 TUNED 0
+12:07:26 nosub-zipf1.3-8192 T80 0
+12:07:51 nosub-zipf1.3-8192 LIVE 1
+12:08:17 nosub-zipf1.3-8192 T70 1
+12:08:42 nosub-zipf1.3-8192 TUNED 1
+12:09:07 nosub-zipf1.3-8192 T80 1
+12:09:32 nosub-zipf1.3-8192 STOCK 1
+12:09:57 nosub-zipf1.3-8192 T70 2
+12:10:22 nosub-zipf1.3-8192 TUNED 2
+12:10:47 nosub-zipf1.3-8192 T80 2
+12:11:13 nosub-zipf1.3-8192 STOCK 2
+12:11:38 nosub-zipf1.3-8192 LIVE 2
+12:12:03 churn-2048 STOCK 0
+12:12:29 churn-2048 LIVE 0
+12:12:54 churn-2048 T70 0
+12:13:19 churn-2048 TUNED 0
+12:13:44 churn-2048 T80 0
+12:14:10 churn-2048 LIVE 1
+12:14:35 churn-2048 T70 1
+12:15:00 churn-2048 TUNED 1
+12:15:26 churn-2048 T80 1
+12:15:51 churn-2048 STOCK 1
+12:16:16 churn-2048 T70 2
+12:16:42 churn-2048 TUNED 2
+12:17:07 churn-2048 T80 2
+12:17:33 churn-2048 STOCK 2
+12:17:58 churn-2048 LIVE 2
+12:20:00 phase20s-896 TUNED 0
+12:22:03 phase20s-896 FAST 0
+12:24:05 phase20s-896 FAST 1
+12:26:07 phase20s-896 TUNED 1
+12:28:09 phase20s-896 TUNED 2
+12:30:12 phase20s-896 FAST 2
+12:32:14 phase60s-896 TUNED 0
+12:34:16 phase60s-896 FAST 0
+12:36:19 phase60s-896 FAST 1
+12:38:21 phase60s-896 TUNED 1
+12:40:23 phase60s-896 TUNED 2
+12:42:26 phase60s-896 FAST 2
+12:42:51 churn-4096 TUNED 0
+12:43:16 churn-4096 FAST 0
+12:43:41 churn-4096 FAST 1
+12:44:07 churn-4096 TUNED 1
+12:44:32 churn-4096 TUNED 2
+12:44:57 churn-4096 FAST 2
+12:45:22 wchurnmatch500-896 TUNED 0
+12:45:48 wchurnmatch500-896 FAST 0
+12:46:13 wchurnmatch500-896 FAST 1
+12:46:38 wchurnmatch500-896 TUNED 1
+12:47:03 wchurnmatch500-896 TUNED 2
+12:47:29 wchurnmatch500-896 FAST 2
+12:49:01 block 1 GATE-ABORT: exit 0, 19 policy events
+12:50:38 block 1 TUNED: exit 0, 21 policy events
+12:52:15 block 1 FAST: exit 0, 18 policy events
+12:53:52 block 1 ADAPT: exit 0, 10 policy events
+12:55:29 block 2 TUNED: exit 0, 20 policy events
+12:57:06 block 2 FAST: exit 0, 18 policy events
+12:58:43 block 2 ADAPT: exit 0, 10 policy events
+13:00:21 block 2 GATE-ABORT: exit 0, 20 policy events
+13:01:58 block 3 FAST: exit 0, 18 policy events
+13:03:35 block 3 ADAPT: exit 0, 10 policy events
+13:05:12 block 3 GATE-ABORT: exit 0, 20 policy events
+13:06:49 block 3 TUNED: exit 0, 19 policy events
+13:08:26 block 4 ADAPT: exit 0, 8 policy events
+13:10:03 block 4 GATE-ABORT: exit 0, 20 policy events
+13:11:40 block 4 TUNED: exit 0, 20 policy events
+13:13:17 block 4 FAST: exit 0, 19 policy events
+13:14:55 block 5 GATE-ABORT: exit 0, 20 policy events
+13:16:32 block 5 TUNED: exit 0, 20 policy events
+13:18:09 block 5 FAST: exit 0, 18 policy events
+13:19:46 block 5 ADAPT: exit 0, 8 policy events
+13:19:51 DONE

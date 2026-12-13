@@ -1,0 +1,46 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+BenchmarkCacheSweepTarget/sweep=256-10         	23200267	        50.80 ns/op	         0.7846 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	23924299	        48.78 ns/op	         0.7858 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	23904818	        50.30 ns/op	         0.7845 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	24016531	        50.23 ns/op	         0.7845 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	24050926	        50.39 ns/op	         0.7844 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	24070304	        50.78 ns/op	         0.7843 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	23989503	        50.82 ns/op	         0.7841 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	24137665	        50.68 ns/op	         0.7843 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	24003039	        50.57 ns/op	         0.7843 hit-rate
+BenchmarkCacheSweepTarget/sweep=256-10         	23905394	        50.71 ns/op	         0.7844 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23761572	        50.38 ns/op	         0.7951 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	25102370	        50.03 ns/op	         0.7952 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23971473	        50.52 ns/op	         0.7949 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	24829832	        49.95 ns/op	         0.7953 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23797326	        50.88 ns/op	         0.7946 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	24075476	        50.14 ns/op	         0.7960 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23993401	        50.68 ns/op	         0.7946 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23962138	        50.39 ns/op	         0.7949 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	23898172	        51.03 ns/op	         0.7940 hit-rate
+BenchmarkCacheSweepTarget/sweep=512-10         	24001299	        50.61 ns/op	         0.7950 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23483940	        53.41 ns/op	         0.8039 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23669533	        52.50 ns/op	         0.8038 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23496374	        52.46 ns/op	         0.8040 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23453685	        52.24 ns/op	         0.8040 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23556393	        52.64 ns/op	         0.8042 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23307212	        52.59 ns/op	         0.8037 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23942796	        52.38 ns/op	         0.8039 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23770417	        53.31 ns/op	         0.8038 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23519188	        52.40 ns/op	         0.8042 hit-rate
+BenchmarkCacheSweepTarget/sweep=768-10         	23468840	        52.39 ns/op	         0.8039 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21342360	        57.55 ns/op	         0.8077 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21191725	        57.45 ns/op	         0.8080 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21249562	        57.31 ns/op	         0.8077 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21205112	        57.46 ns/op	         0.8075 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21152564	        57.15 ns/op	         0.8075 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21144660	        57.05 ns/op	         0.8078 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21364857	        56.88 ns/op	         0.8079 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21332368	        57.44 ns/op	         0.8071 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	22388110	        57.00 ns/op	         0.8074 hit-rate
+BenchmarkCacheSweepTarget/sweep=896-10         	21344574	        57.40 ns/op	         0.8076 hit-rate
+PASS
+ok  	github.com/nats-io/nats-server/v2/server	50.742s

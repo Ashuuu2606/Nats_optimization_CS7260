@@ -1,0 +1,84 @@
+$ python3 -B eval/pace/check_results.py --matrix results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_accounts_reuse.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-cross4_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns-same4_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_conns_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_matched_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_mixed_reuse.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_rrcontrols_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_calibration.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_pprof.jsonl results/pace-2026-11-27-followup/part-c/2026-11-27_IntelRXeonRGold6226CPU2.70GHz-24c_zipf_reuse.jsonl --plans matched zipf accounts mixed conns conns-same4 conns-cross4 rrcontrols --part-b results/pace-2026-11-27-followup/part-b --part-b-reps 10
+matched: 2190/2190 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 2012, 'server': 178}
+zipf: 2520/2520 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 399, 'neither': 2121}
+accounts: 840/840 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 800, 'server': 40}
+mixed: 880/880 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 880}
+conns: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 740, 'server': 160}
+conns-same4: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 280, 'neither': 620}
+conns-cross4: 900/900 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'server': 240, 'neither': 660}
+rrcontrols: 3400/3400 trials; CPU=Intel(R) Xeon(R) Gold 6226 CPU @ 2.70GHz; bounds={'neither': 3400}
+Part B: 190/190 trials
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep1: achieved 4236842 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep1: achieved 3360951 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep1: achieved 4219592 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep1: achieved 3242776 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep1: achieved 1147566 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep2: achieved 4208456 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep2: achieved 3460353 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep2: achieved 4467621 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep2: achieved 3685630 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep2: achieved 1150730 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep3: achieved 3174120 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep3: achieved 4445915 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep3: achieved 3598778 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/policy/rep3: achieved 4303575 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep3: achieved 4355628 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep3: achieved 1169384 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep4: achieved 4293896 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep4: achieved 3567529 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/policy/rep4: achieved 4435316 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep4: achieved 4279330 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep4: achieved 3115495 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep4: achieved 1151017 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep5: achieved 4478275 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep5: achieved 3537030 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/policy/rep5: achieved 4415385 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep5: achieved 4280304 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep5: achieved 3506598 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep5: achieved 1144185 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep6: achieved 3242450 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep6: achieved 4281927 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep6: achieved 3222497 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep6: achieved 1147252 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep7: achieved 3575034 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/policy/rep7: achieved 4414043 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep7: achieved 4324787 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep7: achieved 3168534 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep7: achieved 4246283 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep7: achieved 1143034 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep8: achieved 3577618 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/policy/rep8: achieved 4477025 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep8: achieved 3475096 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep8: achieved 1144783 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep9: achieved 3641031 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-off/rep9: achieved 4204458 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep9: achieved 3174543 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep9: achieved 1131828 of offered 1230340/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/parta-nocache/rep10: achieved 3236963 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/nocache/rep10: achieved 3353296 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-nosub-load@0.8/admit/rep10: achieved 4231413 of offered 4590736/s; not a matched-load point
+NOTE: matched/pub-onetime50-load@0.8/lockfree/rep10: achieved 1142686 of offered 1230340/s; not a matched-load point
+NOTE: Part B ran without a rate cap (PARTB_RATE=0); throughput measures capacity.
+NOTE: Part B's old harness records intended CPU pools and measures Linux CPU with whole-second ps resolution.
+PASS: requested completeness, counter, metadata and CPU-mask checks passed.
+Next review confidence intervals, bottlenecks, applied churn, profiles and source versions before drawing conclusions.
+
+Exit code: 0
+
+$ python3 -B results/pace-2026-11-27-followup/audit/extra_audit_script.py
+{"plan": "matched", "measured": 2190, "combined": 210, "profiles": 219, "profile_files": 657, "compressed_profile_bytes": 6775949, "calibrations": 8, "reuse": 0, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+{"plan": "zipf", "measured": 2520, "combined": 240, "profiles": 252, "profile_files": 756, "compressed_profile_bytes": 8295374, "calibrations": 8, "reuse": 18, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+{"plan": "accounts", "measured": 840, "combined": 100, "profiles": 84, "profile_files": 252, "compressed_profile_bytes": 3191557, "calibrations": 7, "reuse": 7, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+{"plan": "mixed", "measured": 880, "combined": 80, "profiles": 88, "profile_files": 264, "compressed_profile_bytes": 3482456, "calibrations": 9, "reuse": 4, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+{"plan": "conns", "measured": 900, "combined": 120, "profiles": 90, "profile_files": 270, "compressed_profile_bytes": 3673054, "calibrations": 5, "reuse": 0, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+{"plan": "conns-same4", "measured": 900, "combined": 120, "profiles": 90, "profile_files": 270, "compressed_profile_bytes": 3191619, "calibrations": 5, "reuse": 0, "lock_fields_verified": true, "csv_verified": true, "numa_verified": true}
+{"plan": "conns-cross4", "measured": 900, "combined": 120, "profiles": 90, "profile_files": 270, "compressed_profile_bytes": 3121246, "calibrations": 5, "reuse": 0, "lock_fields_verified": true, "csv_verified": true, "numa_verified": true}
+{"plan": "rrcontrols", "measured": 3400, "combined": 340, "profiles": 340, "profile_files": 1020, "compressed_profile_bytes": 12971326, "calibrations": 8, "reuse": 0, "lock_fields_verified": true, "csv_verified": true, "numa_verified": false}
+TOTALS: {"measured": 12530, "combined": 1330, "profiles": 1253, "profile_files": 3759, "compressed_profile_bytes": 44702581, "calibrations": 55, "reuse": 29}
+ERRORS: 0 []
+WARNINGS: ['50 trials achieved less than 98% of offered load', '1243 churn streams achieved less than 95% of requested churn']
+UNMET LOAD GROUPS: [{"plan": "matched", "label": "pub-nosub-load@0.8", "config": "admit", "missed_repetitions": 7, "minimum_fraction": 0.9191536167065948, "median_missed_fraction": 0.935339260317813}, {"plan": "matched", "label": "pub-nosub-load@0.8", "config": "nocache", "missed_repetitions": 10, "minimum_fraction": 0.6786481536994358, "median_missed_fraction": 0.7162024140111318}, {"plan": "matched", "label": "pub-nosub-load@0.8", "config": "parta-nocache", "missed_repetitions": 10, "minimum_fraction": 0.7051075689878695, "median_missed_fraction": 0.7779322266350417}, {"plan": "matched", "label": "pub-nosub-load@0.8", "config": "parta-off", "missed_repetitions": 8, "minimum_fraction": 0.9158571491716647, "median_missed_fraction": 0.9322725562457481}, {"plan": "matched", "label": "pub-nosub-load@0.8", "config": "policy", "missed_repetitions": 5, "minimum_fraction": 0.9374476655293349, "median_missed_fraction": 0.9618033704498339}, {"plan": "matched", "label": "pub-onetime50-load@0.8", "config": "lockfree", "missed_repetitions": 10, "minimum_fraction": 0.9199310098736044, "median_missed_fraction": 0.9314638564716197}]
+LOG ISSUES: []
+DIAGNOSTIC COUNTERS: []
+
+Exit code: 0

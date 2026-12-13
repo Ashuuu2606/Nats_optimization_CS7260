@@ -1,0 +1,341 @@
+01:03:01 block 1 OFF: exit 0, 0 policy events
+01:04:38 block 1 ON: exit 0, 0 policy events
+01:06:15 block 1 ADAPT: exit 0, 8 policy events
+01:07:52 block 1 GATE: exit 0, 19 policy events
+01:09:29 block 1 ABORT: exit 0, 12 policy events
+01:11:06 block 1 GATE-ABORT: exit 0, 20 policy events
+01:12:43 block 1 TUNED: exit 0, 19 policy events
+01:14:20 block 1 STOCK: exit 0, 0 policy events
+01:15:58 block 2 ON: exit 0, 0 policy events
+01:17:35 block 2 ADAPT: exit 0, 8 policy events
+01:19:12 block 2 GATE: exit 0, 19 policy events
+01:20:49 block 2 ABORT: exit 0, 12 policy events
+01:22:26 block 2 GATE-ABORT: exit 0, 19 policy events
+01:24:03 block 2 TUNED: exit 0, 19 policy events
+01:25:40 block 2 STOCK: exit 0, 0 policy events
+01:27:17 block 2 OFF: exit 0, 0 policy events
+01:28:54 block 3 ADAPT: exit 0, 8 policy events
+01:30:32 block 3 GATE: exit 0, 14 policy events
+01:32:09 block 3 ABORT: exit 0, 12 policy events
+01:33:46 block 3 GATE-ABORT: exit 0, 20 policy events
+01:35:23 block 3 TUNED: exit 0, 20 policy events
+01:37:00 block 3 STOCK: exit 0, 0 policy events
+01:38:37 block 3 OFF: exit 0, 0 policy events
+01:40:14 block 3 ON: exit 0, 0 policy events
+01:41:51 block 4 GATE: exit 0, 19 policy events
+01:43:28 block 4 ABORT: exit 0, 12 policy events
+01:45:05 block 4 GATE-ABORT: exit 0, 20 policy events
+01:46:43 block 4 TUNED: exit 0, 19 policy events
+01:48:20 block 4 STOCK: exit 0, 0 policy events
+01:49:57 block 4 OFF: exit 0, 0 policy events
+01:51:34 block 4 ON: exit 0, 0 policy events
+01:53:11 block 4 ADAPT: exit 0, 10 policy events
+01:54:48 block 5 ABORT: exit 0, 12 policy events
+01:56:25 block 5 GATE-ABORT: exit 0, 20 policy events
+01:58:02 block 5 TUNED: exit 0, 20 policy events
+01:59:40 block 5 STOCK: exit 0, 0 policy events
+02:01:17 block 5 OFF: exit 0, 0 policy events
+02:02:54 block 5 ON: exit 0, 0 policy events
+02:04:31 block 5 ADAPT: exit 0, 8 policy events
+02:06:08 block 5 GATE: exit 0, 14 policy events
+02:06:39 nosub-896 STOCK 0
+02:07:04 nosub-896 LIVE 0
+02:07:29 nosub-896 TUNED 0
+02:07:54 nosub-896 OFF 0
+02:08:20 nosub-896 LIVE 1
+02:08:45 nosub-896 TUNED 1
+02:09:10 nosub-896 OFF 1
+02:09:35 nosub-896 STOCK 1
+02:10:00 nosub-896 TUNED 2
+02:10:26 nosub-896 OFF 2
+02:10:51 nosub-896 STOCK 2
+02:11:16 nosub-896 LIVE 2
+02:11:41 nosub-1152 STOCK 0
+02:12:06 nosub-1152 LIVE 0
+02:12:31 nosub-1152 TUNED 0
+02:12:57 nosub-1152 OFF 0
+02:13:22 nosub-1152 LIVE 1
+02:13:47 nosub-1152 TUNED 1
+02:14:12 nosub-1152 OFF 1
+02:14:37 nosub-1152 STOCK 1
+02:15:02 nosub-1152 TUNED 2
+02:15:28 nosub-1152 OFF 2
+02:15:53 nosub-1152 STOCK 2
+02:16:18 nosub-1152 LIVE 2
+02:16:43 nosub-1280 STOCK 0
+02:17:08 nosub-1280 LIVE 0
+02:17:33 nosub-1280 TUNED 0
+02:17:59 nosub-1280 OFF 0
+02:18:24 nosub-1280 LIVE 1
+02:18:49 nosub-1280 TUNED 1
+02:19:14 nosub-1280 OFF 1
+02:19:39 nosub-1280 STOCK 1
+02:20:04 nosub-1280 TUNED 2
+02:20:30 nosub-1280 OFF 2
+02:20:55 nosub-1280 STOCK 2
+02:21:20 nosub-1280 LIVE 2
+02:21:45 nosub-1536 STOCK 0
+02:22:10 nosub-1536 LIVE 0
+02:22:35 nosub-1536 TUNED 0
+02:23:01 nosub-1536 OFF 0
+02:23:26 nosub-1536 LIVE 1
+02:23:51 nosub-1536 TUNED 1
+02:24:16 nosub-1536 OFF 1
+02:24:41 nosub-1536 STOCK 1
+02:25:07 nosub-1536 TUNED 2
+02:25:32 nosub-1536 OFF 2
+02:25:57 nosub-1536 STOCK 2
+02:26:22 nosub-1536 LIVE 2
+02:26:47 nosub-2048 STOCK 0
+02:27:12 nosub-2048 LIVE 0
+02:27:38 nosub-2048 TUNED 0
+02:28:03 nosub-2048 OFF 0
+02:28:28 nosub-2048 LIVE 1
+02:28:53 nosub-2048 TUNED 1
+02:29:18 nosub-2048 OFF 1
+02:29:43 nosub-2048 STOCK 1
+02:30:09 nosub-2048 TUNED 2
+02:30:34 nosub-2048 OFF 2
+02:30:59 nosub-2048 STOCK 2
+02:31:24 nosub-2048 LIVE 2
+02:31:49 nosub-4096 STOCK 0
+02:32:15 nosub-4096 LIVE 0
+02:32:40 nosub-4096 TUNED 0
+02:33:05 nosub-4096 OFF 0
+02:33:30 nosub-4096 LIVE 1
+02:33:55 nosub-4096 TUNED 1
+02:34:20 nosub-4096 OFF 1
+02:34:46 nosub-4096 STOCK 1
+02:35:11 nosub-4096 TUNED 2
+02:35:36 nosub-4096 OFF 2
+02:36:01 nosub-4096 STOCK 2
+02:36:26 nosub-4096 LIVE 2
+02:36:52 nosub-16384 STOCK 0
+02:37:17 nosub-16384 LIVE 0
+02:37:42 nosub-16384 TUNED 0
+02:38:07 nosub-16384 OFF 0
+02:38:32 nosub-16384 LIVE 1
+02:38:57 nosub-16384 TUNED 1
+02:39:23 nosub-16384 OFF 1
+02:39:48 nosub-16384 STOCK 1
+02:40:13 nosub-16384 TUNED 2
+02:40:38 nosub-16384 OFF 2
+02:41:03 nosub-16384 STOCK 2
+02:41:29 nosub-16384 LIVE 2
+02:41:54 nosub-zipf1.1-2048 STOCK 0
+02:42:19 nosub-zipf1.1-2048 LIVE 0
+02:42:44 nosub-zipf1.1-2048 TUNED 0
+02:43:09 nosub-zipf1.1-2048 OFF 0
+02:43:34 nosub-zipf1.1-2048 LIVE 1
+02:43:59 nosub-zipf1.1-2048 TUNED 1
+02:44:25 nosub-zipf1.1-2048 OFF 1
+02:44:50 nosub-zipf1.1-2048 STOCK 1
+02:45:15 nosub-zipf1.1-2048 TUNED 2
+02:45:40 nosub-zipf1.1-2048 OFF 2
+02:46:05 nosub-zipf1.1-2048 STOCK 2
+02:46:30 nosub-zipf1.1-2048 LIVE 2
+02:46:56 nosub-zipf1.1-16384 STOCK 0
+02:47:21 nosub-zipf1.1-16384 LIVE 0
+02:47:46 nosub-zipf1.1-16384 TUNED 0
+02:48:11 nosub-zipf1.1-16384 OFF 0
+02:48:36 nosub-zipf1.1-16384 LIVE 1
+02:49:01 nosub-zipf1.1-16384 TUNED 1
+02:49:27 nosub-zipf1.1-16384 OFF 1
+02:49:52 nosub-zipf1.1-16384 STOCK 1
+02:50:17 nosub-zipf1.1-16384 TUNED 2
+02:50:42 nosub-zipf1.1-16384 OFF 2
+02:51:07 nosub-zipf1.1-16384 STOCK 2
+02:51:32 nosub-zipf1.1-16384 LIVE 2
+02:51:58 nosub-zipf1.3-8192 STOCK 0
+02:52:23 nosub-zipf1.3-8192 LIVE 0
+02:52:48 nosub-zipf1.3-8192 TUNED 0
+02:53:13 nosub-zipf1.3-8192 OFF 0
+02:53:38 nosub-zipf1.3-8192 LIVE 1
+02:54:03 nosub-zipf1.3-8192 TUNED 1
+02:54:29 nosub-zipf1.3-8192 OFF 1
+02:54:54 nosub-zipf1.3-8192 STOCK 1
+02:55:19 nosub-zipf1.3-8192 TUNED 2
+02:55:44 nosub-zipf1.3-8192 OFF 2
+02:56:09 nosub-zipf1.3-8192 STOCK 2
+02:56:34 nosub-zipf1.3-8192 LIVE 2
+02:56:59 churn-512 STOCK 0
+02:57:25 churn-512 LIVE 0
+02:57:50 churn-512 TUNED 0
+02:58:15 churn-512 OFF 0
+02:58:40 churn-512 LIVE 1
+02:59:06 churn-512 TUNED 1
+02:59:31 churn-512 OFF 1
+02:59:56 churn-512 STOCK 1
+03:00:21 churn-512 TUNED 2
+03:00:46 churn-512 OFF 2
+03:01:12 churn-512 STOCK 2
+03:01:37 churn-512 LIVE 2
+03:02:02 churn-896 STOCK 0
+03:02:27 churn-896 LIVE 0
+03:02:53 churn-896 TUNED 0
+03:03:18 churn-896 OFF 0
+03:03:43 churn-896 LIVE 1
+03:04:08 churn-896 TUNED 1
+03:04:33 churn-896 OFF 1
+03:04:59 churn-896 STOCK 1
+03:05:24 churn-896 TUNED 2
+03:05:49 churn-896 OFF 2
+03:06:14 churn-896 STOCK 2
+03:06:40 churn-896 LIVE 2
+03:07:05 churn-2048 STOCK 0
+03:07:31 churn-2048 LIVE 0
+03:07:56 churn-2048 TUNED 0
+03:08:21 churn-2048 OFF 0
+03:08:47 churn-2048 LIVE 1
+03:09:12 churn-2048 TUNED 1
+03:09:37 churn-2048 OFF 1
+03:10:03 churn-2048 STOCK 1
+03:10:28 churn-2048 TUNED 2
+03:10:53 churn-2048 OFF 2
+03:11:19 churn-2048 STOCK 2
+03:11:45 churn-2048 LIVE 2
+03:12:10 churn-4096 STOCK 0
+03:12:36 churn-4096 LIVE 0
+03:13:01 churn-4096 TUNED 0
+03:13:26 churn-4096 OFF 0
+03:13:52 churn-4096 LIVE 1
+03:14:17 churn-4096 TUNED 1
+03:14:42 churn-4096 OFF 1
+03:15:08 churn-4096 STOCK 1
+03:15:33 churn-4096 TUNED 2
+03:15:59 churn-4096 OFF 2
+03:16:24 churn-4096 STOCK 2
+03:16:50 churn-4096 LIVE 2
+03:17:16 churn-16384 STOCK 0
+03:17:42 churn-16384 LIVE 0
+03:18:07 churn-16384 TUNED 0
+03:18:32 churn-16384 OFF 0
+03:18:58 churn-16384 LIVE 1
+03:19:23 churn-16384 TUNED 1
+03:19:48 churn-16384 OFF 1
+03:20:14 churn-16384 STOCK 1
+03:20:39 churn-16384 TUNED 2
+03:21:05 churn-16384 OFF 2
+03:21:30 churn-16384 STOCK 2
+03:21:56 churn-16384 LIVE 2
+03:22:21 steady-896 STOCK 0
+03:22:46 steady-896 LIVE 0
+03:23:12 steady-896 TUNED 0
+03:23:37 steady-896 OFF 0
+03:24:02 steady-896 LIVE 1
+03:24:27 steady-896 TUNED 1
+03:24:52 steady-896 OFF 1
+03:25:18 steady-896 STOCK 1
+03:25:43 steady-896 TUNED 2
+03:26:08 steady-896 OFF 2
+03:26:33 steady-896 STOCK 2
+03:26:59 steady-896 LIVE 2
+03:27:24 steady-2048 STOCK 0
+03:27:50 steady-2048 LIVE 0
+03:28:15 steady-2048 TUNED 0
+03:28:40 steady-2048 OFF 0
+03:29:06 steady-2048 LIVE 1
+03:29:31 steady-2048 TUNED 1
+03:29:56 steady-2048 OFF 1
+03:30:22 steady-2048 STOCK 1
+03:30:47 steady-2048 TUNED 2
+03:31:13 steady-2048 OFF 2
+03:31:38 steady-2048 STOCK 2
+03:32:04 steady-2048 LIVE 2
+03:32:29 wchurnmatch500-896 STOCK 0
+03:32:54 wchurnmatch500-896 LIVE 0
+03:33:19 wchurnmatch500-896 TUNED 0
+03:33:45 wchurnmatch500-896 OFF 0
+03:34:10 wchurnmatch500-896 LIVE 1
+03:34:35 wchurnmatch500-896 TUNED 1
+03:35:00 wchurnmatch500-896 OFF 1
+03:35:26 wchurnmatch500-896 STOCK 1
+03:35:51 wchurnmatch500-896 TUNED 2
+03:36:16 wchurnmatch500-896 OFF 2
+03:36:41 wchurnmatch500-896 STOCK 2
+03:37:07 wchurnmatch500-896 LIVE 2
+03:37:32 wchurnmatch2000-896 STOCK 0
+03:37:57 wchurnmatch2000-896 LIVE 0
+03:38:22 wchurnmatch2000-896 TUNED 0
+03:38:47 wchurnmatch2000-896 OFF 0
+03:39:13 wchurnmatch2000-896 LIVE 1
+03:39:38 wchurnmatch2000-896 TUNED 1
+03:40:03 wchurnmatch2000-896 OFF 1
+03:40:28 wchurnmatch2000-896 STOCK 1
+03:40:54 wchurnmatch2000-896 TUNED 2
+03:41:19 wchurnmatch2000-896 OFF 2
+03:41:44 wchurnmatch2000-896 STOCK 2
+03:42:09 wchurnmatch2000-896 LIVE 2
+03:42:34 nosub-2048-c4 STOCK 0
+03:43:00 nosub-2048-c4 LIVE 0
+03:43:25 nosub-2048-c4 TUNED 0
+03:43:50 nosub-2048-c4 OFF 0
+03:44:15 nosub-2048-c4 LIVE 1
+03:44:40 nosub-2048-c4 TUNED 1
+03:45:05 nosub-2048-c4 OFF 1
+03:45:30 nosub-2048-c4 STOCK 1
+03:45:56 nosub-2048-c4 TUNED 2
+03:46:21 nosub-2048-c4 OFF 2
+03:46:46 nosub-2048-c4 STOCK 2
+03:47:11 nosub-2048-c4 LIVE 2
+03:47:36 nosub-2048-c16 STOCK 0
+03:48:01 nosub-2048-c16 LIVE 0
+03:48:27 nosub-2048-c16 TUNED 0
+03:48:52 nosub-2048-c16 OFF 0
+03:49:17 nosub-2048-c16 LIVE 1
+03:49:43 nosub-2048-c16 TUNED 1
+03:50:08 nosub-2048-c16 OFF 1
+03:50:33 nosub-2048-c16 STOCK 1
+03:50:58 nosub-2048-c16 TUNED 2
+03:51:24 nosub-2048-c16 OFF 2
+03:51:49 nosub-2048-c16 STOCK 2
+03:52:14 nosub-2048-c16 LIVE 2
+03:52:40 reqrep STOCK 0
+03:53:05 reqrep LIVE 0
+03:53:31 reqrep TUNED 0
+03:53:57 reqrep OFF 0
+03:54:22 reqrep LIVE 1
+03:54:48 reqrep TUNED 1
+03:55:13 reqrep OFF 1
+03:55:39 reqrep STOCK 1
+03:56:04 reqrep TUNED 2
+03:56:30 reqrep OFF 2
+03:56:56 reqrep STOCK 2
+03:57:21 reqrep LIVE 2
+03:57:47 reqrep-lchurn200 STOCK 0
+03:58:12 reqrep-lchurn200 LIVE 0
+03:58:38 reqrep-lchurn200 TUNED 0
+03:59:03 reqrep-lchurn200 OFF 0
+03:59:29 reqrep-lchurn200 LIVE 1
+03:59:54 reqrep-lchurn200 TUNED 1
+04:00:20 reqrep-lchurn200 OFF 1
+04:00:46 reqrep-lchurn200 STOCK 1
+04:01:11 reqrep-lchurn200 TUNED 2
+04:01:37 reqrep-lchurn200 OFF 2
+04:02:02 reqrep-lchurn200 STOCK 2
+04:02:28 reqrep-lchurn200 LIVE 2
+04:04:30 phase20s-896 STOCK 0
+04:06:33 phase20s-896 LIVE 0
+04:08:35 phase20s-896 TUNED 0
+04:10:37 phase20s-896 OFF 0
+04:12:39 phase20s-896 LIVE 1
+04:14:42 phase20s-896 TUNED 1
+04:16:44 phase20s-896 OFF 1
+04:18:47 phase20s-896 STOCK 1
+04:20:49 phase20s-896 TUNED 2
+04:22:51 phase20s-896 OFF 2
+04:24:54 phase20s-896 STOCK 2
+04:26:56 phase20s-896 LIVE 2
+04:28:59 phase60s-896 STOCK 0
+04:31:01 phase60s-896 LIVE 0
+04:33:03 phase60s-896 TUNED 0
+04:35:06 phase60s-896 OFF 0
+04:37:08 phase60s-896 LIVE 1
+04:39:10 phase60s-896 TUNED 1
+04:41:12 phase60s-896 OFF 1
+04:43:15 phase60s-896 STOCK 1
+04:45:17 phase60s-896 TUNED 2
+04:47:20 phase60s-896 OFF 2
+04:49:22 phase60s-896 STOCK 2
+04:51:25 phase60s-896 LIVE 2
+04:51:25 DONE

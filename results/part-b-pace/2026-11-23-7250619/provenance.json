@@ -1,0 +1,9 @@
+{
+  "go": "go1.26.9",
+  "host": "Linux-5.14.0-687.64.1.el9_8.x86_64-x86_64-with-glibc2.34",
+  "study": "attribution",
+  "stock": "64dda80fdd87b41b2afcdc5faf5d846db6c189b0",
+  "part_a": "2fa41fbd37b39ceebc34c7492779cdc9241a2007",
+  "harness": "9b874273bc50b781496b408564607a3235c8f752",
+  "integrated_head": "54bdba47f0bc99fd117f4a90160fe56c2e895ca2"
+}

@@ -1,0 +1,36 @@
+# Trie wildcards over subjects that end under one prefix, before and after
+# keeping ends apart from tails
+#
+# Date:     2026-11-21
+# Machine:  Apple M4, 10 cores (4 performance, 6 efficiency), macOS, on AC power
+# Go:       go1.26.9 darwin/arm64 (GOTOOLCHAIN=go1.26.9)
+# Commits:  before 6e2d19b5 with only the keys=flat case of BenchmarkCacheIndex
+#           added; after b9e527f4
+# Command:  GOTOOLCHAIN=go1.26.9 go test ./server/ -run XXX \
+#             -bench 'BenchmarkCacheIndex/op=update/keys=flat' -count=10
+#           at each commit, labelled version=before and version=after;
+#           benchstat -col /version -row /config trie_ends_raw.txt
+#
+# The cache holds 1,024 two-token subjects under one prefix (svc.N), as
+# old-style reply inboxes do, and a wildcard svc.*.none, which matches none of them, is
+# subscribed and unsubscribed.
+#
+# Summary:
+# - Before, the lazy trie kept every svc.N as a single-subject entry under svc
+#   and checked each against the pattern at the *, so the change cost 19.2 us,
+#   more than the dense index (16.2 us).
+# - Keeping subjects that end at a token apart from those that continue lets
+#   the * skip them: 0.52 us, 37 times less. Stock, dense and lockfree are
+#   unchanged, as expected.
+
+goos: darwin
+goarch: arm64
+pkg: github.com/nats-io/nats-server/v2/server
+cpu: Apple M4
+         │    before     │                after                │
+         │    sec/op     │   sec/op     vs base                │
+stock        28.67µ ± 6%   27.78µ ± 8%        ~ (p=0.436 n=10)
+dense        16.23µ ± 0%   16.20µ ± 0%        ~ (p=0.383 n=10)
+trie       19184.5n ± 1%   518.1n ± 0%  -97.30% (p=0.000 n=10)
+lockfree     28.16µ ± 8%   27.93µ ± 7%        ~ (p=0.481 n=10)
+geomean      22.39µ        8.983µ       -59.88%

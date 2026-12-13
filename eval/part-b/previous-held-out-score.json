@@ -1,0 +1,61 @@
+{
+  "weights_us": [
+    0.1278065629015326,
+    0.6928895231689115,
+    0.07655112906454627
+  ],
+  "holdout": {
+    "unique-wild": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    },
+    "pool768-steady": {
+      "actual_scan_wins": true,
+      "score_predicts_scan": true,
+      "hit_rate_predicts_scan": true
+    },
+    "pool2048-steady": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    },
+    "mixed-wild": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    },
+    "pool512-steady": {
+      "actual_scan_wins": true,
+      "score_predicts_scan": true,
+      "hit_rate_predicts_scan": true
+    },
+    "mixed-literal": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    },
+    "pool512-wild": {
+      "actual_scan_wins": true,
+      "score_predicts_scan": true,
+      "hit_rate_predicts_scan": true
+    },
+    "pool512-literal": {
+      "actual_scan_wins": true,
+      "score_predicts_scan": true,
+      "hit_rate_predicts_scan": true
+    },
+    "unique-literal": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    },
+    "mixed-steady": {
+      "actual_scan_wins": false,
+      "score_predicts_scan": false,
+      "hit_rate_predicts_scan": false
+    }
+  },
+  "score_correct": 10,
+  "hit_rate_correct": 10
+}
