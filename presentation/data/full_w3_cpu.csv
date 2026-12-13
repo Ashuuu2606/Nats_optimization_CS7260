@@ -1,0 +1,6 @@
+row,b1,b2,b3,median
+Ours (mechanisms + policy),20.1,22.7,22.5,22.5
+"Same mechanisms, always on",17.3,17.7,19.2,17.7
+"All five mechanisms, always on",17.3,17.6,18.0,17.6
+Ours: one-time half (first 45 s),31.8,33.2,34.1,33.2
+Ours: repeated half (last 45 s),-4.2,1.5,-0.8,-0.8

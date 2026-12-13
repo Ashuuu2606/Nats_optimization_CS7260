@@ -1,0 +1,7 @@
+kind,rate,full_ratio,ours_ratio,ours_wins
+literal,100,1.02,1.04,2
+literal,500,1.24,1.20,3
+literal,2000,1.25,1.25,3
+wildcard,100,1.04,1.03,3
+wildcard,500,1.37,1.36,3
+wildcard,2000,3.52,3.41,3

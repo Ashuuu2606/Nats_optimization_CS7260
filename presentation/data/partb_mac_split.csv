@@ -1,0 +1,9 @@
+study,arm,reuse_account,onetime_account,cpu_ns_per_publish
+four-arm,A,Off,Off,1450.1
+four-arm,B,Combined,Off,1441.9
+four-arm,C,Optimized,Optimized,1461.4
+four-arm,D,Optimized,Off,1431.3
+duty,A,Off,Off,1431.6
+duty,D,Optimized,Off,1404.0
+duty,H,Optimized + observer,Off,1402.7
+duty,S,Optimized + observer,Off + duty-cycled shadow,1403.2
