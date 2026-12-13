@@ -1,6 +1,6 @@
 """Summarize the overnight results.
 
-    python3 exp/analyze.py
+    python3 eval/mac/policy/analyze.py
 
 W3 (exp/results/w3.jsonl): server CPU per delivered message, whole run and per
 half, paired by block. A run counts only if it delivered at least 99% of the

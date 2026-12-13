@@ -1,14 +1,14 @@
 #!/bin/bash
 # Round 2: recheck nosub-896, threshold sensitivity, and the continuous shadow.
-cd "$(dirname "$0")/.."
-f=exp/results/round2.jsonl
+cd "$(dirname "$0")"
+f=results/round2.jsonl
 block() { # label "arms" reps args...
   local label=$1; local -a A=($2); local reps=$3; shift 3; local n=${#A[@]}
   for ((rep = 0; rep < reps; rep++)); do for ((i = 0; i < n; i++)); do
     local a=${A[$(( (i + rep) % n ))]}
     grep -q "\"label\":\"$label\",\"config\":\"$a\",\"rep\":$rep," $f 2>/dev/null && continue
     ./exp/run1.sh $a $label $rep "$@" >> $f
-    echo "$(date +%T) $label $a $rep" >> exp/progress2.log
+    echo "$(date +%T) $label $a $rep" >> progress2.log
   done; done
 }
 W="-warmup 5s -dur 20s"
@@ -25,5 +25,5 @@ block churn-2048 "$S" 3 -traffic pub -conns 8 -subs 8 -lchurn 500 -pool 2048 $W
 for p in 20s 60s; do block phase$p-896 "TUNED FAST" 3 -traffic pub -conns 8 -subs 8 -pool 896 -phase $p -warmup 2s -dur 120s; done
 block churn-4096 "TUNED FAST" 3 -traffic pub -conns 8 -subs 8 -lchurn 500 -pool 4096 $W
 block wchurnmatch500-896 "TUNED FAST" 3 -traffic pub -conns 8 -subs 8 -wchurn 500 -wchurnmatch -pool 896 $W
-python3 exp/w3.py exp/results/w3-round2.jsonl 5 ADAPT GATE-ABORT TUNED FAST >> exp/progress2.log 2>&1
-echo "$(date +%T) DONE" >> exp/progress2.log
+python3 w3.py results/w3-round2.jsonl 5 ADAPT GATE-ABORT TUNED FAST >> progress2.log 2>&1
+echo "$(date +%T) DONE" >> progress2.log

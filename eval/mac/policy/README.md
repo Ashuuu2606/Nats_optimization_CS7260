@@ -1,8 +1,8 @@
 # Policy follow-up: fewer wasted probes and a calibrated off threshold
 
-Branch `exp/policy-probe`, from Krteyu's `part-b-shadow-pilot` (f7e47f9f). Apple M4
+Branch `policy-probe`, from Krteyu's `part-b-shadow-pilot` (f7e47f9f). Apple M4
 MacBook Air, server on 4 cores, load generator on the same machine, AC power.
-Results: `results/summary.txt` (regenerate with `python3 exp/analyze.py`).
+Results: `results/summary.txt` (regenerate with `python3 analyze.py`).
 
 New opt-in switches, all off by default (defaults behave as before):
 

@@ -2,7 +2,7 @@
 subjects, 8 publishers at a fixed total rate, one svc.> subscriber), comparing
 the policy variants with stock and the two fixed modes.
 
-    python3 exp/w3.py <out.jsonl> <blocks> [arm ...]
+    python3 eval/mac/policy/w3.py <out.jsonl> <blocks> [arm ...]
 
 Each block runs every arm once, in an order rotated by one per block, with the
 same seed. Completed (block, arm) pairs already in the output are skipped, so

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Uncapped throughput of stock, the deployed policy (LIVE), the tuned policy and
 # fixed Off, 3 blocks with the arm order rotated each block. Resumable.
-cd "$(dirname "$0")/.."
-f=exp/results/tput.jsonl; mkdir -p exp/results
+cd "$(dirname "$0")"
+f=results/tput.jsonl; mkdir -p results
 A=(STOCK LIVE TUNED OFF)
 W="-warmup 5s -dur 20s"
 block() { # label args...
@@ -11,7 +11,7 @@ block() { # label args...
     local a=${A[$(( (i + rep) % 4 ))]}
     grep -q "\"label\":\"$label\",\"config\":\"$a\",\"rep\":$rep," $f 2>/dev/null && continue
     ./exp/run1.sh $a $label $rep "$@" >> $f
-    echo "$(date +%T) $label $a $rep" >> exp/progress.log
+    echo "$(date +%T) $label $a $rep" >> progress.log
   done; done
 }
 for n in 896 1152 1280 1536 2048 4096 16384; do block nosub-$n -traffic pub -conns 8 -subs 0 -pool $n $W; done
@@ -28,4 +28,4 @@ block nosub-2048-c16 -traffic pub -conns 16 -subs 0 -pool 2048 $W
 block reqrep -traffic reqrep -inflight 32 $W
 block reqrep-lchurn200 -traffic reqrep -inflight 32 -lchurn 200 $W
 for p in 20s 60s; do block phase$p-896 -traffic pub -conns 8 -subs 8 -pool 896 -phase $p -warmup 2s -dur 120s; done
-echo "$(date +%T) DONE" >> exp/progress.log
+echo "$(date +%T) DONE" >> progress.log

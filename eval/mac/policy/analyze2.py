@@ -1,7 +1,7 @@
 """Summarize round 2: the nosub-896 recheck, threshold sensitivity, and the
 continuous shadow (throughput and W3).
 
-    python3 exp/analyze2.py
+    python3 eval/mac/policy/analyze2.py
 """
 import collections
 import json

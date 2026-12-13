@@ -1,9 +1,9 @@
 #!/bin/bash
 # Where does the cache pay? The same workloads with the cache always on
 # (SAME-ON, which reports hit and store counters) and with it off.
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
 W="-warmup 5s -dur 10s"
-f=exp/results/calib.jsonl
+f=results/calib.jsonl
 run() { # label args...
   local label=$1; shift
   for rep in 0 1; do for a in SAME-ON OFF; do
