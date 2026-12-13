@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime
 import gzip
 import json
+import re
 from pathlib import Path
 from statistics import median
 from random import Random
@@ -28,9 +29,15 @@ def phase_cpu(segment):
     return 1e9*segment["server_cpu_s"]/segment["recv"]
 
 
+def wall(text):
+    # Go writes up to nine fraction digits, which Python before 3.11 rejects.
+    m = re.match(r"(.*T\d\d:\d\d:\d\d)(?:\.(\d+))?(.*)", text)
+    return datetime.fromisoformat(f"{m.group(1)}.{(m.group(2) or '0').ljust(6, '0')[:6]}{m.group(3)}").replace(tzinfo=None)
+
+
 def timing(row):
-    start = datetime.fromisoformat(row["window_start"]).replace(tzinfo=None)
-    boundary = datetime.fromisoformat(row["w3_flips"][0]["wall"]).replace(tzinfo=None)
+    start = wall(row["window_start"])
+    boundary = wall(row["w3_flips"][0]["wall"])
     failed, seconds, pending, veto = 0, 0.0, None, 0
     for line in row["events"]:
         if 'account "$G"' not in line:

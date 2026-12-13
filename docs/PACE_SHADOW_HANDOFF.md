@@ -123,6 +123,13 @@ python3 "$driver" "$OUT" pilot --rate 0 $X        # then qualify and run with th
 python3 eval/pace/shadow/report.py "$OUT/runs.jsonl"
 ```
 
+With the batch script, pass the arms and thresholds through the environment
+(`sbatch --export` splits on commas, so use `+` between arms):
+
+```sh
+sbatch --export=ALL,OUT="$OUT2",EXTRA_ARMS=tuned+fast,OFF_BELOW=<off>,KEEP_ABOVE=<keep> eval/pace/shadow/w3.sbatch
+```
+
 `tuned` adds `NATS_SLC_POLICY_SHADOW=1 NATS_SLC_POLICY_ABORT=1
 NATS_SLC_POLICY_OFF_BELOW=<off> NATS_SLC_POLICY_KEEP_ABOVE=<keep>` to the
 regular policy. `fast` also sets `NATS_SLC_POLICY_SHADOW_CONTINUOUS=1`. On the
