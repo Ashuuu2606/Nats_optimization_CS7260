@@ -28,3 +28,5 @@ stays off at high lookup rates it costs 4 to 9% throughput against TUNED in
 lookup while the cache is off. Round 2 checked it only on lower-rate
 workloads. TUNED is the recommended arm; FAST trades that cost for a 1 s
 return after reuse resumes (1.2% less CPU than ADAPT on W3).
+
+These runs were made on branch `exp/policy-probe`, from a top-level `exp/` folder. On `main` they live here, and the scripts run from this folder.
